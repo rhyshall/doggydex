@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-07-12T22:34:45.693Z",
+  "generatedAt": "2026-08-13T02:21:46.698Z",
   "summary": {
-    "localBreeds": 132,
-    "firestoreBreeds": 132,
-    "localCoats": 524,
-    "firestoreCoats": 524
+    "localBreeds": 131,
+    "firestoreBreeds": 131,
+    "localCoats": 499,
+    "firestoreCoats": 499
   },
   "localBreedsMissingInFirestore": [],
   "firestoreBreedsMissingLocally": [],

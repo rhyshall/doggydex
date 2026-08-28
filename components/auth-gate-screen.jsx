@@ -3,6 +3,7 @@ import { FrostedGlassCard } from '@/components/frosted-glass-card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { auth } from '@/lib/firebase-services';
+import { beginSignInTransition, finishSignInTransition } from '@/lib/auth-transition';
 import { getUserProfileUsername, hasUsername, upsertUserProfile } from '@/lib/user-store';
 import { SplashTransition } from '@/components/splash-transition';
 import { DoggyDexTheme } from '@/constants/theme';
@@ -33,6 +34,7 @@ const GOOGLE_ANDROID_REVERSE_CLIENT_ID = GOOGLE_ANDROID_CLIENT_ID
   ? `com.googleusercontent.apps.${GOOGLE_ANDROID_CLIENT_ID.replace('.apps.googleusercontent.com', '')}`
   : null;
 const GOOGLE_ANDROID_REDIRECT_URI = AuthSession.makeRedirectUri({
+  scheme: 'dogquiz',
   native: GOOGLE_ANDROID_REVERSE_CLIENT_ID ? `${GOOGLE_ANDROID_REVERSE_CLIENT_ID}:/oauthredirect` : undefined,
 });
 const PAW_SHIELD_ICON = require('../img/paw-shield.jpg');
@@ -203,6 +205,7 @@ export default function AuthGateScreen({ mode }) {
       });
 
       if (response.type !== 'success') {
+        finishSignInTransition();
         if (response.type !== 'dismiss' && response.type !== 'cancel') {
           setSignInError('Sign-in was canceled. Please try again.');
         }
@@ -215,6 +218,7 @@ export default function AuthGateScreen({ mode }) {
       const accessToken = authResult?.accessToken ?? response.params?.access_token ?? null;
 
       if (!idToken && !accessToken) {
+        finishSignInTransition();
         setSignInError('Google sign-in token was not returned. Please try again.');
         setIsAuthPending(false);
         return;
@@ -228,6 +232,7 @@ export default function AuthGateScreen({ mode }) {
           routeSignedInUser();
         }
       } catch (error) {
+        finishSignInTransition();
         console.warn('Failed to sign in with Google', error);
         if (!isCancelled) {
           setSignInError('Could not sign in with Google. Please try again.');
@@ -271,6 +276,7 @@ export default function AuthGateScreen({ mode }) {
   async function handleGoogleSignIn() {
     setSignInError(null);
     setIsAuthPending(true);
+    beginSignInTransition();
 
     appendAuthGateDebugLog('googleAuthRequestConfig', {
       platform: Platform.OS,
@@ -286,6 +292,7 @@ export default function AuthGateScreen({ mode }) {
     try {
       if (Platform.OS === 'web') {
         const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
         const popupSignInResult = await signInWithPopup(auth, provider);
         routeSignedInUser();
         return;
@@ -293,6 +300,7 @@ export default function AuthGateScreen({ mode }) {
 
       await promptAsync();
     } catch (error) {
+      finishSignInTransition();
       console.warn('Failed to sign in with Google', error);
       setSignInError('Could not sign in with Google. Please try again.');
     } finally {
@@ -328,11 +336,13 @@ export default function AuthGateScreen({ mode }) {
     }
 
     setIsAuthPending(true);
+    beginSignInTransition();
 
     try {
       const emailSignInResult = await signInWithEmailAndPassword(auth, normalizedEmail, password);
       routeSignedInUser();
     } catch (signInError) {
+      finishSignInTransition();
       appendAuthGateDebugLog('emailSignInError', {
         email: normalizedEmail,
         code: signInError?.code,
@@ -365,11 +375,13 @@ export default function AuthGateScreen({ mode }) {
     const { normalizedEmail, password: normalizedPassword } = credentials;
 
     setIsAuthPending(true);
+    beginSignInTransition();
 
     try {
       const createAccountResult = await createUserWithEmailAndPassword(auth, normalizedEmail, normalizedPassword);
       routeSignedInUser();
     } catch (createError) {
+      finishSignInTransition();
       setSignInError(getEmailAuthErrorMessage(createError, 'create'));
     } finally {
       setIsAuthPending(false);
@@ -485,7 +497,7 @@ export default function AuthGateScreen({ mode }) {
         </Pressable>
 
               <View style={{ width: '100%', marginTop: 32 }}>
-                <Link href="/doggydex" asChild>
+                <Link href="/doggydex" replace asChild>
                   <Pressable style={({ hovered, pressed }) => [styles.switchLink, hovered && styles.switchLinkHover, pressed && styles.switchLinkPressed]}>
                     {({ hovered, pressed }) => (
                       <ThemedText style={[styles.switchLinkText, hovered && styles.switchLinkTextHover, pressed && styles.switchLinkTextPressed]}>← Back</ThemedText>

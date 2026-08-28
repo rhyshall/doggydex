@@ -115,7 +115,8 @@ firebase deploy --only firestore:rules,firestore:indexes
 ### Security model
 
 - `users/{uid}` and `userProgress/{uid}` are user-private (owner-only read/write).
-- `user_coats`, `user_breed_badges`, and `unlock_coats` are user-private by `user_id == request.auth.uid`.
+- Legacy `user_coats` and `user_breed_badges` records are user-private by `user_id == request.auth.uid`.
+- Current breed and coat collection progress is stored in user-owned `users/{uid}/breedProgress/{breedId}` documents.
 - `breeds`, `coats`, and `_meta` are read-only from clients.
 
 User profile upserts now use `_meta/user_id_counter` in a transaction to assign ascending numeric

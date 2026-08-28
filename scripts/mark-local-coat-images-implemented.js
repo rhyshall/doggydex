@@ -12,6 +12,14 @@ const shouldWrite = process.argv.includes('--write');
 initializeApp({ credential: cert(serviceAccount) });
 const db = getFirestore();
 
+const imageSlots = [
+  { filenameField: 'img_filename', existsField: 'image_exists' },
+  { filenameField: 'img_two_filename', existsField: 'image_two_exists' },
+  { filenameField: 'img_three_filename', existsField: 'image_three_exists' },
+  { filenameField: 'img_four_filename', existsField: 'image_four_exists' },
+  { filenameField: 'img_five_filename', existsField: 'image_five_exists' },
+];
+
 async function run() {
   const localFiles = new Set(fs.readdirSync(imageDir));
   const snapshot = await db.collection('coats').get();
@@ -19,12 +27,18 @@ async function run() {
 
   for (const doc of snapshot.docs) {
     const data = doc.data() || {};
-    const primary = typeof data.img_filename === 'string' ? data.img_filename.trim() : '';
-    const secondary = typeof data.img_two_filename === 'string' ? data.img_two_filename.trim() : '';
     const patch = {};
 
-    if (primary && localFiles.has(primary) && data.image_exists !== true) patch.image_exists = true;
-    if (secondary && localFiles.has(secondary) && data.image_two_exists !== true) patch.image_two_exists = true;
+    for (const slot of imageSlots) {
+      const filename = typeof data[slot.filenameField] === 'string'
+        ? data[slot.filenameField].trim()
+        : '';
+
+      if (filename && localFiles.has(filename) && data[slot.existsField] !== true) {
+        patch[slot.existsField] = true;
+      }
+    }
+
     if (Object.keys(patch).length) updates.push({ ref: doc.ref, docId: doc.id, patch });
   }
 

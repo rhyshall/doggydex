@@ -1,4 +1,5 @@
 import { AppBackground } from '@/components/app-background';
+import { AudioProvider } from '@/components/audio-provider';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -48,12 +49,16 @@ export default function RootLayout() {
     <ThemeProvider value={colorScheme === 'dark' ? darkTheme : lightTheme}>
       <AppBackground style={styles.container}>
         <Stack screenOptions={{ contentStyle: { backgroundColor: 'transparent' } }}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: 'fade' }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: 'none' }} />
           <Stack.Screen name="doggydex" options={{ headerShown: false, animation: 'fade' }} />
-          <Stack.Screen name="login" options={{ headerShown: false, animation: 'fade' }} />
-          <Stack.Screen name="signup" options={{ headerShown: false, animation: 'fade' }} />
+          <Stack.Screen name="login" options={{ headerShown: false, animation: 'none' }} />
+          <Stack.Screen name="signup" options={{ headerShown: false, animation: 'none' }} />
           <Stack.Screen name="oauthredirect" options={{ headerShown: false, animation: 'none' }} />
           <Stack.Screen name="quiz" options={{ headerShown: false, animation: 'none' }} />
+          <Stack.Screen name="leaderboards" options={{ headerShown: false, animation: 'fade' }} />
+          <Stack.Screen name="account" options={{ headerShown: false, animation: 'fade' }} />
+          <Stack.Screen name="settings" options={{ headerShown: false, animation: 'fade' }} />
+          <Stack.Screen name="about" options={{ headerShown: false, animation: 'fade' }} />
           <Stack.Screen name="username-setup" options={{ headerShown: false }} />
           <Stack.Screen
             name="modal"
@@ -66,6 +71,7 @@ export default function RootLayout() {
         </Stack>
       </AppBackground>
       <StatusBar style="auto" />
+      <AudioProvider />
     </ThemeProvider>
   );
 }

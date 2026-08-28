@@ -42,8 +42,7 @@ Chinese Crested
 Chinese Shar-Pei
 Chow Chow
 Clumber Spaniel
-Cocker Spaniel
-Cocker Spaniel (American)
+American Cocker Spaniel
 Collie
 Coton de Tulear
 Dachshund
@@ -117,7 +116,6 @@ Shih Tzu
 Siberian Husky
 Soft Coated Wheaten Terrier
 Spanish Water Dog
-Spinone
 Spinone Italiano
 Saint Bernard
 Staffordshire Bull Terrier

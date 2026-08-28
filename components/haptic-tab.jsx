@@ -1,14 +1,13 @@
 import { PlatformPressable } from '@react-navigation/elements';
-import * as Haptics from 'expo-haptics';
+import { HAPTIC, playTouchSound, triggerHaptic } from '@/lib/audio-manager';
 
 export function HapticTab(props) {
   return (
     <PlatformPressable
       {...props}
       onPressIn={(ev) => {
-        if (process.env.EXPO_OS === 'ios') {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        }
+        triggerHaptic(HAPTIC.LIGHT);
+        playTouchSound();
         props.onPressIn?.(ev);
       }}
     />

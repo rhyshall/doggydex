@@ -42,8 +42,7 @@ chinese_crested
 chinese_shar_pei
 chow_chow
 clumber_spaniel
-cocker_spaniel
-cocker_spaniel_american
+american_cocker_spaniel
 collie
 coton_de_tulear
 dachshund
@@ -116,7 +115,6 @@ shih_tzu
 siberian_husky
 soft_coated_wheaten_terrier
 spanish_water_dog
-spinone
 spinone_italiano
 st_bernard
 staffordshire_bull_terrier

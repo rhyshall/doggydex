@@ -5,13 +5,15 @@ import { LifePawIcon } from '@/components/game-icon';
 import { DOGGYDEX_CORAL_RED, DoggyDexTheme } from '@/constants/theme';
 import { auth, db } from '@/lib/firebase-services';
 import { getLocalDecoyAssets, getLocalImgAsset } from '@/lib/local-image-assets';
+import { recordQuizLeaderboardResult } from '@/lib/leaderboard-store';
 import { awardDailyQuizCompletion, getLevelProgress, recordCorrectAnswer } from '@/lib/progression-store';
+import { getBreedProgressRank, isBreedEligibleForLevel } from '@/lib/progression-rules';
+import { HAPTIC, playSoundEffect, SFX, startQuizMusic, stopQuizMusic, triggerHaptic } from '@/lib/audio-manager';
 // import { loadUserProgress, saveUserProgress } from '@/lib/progress-store';
 import { indexVariantsByBreed } from '@/lib/storage-coat-variants';
 import { quizStyles } from '@/styles/quizStyles';
 import { MaterialIcons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
-import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 
@@ -44,6 +46,7 @@ function shuffle(arr) {
 }
 
 const MIN_BREEDS_PER_QUESTION = 4;
+const DECOY_QUESTION_CHANCE = 0.16;
 const QUESTION_TRANSITION_DISTANCE = 58;
 const QUESTION_TRANSITION_DURATION = 240;
 const QUESTION_TRANSITION_EASING = ReanimatedEasing.inOut(ReanimatedEasing.cubic);
@@ -119,6 +122,15 @@ function getQuizImageSource(choice) {
   return typeof source === 'string' ? { uri: source } : source;
 }
 
+function getQuizImageSourceForAttempt(choice, attempt = 0) {
+  if (attempt <= 0) return getQuizImageSource(choice);
+  const imagePool = Array.isArray(choice?.images) && choice.images.length
+    ? choice.images
+    : [choice?.uri].filter(Boolean);
+  const source = imagePool[attempt % imagePool.length] || choice?.uri;
+  return typeof source === 'string' ? { uri: source } : source;
+}
+
 function formatCoatLabel(value) {
   const label = String(value || '').trim();
   if (!label) return 'New coat';
@@ -126,41 +138,312 @@ function formatCoatLabel(value) {
 }
 
 function getUnlockRewardType(reward) {
-  if (reward?.rewardKind === 'coat' || reward?.rewardKind === 'breed') {
+  if (reward?.rewardKind === 'rank') return 'rank';
+  if (['coat', 'breed', 'combined', 'complete'].includes(reward?.rewardKind)) {
     return reward.rewardKind;
   }
 
+  if (reward?.didCompleteBreed) return 'complete';
+  if (reward?.isNewBreed && reward?.newlyUnlockedCoats?.length) return 'combined';
   if (reward?.isNewBreed) return 'breed';
   return Array.isArray(reward?.newlyUnlockedCoats) && reward.newlyUnlockedCoats.length > 0
     ? 'coat'
     : null;
 }
 
-function UnlockRewardFeedback({ reward, opacity, translateY, scale }) {
+const RANK_CONFETTI = Array.from({ length: 28 }, (_, index) => {
+  const angle = (index / 28) * Math.PI * 2;
+  const distance = 125 + (index % 5) * 18;
+  return {
+    color: ['#F4D35E', '#FF9F1C', '#5FA777', '#FFFFFF', '#C887E8'][index % 5],
+    x: Math.cos(angle) * distance,
+    y: Math.sin(angle) * distance + 65,
+    rotation: 180 + (index % 4) * 105,
+    delay: (index % 7) * 28,
+    isRound: index % 3 === 0,
+  };
+});
+
+function RankConfetti() {
+  const particleAnimations = useRef(RANK_CONFETTI.map(() => new RNAnimated.Value(0))).current;
+
+  useEffect(() => {
+    const animation = RNAnimated.parallel(
+      particleAnimations.map((value, index) => RNAnimated.sequence([
+        RNAnimated.delay(RANK_CONFETTI[index].delay),
+        RNAnimated.timing(value, {
+          toValue: 1,
+          duration: 1050,
+          easing: RNEasing.out(RNEasing.cubic),
+          useNativeDriver: true,
+        }),
+      ]))
+    );
+    animation.start();
+    return () => animation.stop();
+  }, [particleAnimations]);
+
+  return (
+    <View pointerEvents="none" style={quizStyles.rankConfettiLayer}>
+      {RANK_CONFETTI.map((particle, index) => {
+        const progress = particleAnimations[index];
+        return (
+          <RNAnimated.View
+            key={`rank-confetti-${index}`}
+            style={[
+              quizStyles.rankConfettiParticle,
+              particle.isRound && quizStyles.rankConfettiParticleRound,
+              {
+                backgroundColor: particle.color,
+                opacity: progress.interpolate({
+                  inputRange: [0, 0.12, 0.72, 1],
+                  outputRange: [0, 1, 1, 0],
+                }),
+                transform: [
+                  { translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [0, particle.x] }) },
+                  { translateY: progress.interpolate({ inputRange: [0, 0.45, 1], outputRange: [0, particle.y - 55, particle.y] }) },
+                  { rotate: progress.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${particle.rotation}deg`] }) },
+                  { scale: progress.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0.3, 1, 0.75] }) },
+                ],
+              },
+            ]}
+          />
+        );
+      })}
+    </View>
+  );
+}
+
+const COMPLETE_BURST_PARTICLES = Array.from({ length: 16 }, (_, index) => {
+  const angle = (index / 16) * Math.PI * 2;
+  const distance = 72 + (index % 3) * 14;
+  return {
+    x: Math.cos(angle) * distance,
+    y: Math.sin(angle) * distance,
+    isPaw: index % 3 === 0,
+    size: 10 + (index % 3) * 2,
+  };
+});
+
+function BreedCompleteImpact({ discoveredCoatCount, totalCoatCount }) {
+  const completedCount = Math.max(1, Number(discoveredCoatCount) || Number(totalCoatCount) || 1);
+  const totalCount = Math.max(completedCount, Number(totalCoatCount) || completedCount);
+  const previousCount = Math.max(0, completedCount - 1);
+  const [counterStage, setCounterStage] = useState('previous');
+  const stampScale = useRef(new RNAnimated.Value(0.15)).current;
+  const stampOpacity = useRef(new RNAnimated.Value(0)).current;
+  const stampRotation = useRef(new RNAnimated.Value(-12)).current;
+  const ringPulse = useRef(new RNAnimated.Value(0)).current;
+  const counterScale = useRef(new RNAnimated.Value(1)).current;
+  const particleAnimations = useRef(COMPLETE_BURST_PARTICLES.map(() => new RNAnimated.Value(0))).current;
+
+  useEffect(() => {
+    const timers = [];
+    timers.push(setTimeout(() => {
+      setCounterStage('transition');
+      counterScale.setValue(0.9);
+      RNAnimated.spring(counterScale, { toValue: 1, friction: 6, tension: 150, useNativeDriver: true }).start();
+    }, 430));
+
+    timers.push(setTimeout(() => {
+      setCounterStage('complete');
+      stampOpacity.setValue(1);
+      RNAnimated.parallel([
+        RNAnimated.spring(stampScale, { toValue: 1, friction: 4.2, tension: 190, useNativeDriver: true }),
+        RNAnimated.spring(stampRotation, { toValue: -4, friction: 5, tension: 155, useNativeDriver: true }),
+        RNAnimated.sequence([
+          RNAnimated.timing(ringPulse, { toValue: 1, duration: 220, useNativeDriver: true }),
+          RNAnimated.timing(ringPulse, { toValue: 0, duration: 520, useNativeDriver: true }),
+        ]),
+        RNAnimated.parallel(particleAnimations.map((value) => RNAnimated.timing(value, {
+          toValue: 1,
+          duration: 720,
+          easing: RNEasing.out(RNEasing.cubic),
+          useNativeDriver: true,
+        }))),
+      ]).start();
+      triggerHaptic(HAPTIC.MEDIUM);
+    }, 920));
+
+    return () => timers.forEach((timerId) => clearTimeout(timerId));
+  }, [counterScale, particleAnimations, ringPulse, stampOpacity, stampRotation, stampScale]);
+
+  const counterText = counterStage === 'previous'
+    ? `${previousCount} / ${totalCount}`
+    : counterStage === 'transition'
+      ? `${previousCount} / ${totalCount}  →  ${completedCount} / ${totalCount} ✓`
+      : `${completedCount} / ${totalCount} ✓`;
+
+  return (
+    <View pointerEvents="none" style={quizStyles.breedCompleteImpactWrap}>
+      <RNAnimated.View
+        style={[
+          quizStyles.breedCompleteRingPulse,
+          {
+            opacity: ringPulse,
+            transform: [{ scale: ringPulse.interpolate({ inputRange: [0, 1], outputRange: [0.72, 1.22] }) }],
+          },
+        ]}
+      />
+      <RNAnimated.View style={{ transform: [{ scale: counterScale }] }}>
+        <ThemedText style={quizStyles.breedCompleteAnimatedProgress}>{counterText}</ThemedText>
+      </RNAnimated.View>
+      <View style={quizStyles.breedCompleteParticleLayer}>
+        {COMPLETE_BURST_PARTICLES.map((particle, index) => {
+          const progress = particleAnimations[index];
+          return particle.isPaw ? (
+            <RNAnimated.View
+              key={`complete-paw-${index}`}
+              style={{
+                position: 'absolute',
+                opacity: progress.interpolate({ inputRange: [0, 0.12, 0.72, 1], outputRange: [0, 1, 1, 0] }),
+                transform: [
+                  { translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [0, particle.x] }) },
+                  { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [0, particle.y] }) },
+                  { scale: progress.interpolate({ inputRange: [0, 0.18, 1], outputRange: [0.3, 1, 0.75] }) },
+                ],
+              }}
+            >
+              <MaterialIcons name="pets" size={particle.size} color="#D39B2A" />
+            </RNAnimated.View>
+          ) : (
+            <RNAnimated.View
+              key={`complete-spark-${index}`}
+              style={[
+                quizStyles.breedCompleteGoldParticle,
+                {
+                  opacity: progress.interpolate({ inputRange: [0, 0.12, 0.72, 1], outputRange: [0, 1, 1, 0] }),
+                  transform: [
+                    { translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [0, particle.x] }) },
+                    { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [0, particle.y] }) },
+                    { rotate: progress.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '210deg'] }) },
+                  ],
+                },
+              ]}
+            />
+          );
+        })}
+      </View>
+      <RNAnimated.View
+        style={[
+          quizStyles.breedCompleteStamp,
+          {
+            opacity: stampOpacity,
+            transform: [
+              { scale: stampScale },
+              { rotate: stampRotation.interpolate({ inputRange: [-12, -4], outputRange: ['-12deg', '-4deg'] }) },
+            ],
+          },
+        ]}
+      >
+        <MaterialIcons name="pets" size={25} color="#9A6813" />
+        <ThemedText style={quizStyles.breedCompleteStampText}>COMPLETE</ThemedText>
+      </RNAnimated.View>
+    </View>
+  );
+}
+
+function UnlockRewardFeedback({ reward, opacity, translateY, scale, canDismiss = false, onDismiss }) {
   const rewardType = getUnlockRewardType(reward);
   if (!rewardType) return null;
 
-  const isBreedUnlock = rewardType === 'breed';
+  if (rewardType === 'rank') {
+    const isChampion = reward.level === 75;
+    return (
+      <RNAnimated.View
+        pointerEvents={canDismiss ? 'auto' : 'none'}
+        onTouchEnd={canDismiss ? onDismiss : undefined}
+        style={[quizStyles.unlockRewardOverlay, quizStyles.rankUpOverlay, { opacity }]}
+      >
+        <View style={[quizStyles.unlockRewardBackdrop, quizStyles.rankUpBackdrop]} />
+        <RankConfetti />
+        <RNAnimated.View style={{ transform: [{ translateY }, { scale }] }}>
+          <View style={[quizStyles.rankUpCard, isChampion && quizStyles.rankUpChampionCard]}>
+            <View style={quizStyles.rankUpRays} />
+            <View style={quizStyles.rankUpBurst} />
+            <MaterialIcons name="auto-awesome" size={27} color="#F4D35E" style={quizStyles.rankUpSparkleLeft} />
+            <MaterialIcons name="stars" size={29} color="#E8A447" style={quizStyles.rankUpSparkleRight} />
+            <MaterialIcons name="pets" size={21} color="#F4D35E" style={quizStyles.rankUpPawLeft} />
+            <MaterialIcons name="pets" size={18} color="#FFE08A" style={quizStyles.rankUpPawRight} />
+            <ThemedText style={quizStyles.rankUpEyebrow}>NEW TRAINER RANK!</ThemedText>
+            <View style={quizStyles.rankUpBadge}>
+              <ThemedText style={quizStyles.rankUpEmoji}>{reward.emoji}</ThemedText>
+            </View>
+            <ThemedText
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.72}
+              style={quizStyles.rankUpTitle}
+            >
+              {String(reward.name || '').toUpperCase()}
+            </ThemedText>
+            <ThemedText style={quizStyles.rankUpLevel}>Reached Level {reward.level}</ThemedText>
+            {reward.allBreedsEligible ? (
+              <ThemedText style={quizStyles.rankUpReward}>ALL BREEDS CAN NOW APPEAR!</ThemedText>
+            ) : reward.newBreedCount > 0 ? (
+              <ThemedText style={quizStyles.rankUpReward}>
+                {reward.newBreedCount} new breeds can now appear!
+              </ThemedText>
+            ) : null}
+            {reward.didCompleteBreed ? (
+              <ThemedText style={quizStyles.rankUpSecondaryReward}>
+                Breed complete: {reward.breedName}
+              </ThemedText>
+            ) : reward.isNewBreed ? (
+              <ThemedText style={quizStyles.rankUpSecondaryReward}>
+                Also discovered: {reward.breedName}
+              </ThemedText>
+            ) : null}
+            {canDismiss ? <ThemedText style={quizStyles.rankUpContinue}>Tap to continue</ThemedText> : null}
+          </View>
+        </RNAnimated.View>
+      </RNAnimated.View>
+    );
+  }
+
+  const isBreedUnlock = rewardType === 'breed' || rewardType === 'combined';
+  const isBreedComplete = rewardType === 'complete';
+  const usesLargeCard = isBreedUnlock || isBreedComplete;
   const breedName = reward.breedName || reward.breed || 'New breed';
   const coatName = reward.newlyUnlockedCoatLabels?.[0] || reward.coatName || reward.newlyUnlockedCoats?.[0];
+  const discoveredCoatCount = Array.isArray(reward.unlockedCoats) ? reward.unlockedCoats.length : null;
+  const totalCoatCount = Number(reward.totalCoats) || null;
 
   return (
     <RNAnimated.View
-      pointerEvents="none"
+      pointerEvents={canDismiss ? 'auto' : 'none'}
+      onTouchEnd={canDismiss ? onDismiss : undefined}
       style={[
-        isBreedUnlock ? quizStyles.breedMilestoneWrap : quizStyles.unlockToastWrap,
-        {
-          opacity,
-          transform: [{ translateY }, { scale }],
-        },
+        quizStyles.unlockRewardOverlay,
+        isBreedComplete && quizStyles.breedCompleteOverlay,
+        { opacity },
       ]}
     >
-      {isBreedUnlock ? (
-        <View style={quizStyles.breedMilestoneCard}>
+      {rewardType !== 'coat' ? <View style={[
+        quizStyles.unlockRewardBackdrop,
+        isBreedComplete && quizStyles.breedCompleteBackdrop,
+      ]} /> : null}
+      <RNAnimated.View style={{ transform: [{ translateY }, { scale }] }}>
+      {usesLargeCard ? (
+        <View style={[
+          quizStyles.breedMilestoneCard,
+          isBreedComplete && quizStyles.breedCompleteCard,
+        ]}>
+          {isBreedComplete ? <View style={quizStyles.breedCompleteBurst} /> : null}
+          {isBreedComplete ? <View style={quizStyles.breedCompleteBurstInner} /> : null}
+          {isBreedComplete ? (
+            <>
+              <MaterialIcons name="auto-awesome" size={25} color="#F4D35E" style={quizStyles.breedCompleteSparkleTop} />
+              <MaterialIcons name="stars" size={27} color="#E8A447" style={quizStyles.breedCompleteSparkleBottom} />
+            </>
+          ) : null}
           <View style={quizStyles.breedMilestoneSparkleLeft}>
             <MaterialIcons name="auto-awesome" size={18} color="#F4D35E" />
           </View>
-          <View style={quizStyles.breedMilestoneImageWrap}>
+          <View style={[
+            quizStyles.breedMilestoneImageWrap,
+            isBreedComplete && quizStyles.breedCompleteImageWrap,
+          ]}>
             {reward.breedImageSource ? (
               <Image source={reward.breedImageSource} style={quizStyles.breedMilestoneImage} contentFit="cover" />
             ) : (
@@ -168,19 +451,48 @@ function UnlockRewardFeedback({ reward, opacity, translateY, scale }) {
             )}
           </View>
           <View style={quizStyles.breedMilestoneCopy}>
-            <ThemedText style={quizStyles.breedMilestoneTitle}>New Breed Unlocked!</ThemedText>
+            <ThemedText style={[
+              quizStyles.breedMilestoneTitle,
+              isBreedComplete && quizStyles.breedCompleteTitle,
+            ]}>
+              {isBreedComplete ? '🏆 BREED COMPLETE!' : '✨ NEW BREED DISCOVERED ✨'}
+            </ThemedText>
             <ThemedText
-              style={quizStyles.breedMilestoneBreed}
+              style={[
+                quizStyles.breedMilestoneBreed,
+                isBreedComplete && quizStyles.breedCompleteBreed,
+              ]}
               numberOfLines={2}
               adjustsFontSizeToFit
               minimumFontScale={0.78}
             >
               {breedName}
             </ThemedText>
+            <ThemedText
+              style={quizStyles.breedMilestoneSubtitle}
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.9}
+            >
+              {isBreedComplete
+                ? coatName ? `${formatCoatLabel(coatName)} unlocked` : 'DoggyDex collection complete'
+                : rewardType === 'combined'
+                  ? `${formatCoatLabel(coatName)} coat unlocked`
+                  : 'Added to your DoggyDex'}
+            </ThemedText>
+            {isBreedComplete && discoveredCoatCount != null && totalCoatCount ? (
+              <BreedCompleteImpact
+                discoveredCoatCount={discoveredCoatCount}
+                totalCoatCount={totalCoatCount}
+              />
+            ) : null}
           </View>
           <View style={quizStyles.breedMilestoneSparkleRight}>
             <MaterialIcons name="auto-awesome" size={15} color="#FFE08A" />
           </View>
+          {isBreedUnlock && canDismiss ? (
+            <ThemedText style={quizStyles.breedMilestoneContinue}>Tap to continue</ThemedText>
+          ) : null}
         </View>
       ) : (
         <View style={quizStyles.unlockToastCard}>
@@ -189,28 +501,37 @@ function UnlockRewardFeedback({ reward, opacity, translateY, scale }) {
             <MaterialIcons name="auto-awesome" size={13} color="#FFE08A" style={quizStyles.unlockToastSparkle} />
           </View>
           <View style={quizStyles.unlockToastCopy}>
-            <ThemedText style={quizStyles.unlockToastTitle}>New Coat Unlocked!</ThemedText>
+            <ThemedText style={quizStyles.unlockToastTitle}>🐾 NEW COAT UNLOCKED</ThemedText>
             <ThemedText
-              style={quizStyles.unlockToastBreed}
-              numberOfLines={3}
+              style={quizStyles.unlockToastBreedName}
+              numberOfLines={2}
               adjustsFontSizeToFit
               minimumFontScale={0.72}
             >
-              {breedName} — {formatCoatLabel(coatName)}
+              {breedName}
             </ThemedText>
+            <ThemedText style={quizStyles.unlockToastCoatName} numberOfLines={2}>
+              {formatCoatLabel(coatName)}
+            </ThemedText>
+            {discoveredCoatCount != null && totalCoatCount ? (
+              <ThemedText style={quizStyles.unlockToastProgress}>
+                {discoveredCoatCount} / {totalCoatCount} coats discovered
+              </ThemedText>
+            ) : null}
           </View>
         </View>
       )}
+      </RNAnimated.View>
     </RNAnimated.View>
   );
 }
 
 const GAME_OVER_REWARD_EASING = RNEasing.bezier(0.22, 1, 0.36, 1);
 const GAME_OVER_REWARD_TIMING = Object.freeze({
-  xp: 920,
-  levelPause: 220,
-  unlockStagger: 150,
-  unlockSettle: 360,
+  xp: 1060,
+  levelPause: 250,
+  unlockStagger: 170,
+  unlockSettle: 410,
 });
 
 const GAME_OVER_UNLOCK_PREVIEW_LIMIT = 3;
@@ -239,7 +560,7 @@ function GameOverRewardFlow({
   const xpFill = useRef(new RNAnimated.Value(getLevelProgress(xpStartTotal).percentage)).current;
   const listHeight = useRef(new RNAnimated.Value(GAME_OVER_UNLOCK_PREVIEW_LIMIT * GAME_OVER_UNLOCK_ROW_HEIGHT)).current;
   const levelUpOpacity = useRef(new RNAnimated.Value(0)).current;
-  const chipAnims = useRef(Array.from({ length: 4 }, () => new RNAnimated.Value(0))).current;
+  const chipAnims = useRef(Array.from({ length: 2 }, () => new RNAnimated.Value(0))).current;
   const unlockAnims = useRef(Array.from({ length: GAME_OVER_UNLOCK_PREVIEW_LIMIT }, () => new RNAnimated.Value(0))).current;
   const onFinishedRef = useRef(onFinished);
   const xpAnimationRef = useRef(null);
@@ -251,25 +572,41 @@ function GameOverRewardFlow({
   }, [onFinished]);
 
   const unlockEvents = useMemo(() => (
-    (Array.isArray(events) ? events.filter((event) => event.type === 'breed' || event.type === 'coat') : [])
-      .sort((left, right) => Number(right.type === 'breed') - Number(left.type === 'breed'))
+    (Array.isArray(events) ? events.filter((event) => ['breed', 'coat', 'combined', 'complete'].includes(event.type)) : [])
+      .sort((left, right) => Number(['combined', 'complete', 'breed'].includes(right.type)) - Number(['combined', 'complete', 'breed'].includes(left.type)))
   ), [events]);
-  const coatCount = unlockEvents.filter((event) => event.type === 'coat').length;
-  const breedCount = unlockEvents.filter((event) => event.type === 'breed').length;
+  const rankEvents = useMemo(() => (
+    Array.isArray(events) ? events.filter((event) => event.type === 'rank') : []
+  ), [events]);
+  const coatCount = unlockEvents.filter((event) => (
+    event.type === 'coat' || event.type === 'combined' || (event.type === 'complete' && event.coatId)
+  )).length;
+  const breedCount = unlockEvents.filter((event) => (
+    event.type === 'breed' || event.type === 'combined' || (event.type === 'complete' && event.isNewBreed)
+  )).length;
   const totalUnlockCount = unlockEvents.length;
   const displayedProgress = getLevelProgress(displayedTotalXp);
   const startTotal = Math.max(0, Number(xpStartTotal) || 0);
   const endTotal = Math.max(startTotal, Number(xpEndTotal) || startTotal);
-  const earnedXp = Math.max(0, Number(totalXp) || endTotal - startTotal);
   const previewEvents = unlockEvents.slice(0, GAME_OVER_UNLOCK_PREVIEW_LIMIT);
   const moreCount = Math.max(0, totalUnlockCount - GAME_OVER_UNLOCK_PREVIEW_LIMIT);
-  const runMessage = totalUnlockCount >= 9 || score >= 20
-    ? 'Amazing Run!'
-    : totalUnlockCount >= 4 || score >= 12
-      ? 'Great Run!'
-      : score >= 5 || totalXp >= 30
-        ? 'Nice Run!'
-        : 'Keep Going!';
+  const runMessage = score >= 100
+    ? 'Legendary Run!'
+    : score >= 75
+      ? 'Incredible Run!'
+      : score >= 50
+        ? 'Amazing Run!'
+        : score >= 35
+          ? 'Excellent Run!'
+          : score >= 25
+            ? 'Great Run!'
+            : score >= 15
+              ? 'Strong Run!'
+              : score >= 10
+                ? 'Nice Run!'
+                : score >= 5
+                  ? 'Good Start!'
+                  : 'Keep Going!';
 
   useEffect(() => {
     if (!visible || !skipSignal) return;
@@ -390,7 +727,7 @@ function GameOverRewardFlow({
           }),
         ]).start();
       });
-      if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      triggerHaptic(HAPTIC.LIGHT);
 
       const visibleUnlockCount = Math.min(totalUnlockCount, GAME_OVER_UNLOCK_PREVIEW_LIMIT);
       const finishDelay = reduceMotion
@@ -403,7 +740,7 @@ function GameOverRewardFlow({
 
     const showLevelUp = (level) => {
       setLevelUpLevel(level);
-      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      triggerHaptic(HAPTIC.SUCCESS);
       levelUpOpacity.stopAnimation();
       levelUpOpacity.setValue(1);
       RNAnimated.timing(levelUpOpacity, {
@@ -470,7 +807,7 @@ function GameOverRewardFlow({
       });
     };
 
-    if (endTotal <= startTotal) {
+    if (score === 0 || endTotal <= startTotal) {
       const noXpTimer = setTimeout(revealUnlocks, reduceMotion ? 60 : 180);
       timers.push(noXpTimer);
     } else {
@@ -490,6 +827,7 @@ function GameOverRewardFlow({
   }, [
     rewardOpacity,
     rewardScale,
+    score,
     rewardTranslateY,
     endTotal,
     levelUpOpacity,
@@ -507,7 +845,7 @@ function GameOverRewardFlow({
   if (!visible) return null;
 
   const renderUnlockTile = ({ item: event, index }) => {
-    const isBreed = event.type === 'breed';
+    const isBreed = event.type === 'breed' || event.type === 'combined' || event.type === 'complete';
     const entryAnim = unlockAnims[index] || rewardOpacity;
     const tier = Number(breedTiers[event.breedId]) || 1;
     const rarityColor = ['#E8A447', '#6FAE78', '#5B8DEF', '#9B6AD6', '#D39B2A'][Math.min(4, Math.max(0, tier - 1))];
@@ -535,7 +873,11 @@ function GameOverRewardFlow({
       </View>
       <View style={quizStyles.gameOverUnlockCopy}>
         <ThemedText style={[quizStyles.gameOverUnlockTitle, isBreed && quizStyles.gameOverBreedUnlockTitle]}>
-          {isBreed ? 'New Breed Discovered!' : 'New Coat Unlocked!'}
+          {event.type === 'complete'
+            ? 'Breed Complete!'
+            : event.type === 'combined'
+              ? 'New Breed + Coat!'
+              : isBreed ? 'New Breed Discovered!' : 'New Coat Unlocked!'}
         </ThemedText>
         <ThemedText numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.72} style={quizStyles.gameOverUnlockName}>
           {event.name}
@@ -552,11 +894,9 @@ function GameOverRewardFlow({
 
   const renderRewardChips = () => {
     const chips = [
-      earnedXp > 0 ? { icon: 'stars', text: `+${earnedXp} XP` } : null,
-      score > 0 ? { icon: 'check-circle', text: `${score} correct ${score === 1 ? 'answer' : 'answers'}` } : null,
-      breedCount > 0 ? { icon: 'pets', text: `${breedCount} ${breedCount === 1 ? 'Breed' : 'Breeds'} Discovered` } : null,
-      coatCount > 0 ? { icon: 'palette', text: `${coatCount} ${coatCount === 1 ? 'Coat' : 'Coats'} Unlocked` } : null,
-    ].filter(Boolean);
+      { icon: 'pets', text: `${breedCount} ${breedCount === 1 ? 'Breed' : 'Breeds'} Discovered` },
+      { icon: 'palette', text: `${coatCount} ${coatCount === 1 ? 'Coat' : 'Coats'} Unlocked` },
+    ];
     return (
     <View style={quizStyles.gameOverRewardChips}>
       {chips.map((chip, index) => (
@@ -599,7 +939,7 @@ function GameOverRewardFlow({
 
   return (
     <View style={quizStyles.gameOverRewardFlow}>
-      <View style={quizStyles.gameOverXpMini}>
+      {score > 0 ? <View style={quizStyles.gameOverXpMini}>
         <View style={quizStyles.gameOverXpHeader}>
           <ThemedText style={quizStyles.gameOverLevelPill}>Trainer Level {displayedProgress.level}</ThemedText>
           {levelUpLevel ? (
@@ -621,18 +961,44 @@ function GameOverRewardFlow({
         <ThemedText style={quizStyles.gameOverXpSub}>
           {displayedProgress.currentLevelXP} / {displayedProgress.xpForNextLevel} XP
         </ThemedText>
-      </View>
+      </View> : null}
+
+      {showUnlocks && rankEvents.length > 0 ? (
+        <View style={quizStyles.gameOverRankRecapList}>
+          {rankEvents.map((rank) => (
+            <View key={rank.id || `${rank.name}-${rank.level}`} style={quizStyles.gameOverRankRecap}>
+              <ThemedText style={quizStyles.gameOverRankRecapEmoji}>{rank.emoji}</ThemedText>
+              <View style={quizStyles.gameOverRankRecapCopy}>
+                <ThemedText style={quizStyles.gameOverRankRecapLabel}>Rank achieved</ThemedText>
+                <ThemedText style={quizStyles.gameOverRankRecapTitle}>{rank.name}</ThemedText>
+                {rank.allBreedsEligible ? (
+                  <ThemedText style={quizStyles.gameOverRankRecapReward}>All 129 breeds available in the quiz</ThemedText>
+                ) : rank.newBreedCount > 0 ? (
+                  <ThemedText style={quizStyles.gameOverRankRecapReward}>
+                    {rank.newBreedCount} new breeds unlocked for the quiz
+                  </ThemedText>
+                ) : null}
+              </View>
+              <ThemedText style={quizStyles.gameOverRankRecapLevel}>Lv. {rank.level}</ThemedText>
+            </View>
+          ))}
+        </View>
+      ) : null}
 
       {showUnlocks ? (
         totalUnlockCount <= 0 ? (
-          <RNAnimated.View
+          rankEvents.length > 0 ? null : <RNAnimated.View
             style={[
               quizStyles.gameOverRewardEmpty,
               { opacity: rewardOpacity, transform: [{ translateY: rewardTranslateY }, { scale: rewardScale }] },
             ]}
           >
             <MaterialIcons name="stars" size={20} color={DoggyDexTheme.colors.gold} />
-            <ThemedText style={quizStyles.gameOverRewardEmptyText}>Great run! Keep training to unlock more.</ThemedText>
+            <ThemedText style={quizStyles.gameOverRewardEmptyText}>
+              {score === 0
+                ? 'No correct answers this time. Try another run.'
+                : 'No new unlocks this run. Keep practicing.'}
+            </ThemedText>
           </RNAnimated.View>
         ) : (
           <RNAnimated.View
@@ -702,6 +1068,8 @@ export default function QuizScreen() {
     const gameOverSequenceTimeoutsRef = useRef([]);
     const gameOverScoreCounterRef = useRef(null);
     const gameOverScoreListenerRef = useRef(null);
+    const gameOverSoundPlayedRef = useRef(false);
+    const timeoutSoundPlayedRef = useRef(false);
     const [displayedFinalScore, setDisplayedFinalScore] = useState(0);
       // Track best streak
       const [bestStreak, setBestStreak] = useState(0);
@@ -726,8 +1094,16 @@ export default function QuizScreen() {
       return () => subscription?.remove?.();
     }, []);
     // Ensure storageVariantMap is defined before any use
-    const [storageVariantMap, setStorageVariantMap] = useState({});
+    const [catalogVariantMap, setCatalogVariantMap] = useState({});
+    const [breedProgressRankByName, setBreedProgressRankByName] = useState({});
+    const [playerProgressLevel, setPlayerProgressLevel] = useState(1);
+    const storageVariantMap = useMemo(() => Object.fromEntries(
+      Object.entries(catalogVariantMap).filter(([breedName]) => (
+        isBreedEligibleForLevel(breedProgressRankByName[breedName], playerProgressLevel)
+      ))
+    ), [breedProgressRankByName, catalogVariantMap, playerProgressLevel]);
     const decoyVariants = LOCAL_DECOY_VARIANTS;
+    const decoyDeckRef = useRef([]);
     const [catalogCoatIdsByBreed, setCatalogCoatIdsByBreed] = useState({});
     // Inject shake keyframes for web (only once)
     useEffect(() => {
@@ -781,6 +1157,7 @@ export default function QuizScreen() {
     const DOGGYDEX_ORANGE = '#FF9F1C';
     const DOGGYDEX_ORANGE_DARK = '#e07c00';
     const scorePulseAnim = useRef(new RNAnimated.Value(0)).current;
+    const scoreFlashAnim = useRef(new RNAnimated.Value(0)).current;
     const plusOneAnimRef = useRef({});
 
 
@@ -829,8 +1206,8 @@ export default function QuizScreen() {
     const recentBreedsRef = useRef([]);
 
     // Move pickRandomCoatForBreed above useMemo
-    const pickRandomCoatForBreed = useCallback((breed, previousTargetUri = null) => {
-      const variants = storageVariantMap[breed] || [];
+    const pickRandomCoatForBreed = useCallback((breed, previousTargetUri = null, variantMap = storageVariantMap) => {
+      const variants = variantMap[breed] || [];
       if (!variants.length) {
         return null;
       }
@@ -844,9 +1221,22 @@ export default function QuizScreen() {
       return { ...pickedVariant, uri: chosenUri };
     }, [storageVariantMap]);
 
-    const buildQuestion = useCallback(({ commitRecent = false } = {}) => {
+    const pickNextDecoy = useCallback(() => {
+      if (!decoyVariants.length) return null;
+      if (!decoyDeckRef.current.length) {
+        decoyDeckRef.current = shuffle(decoyVariants);
+      }
+      return decoyDeckRef.current.pop() || null;
+    }, [decoyVariants]);
+
+    const buildQuestion = useCallback(({ commitRecent = false, playerLevel = playerProgressLevel } = {}) => {
       // Generate quiz choices and pick a target
-      const breedKeys = Object.keys(storageVariantMap).filter(Boolean);
+      const questionVariantMap = Object.fromEntries(
+        Object.entries(catalogVariantMap).filter(([breedName]) => (
+          isBreedEligibleForLevel(breedProgressRankByName[breedName], playerLevel)
+        ))
+      );
+      const breedKeys = Object.keys(questionVariantMap).filter(Boolean);
       if (breedKeys.length < MIN_BREEDS_PER_QUESTION) {
         return { choices: [], targetIndex: -1 };
       }
@@ -864,7 +1254,7 @@ export default function QuizScreen() {
       // one pseudo-breed, so that pseudo-breed has the same distractor odds as
       // any individual real breed and can never become the correct answer.
       const targetBreed = shuffle(pickFrom)[0];
-      const targetVariant = pickRandomCoatForBreed(targetBreed);
+      const targetVariant = pickRandomCoatForBreed(targetBreed, null, questionVariantMap);
       if (!targetVariant) {
         return { choices: [], targetIndex: -1 };
       }
@@ -876,18 +1266,18 @@ export default function QuizScreen() {
         coat_id: targetVariant.coat_id,
       };
       const distractorBreedPool = breedKeys.filter((breed) => breed !== targetBreed);
-      if (decoyVariants.length) {
-        distractorBreedPool.push(DECOY_BREED_KEY);
-      }
+      const includeDecoy = decoyVariants.length > 0 && Math.random() < DECOY_QUESTION_CHANCE;
+      const realDistractorCount = (MIN_BREEDS_PER_QUESTION - 1) - (includeDecoy ? 1 : 0);
 
       const pickedDistractorBreeds = shuffle(distractorBreedPool)
-        .slice(0, MIN_BREEDS_PER_QUESTION - 1);
+        .slice(0, realDistractorCount);
+      if (includeDecoy) pickedDistractorBreeds.push(DECOY_BREED_KEY);
       const distractors = pickedDistractorBreeds.map((breed, index) => {
         if (breed === DECOY_BREED_KEY) {
-          return decoyVariants[Math.floor(Math.random() * decoyVariants.length)];
+          return pickNextDecoy();
         }
 
-        const variant = pickRandomCoatForBreed(breed);
+        const variant = pickRandomCoatForBreed(breed, null, questionVariantMap);
         if (!variant) return null;
         return {
           ...variant,
@@ -901,9 +1291,10 @@ export default function QuizScreen() {
         return { choices: [], targetIndex: -1 };
       }
 
-      const targetIdx = Math.floor(Math.random() * MIN_BREEDS_PER_QUESTION);
-      const choices = [...distractors];
-      choices.splice(targetIdx, 0, targetChoice);
+      // Shuffle the complete set so decoys and real breeds have equal odds of
+      // appearing in every grid position.
+      const choices = shuffle([...distractors, targetChoice]);
+      const targetIdx = choices.indexOf(targetChoice);
 
       // Update recent breeds
       if (commitRecent && targetBreed) {
@@ -914,7 +1305,7 @@ export default function QuizScreen() {
       }
 
       return { choices, targetIndex: targetIdx, targetBreed };
-    }, [decoyVariants, pickRandomCoatForBreed, storageVariantMap]);
+    }, [breedProgressRankByName, catalogVariantMap, decoyVariants, pickNextDecoy, pickRandomCoatForBreed, playerProgressLevel]);
 
     const [activeQuestion, setActiveQuestion] = useState({ choices: [], targetIndex: -1 });
     const preparedNextQuestionRef = useRef(null);
@@ -929,8 +1320,8 @@ export default function QuizScreen() {
 
     const { choices, targetIndex } = activeQuestion || { choices: [], targetIndex: -1 };
 
-    const prepareNextQuestion = useCallback(async () => {
-      const nextQuestion = buildQuestion({ commitRecent: true });
+    const prepareNextQuestion = useCallback(async (playerLevel) => {
+      const nextQuestion = buildQuestion({ commitRecent: true, ...(playerLevel ? { playerLevel } : {}) });
       if (!nextQuestion.choices.length) {
         preparedNextQuestionRef.current = nextQuestion;
         return nextQuestion;
@@ -943,6 +1334,7 @@ export default function QuizScreen() {
 
     // When timer hits 0, only show Time's Up feedback and handle heart/lives logic (no photo blurring)
     useEffect(() => {
+      if (timer > 0) timeoutSoundPlayedRef.current = false;
       if (
         typeof choices !== 'undefined' &&
         Array.isArray(choices) &&
@@ -951,6 +1343,10 @@ export default function QuizScreen() {
         targetIndex >= 0
       ) {
         if (timer === 0) {
+          if (!timeoutSoundPlayedRef.current) {
+            timeoutSoundPlayedRef.current = true;
+            playSoundEffect(SFX.WRONG);
+          }
           // Show Time's Up feedback
           setShowTimesUp(true);
           timesUpAnim.setValue(0);
@@ -1012,6 +1408,7 @@ export default function QuizScreen() {
   useEffect(() => {
     setWrongGuesses([]);
     setFailedImageIds({});
+    setImageRetryCounts({});
     // Log userUnlocks state after every question
   }, [questionIndex]);
 
@@ -1042,9 +1439,11 @@ export default function QuizScreen() {
   // const [showNewCoatUnlocked, setShowNewCoatUnlocked] = useState(false);
   // Remove global reward animation state
   const [progressionReward, setProgressionReward] = useState(null);
+  const [canDismissProgressionReward, setCanDismissProgressionReward] = useState(false);
   const progressionRewardTimeoutRef = useRef(null);
   const progressionRewardDelayRef = useRef(null);
   const progressionRewardSequenceTimeoutsRef = useRef([]);
+  const progressionRewardDismissRef = useRef(null);
   const quizFeedbackTimeoutsRef = useRef([]);
   const unlockToastOpacity = useRef(new RNAnimated.Value(0)).current;
   const unlockToastTranslateY = useRef(new RNAnimated.Value(24)).current;
@@ -1055,10 +1454,18 @@ export default function QuizScreen() {
   const [missingLocalImageNotice, setMissingLocalImageNotice] = useState(null);
   // Duplicate declaration removed
   const [lives, setLives] = useState(3);
+
+  useEffect(() => {
+    if (lives > 0) startQuizMusic();
+    else stopQuizMusic();
+  }, [lives]);
+
+  useEffect(() => () => stopQuizMusic(), []);
   const [heartPulse, setHeartPulse] = useState(null); // index of heart to pulse
   const [heartPulseColor, setHeartPulseColor] = useState(null); // color for pulsing heart
   const heartShakeX = useRef(new RNAnimated.Value(0)).current;
   const [failedImageIds, setFailedImageIds] = useState({});
+  const [imageRetryCounts, setImageRetryCounts] = useState({});
   const lastTargetImageUriRef = useRef(null);
   const dailyQuizBonusHandledRef = useRef(false);
 
@@ -1107,7 +1514,7 @@ export default function QuizScreen() {
       if (isReady) return isReady;
       RNAnimated.timing(buttonsOpacity, {
         toValue: 1,
-        duration: gameOverReduceMotion ? 100 : 320,
+        duration: gameOverReduceMotion ? 100 : 370,
         easing: GAME_OVER_REWARD_EASING,
         useNativeDriver: true,
       }).start();
@@ -1140,13 +1547,18 @@ export default function QuizScreen() {
 
   const viewDoggyDexRewards = useCallback(() => {
     const highlights = sessionRewardEvents
-      .filter((event) => event.type === 'breed' || event.type === 'coat')
+      .filter((event) => ['breed', 'coat', 'combined', 'complete'].includes(event.type))
       .slice(-32)
-      .map((event) => ({
-        type: event.type,
-        breedId: event.breedId,
-        coatId: event.coatId,
-      }));
+      .flatMap((event) => event.type === 'combined' || event.type === 'complete'
+        ? [
+            { type: 'breed', breedId: event.breedId },
+            ...(event.coatId ? [{ type: 'coat', breedId: event.breedId, coatId: event.coatId }] : []),
+          ]
+        : [{
+            type: event.type,
+            breedId: event.breedId,
+            coatId: event.coatId,
+          }]);
 
     router.push({
       pathname: '/doggydex',
@@ -1156,7 +1568,7 @@ export default function QuizScreen() {
     });
   }, [router, sessionRewardEvents]);
 
-  const showProgressionReward = useCallback((reward, duration, delay = 280) => {
+  const showProgressionReward = useCallback((reward, duration, delay = 280, onComplete) => {
     if (progressionRewardTimeoutRef.current) {
       clearTimeout(progressionRewardTimeoutRef.current);
       progressionRewardTimeoutRef.current = null;
@@ -1167,96 +1579,148 @@ export default function QuizScreen() {
     }
     progressionRewardSequenceTimeoutsRef.current.forEach((timeoutId) => clearTimeout(timeoutId));
     progressionRewardSequenceTimeoutsRef.current = [];
+    progressionRewardDismissRef.current = null;
+    setCanDismissProgressionReward(false);
 
     const hasNewCoat = Array.isArray(reward?.newlyUnlockedCoats) && reward.newlyUnlockedCoats.length > 0;
-    const rewardSequence = [
-      ...(reward?.isNewBreed ? [{ ...reward, rewardKind: 'breed' }] : []),
-      ...(hasNewCoat ? [{ ...reward, rewardKind: 'coat', isNewBreed: false }] : []),
-    ];
+    const rewardKind = reward?.didCompleteBreed
+      ? 'complete'
+      : reward?.isNewBreed
+        ? 'breed'
+        : hasNewCoat
+          ? 'coat'
+          : null;
+    const rankUps = Array.isArray(reward?.rankUps) ? reward.rankUps : [];
+    const highestRank = rankUps[rankUps.length - 1];
+    const displayReward = highestRank
+      ? { ...reward, ...highestRank, level: highestRank.minLevel, rewardKind: 'rank' }
+      : rewardKind
+        ? { ...reward, rewardKind }
+        : null;
 
-    if (!rewardSequence.length) {
+    if (!displayReward) {
       setProgressionReward(null);
       unlockToastOpacity.setValue(0);
       unlockToastTranslateY.setValue(24);
       unlockToastScale.setValue(0.95);
+      const completionId = setTimeout(() => onComplete?.(), delay);
+      progressionRewardSequenceTimeoutsRef.current.push(completionId);
       return;
     }
 
     const playRewardFeedback = (nextReward, visibleDuration) => {
-      const isBreedUnlock = getUnlockRewardType(nextReward) === 'breed';
-      const startTranslateY = isBreedUnlock ? 34 : 24;
-      const startScale = isBreedUnlock ? 0.9 : 0.95;
+      const rewardType = getUnlockRewardType(nextReward);
+      const animationProfile = rewardType === 'rank'
+        ? { startY: 12, startScale: 0.62, peakScale: 1.13, enter: 270, friction: 5, tension: 170, exitScale: 0.9 }
+        : rewardType === 'complete'
+        ? { startY: 14, startScale: 0.58, peakScale: 1.16, enter: 285, friction: 4.5, tension: 175, exitScale: 0.9 }
+        : rewardType === 'combined' || rewardType === 'breed'
+          ? { startY: 8, startScale: 0.78, peakScale: 1.08, enter: 215, friction: 6, tension: 150, exitScale: 0.94 }
+          : { startY: 4, startScale: 0.9, peakScale: 1.025, enter: 155, friction: 8, tension: 130, exitScale: 0.97 };
       progressionRewardDelayRef.current = null;
+      if (rewardType === 'rank') {
+        triggerHaptic(HAPTIC.RANK_UNLOCK);
+      } else if (rewardType === 'complete') {
+        triggerHaptic(HAPTIC.SUCCESS);
+      }
       setProgressionReward(nextReward);
       unlockToastOpacity.setValue(0);
-      unlockToastTranslateY.setValue(startTranslateY);
-      unlockToastScale.setValue(startScale);
-      RNAnimated.parallel([
-        RNAnimated.timing(unlockToastOpacity, {
-          toValue: 1,
-          duration: isBreedUnlock ? 240 : 210,
-          easing: RNEasing.out(RNEasing.cubic),
-          useNativeDriver: true,
-        }),
-        RNAnimated.timing(unlockToastTranslateY, {
-          toValue: 0,
-          duration: isBreedUnlock ? 300 : 260,
-          easing: RNEasing.out(RNEasing.cubic),
-          useNativeDriver: true,
-        }),
-        RNAnimated.sequence([
-          RNAnimated.timing(unlockToastScale, {
-            toValue: isBreedUnlock ? 1.04 : 1.025,
-            duration: isBreedUnlock ? 210 : 180,
-            easing: RNEasing.out(RNEasing.cubic),
-            useNativeDriver: true,
-          }),
-          RNAnimated.spring(unlockToastScale, {
-            toValue: 1,
-            friction: 8,
-            tension: 120,
-            useNativeDriver: true,
-          }),
-        ]),
-      ]).start();
-
-      progressionRewardTimeoutRef.current = setTimeout(() => {
+      unlockToastTranslateY.setValue(animationProfile.startY);
+      unlockToastScale.setValue(animationProfile.startScale);
+      const dismissReward = () => {
+        if (!progressionRewardDismissRef.current) return;
+        progressionRewardDismissRef.current = null;
+        setCanDismissProgressionReward(false);
+        if (progressionRewardTimeoutRef.current) {
+          clearTimeout(progressionRewardTimeoutRef.current);
+          progressionRewardTimeoutRef.current = null;
+        }
         RNAnimated.parallel([
           RNAnimated.timing(unlockToastOpacity, {
             toValue: 0,
-            duration: 220,
+            duration: rewardType === 'coat' ? 165 : rewardType === 'rank' ? 230 : 210,
             easing: RNEasing.in(RNEasing.cubic),
             useNativeDriver: true,
           }),
           RNAnimated.timing(unlockToastTranslateY, {
-            toValue: isBreedUnlock ? 18 : 14,
-            duration: 220,
+            toValue: -4,
+            duration: rewardType === 'coat' ? 165 : 190,
+            easing: RNEasing.in(RNEasing.cubic),
+            useNativeDriver: true,
+          }),
+          RNAnimated.timing(unlockToastScale, {
+            toValue: animationProfile.exitScale,
+            duration: rewardType === 'coat' ? 165 : 190,
             easing: RNEasing.in(RNEasing.cubic),
             useNativeDriver: true,
           }),
         ]).start(() => {
           setProgressionReward(null);
-          progressionRewardTimeoutRef.current = null;
+          onComplete?.();
         });
-      }, visibleDuration);
+      };
+      progressionRewardDismissRef.current = dismissReward;
+
+      RNAnimated.parallel([
+        RNAnimated.timing(unlockToastOpacity, {
+          toValue: 1,
+          duration: animationProfile.enter,
+          easing: RNEasing.out(RNEasing.cubic),
+          useNativeDriver: true,
+        }),
+        RNAnimated.timing(unlockToastTranslateY, {
+          toValue: 0,
+          duration: animationProfile.enter + 25,
+          easing: RNEasing.out(RNEasing.cubic),
+          useNativeDriver: true,
+        }),
+        RNAnimated.sequence([
+          RNAnimated.timing(unlockToastScale, {
+            toValue: animationProfile.peakScale,
+            duration: animationProfile.enter,
+            easing: RNEasing.out(RNEasing.cubic),
+            useNativeDriver: true,
+          }),
+          RNAnimated.spring(unlockToastScale, {
+            toValue: 1,
+            friction: animationProfile.friction,
+            tension: animationProfile.tension,
+            useNativeDriver: true,
+          }),
+        ]),
+      ]).start(({ finished }) => {
+        if (!finished) return;
+        if (rewardType === 'rank') {
+          RNAnimated.sequence([
+            RNAnimated.timing(unlockToastScale, { toValue: 1.035, duration: 180, useNativeDriver: true }),
+            RNAnimated.timing(unlockToastScale, { toValue: 1, duration: 220, useNativeDriver: true }),
+          ]).start();
+          setCanDismissProgressionReward(true);
+          return;
+        }
+        if (rewardType === 'breed' || rewardType === 'combined') {
+          setCanDismissProgressionReward(true);
+        }
+        progressionRewardTimeoutRef.current = setTimeout(dismissReward, visibleDuration);
+      });
     };
 
-    let nextDelay = delay;
-    rewardSequence.forEach((nextReward, index) => {
-      const isBreedUnlock = getUnlockRewardType(nextReward) === 'breed';
-      const requestedDuration = typeof duration === 'number'
-        ? duration
-        : (isBreedUnlock ? 2350 : 2300);
-      const visibleDuration = Math.min(2800, Math.max(900, requestedDuration));
-      const timeoutId = setTimeout(() => {
-        progressionRewardSequenceTimeoutsRef.current = progressionRewardSequenceTimeoutsRef.current
-          .filter((storedTimeoutId) => storedTimeoutId !== timeoutId);
-        playRewardFeedback(nextReward, visibleDuration);
-      }, nextDelay);
-
-      progressionRewardSequenceTimeoutsRef.current.push(timeoutId);
-      nextDelay += visibleDuration + 520 + (index === 0 ? 180 : 0);
-    });
+    const rewardType = getUnlockRewardType(displayReward);
+    const visibleDuration = typeof duration === 'number'
+      ? duration
+      : rewardType === 'rank'
+        ? 3500
+        : rewardType === 'complete'
+          ? 2600
+          : rewardType === 'combined' || rewardType === 'breed'
+            ? 2400
+            : 3000;
+    const revealId = setTimeout(() => {
+      progressionRewardSequenceTimeoutsRef.current = progressionRewardSequenceTimeoutsRef.current
+        .filter((storedTimeoutId) => storedTimeoutId !== revealId);
+      playRewardFeedback(displayReward, visibleDuration);
+    }, delay);
+    progressionRewardSequenceTimeoutsRef.current.push(revealId);
   }, [unlockToastOpacity, unlockToastScale, unlockToastTranslateY]);
 
   useEffect(() => () => {
@@ -1268,16 +1732,22 @@ export default function QuizScreen() {
     }
     progressionRewardSequenceTimeoutsRef.current.forEach((timeoutId) => clearTimeout(timeoutId));
     progressionRewardSequenceTimeoutsRef.current = [];
+    progressionRewardDismissRef.current = null;
     gameOverSequenceTimeoutsRef.current.forEach((timeoutId) => clearTimeout(timeoutId));
     gameOverSequenceTimeoutsRef.current = [];
     quizFeedbackTimeoutsRef.current.forEach((timeoutId) => clearTimeout(timeoutId));
     quizFeedbackTimeoutsRef.current = [];
     scorePulseAnim.stopAnimation();
-  }, [scorePulseAnim]);
+    scoreFlashAnim.stopAnimation();
+  }, [scoreFlashAnim, scorePulseAnim]);
 
   // Show game over modal when lives reach zero
   useEffect(() => {
     if (lives === 0) {
+      if (!gameOverSoundPlayedRef.current) {
+        gameOverSoundPlayedRef.current = true;
+        playSoundEffect(SFX.GAME_OVER);
+      }
       setTimerPaused(true); // Pause the timer when out of lives
       // Reset opacities before showing modal
       scoreOpacity.setValue(0);
@@ -1295,44 +1765,45 @@ export default function QuizScreen() {
       (async () => {
         const user = auth.currentUser;
         let prevHigh = 0;
+        let earnedNewHighScore = false;
         if (user) {
           if (!dailyQuizBonusHandledRef.current) {
             dailyQuizBonusHandledRef.current = true;
             try {
               const dailyReward = await awardDailyQuizCompletion(user.uid);
               if (dailyReward?.awarded) {
-                const dailyEvents = dailyReward.didLevelUp
-                  ? [{
-                      id: `level-${dailyReward.level}-daily`,
-                      type: 'level',
-                      name: `Level ${dailyReward.level}`,
-                      level: dailyReward.level,
-                    }]
-                  : [];
+                if (Array.isArray(dailyReward.rankUps) && dailyReward.rankUps.length > 0) {
+                  playSoundEffect(SFX.RANK_UNLOCK);
+                } else if (dailyReward.didLevelUp) {
+                  playSoundEffect(SFX.LEVEL_UP);
+                }
+                const dailyEvents = (Array.isArray(dailyReward.rankUps) ? dailyReward.rankUps : []).map((rank) => ({
+                  id: `rank-${rank.minLevel}-daily`,
+                  type: 'rank',
+                  name: rank.name,
+                  level: rank.minLevel,
+                  emoji: rank.emoji,
+                  newBreedCount: rank.newBreedCount,
+                  allBreedsEligible: rank.allBreedsEligible === true,
+                }));
+                setPlayerProgressLevel(dailyReward.level);
                 addSessionProgressReward(dailyReward, dailyEvents);
-                showProgressionReward({ ...dailyReward, dailyBonus: true }, 3200);
               }
             } catch (dailyBonusError) {
               console.warn('Failed to award daily quiz XP', dailyBonusError);
             }
           }
 
-          const userRef = doc(db, 'users', user.uid);
           try {
-            const snap = await getDoc(userRef);
-            prevHigh = snap.exists() && typeof snap.data().highScore === 'number' ? snap.data().highScore : 0;
-          } catch (e) {
+            const leaderboardResult = await recordQuizLeaderboardResult(user.uid, score, bestStreak);
+            prevHigh = leaderboardResult?.previousHighScore || 0;
+            setHighScore(leaderboardResult?.highScore || 0);
+            earnedNewHighScore = leaderboardResult?.isNewHighScore === true;
+            setIsNewHighScore(earnedNewHighScore);
+          } catch (leaderboardError) {
+            console.warn('Failed to update quiz leaderboard stats', leaderboardError);
             prevHigh = 0;
-          }
-          setHighScore(Math.max(prevHigh, score));
-          if (score > prevHigh) {
-            setIsNewHighScore(true);
-            try {
-              await setDoc(userRef, { highScore: score }, { merge: true });
-            } catch (e) {
-              // ignore
-            }
-          } else {
+            setHighScore(score);
             setIsNewHighScore(false);
           }
         } else {
@@ -1351,9 +1822,9 @@ export default function QuizScreen() {
           modalOpacity.setValue(0);
           modalTranslateY.setValue(gameOverReduceMotion ? 0 : 14);
           RNAnimated.parallel([
-            RNAnimated.timing(modalOpacity, { toValue: 1, duration: gameOverReduceMotion ? 80 : 260, easing: GAME_OVER_REWARD_EASING, useNativeDriver: true }),
-            RNAnimated.timing(modalTranslateY, { toValue: 0, duration: gameOverReduceMotion ? 80 : 300, easing: GAME_OVER_REWARD_EASING, useNativeDriver: true }),
-            RNAnimated.timing(modalScale, { toValue: 1, duration: gameOverReduceMotion ? 80 : 300, easing: GAME_OVER_REWARD_EASING, useNativeDriver: true }),
+            RNAnimated.timing(modalOpacity, { toValue: 1, duration: gameOverReduceMotion ? 80 : 300, easing: GAME_OVER_REWARD_EASING, useNativeDriver: true }),
+            RNAnimated.timing(modalTranslateY, { toValue: 0, duration: gameOverReduceMotion ? 80 : 345, easing: GAME_OVER_REWARD_EASING, useNativeDriver: true }),
+            RNAnimated.timing(modalScale, { toValue: 1, duration: gameOverReduceMotion ? 80 : 345, easing: GAME_OVER_REWARD_EASING, useNativeDriver: true }),
           ]).start();
           const scoreCounter = new RNAnimated.Value(0);
           const listenerId = scoreCounter.addListener(({ value }) => setDisplayedFinalScore(Math.round(value)));
@@ -1361,26 +1832,27 @@ export default function QuizScreen() {
           gameOverScoreListenerRef.current = listenerId;
           scheduleGameOverStep(() => {
             scoreOpacity.setValue(1);
-            RNAnimated.timing(scoreScale, { toValue: 1, duration: gameOverReduceMotion ? 80 : 280, easing: GAME_OVER_REWARD_EASING, useNativeDriver: true }).start();
-            RNAnimated.timing(scoreCounter, { toValue: score, duration: gameOverReduceMotion ? 100 : 780, easing: GAME_OVER_REWARD_EASING, useNativeDriver: false })
+            RNAnimated.timing(scoreScale, { toValue: 1, duration: gameOverReduceMotion ? 80 : 320, easing: GAME_OVER_REWARD_EASING, useNativeDriver: true }).start();
+            RNAnimated.timing(scoreCounter, { toValue: score, duration: gameOverReduceMotion ? 100 : 900, easing: GAME_OVER_REWARD_EASING, useNativeDriver: false })
               .start(({ finished }) => {
                 scoreCounter.removeListener(listenerId);
                 if (gameOverScoreCounterRef.current === scoreCounter) gameOverScoreCounterRef.current = null;
                 if (gameOverScoreListenerRef.current === listenerId) gameOverScoreListenerRef.current = null;
                 if (finished) setDisplayedFinalScore(score);
               });
-            if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-          }, gameOverReduceMotion ? 30 : 550);
+            triggerHaptic(HAPTIC.LIGHT);
+          }, gameOverReduceMotion ? 30 : 630);
           scheduleGameOverStep(() => {
             bestStreakOpacity.setValue(1);
             setShowHighScore(true);
-            if (score > prevHigh && Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-          }, gameOverReduceMotion ? 150 : 1360);
-          scheduleGameOverStep(() => setGameOverRewardVisible(true), gameOverReduceMotion ? 220 : 1510);
+            if (earnedNewHighScore) playSoundEffect(SFX.HIGH_SCORE);
+            if (score > prevHigh) triggerHaptic(HAPTIC.SUCCESS);
+          }, gameOverReduceMotion ? 150 : 1560);
+          scheduleGameOverStep(() => setGameOverRewardVisible(true), gameOverReduceMotion ? 220 : 1740);
         }, gameOverReduceMotion ? 0 : 20);
       })();
     }
-  }, [addSessionProgressReward, bestStreakOpacity, buttonsOpacity, gameOverReduceMotion, highScoreOpacity, highScoreScale, lives, modalOpacity, modalScale, modalTranslateY, score, scoreOpacity, scoreScale, showProgressionReward]);
+  }, [addSessionProgressReward, bestStreak, bestStreakOpacity, buttonsOpacity, gameOverReduceMotion, highScoreOpacity, highScoreScale, lives, modalOpacity, modalScale, modalTranslateY, score, scoreOpacity, scoreScale, showProgressionReward]);
 
   // Animate high score fade-in when showHighScore becomes true
   useEffect(() => {
@@ -1388,13 +1860,13 @@ export default function QuizScreen() {
       RNAnimated.parallel([
         RNAnimated.timing(highScoreOpacity, {
           toValue: 1,
-          duration: gameOverReduceMotion ? 80 : 220,
+          duration: gameOverReduceMotion ? 80 : 250,
           useNativeDriver: true,
         }),
         RNAnimated.sequence([
           RNAnimated.timing(highScoreScale, {
             toValue: isNewHighScore ? 1.04 : 1,
-            duration: gameOverReduceMotion ? 80 : 180,
+            duration: gameOverReduceMotion ? 80 : 210,
             easing: GAME_OVER_REWARD_EASING,
             useNativeDriver: true,
           }),
@@ -1424,6 +1896,7 @@ export default function QuizScreen() {
   }, []);
 
   useEffect(() => {
+    if (!authState.checked) return undefined;
     let isCancelled = false;
 
     async function loadStorageVariants() {
@@ -1431,9 +1904,11 @@ export default function QuizScreen() {
       setLocalQuizNotice(null);
       setMissingLocalImageNotice(null);
 
-      const [coatsSnapshot, breedsSnapshot] = await Promise.all([
+      const user = authState.user;
+      const [coatsSnapshot, breedsSnapshot, userSnapshot] = await Promise.all([
         getDocs(firestoreCollection(db, 'coats')),
         getDocs(firestoreCollection(db, 'breeds')),
+        user ? getDoc(doc(db, 'users', user.uid)) : Promise.resolve(null),
       ]);
 
       if (isCancelled) {
@@ -1441,6 +1916,7 @@ export default function QuizScreen() {
       }
 
       const breedNameById = new Map();
+      const progressRankByBreedName = {};
       breedsSnapshot.docs.forEach((breedDoc) => {
         const data = breedDoc.data() || {};
         const breedId = typeof data.breed_id === 'string' ? data.breed_id.trim() : breedDoc.id;
@@ -1448,8 +1924,22 @@ export default function QuizScreen() {
 
         if (breedId && breedName) {
           breedNameById.set(breedId, breedName);
+          progressRankByBreedName[breedName] = getBreedProgressRank(data);
         }
       });
+      const savedUserData = userSnapshot?.exists?.() ? userSnapshot.data() : {};
+      const recalculatedProgress = getLevelProgress(savedUserData.totalXP);
+      const savedLevel = recalculatedProgress.level;
+
+      if (user && (
+        Number(savedUserData.level) !== recalculatedProgress.level
+        || savedUserData.trainerRank !== recalculatedProgress.rank
+      )) {
+        await setDoc(doc(db, 'users', user.uid), {
+          level: recalculatedProgress.level,
+          trainerRank: recalculatedProgress.rank,
+        }, { merge: true });
+      }
 
       const coatsWithImageFiles = coatsSnapshot.docs
         .map((coatDoc) => {
@@ -1457,7 +1947,14 @@ export default function QuizScreen() {
           const breedId = typeof data.breed_id === 'string' ? data.breed_id.trim() : '';
           const imgFilename = typeof data.img_filename === 'string' ? data.img_filename.trim() : '';
           const imgTwoFilename = typeof data.img_two_filename === 'string' ? data.img_two_filename.trim() : '';
+          const imgThreeFilename = typeof data.img_three_filename === 'string' ? data.img_three_filename.trim() : '';
+          const imgFourFilename = typeof data.img_four_filename === 'string' ? data.img_four_filename.trim() : '';
+          const imgFiveFilename = typeof data.img_five_filename === 'string' ? data.img_five_filename.trim() : '';
           const imageExists = !!data.image_exists;
+          const imageTwoExists = !!data.image_two_exists;
+          const imageThreeExists = !!data.image_three_exists;
+          const imageFourExists = !!data.image_four_exists;
+          const imageFiveExists = !!data.image_five_exists;
 
           if (!breedId || !imgFilename || !imageExists) {
             return null;
@@ -1480,29 +1977,45 @@ export default function QuizScreen() {
             coat: coatLabel,
             imgFilename,
             imgTwoFilename,
+            imgThreeFilename,
+            imgFourFilename,
+            imgFiveFilename,
+            imageTwoExists,
+            imageThreeExists,
+            imageFourExists,
+            imageFiveExists,
             coat_id: coatId,
           };
         })
         .filter(Boolean);
 
-      const missingLocalFilenames = new Set();
+      const unavailableFilenames = new Set();
+      const resolveImageSource = (filename) => {
+        if (!filename) return null;
+        const localAsset = getLocalImgAsset(filename);
+        if (!localAsset) unavailableFilenames.add(filename);
+        return localAsset;
+      };
 
-      const localBackedVariants = coatsWithImageFiles
+      const resolvedVariants = coatsWithImageFiles
         .map((variant) => {
-          const primaryAsset = getLocalImgAsset(variant.imgFilename);
-          if (!primaryAsset) {
-            missingLocalFilenames.add(variant.imgFilename);
-            return null;
-          }
-
-          const secondaryAsset = variant.imgTwoFilename
-            ? getLocalImgAsset(variant.imgTwoFilename)
+          const primaryAsset = resolveImageSource(variant.imgFilename);
+          const secondaryAsset = variant.imageTwoExists
+            ? resolveImageSource(variant.imgTwoFilename)
+            : null;
+          const tertiaryAsset = variant.imageThreeExists
+            ? resolveImageSource(variant.imgThreeFilename)
+            : null;
+          const fourthAsset = variant.imageFourExists
+            ? resolveImageSource(variant.imgFourFilename)
+            : null;
+          const fifthAsset = variant.imageFiveExists
+            ? resolveImageSource(variant.imgFiveFilename)
             : null;
 
-          const images = [primaryAsset];
-          if (secondaryAsset) {
-            images.push(secondaryAsset);
-          }
+          if (!primaryAsset) return null;
+
+          const images = [primaryAsset, secondaryAsset, tertiaryAsset, fourthAsset, fifthAsset].filter(Boolean);
 
           return {
             ...variant,
@@ -1516,8 +2029,10 @@ export default function QuizScreen() {
         return;
       }
 
-      const variantsByBreed = indexVariantsByBreed(localBackedVariants);
-      setStorageVariantMap(variantsByBreed);
+      const variantsByBreed = indexVariantsByBreed(resolvedVariants);
+      setCatalogVariantMap(variantsByBreed);
+      setBreedProgressRankByName(progressRankByBreedName);
+      setPlayerProgressLevel(savedLevel);
 
       const unlockableCoatsByBreed = {};
       Object.entries(variantsByBreed).forEach(([breedName, variants]) => {
@@ -1529,18 +2044,20 @@ export default function QuizScreen() {
       });
       setCatalogCoatIdsByBreed(unlockableCoatsByBreed);
 
-      const availableBreeds = Object.keys(variantsByBreed);
+      const availableBreeds = Object.keys(variantsByBreed).filter((breedName) => (
+        isBreedEligibleForLevel(progressRankByBreedName[breedName], savedLevel)
+      ));
 
-      if (missingLocalFilenames.size > 0) {
-        const missingList = [...missingLocalFilenames];
+      if (unavailableFilenames.size > 0) {
+        const missingList = [...unavailableFilenames];
         const preview = missingList.slice(0, 8).join(', ');
         const suffix = missingList.length > 8 ? ` (+${missingList.length - 8} more)` : '';
-        setMissingLocalImageNotice(`Missing local img files: ${preview}${suffix}`);
+        setMissingLocalImageNotice(`Unavailable coat images: ${preview}${suffix}`);
       }
 
       if (availableBreeds.length < MIN_BREEDS_PER_QUESTION) {
         setLocalQuizNotice(
-          `Local quiz setup incomplete (${availableBreeds.length}/${MIN_BREEDS_PER_QUESTION} breeds ready from ${localBackedVariants.length} coats with bundled images).`
+          `Quiz setup incomplete (${availableBreeds.length}/${MIN_BREEDS_PER_QUESTION} breeds ready from ${resolvedVariants.length} coats with available images).`
         );
       } else {
         setLocalQuizNotice(null);
@@ -1555,7 +2072,7 @@ export default function QuizScreen() {
         return;
       }
 
-      setStorageVariantMap({});
+      setCatalogVariantMap({});
       setCatalogCoatIdsByBreed({});
       const errorCode = typeof error?.code === 'string' ? error.code : null;
       setLocalQuizNotice(
@@ -1569,7 +2086,7 @@ export default function QuizScreen() {
     return () => {
       isCancelled = true;
     };
-  }, []);
+  }, [authState.checked, authState.user]);
 
   // Track last 10 breeds to prevent repeats (already declared earlier)
   // const recentBreedsRef = useRef([]); // Removed duplicate
@@ -1658,10 +2175,46 @@ export default function QuizScreen() {
       {
         const xpFeedbackDelay = 130;
         const driftX = (Math.random() - 0.5) * 18;
-        const driftY = -(26 + Math.random() * 10);
+        const driftY = -(38 + Math.random() * 5);
         const curve = (Math.random() - 0.5) * 6;
         setShowPlusOne(true);
         setPlusOnePulse(false);
+        setScore((s) => s + 1);
+        scorePulseAnim.stopAnimation();
+        scorePulseAnim.setValue(0);
+        scoreFlashAnim.stopAnimation();
+        scoreFlashAnim.setValue(0);
+        RNAnimated.parallel([
+          RNAnimated.sequence([
+            RNAnimated.timing(scorePulseAnim, {
+              toValue: 1,
+              duration: 115,
+              easing: RNEasing.out(RNEasing.cubic),
+              useNativeDriver: true,
+            }),
+            RNAnimated.timing(scorePulseAnim, {
+              toValue: 0,
+              duration: 190,
+              easing: RNEasing.inOut(RNEasing.cubic),
+              useNativeDriver: true,
+            }),
+          ]),
+          RNAnimated.sequence([
+            RNAnimated.timing(scoreFlashAnim, {
+              toValue: 1,
+              duration: 30,
+              easing: RNEasing.out(RNEasing.quad),
+              useNativeDriver: false,
+            }),
+            RNAnimated.delay(230),
+            RNAnimated.timing(scoreFlashAnim, {
+              toValue: 0,
+              duration: 90,
+              easing: RNEasing.inOut(RNEasing.quad),
+              useNativeDriver: false,
+            }),
+          ]),
+        ]).start();
         if (Platform.OS === 'web') {
           setPlusOneStyle({
             opacity: 0,
@@ -1671,7 +2224,7 @@ export default function QuizScreen() {
             transform: `translate(-50%, 0) scale(1)`,
             color: '#2F6B45',
             fontWeight: 900,
-            fontSize: 13,
+            fontSize: 15,
             letterSpacing: 0,
             pointerEvents: 'none',
             zIndex: 2600,
@@ -1680,7 +2233,7 @@ export default function QuizScreen() {
             background: 'rgba(255,249,232,0.98)',
             padding: '3px 10px',
             boxShadow: '0 8px 18px rgba(31,41,55,0.16)',
-            transition: 'opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), top 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
+            transition: 'opacity 150ms ease 400ms, top 560ms cubic-bezier(0.22, 1, 0.36, 1), transform 560ms cubic-bezier(0.22, 1, 0.36, 1)',
             textShadow: 'none',
           });
         } else {
@@ -1690,25 +2243,7 @@ export default function QuizScreen() {
           plusOneMobileScale.setValue(1);
         }
         setTimeout(() => {
-          setScore((s) => s + 1);
           setPlusOnePulse(true);
-          scorePulseAnim.stopAnimation();
-          scorePulseAnim.setValue(0);
-          RNAnimated.sequence([
-            RNAnimated.timing(scorePulseAnim, {
-              toValue: 1,
-              duration: 105,
-              easing: RNEasing.out(RNEasing.cubic),
-              useNativeDriver: true,
-            }),
-            RNAnimated.timing(scorePulseAnim, {
-              toValue: 0,
-              duration: 105,
-              easing: RNEasing.inOut(RNEasing.cubic),
-              useNativeDriver: true,
-            }),
-          ]).start();
-
           if (Platform.OS === 'web') {
             setPlusOneStyle((prev) => ({
               ...prev,
@@ -1729,27 +2264,30 @@ export default function QuizScreen() {
           } else {
             plusOneMobileOpacity.setValue(1);
             RNAnimated.parallel([
-              RNAnimated.timing(plusOneMobileOpacity, {
-                toValue: 0,
-                duration: 520,
-                easing: RNEasing.out(RNEasing.cubic),
-                useNativeDriver: true,
-              }),
+              RNAnimated.sequence([
+                RNAnimated.delay(400),
+                RNAnimated.timing(plusOneMobileOpacity, {
+                  toValue: 0,
+                  duration: 150,
+                  easing: RNEasing.in(RNEasing.cubic),
+                  useNativeDriver: true,
+                }),
+              ]),
               RNAnimated.timing(plusOneMobileTranslateX, {
                 toValue: driftX,
-                duration: 520,
+                duration: 550,
                 easing: RNEasing.out(RNEasing.cubic),
                 useNativeDriver: true,
               }),
               RNAnimated.timing(plusOneMobileTranslateY, {
                 toValue: driftY,
-                duration: 520,
+                duration: 550,
                 easing: RNEasing.out(RNEasing.cubic),
                 useNativeDriver: true,
               }),
               RNAnimated.timing(plusOneMobileScale, {
                 toValue: 1.08,
-                duration: 520,
+                duration: 550,
                 easing: RNEasing.out(RNEasing.cubic),
                 useNativeDriver: true,
               }),
@@ -1767,9 +2305,9 @@ export default function QuizScreen() {
             }));
           }
         }, xpFeedbackDelay + 620);
-        // Keep the small coat-unlock marker on the correct card.
-        setNewUnlock(targetDog.id);
-        setNewCoatActuallyUnlocked(true);
+        // Wait for progression storage to confirm whether this exact coat unlocked.
+        setNewUnlock(null);
+        setNewCoatActuallyUnlocked(false);
       }
 
       // --- THEN all other animations/state updates ---
@@ -1795,13 +2333,6 @@ export default function QuizScreen() {
           easing: QUESTION_TRANSITION_EASING,
         });
       };
-      setTimeout(() => {
-        (async () => {
-          await prepareNextQuestion();
-          slideOut();
-        })();
-      }, 420);
-
       (async () => {
         try {
           const user = auth.currentUser;
@@ -1821,7 +2352,18 @@ export default function QuizScreen() {
             const newlyUnlockedCoats = Array.isArray(reward.newlyUnlockedCoats)
               ? reward.newlyUnlockedCoats
               : [];
-            const hasNewCoat = newlyUnlockedCoats.length > 0;
+            if (Array.isArray(reward.rankUps) && reward.rankUps.length > 0) {
+              playSoundEffect(SFX.RANK_UNLOCK);
+            } else if (reward.didCompleteBreed) {
+              playSoundEffect(SFX.BREED_COMPLETE);
+            } else if (reward.isNewBreed) {
+              playSoundEffect(SFX.DISCOVERY);
+            } else if (reward.didLevelUp) {
+              playSoundEffect(SFX.LEVEL_UP);
+            } else {
+              // A coat-only unlock intentionally uses the normal correct-answer cue.
+              playSoundEffect(SFX.CORRECT);
+            }
             const breedVariants = storageVariantMap[targetDog.breed] || [];
             const rewardImageSource = getQuizImageSource(targetDog);
             const newlyUnlockedCoatDetails = newlyUnlockedCoats.map((coatId) => {
@@ -1839,49 +2381,99 @@ export default function QuizScreen() {
               };
             });
             const newlyUnlockedCoatLabels = newlyUnlockedCoatDetails.map((coat) => coat.label);
+            const combinedBreedAndCoat = reward.isNewBreed && newlyUnlockedCoatDetails.length > 0;
+            const primaryCoat = newlyUnlockedCoatDetails[0];
+            const collectionRewardEvents = reward.didCompleteBreed ? [{
+              id: `complete-${breedId}-${Date.now()}`,
+              type: 'complete',
+              breedId,
+              coatId: primaryCoat?.coatId,
+              isNewBreed: reward.isNewBreed,
+              name: primaryCoat
+                ? `${targetDog.breed} - ${formatCoatLabel(primaryCoat.label)}`
+                : targetDog.breed,
+              imageSource: rewardImageSource,
+            }] : combinedBreedAndCoat ? [{
+              id: `combined-${breedId}-${primaryCoat.coatId}-${Date.now()}`,
+              type: 'combined',
+              breedId,
+              coatId: primaryCoat.coatId,
+              name: `${targetDog.breed} - ${formatCoatLabel(primaryCoat.label)}`,
+              imageSource: rewardImageSource,
+            }] : reward.isNewBreed ? [{
+              id: `breed-${breedId}-${Date.now()}`,
+              type: 'breed',
+              breedId,
+              name: targetDog.breed,
+              imageSource: rewardImageSource,
+            }] : newlyUnlockedCoatDetails.map((coat, index) => ({
+              id: `coat-${breedId}-${coat.coatId}-${Date.now()}-${index}`,
+              type: 'coat',
+              breedId,
+              coatId: coat.coatId,
+              name: `${targetDog.breed} - ${formatCoatLabel(coat.label)}`,
+              imageSource: coat.imageSource,
+            }));
+            const rankRewardEvents = (Array.isArray(reward.rankUps) ? reward.rankUps : []).map((rank) => ({
+              id: `rank-${rank.minLevel}-${Date.now()}`,
+              type: 'rank',
+              name: rank.name,
+              level: rank.minLevel,
+              emoji: rank.emoji,
+              newBreedCount: rank.newBreedCount,
+              allBreedsEligible: rank.allBreedsEligible === true,
+            }));
             const rewardEvents = [
-              ...(reward.isNewBreed ? [{
-                id: `breed-${breedId}-${Date.now()}`,
-                type: 'breed',
-                breedId,
-                name: targetDog.breed,
-                imageSource: rewardImageSource,
-              }] : []),
-              ...newlyUnlockedCoatDetails.map((coat, index) => ({
-                id: `coat-${breedId}-${coat.coatId}-${Date.now()}-${index}`,
-                type: 'coat',
-                breedId,
-                coatId: coat.coatId,
-                name: `${targetDog.breed} - ${formatCoatLabel(coat.label)}`,
-                imageSource: coat.imageSource,
-              })),
-              ...(reward.didLevelUp ? [{
-                id: `level-${reward.level}-${Date.now()}`,
-                type: 'level',
-                name: `Level ${reward.level}`,
-                level: reward.level,
-              }] : []),
+              ...collectionRewardEvents,
+              ...rankRewardEvents,
             ];
             setTimeout(() => {
+              setPlayerProgressLevel(reward.level);
               addSessionProgressReward(reward, rewardEvents);
-              setNewUnlock(hasNewCoat ? targetDog.id : null);
-              setNewCoatActuallyUnlocked(hasNewCoat);
-              showProgressionReward({
+              setNewUnlock(null);
+              setNewCoatActuallyUnlocked(false);
+              const presentationReward = {
                 ...reward,
                 newlyUnlockedCoats,
                 breedName: targetDog.breed,
                 breedImageSource: rewardImageSource,
                 newlyUnlockedCoatLabels,
-              });
-            }, QUESTION_TRANSITION_DURATION + 120);
+                totalCoats: availableCoatIds.length,
+              };
+              const hasBlockingCollectionReward = reward.isNewBreed || reward.didCompleteBreed;
+
+              if (hasBlockingCollectionReward) {
+                showProgressionReward({ ...presentationReward, rankUps: [] }, undefined, 280, async () => {
+                  await prepareNextQuestion(reward.level);
+                  slideOut();
+                });
+                return;
+              }
+
+              (async () => {
+                await prepareNextQuestion(reward.level);
+                slideOut();
+              })();
+            }, 420);
+          } else {
+            playSoundEffect(SFX.CORRECT);
+            setTimeout(async () => {
+              await prepareNextQuestion();
+              slideOut();
+            }, 420);
           }
         } catch (progressionError) {
           console.warn('Failed to update player progression', progressionError);
+          playSoundEffect(SFX.CORRECT);
           setNewUnlock(null);
           setNewCoatActuallyUnlocked(false);
+          await prepareNextQuestion();
+          slideOut();
         }
       })();
     } else {
+      playSoundEffect(SFX.WRONG);
+      triggerHaptic(HAPTIC.MEDIUM);
       setCurrentStreak(0);
       setWrongGuesses((prev) => [...prev, dog.id]);
       setWrongToast(lives <= 1 ? 'Out of lives!' : 'Not quite — try another photo');
@@ -2001,6 +2593,7 @@ export default function QuizScreen() {
     highScoreOpacity.stopAnimation();
     buttonsOpacity.stopAnimation();
     scorePulseAnim.stopAnimation();
+    scoreFlashAnim.stopAnimation();
     quizFeedbackTimeoutsRef.current.forEach((timeoutId) => clearTimeout(timeoutId));
     quizFeedbackTimeoutsRef.current = [];
     if (progressionRewardTimeoutRef.current) {
@@ -2014,6 +2607,8 @@ export default function QuizScreen() {
     progressionRewardSequenceTimeoutsRef.current.forEach((timeoutId) => clearTimeout(timeoutId));
     progressionRewardSequenceTimeoutsRef.current = [];
     dailyQuizBonusHandledRef.current = false;
+    gameOverSoundPlayedRef.current = false;
+    timeoutSoundPlayedRef.current = false;
     recentBreedsRef.current = [];
     preparedNextQuestionRef.current = null;
     skipNextCardEntranceRef.current = false;
@@ -2032,6 +2627,8 @@ export default function QuizScreen() {
     setWrongGuesses([]);
     setNewUnlock(null);
     setProgressionReward(null);
+    setCanDismissProgressionReward(false);
+    progressionRewardDismissRef.current = null;
     unlockToastOpacity.setValue(0);
     unlockToastTranslateY.setValue(24);
     unlockToastScale.setValue(0.95);
@@ -2067,19 +2664,12 @@ export default function QuizScreen() {
   if (Platform.OS !== 'web') {
     return (
       <ThemedView style={quizStyles.container}>
-        <UnlockRewardFeedback
-          reward={progressionReward}
-          opacity={unlockToastOpacity}
-          translateY={unlockToastTranslateY}
-          scale={unlockToastScale}
-        />
         {wrongToast ? (
           <View pointerEvents="none" style={quizStyles.wrongToast}>
             <MaterialIcons name="close" size={15} color="#FFFFFF" />
             <ThemedText style={quizStyles.wrongToastText}>{wrongToast}</ThemedText>
           </View>
         ) : null}
-
         {showTimesUp && !showGameOver ? (
           <RNAnimated.View
             pointerEvents="none"
@@ -2158,9 +2748,9 @@ export default function QuizScreen() {
                 </View>
                 <View style={quizStyles.mobileScoreWrap}>
                   <ThemedText style={quizStyles.mobileScoreLabel}>Score</ThemedText>
-                  <RNAnimated.View style={{ position: 'relative', transform: [{ scale: scorePulseAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 1.2] }) }] }}>
+                  <RNAnimated.View style={{ position: 'relative', transform: [{ scale: scorePulseAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 1.15] }) }] }}>
                     <RNAnimated.View pointerEvents="none" style={[quizStyles.mobileScoreGlow, { opacity: scorePulseAnim }]} />
-                    <ThemedText style={quizStyles.mobileScoreValue}>{score}</ThemedText>
+                    <RNAnimated.Text style={[quizStyles.mobileScoreValue, { color: scoreFlashAnim.interpolate({ inputRange: [0, 1], outputRange: [DoggyDexTheme.colors.text, DOGGYDEX_ORANGE] }) }]}>{score}</RNAnimated.Text>
                   </RNAnimated.View>
                   {showPlusOne ? (
                     <RNAnimated.View
@@ -2225,9 +2815,18 @@ export default function QuizScreen() {
             </View>
 
             <View style={quizStyles.mobileGridCard}>
+              <UnlockRewardFeedback
+                reward={progressionReward}
+                opacity={unlockToastOpacity}
+                translateY={unlockToastTranslateY}
+                scale={unlockToastScale}
+                canDismiss={canDismissProgressionReward}
+                onDismiss={() => progressionRewardDismissRef.current?.()}
+              />
               {targetDog ? (
                 <Animated.View style={[quizStyles.grid, dogGridStyle]}>
                   {choices.map((c, idx) => {
+                    const imageRetryCount = imageRetryCounts[c.id] || 0;
                     const isCorrect = selected && c.id === targetDog.id;
                     const isWrong = wrongGuesses.includes(c.id);
                     const isWrongAnimating = wrongAnimatedCardId === c.id;
@@ -2260,15 +2859,26 @@ export default function QuizScreen() {
                         disabled={isDisabled}
                       >
                         <Image
-                          source={getQuizImageSource(c)}
+                          key={`${questionIndex}-${c.id}-${imageRetryCount}`}
+                          source={getQuizImageSourceForAttempt(c, imageRetryCount)}
                           style={quizStyles.image}
                           contentFit="cover"
                           blurRadius={isWrong ? 7 : 0}
-                          onError={() => {
-                            setFailedImageIds((prev) => ({
-                              ...prev,
-                              [c.id]: true,
-                            }));
+                          onError={(event) => {
+                            if (imageRetryCount < 2) {
+                              setImageRetryCounts((prev) => ({
+                                ...prev,
+                                [c.id]: imageRetryCount + 1,
+                              }));
+                              return;
+                            }
+                            console.warn('Quiz image failed after retries', {
+                              breed: c.breed,
+                              coat: c.coat,
+                              filename: c.imgFilename,
+                              error: event?.error || event?.nativeEvent?.error,
+                            });
+                            setFailedImageIds((prev) => ({ ...prev, [c.id]: true }));
                           }}
                         />
                         {failedImageIds[c.id] ? (
@@ -2529,7 +3139,7 @@ export default function QuizScreen() {
                 >
                   <ThemedText style={{ color: '#fff', fontWeight: '900', fontSize: 16 }}>Play Again</ThemedText>
                 </Pressable>
-                {sessionRewardEvents.some((event) => event.type === 'breed' || event.type === 'coat') ? (
+                {sessionRewardEvents.some((event) => ['breed', 'coat', 'combined', 'complete'].includes(event.type)) ? (
                   <Pressable
                     onPress={viewDoggyDexRewards}
                     style={({ pressed }) => [{
@@ -2578,12 +3188,6 @@ export default function QuizScreen() {
 
   return (
     <ThemedView style={quizStyles.container}>
-      <UnlockRewardFeedback
-        reward={progressionReward}
-        opacity={unlockToastOpacity}
-        translateY={unlockToastTranslateY}
-        scale={unlockToastScale}
-      />
       {wrongToast ? (
         <View pointerEvents="none" style={quizStyles.wrongToast}>
           <MaterialIcons name="close" size={15} color="#FFFFFF" />
@@ -2809,7 +3413,7 @@ export default function QuizScreen() {
                     >
                       <ThemedText style={{ color: '#fff', fontWeight: '900', fontSize: 16, letterSpacing: 0.5 }}>Play Again</ThemedText>
                     </Pressable>
-                    {sessionRewardEvents.some((event) => event.type === 'breed' || event.type === 'coat') ? (
+                    {sessionRewardEvents.some((event) => ['breed', 'coat', 'combined', 'complete'].includes(event.type)) ? (
                       <Pressable
                         onPress={viewDoggyDexRewards}
                         style={({ hovered, pressed }) => ([
@@ -2923,18 +3527,18 @@ export default function QuizScreen() {
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', display: 'flex', position: 'relative' }}>
             <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 0 }}>
               <span style={{ fontSize: 21, color: 'black', fontWeight: 600, fontFamily: 'inherit', verticalAlign: 'middle', marginBottom: 0 }}>{'Score'}</span>
-              <RNAnimated.View style={{ position: 'relative', transform: [{ scale: scorePulseAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 1.2] }) }] }}>
+              <RNAnimated.View style={{ position: 'relative', transform: [{ scale: scorePulseAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 1.15] }) }] }}>
                 <RNAnimated.View pointerEvents="none" style={[quizStyles.webScoreGlow, { opacity: scorePulseAnim }]} />
-                <span style={{
+                <RNAnimated.Text style={{
                   fontSize: 36,
-                  color: 'black',
+                  color: scoreFlashAnim.interpolate({ inputRange: [0, 1], outputRange: [DoggyDexTheme.colors.text, DOGGYDEX_ORANGE] }),
                   fontWeight: 800,
                   fontFamily: 'inherit',
                   verticalAlign: 'middle',
                   marginTop: 0,
                   background: 'none',
                   backgroundColor: 'transparent',
-                }}>{score}</span>
+                }}>{score}</RNAnimated.Text>
               </RNAnimated.View>
               {/* Flying +1 animation */}
               {showPlusOne && (
@@ -3075,6 +3679,14 @@ export default function QuizScreen() {
           overflow: 'hidden',
           transform: [{ translateY: -24 }],
         }]}> 
+          <UnlockRewardFeedback
+            reward={progressionReward}
+            opacity={unlockToastOpacity}
+            translateY={unlockToastTranslateY}
+            scale={unlockToastScale}
+            canDismiss={canDismissProgressionReward}
+            onDismiss={() => progressionRewardDismissRef.current?.()}
+          />
           {shouldBlurContainerOnTimeout ? (
             <View pointerEvents="none" style={quizStyles.timerBlurOverlay}>
               <View style={quizStyles.timerBlurOverlayWeb} />
@@ -3091,6 +3703,7 @@ export default function QuizScreen() {
           >
           <Animated.View style={[quizStyles.grid, dogGridStyle, { opacity: showGameOver ? 1 : (timer === 0 ? 0.45 : 1), transition: 'opacity 0.3s' }]}> 
             {choices.map((c, idx) => {
+              const imageRetryCount = imageRetryCounts[c.id] || 0;
               // Only show correct styling/label if the selected card is the correct one
               const isSelected = selected && c.id === selected.id;
               const isCorrect = isSelected && c.id === targetDog.id;
@@ -3128,11 +3741,34 @@ export default function QuizScreen() {
                   disabled={isDisabled}
                 >
                   <Image
-                    source={getQuizImageSource(c)}
+                    key={`${questionIndex}-${c.id}-${imageRetryCount}`}
+                    source={getQuizImageSourceForAttempt(c, imageRetryCount)}
                     style={quizStyles.image}
                     contentFit="cover"
                     blurRadius={isWrong ? 7 : 0}
+                    onError={(event) => {
+                      if (imageRetryCount < 2) {
+                        setImageRetryCounts((prev) => ({
+                          ...prev,
+                          [c.id]: imageRetryCount + 1,
+                        }));
+                        return;
+                      }
+                      console.warn('Quiz image failed after retries', {
+                        breed: c.breed,
+                        coat: c.coat,
+                        filename: c.imgFilename,
+                        error: event?.error || event?.nativeEvent?.error,
+                      });
+                      setFailedImageIds((prev) => ({ ...prev, [c.id]: true }));
+                    }}
                   />
+                  {failedImageIds[c.id] ? (
+                    <View style={quizStyles.imageFallback}>
+                      <MaterialIcons name="pets" size={28} color={DoggyDexTheme.colors.textMuted} />
+                      <ThemedText style={quizStyles.imageFallbackText}>{c.breed}</ThemedText>
+                    </View>
+                  ) : null}
                   {/* Remove dog name label entirely. Show '+1 Coat Unlocked' in small rainbow text if new coat is unlocked. */}
                   {isCorrect ? <View pointerEvents="none" style={quizStyles.correctTapOverlay} /> : null}
                   {showPlusOneOnCard && (

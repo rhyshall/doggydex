@@ -44,8 +44,7 @@
   "chinese_shar_pei": 3,
   "chow_chow": 3,
   "clumber_spaniel": 3,
-  "cocker_spaniel": 2,
-  "cocker_spaniel_american": 2,
+  "american_cocker_spaniel": 2,
   "collie": 2,
   "coton_de_tulear": 3,
   "dachshund": 1,
@@ -117,7 +116,6 @@
   "siberian_husky": 1,
   "soft_coated_wheaten_terrier": 3,
   "spanish_water_dog": 3,
-  "spinone": 3,
   "spinone_italiano": 3,
   "staffordshire_bull_terrier": 2,
   "sussex_spaniel": 5,
@@ -128,5 +126,12 @@
   "west_highland_white_terrier": 2,
   "whippet": 2,
   "wire_fox_terrier": 3,
-  "yorkshire_terrier": 1
+  "yorkshire_terrier": 1,
+  "english_bulldog": 1,
+  "english_mastiff": 2,
+  "irish_wolfhound": 4,
+  "groenendael": 4,
+  "bouvier_des_flandres": 4,
+  "schnauzer": 2,
+  "wirehaired_dachshund": 3
 }

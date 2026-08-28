@@ -8,6 +8,7 @@ const BREEDS_COLLECTION = 'breeds';
 const COATS_COLLECTION = 'coats';
 const META_COLLECTION = '_meta';
 const META_DOC_ID = 'breed_catalog';
+const breedProgressRanks = require('../data/breed-progress-ranks.json');
 
 function toSafeKey(value) {
   return String(value)
@@ -310,6 +311,9 @@ async function main() {
         historical_purpose: breed?.historicalPurpose ?? null,
         origin_country: breed?.originCountry ?? null,
         popularity_rank: Number.isFinite(breed?.popularityRank) ? breed.popularityRank : null,
+        progress_rank: Number.isFinite(Number(breed?.progressRank ?? breedProgressRanks[breedId]))
+          ? Number(breed?.progressRank ?? breedProgressRanks[breedId])
+          : null,
         coat_count: coatRows.length,
         category_tags: Array.isArray(breed?.categoryTags) ? breed.categoryTags : [],
         thumbnail: breed?.thumbnail ?? null,

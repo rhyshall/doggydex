@@ -233,19 +233,19 @@
           "coat_name": "jack_russell_terrier__white_black",
           "color_name": "White & Black",
           "breed_id": "jack_russell_terrier",
-          "img_filename": "jack_russell_terrier__white_black.jpg",
-          "img_two_filename": "jack_russell_terrier__white_black_two.jpg",
-          "image_exists": false,
+          "img_filename": "jack_russel_terrier_white_black.jpg",
+          "img_two_filename": "jack_russel_terrier_white_black_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         },
         {
           "coat_id": 315,
-          "coat_name": "jack_russell_terrier__white_black_tan",
-          "color_name": "White, Black & Tan",
+          "coat_name": "jack_russell_terrier__tricolor",
+          "color_name": "Tricolor",
           "breed_id": "jack_russell_terrier",
-          "img_filename": "jack_russell_terrier__white_black_tan.jpg",
-          "img_two_filename": "jack_russell_terrier__white_black_tan_two.jpg",
-          "image_exists": false,
+          "img_filename": "jack_russel_terrier_tricolor.jpg",
+          "img_two_filename": "jack_russel_terrier_tricolor_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -253,9 +253,9 @@
           "coat_name": "jack_russell_terrier__white_tan",
           "color_name": "White & Tan",
           "breed_id": "jack_russell_terrier",
-          "img_filename": "jack_russell_terrier__white_tan.jpg",
-          "img_two_filename": "jack_russell_terrier__white_tan_two.jpg",
-          "image_exists": false,
+          "img_filename": "jack_russel_terrier_white_tan.jpg",
+          "img_two_filename": "jack_russel_terrier_white_tan_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -274,7 +274,7 @@
       "weight_min_lbs": 13,
       "coatColors": [
         "White & Black",
-        "White, Black & Tan",
+        "Tricolor",
         "White & Tan"
       ],
       "coatCount": 3
@@ -306,19 +306,9 @@
           "coat_name": "greyhound__black",
           "color_name": "Black",
           "breed_id": "greyhound",
-          "img_filename": "greyhound__black.jpg",
-          "img_two_filename": "greyhound__black_two.jpg",
-          "image_exists": false,
-          "image_two_exists": false
-        },
-        {
-          "coat_id": 281,
-          "coat_name": "greyhound__black_white",
-          "color_name": "Black & White",
-          "breed_id": "greyhound",
-          "img_filename": "greyhound__black_white.jpg",
-          "img_two_filename": "greyhound__black_white_two.jpg",
-          "image_exists": false,
+          "img_filename": "greyhound_black.jpg",
+          "img_two_filename": "greyhound_black_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -326,9 +316,9 @@
           "coat_name": "greyhound__blue",
           "color_name": "Blue",
           "breed_id": "greyhound",
-          "img_filename": "greyhound__blue.jpg",
-          "img_two_filename": "greyhound__blue_two.jpg",
-          "image_exists": false,
+          "img_filename": "greyhound_blue.jpg",
+          "img_two_filename": "greyhound_blue_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -336,9 +326,9 @@
           "coat_name": "greyhound__blue_white",
           "color_name": "Blue & White",
           "breed_id": "greyhound",
-          "img_filename": "greyhound__blue_white.jpg",
-          "img_two_filename": "greyhound__blue_white_two.jpg",
-          "image_exists": false,
+          "img_filename": "greyhound_blue_white.jpg",
+          "img_two_filename": "greyhound_blue_white_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -346,19 +336,9 @@
           "coat_name": "greyhound__brindle",
           "color_name": "Brindle",
           "breed_id": "greyhound",
-          "img_filename": "greyhound__brindle.jpg",
-          "img_two_filename": "greyhound__brindle_two.jpg",
-          "image_exists": false,
-          "image_two_exists": false
-        },
-        {
-          "coat_id": 285,
-          "coat_name": "greyhound__brindle_white",
-          "color_name": "Brindle & White",
-          "breed_id": "greyhound",
-          "img_filename": "greyhound__brindle_white.jpg",
-          "img_two_filename": "greyhound__brindle_white_two.jpg",
-          "image_exists": false,
+          "img_filename": "greyhound_brindle.jpg",
+          "img_two_filename": "greyhound_brindle_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -366,9 +346,9 @@
           "coat_name": "greyhound__fawn",
           "color_name": "Fawn",
           "breed_id": "greyhound",
-          "img_filename": "greyhound__fawn.jpg",
-          "img_two_filename": "greyhound__fawn_two.jpg",
-          "image_exists": false,
+          "img_filename": "greyhound_fawn.jpg",
+          "img_two_filename": "greyhound_fawn_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -376,9 +356,9 @@
           "coat_name": "greyhound__fawn_white",
           "color_name": "Fawn & White",
           "breed_id": "greyhound",
-          "img_filename": "greyhound__fawn_white.jpg",
-          "img_two_filename": "greyhound__fawn_white_two.jpg",
-          "image_exists": false,
+          "img_filename": "greyhound_fawn_white.jpg",
+          "img_two_filename": "greyhound_fawn_white_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -386,9 +366,9 @@
           "coat_name": "greyhound__red",
           "color_name": "Red",
           "breed_id": "greyhound",
-          "img_filename": "greyhound__red.jpg",
-          "img_two_filename": "greyhound__red_two.jpg",
-          "image_exists": false,
+          "img_filename": "greyhound_red.jpg",
+          "img_two_filename": "greyhound_red_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -396,9 +376,9 @@
           "coat_name": "greyhound__white",
           "color_name": "White",
           "breed_id": "greyhound",
-          "img_filename": "greyhound__white.jpg",
-          "img_two_filename": "greyhound__white_two.jpg",
-          "image_exists": false,
+          "img_filename": "greyhound_white.jpg",
+          "img_two_filename": "greyhound_white_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -417,17 +397,15 @@
       "weight_min_lbs": 60,
       "coatColors": [
         "Black",
-        "Black & White",
         "Blue",
         "Blue & White",
         "Brindle",
-        "Brindle & White",
         "Fawn",
         "Fawn & White",
         "Red",
         "White"
       ],
-      "coatCount": 10
+      "coatCount": 8
     },
     {
       "size": "Large",
@@ -591,7 +569,7 @@
           "breed_id": "poodle",
           "img_filename": "poodle_apricot.jpg",
           "img_two_filename": "poodle_apricot_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -601,7 +579,7 @@
           "breed_id": "poodle",
           "img_filename": "poodle_black.jpg",
           "img_two_filename": "poodle_black_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -611,7 +589,7 @@
           "breed_id": "poodle",
           "img_filename": "poodle_brown.jpg",
           "img_two_filename": "poodle_brown_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -621,7 +599,7 @@
           "breed_id": "poodle",
           "img_filename": "poodle_gray.jpg",
           "img_two_filename": "poodle_gray_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -631,8 +609,8 @@
           "breed_id": "poodle",
           "img_filename": "poodle_silver.jpg",
           "img_two_filename": "poodle_silver_two.jpg",
-          "image_exists": false,
-          "image_two_exists": false
+          "image_exists": true,
+          "image_two_exists": true
         },
         {
           "coat_id": 407,
@@ -641,7 +619,7 @@
           "breed_id": "poodle",
           "img_filename": "poodle_white.jpg",
           "img_two_filename": "poodle_white_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -1130,7 +1108,7 @@
           "img_filename": "pembroke_welsh_corgi_red.jpg",
           "img_two_filename": "pembroke_welsh_corgi_red_two.jpg",
           "image_exists": true,
-          "image_two_exists": false
+          "image_two_exists": true
         },
         {
           "coat_id": 393,
@@ -1205,7 +1183,7 @@
           "img_filename": "siberian_husky_black_white.jpg",
           "img_two_filename": "siberian_husky_black_white_two.jpg",
           "image_exists": true,
-          "image_two_exists": false
+          "image_two_exists": true
         },
         {
           "coat_id": 470,
@@ -1985,7 +1963,7 @@
           "breed_id": "maltese",
           "img_filename": "maltese_cream.jpg",
           "img_two_filename": "maltese_cream_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -1995,7 +1973,7 @@
           "breed_id": "maltese",
           "img_filename": "maltese_white.jpg",
           "img_two_filename": "maltese_white_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -2037,7 +2015,7 @@
           "img_filename": "weimaraner_mouse_gray.jpg",
           "img_two_filename": "weimaraner_mouse_gray_two.jpg",
           "image_exists": true,
-          "image_two_exists": false
+          "image_two_exists": true
         },
         {
           "coat_id": 512,
@@ -2153,7 +2131,7 @@
           "breed_id": "pomeranian",
           "img_filename": "pomeranian_black.jpg",
           "img_two_filename": "pomeranian_black_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -2163,7 +2141,7 @@
           "breed_id": "pomeranian",
           "img_filename": "pomeranian_blue.jpg",
           "img_two_filename": "pomeranian_blue_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -2173,7 +2151,7 @@
           "breed_id": "pomeranian",
           "img_filename": "pomeranian_chocolate.jpg",
           "img_two_filename": "pomeranian_chocolate_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -2183,7 +2161,7 @@
           "breed_id": "pomeranian",
           "img_filename": "pomeranian_cream.jpg",
           "img_two_filename": "pomeranian_cream_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -2193,7 +2171,7 @@
           "breed_id": "pomeranian",
           "img_filename": "pomeranian_orange.jpg",
           "img_two_filename": "pomeranian_orange_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -2203,7 +2181,7 @@
           "breed_id": "pomeranian",
           "img_filename": "pomeranian_sable.jpg",
           "img_two_filename": "pomeranian_sable_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -2213,7 +2191,7 @@
           "breed_id": "pomeranian",
           "img_filename": "pomeranian_white.jpg",
           "img_two_filename": "pomeranian_white_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -2513,7 +2491,7 @@
           "img_filename": "border_collie_black_white.jpg",
           "img_two_filename": "border_collie_black_white_two.jpg",
           "image_exists": true,
-          "image_two_exists": false
+          "image_two_exists": true
         },
         {
           "coat_id": 92,
@@ -2599,15 +2577,14 @@
         "Blue",
         "Cream",
         "Fawn",
-        "Red",
-        "White"
+        "Red"
       ],
       "temperament": [
         "Gentle",
         "Affectionate",
         "Playful"
       ],
-      "coatCount": 6,
+      "coatCount": 5,
       "coats": [
         {
           "coat_id": 308,
@@ -2616,7 +2593,7 @@
           "breed_id": "italian_greyhound",
           "img_filename": "italian_greyhound_black.jpg",
           "img_two_filename": "italian_greyhound_black_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -2626,7 +2603,7 @@
           "breed_id": "italian_greyhound",
           "img_filename": "italian_greyhound_blue.jpg",
           "img_two_filename": "italian_greyhound_blue_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -2636,7 +2613,7 @@
           "breed_id": "italian_greyhound",
           "img_filename": "italian_greyhound_cream.jpg",
           "img_two_filename": "italian_greyhound_cream_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -2646,7 +2623,7 @@
           "breed_id": "italian_greyhound",
           "img_filename": "italian_greyhound_fawn.jpg",
           "img_two_filename": "italian_greyhound_fawn_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -2656,17 +2633,7 @@
           "breed_id": "italian_greyhound",
           "img_filename": "italian_greyhound_red.jpg",
           "img_two_filename": "italian_greyhound_red_two.jpg",
-          "image_exists": false,
-          "image_two_exists": false
-        },
-        {
-          "coat_id": 313,
-          "coat_name": "italian_greyhound__white",
-          "color_name": "White",
-          "breed_id": "italian_greyhound",
-          "img_filename": "italian_greyhound_white.jpg",
-          "img_two_filename": "italian_greyhound_white_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -3211,7 +3178,7 @@
           "breed_id": "english_setter",
           "img_filename": "english_setter_blue_belton.jpg",
           "img_two_filename": "english_setter_blue_belton_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -3892,7 +3859,7 @@
           "img_filename": "basset_hound_red_white.jpg",
           "img_two_filename": "basset_hound_red_white_two.jpg",
           "image_exists": true,
-          "image_two_exists": false
+          "image_two_exists": true
         }
       ],
       "breed_id": "basset_hound",
@@ -3934,7 +3901,7 @@
           "breed_id": "scottish_deerhound",
           "img_filename": "scottish_deerhound_brindle.jpg",
           "img_two_filename": "scottish_deerhound_brindle_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -3944,7 +3911,7 @@
           "breed_id": "scottish_deerhound",
           "img_filename": "scottish_deerhound_fawn.jpg",
           "img_two_filename": "scottish_deerhound_fawn_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -3954,7 +3921,7 @@
           "breed_id": "scottish_deerhound",
           "img_filename": "scottish_deerhound_gray.jpg",
           "img_two_filename": "scottish_deerhound_gray_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -3964,7 +3931,7 @@
           "breed_id": "scottish_deerhound",
           "img_filename": "scottish_deerhound_wheaten.jpg",
           "img_two_filename": "scottish_deerhound_wheaten_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -4038,7 +4005,7 @@
           "img_filename": "german_shorthaired_pointer_liver_white.jpg",
           "img_two_filename": "german_shorthaired_pointer_liver_white_two.jpg",
           "image_exists": true,
-          "image_two_exists": false
+          "image_two_exists": true
         }
       ],
       "breed_id": "german_shorthaired_pointer",
@@ -4079,7 +4046,7 @@
           "breed_id": "rhodesian_ridgeback",
           "img_filename": "rhodesian_ridgeback_light_wheaten.jpg",
           "img_two_filename": "rhodesian_ridgeback_light_wheaten_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -4089,7 +4056,7 @@
           "breed_id": "rhodesian_ridgeback",
           "img_filename": "rhodesian_ridgeback_red_wheaten.jpg",
           "img_two_filename": "rhodesian_ridgeback_red_wheaten_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -4099,7 +4066,7 @@
           "breed_id": "rhodesian_ridgeback",
           "img_filename": "rhodesian_ridgeback_wheaten.jpg",
           "img_two_filename": "rhodesian_ridgeback_wheaten_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -4198,7 +4165,7 @@
         "Black",
         "Black & White",
         "Brown",
-        "Gray",
+        "Brown & White",
         "White"
       ],
       "temperament": [
@@ -4216,7 +4183,7 @@
           "breed_id": "portuguese_water_dog",
           "img_filename": "portuguese_water_dog_black.jpg",
           "img_two_filename": "portuguese_water_dog_black_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -4226,7 +4193,7 @@
           "breed_id": "portuguese_water_dog",
           "img_filename": "portuguese_water_dog_black_white.jpg",
           "img_two_filename": "portuguese_water_dog_black_white_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -4236,17 +4203,17 @@
           "breed_id": "portuguese_water_dog",
           "img_filename": "portuguese_water_dog_brown.jpg",
           "img_two_filename": "portuguese_water_dog_brown_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
           "coat_id": 411,
-          "coat_name": "portuguese_water_dog__gray",
-          "color_name": "Gray",
+          "coat_name": "portuguese_water_dog__brown_white",
+          "color_name": "Brown & White",
           "breed_id": "portuguese_water_dog",
-          "img_filename": "portuguese_water_dog_gray.jpg",
-          "img_two_filename": "portuguese_water_dog_gray_two.jpg",
-          "image_exists": false,
+          "img_filename": "portuguese_water_dog_brown_white.jpg",
+          "img_two_filename": "portuguese_water_dog_brown_white_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -4256,7 +4223,7 @@
           "breed_id": "portuguese_water_dog",
           "img_filename": "portuguese_water_dog_white.jpg",
           "img_two_filename": "portuguese_water_dog_white_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -4331,7 +4298,7 @@
           "img_filename": "bull_terrier_tricolor.jpg",
           "img_two_filename": "bull_terrier_tricolor_two.jpg",
           "image_exists": true,
-          "image_two_exists": false
+          "image_two_exists": true
         },
         {
           "coat_id": 132,
@@ -4364,8 +4331,7 @@
       "breed": "Norwegian Elkhound",
       "coatColors": [
         "Black",
-        "Gray",
-        "Silver Gray"
+        "Gray"
       ],
       "temperament": [
         "Independent",
@@ -4373,7 +4339,7 @@
         "Friendly",
         "Loyal"
       ],
-      "coatCount": 3,
+      "coatCount": 2,
       "coats": [
         {
           "coat_id": 367,
@@ -4382,7 +4348,7 @@
           "breed_id": "norwegian_elkhound",
           "img_filename": "norwegian_elkhound_black.jpg",
           "img_two_filename": "norwegian_elkhound_black_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -4392,17 +4358,7 @@
           "breed_id": "norwegian_elkhound",
           "img_filename": "norwegian_elkhound_gray.jpg",
           "img_two_filename": "norwegian_elkhound_gray_two.jpg",
-          "image_exists": false,
-          "image_two_exists": false
-        },
-        {
-          "coat_id": 369,
-          "coat_name": "norwegian_elkhound__silver_gray",
-          "color_name": "Silver Gray",
-          "breed_id": "norwegian_elkhound",
-          "img_filename": "norwegian_elkhound_silver_gray.jpg",
-          "img_two_filename": "norwegian_elkhound_silver_gray_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -4562,10 +4518,9 @@
       "coatColors": [
         "Black",
         "Brindle",
-        "Fawn",
+        "Wheaten",
         "Gray",
-        "Red",
-        "White"
+        "Red"
       ],
       "temperament": [
         "Gentle",
@@ -4573,7 +4528,7 @@
         "Patient",
         "Loyal"
       ],
-      "coatCount": 6,
+      "coatCount": 5,
       "coats": [
         {
           "coat_id": 302,
@@ -4582,7 +4537,7 @@
           "breed_id": "irish_wolfhound",
           "img_filename": "irish_wolfhound_black.jpg",
           "img_two_filename": "irish_wolfhound_black_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -4592,17 +4547,17 @@
           "breed_id": "irish_wolfhound",
           "img_filename": "irish_wolfhound_brindle.jpg",
           "img_two_filename": "irish_wolfhound_brindle_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
           "coat_id": 304,
-          "coat_name": "irish_wolfhound__fawn",
-          "color_name": "Fawn",
+          "coat_name": "irish_wolfhound__wheaten",
+          "color_name": "Wheaten",
           "breed_id": "irish_wolfhound",
-          "img_filename": "irish_wolfhound_fawn.jpg",
-          "img_two_filename": "irish_wolfhound_fawn_two.jpg",
-          "image_exists": false,
+          "img_filename": "irish_wolfhound_wheaten.jpg",
+          "img_two_filename": "irish_wolfhound_wheaten_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -4612,7 +4567,7 @@
           "breed_id": "irish_wolfhound",
           "img_filename": "irish_wolfhound_gray.jpg",
           "img_two_filename": "irish_wolfhound_gray_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -4622,17 +4577,7 @@
           "breed_id": "irish_wolfhound",
           "img_filename": "irish_wolfhound_red.jpg",
           "img_two_filename": "irish_wolfhound_red_two.jpg",
-          "image_exists": false,
-          "image_two_exists": false
-        },
-        {
-          "coat_id": 307,
-          "coat_name": "irish_wolfhound__white",
-          "color_name": "White",
-          "breed_id": "irish_wolfhound",
-          "img_filename": "irish_wolfhound_white.jpg",
-          "img_two_filename": "irish_wolfhound_white_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -5118,7 +5063,7 @@
         "Black & White",
         "Brindle & White",
         "Red & White",
-        "Tri-color"
+        "Tricolor"
       ],
       "temperament": [
         "Independent",
@@ -5160,8 +5105,8 @@
         },
         {
           "coat_id": 58,
-          "coat_name": "basenji__tri_color",
-          "color_name": "Tri-color",
+          "coat_name": "basenji__tricolor",
+          "color_name": "Tricolor",
           "breed_id": "basenji",
           "img_filename": "basenji_tricolor.jpg",
           "img_two_filename": "basenji_tricolor_two.jpg",
@@ -5188,7 +5133,7 @@
       "thumbnail": "keeshond_thumb.jpg",
       "breed": "Keeshond",
       "coatColors": [
-        "Cream",
+        "Wolf Gray",
         "Gray & Black",
         "Silver & Black"
       ],
@@ -5202,12 +5147,12 @@
       "coats": [
         {
           "coat_id": 322,
-          "coat_name": "keeshond__cream",
-          "color_name": "Cream",
+          "coat_name": "keeshond__wolf_gray",
+          "color_name": "Wolf Gray",
           "breed_id": "keeshond",
-          "img_filename": "keeshond_cream.jpg",
-          "img_two_filename": "keeshond_cream_two.jpg",
-          "image_exists": false,
+          "img_filename": "keeshond_wolf_gray.jpg",
+          "img_two_filename": "keeshond_wolf_gray_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -5217,7 +5162,7 @@
           "breed_id": "keeshond",
           "img_filename": "keeshond_gray_black.jpg",
           "img_two_filename": "keeshond_gray_black_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -5227,7 +5172,7 @@
           "breed_id": "keeshond",
           "img_filename": "keeshond_silver_black.jpg",
           "img_two_filename": "keeshond_silver_black_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -5250,9 +5195,9 @@
       "thumbnail": "papillon_thumb.jpg",
       "breed": "Papillon",
       "coatColors": [
-        "Tri-color",
+        "Tricolor",
         "White & Black",
-        "White & Brown",
+        "White & Sable",
         "White & Red"
       ],
       "temperament": [
@@ -5265,12 +5210,12 @@
       "coats": [
         {
           "coat_id": 380,
-          "coat_name": "papillon__tri_color",
-          "color_name": "Tri-color",
+          "coat_name": "papillon__tricolor",
+          "color_name": "Tricolor",
           "breed_id": "papillon",
-          "img_filename": "papillon_tri_color.jpg",
-          "img_two_filename": "papillon_tri_color_two.jpg",
-          "image_exists": false,
+          "img_filename": "papillon_tricolor.jpg",
+          "img_two_filename": "papillon_tricolor_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -5280,17 +5225,17 @@
           "breed_id": "papillon",
           "img_filename": "papillon_white_black.jpg",
           "img_two_filename": "papillon_white_black_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
           "coat_id": 382,
-          "coat_name": "papillon__white_brown",
-          "color_name": "White & Brown",
+          "coat_name": "papillon__white_sable",
+          "color_name": "White & Sable",
           "breed_id": "papillon",
-          "img_filename": "papillon_white_brown.jpg",
-          "img_two_filename": "papillon_white_brown_two.jpg",
-          "image_exists": false,
+          "img_filename": "papillon_white_sable.jpg",
+          "img_two_filename": "papillon_white_sable_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -5300,7 +5245,7 @@
           "breed_id": "papillon",
           "img_filename": "papillon_white_red.jpg",
           "img_two_filename": "papillon_white_red_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -5345,7 +5290,7 @@
           "breed_id": "lhasa_apso",
           "img_filename": "lhasa_apso_black.jpg",
           "img_two_filename": "lhasa_apso_black_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -5355,7 +5300,7 @@
           "breed_id": "lhasa_apso",
           "img_filename": "lhasa_apso_cream.jpg",
           "img_two_filename": "lhasa_apso_cream_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -5365,7 +5310,7 @@
           "breed_id": "lhasa_apso",
           "img_filename": "lhasa_apso_gold.jpg",
           "img_two_filename": "lhasa_apso_gold_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -5375,7 +5320,7 @@
           "breed_id": "lhasa_apso",
           "img_filename": "lhasa_apso_honey.jpg",
           "img_two_filename": "lhasa_apso_honey_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -5385,7 +5330,7 @@
           "breed_id": "lhasa_apso",
           "img_filename": "lhasa_apso_slate.jpg",
           "img_two_filename": "lhasa_apso_slate_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -5561,8 +5506,8 @@
       "categoryTags": [
         "Sporting"
       ],
-      "thumbnail": "cocker_spaniel_thumb.jpg",
-      "breed": "Cocker Spaniel",
+      "thumbnail": "american_cocker_spaniel_thumb.jpg",
+      "breed": "American Cocker Spaniel",
       "coatColors": [
         "Black",
         "Buff",
@@ -5629,8 +5574,8 @@
           "image_two_exists": false
         }
       ],
-      "breed_id": "cocker_spaniel",
-      "breed_name": "Cocker Spaniel"
+      "breed_id": "american_cocker_spaniel",
+      "breed_name": "American Cocker Spaniel"
     },
     {
       "size": "Large",
@@ -5648,7 +5593,7 @@
       "thumbnail": "bernese_mountain_dog_thumb.jpg",
       "breed": "Bernese Mountain Dog",
       "coatColors": [
-        "Tri-color (Black, Rust & White)"
+        "Tricolor (Black, Rust & White)"
       ],
       "temperament": [
         "Gentle",
@@ -5661,7 +5606,7 @@
         {
           "coat_id": 80,
           "coat_name": "bernese_mountain_dog__tricolor",
-          "color_name": "Tri-color (Black, Rust & White)",
+          "color_name": "Tricolor (Black, Rust & White)",
           "breed_id": "bernese_mountain_dog",
           "img_filename": "bernese_mountain_dog_tricolor.jpg",
           "img_two_filename": "bernese_mountain_dog_tricolor_two.jpg",
@@ -5710,7 +5655,7 @@
           "breed_id": "pekingese",
           "img_filename": "pekingese_black.jpg",
           "img_two_filename": "pekingese_black_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -5720,7 +5665,7 @@
           "breed_id": "pekingese",
           "img_filename": "pekingese_cream.jpg",
           "img_two_filename": "pekingese_cream_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -5730,7 +5675,7 @@
           "breed_id": "pekingese",
           "img_filename": "pekingese_gold.jpg",
           "img_two_filename": "pekingese_gold_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -5740,7 +5685,7 @@
           "breed_id": "pekingese",
           "img_filename": "pekingese_red.jpg",
           "img_two_filename": "pekingese_red_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -5750,7 +5695,7 @@
           "breed_id": "pekingese",
           "img_filename": "pekingese_sable.jpg",
           "img_two_filename": "pekingese_sable_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -5847,8 +5792,7 @@
       "coatColors": [
         "Blue Merle",
         "Sable & White",
-        "Tricolor",
-        "White"
+        "Tricolor"
       ],
       "temperament": [
         "Gentle",
@@ -5856,7 +5800,7 @@
         "Intelligent",
         "Friendly"
       ],
-      "coatCount": 4,
+      "coatCount": 3,
       "coats": [
         {
           "coat_id": 194,
@@ -5865,7 +5809,7 @@
           "breed_id": "rough_collie",
           "img_filename": "rough_collie_blue_merle.jpg",
           "img_two_filename": "rough_collie_blue_merle_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -5875,7 +5819,7 @@
           "breed_id": "rough_collie",
           "img_filename": "rough_collie_sable_white.jpg",
           "img_two_filename": "rough_collie_sable_white_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -5885,17 +5829,7 @@
           "breed_id": "rough_collie",
           "img_filename": "rough_collie_tricolor.jpg",
           "img_two_filename": "rough_collie_tricolor_two.jpg",
-          "image_exists": false,
-          "image_two_exists": false
-        },
-        {
-          "coat_id": 197,
-          "coat_name": "rough_collie__white",
-          "color_name": "White",
-          "breed_id": "rough_collie",
-          "img_filename": "rough_collie_white.jpg",
-          "img_two_filename": "rough_collie_white_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -6023,7 +5957,7 @@
           "img_filename": "doberman_pinscher_black_rust.jpg",
           "img_two_filename": "doberman_pinscher_black_rust_two.jpg",
           "image_exists": true,
-          "image_two_exists": false
+          "image_two_exists": true
         },
         {
           "coat_id": 211,
@@ -6149,7 +6083,7 @@
       "breed": "Great Pyrenees",
       "coatColors": [
         "White",
-        "White with Badger Markings",
+        "Badger",
         "White with Gray",
         "White with Tan"
       ],
@@ -6169,16 +6103,16 @@
           "img_filename": "great_pyrenees_white.jpg",
           "img_two_filename": "great_pyrenees_white_two.jpg",
           "image_exists": true,
-          "image_two_exists": false
+          "image_two_exists": true
         },
         {
           "coat_id": 277,
-          "coat_name": "great_pyrenees__white_with_badger_markings",
-          "color_name": "White with Badger Markings",
+          "coat_name": "great_pyrenees__badger",
+          "color_name": "Badger",
           "breed_id": "great_pyrenees",
-          "img_filename": "great_pyrenees_white_with_badger_markings.jpg",
-          "img_two_filename": "great_pyrenees_white_with_badger_markings_two.jpg",
-          "image_exists": false,
+          "img_filename": "great_pyrenees_badger.jpg",
+          "img_two_filename": "great_pyrenees_badger_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -6188,7 +6122,7 @@
           "breed_id": "great_pyrenees",
           "img_filename": "great_pyrenees_white_with_gray.jpg",
           "img_two_filename": "great_pyrenees_white_with_gray_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -6198,74 +6132,12 @@
           "breed_id": "great_pyrenees",
           "img_filename": "great_pyrenees_white_with_tan.jpg",
           "img_two_filename": "great_pyrenees_white_with_tan_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
       "breed_id": "great_pyrenees",
       "breed_name": "Great Pyrenees"
-    },
-    {
-      "size": "Giant",
-      "weightRange": "120-230 lbs",
-      "heightRange": "27-30 inches",
-      "energyLevel": "Low/Medium",
-      "trainability": 3,
-      "funFact": "One of the heaviest dog breeds.",
-      "historicalPurpose": "Guarding estates",
-      "originCountry": "England",
-      "popularityRank": 83,
-      "categoryTags": [
-        "Working"
-      ],
-      "thumbnail": "mastiff_thumb.jpg",
-      "breed": "Mastiff",
-      "coatColors": [
-        "Apricot",
-        "Brindle",
-        "Fawn"
-      ],
-      "temperament": [
-        "Dignified",
-        "Courageous",
-        "Loyal",
-        "Gentle"
-      ],
-      "coatCount": 3,
-      "coats": [
-        {
-          "coat_id": 344,
-          "coat_name": "mastiff__apricot",
-          "color_name": "Apricot",
-          "breed_id": "mastiff",
-          "img_filename": "mastiff_apricot.jpg",
-          "img_two_filename": "mastiff_apricot_two.jpg",
-          "image_exists": false,
-          "image_two_exists": false
-        },
-        {
-          "coat_id": 345,
-          "coat_name": "mastiff__brindle",
-          "color_name": "Brindle",
-          "breed_id": "mastiff",
-          "img_filename": "mastiff_brindle.jpg",
-          "img_two_filename": "mastiff_brindle_two.jpg",
-          "image_exists": false,
-          "image_two_exists": false
-        },
-        {
-          "coat_id": 346,
-          "coat_name": "mastiff__fawn",
-          "color_name": "Fawn",
-          "breed_id": "mastiff",
-          "img_filename": "mastiff_fawn.jpg",
-          "img_two_filename": "mastiff_fawn_two.jpg",
-          "image_exists": false,
-          "image_two_exists": false
-        }
-      ],
-      "breed_id": "mastiff",
-      "breed_name": "Mastiff"
     },
     {
       "size": "Large",
@@ -6386,48 +6258,21 @@
           "img_filename": "australian_cattle_dog_blue_speckled.jpg",
           "img_two_filename": "australian_cattle_dog_blue_speckled_two.jpg",
           "image_exists": true,
-          "image_two_exists": false
+          "image_two_exists": true
         },
         {
           "coat_id": 40,
           "coat_name": "australian_cattle_dog__red_speckled",
           "color_name": "Red Speckled",
           "breed_id": "australian_cattle_dog",
-          "img_filename": "australian_cattle_dog_speckled_red.jpg",
-          "img_two_filename": "australian_cattle_dog_speckled_red_two.jpg",
+          "img_filename": "australian_cattle_dog_red_speckled.jpg",
+          "img_two_filename": "australian_cattle_dog_red_speckled_two.jpg",
           "image_exists": true,
           "image_two_exists": false
         }
       ],
       "breed_id": "australian_cattle_dog",
       "breed_name": "Australian Cattle Dog"
-    },
-    {
-      "size": "Small/Medium",
-      "weightRange": "20-30 lbs",
-      "heightRange": "13-15 inches",
-      "energyLevel": "Medium",
-      "trainability": 4,
-      "funFact": "One of the most popular breeds in the U.S. during the 1950s.",
-      "historicalPurpose": "Bird hunting",
-      "originCountry": "United States",
-      "popularityRank": 87,
-      "categoryTags": [
-        "Sporting"
-      ],
-      "thumbnail": "american_cocker_spaniel_thumb.jpg",
-      "breed": "Cocker Spaniel (American)",
-      "coatColors": [],
-      "temperament": [
-        "Gentle",
-        "Affectionate",
-        "Playful",
-        "Sensitive"
-      ],
-      "coatCount": 0,
-      "coats": [],
-      "breed_id": "cocker_spaniel_american",
-      "breed_name": "Cocker Spaniel (American)"
     },
     {
       "size": "Large",
@@ -6463,7 +6308,7 @@
           "breed_id": "old_english_sheepdog",
           "img_filename": "old_english_sheepdog_blue_white.jpg",
           "img_two_filename": "old_english_sheepdog_blue_white_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -6473,7 +6318,7 @@
           "breed_id": "old_english_sheepdog",
           "img_filename": "old_english_sheepdog_gray_white.jpg",
           "img_two_filename": "old_english_sheepdog_gray_white_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -6596,7 +6441,7 @@
           "color_name": "Mahogany",
           "breed_id": "belgian_tervuren",
           "img_filename": "belgian_tervuren_mahogany.jpg",
-          "img_two_filename": "belgian_tervuren_mahogany.jpg",
+          "img_two_filename": "belgian_tervuren_mahogany_two.jpg",
           "image_exists": true,
           "image_two_exists": false
         }
@@ -7275,7 +7120,7 @@
           "breed_id": "norwich_terrier",
           "img_filename": "norwich_terrier_black_tan.jpg",
           "img_two_filename": "norwich_terrier_black_tan_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -7285,7 +7130,7 @@
           "breed_id": "norwich_terrier",
           "img_filename": "norwich_terrier_grizzle_tan.jpg",
           "img_two_filename": "norwich_terrier_grizzle_tan_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -7295,7 +7140,7 @@
           "breed_id": "norwich_terrier",
           "img_filename": "norwich_terrier_red.jpg",
           "img_two_filename": "norwich_terrier_red_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -7305,7 +7150,7 @@
           "breed_id": "norwich_terrier",
           "img_filename": "norwich_terrier_wheaten.jpg",
           "img_two_filename": "norwich_terrier_wheaten_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -7348,7 +7193,7 @@
           "breed_id": "japanese_chin",
           "img_filename": "japanese_chin_black_white.jpg",
           "img_two_filename": "japanese_chin_black_white_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -7358,7 +7203,7 @@
           "breed_id": "japanese_chin",
           "img_filename": "japanese_chin_red_white.jpg",
           "img_two_filename": "japanese_chin_red_white_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -7366,9 +7211,9 @@
           "coat_name": "japanese_chin__sesame_white",
           "color_name": "Sesame & White",
           "breed_id": "japanese_chin",
-          "img_filename": "japanese_chin_sesame_white.jpg",
-          "img_two_filename": "japanese_chin_sesame_white_two.jpg",
-          "image_exists": false,
+          "img_filename": "japanese_chin_sesame.jpg",
+          "img_two_filename": "japanese_chin_sesame_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -7378,7 +7223,7 @@
           "breed_id": "japanese_chin",
           "img_filename": "japanese_chin_tricolor.jpg",
           "img_two_filename": "japanese_chin_tricolor_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -7401,7 +7246,7 @@
       "thumbnail": "lowchen_thumb.jpg",
       "breed": "Lowchen",
       "coatColors": [
-        "Blonde",
+        "Black & White",
         "Chocolate",
         "Gray & White",
         "White & Blonde"
@@ -7416,12 +7261,12 @@
       "coats": [
         {
           "coat_id": 338,
-          "coat_name": "lowchen__blonde",
-          "color_name": "Blonde",
+          "coat_name": "lowchen__black_white",
+          "color_name": "Black & White",
           "breed_id": "lowchen",
-          "img_filename": "lowchen_blonde.jpg",
-          "img_two_filename": "lowchen_blonde_two.jpg",
-          "image_exists": false,
+          "img_filename": "lowchen_black_white.jpg",
+          "img_two_filename": "lowchen_black_white_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -7431,7 +7276,7 @@
           "breed_id": "lowchen",
           "img_filename": "lowchen_chocolate.jpg",
           "img_two_filename": "lowchen_chocolate_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -7441,7 +7286,7 @@
           "breed_id": "lowchen",
           "img_filename": "lowchen_gray_white.jpg",
           "img_two_filename": "lowchen_gray_white_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -7451,7 +7296,7 @@
           "breed_id": "lowchen",
           "img_filename": "lowchen_white_blonde.jpg",
           "img_two_filename": "lowchen_white_blonde_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -7670,7 +7515,7 @@
           "breed_id": "irish_water_spaniel",
           "img_filename": "irish_water_spaniel_liver.jpg",
           "img_two_filename": "irish_water_spaniel_liver_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -7846,7 +7691,7 @@
           "breed_id": "briard",
           "img_filename": "briard_gray.jpg",
           "img_two_filename": "briard_gray_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -7969,7 +7814,7 @@
           "breed_id": "japanese_spitz",
           "img_filename": "japanese_spitz_white.jpg",
           "img_two_filename": "japanese_spitz_white_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -8322,7 +8167,7 @@
           "img_filename": "wire_fox_terrier_tricolor.jpg",
           "img_two_filename": "wire_fox_terrier_tricolor_two.jpg",
           "image_exists": true,
-          "image_two_exists": false
+          "image_two_exists": true
         },
         {
           "coat_id": 522,
@@ -8503,33 +8348,6 @@
       "breed_name": "Dogue de Bordeaux"
     },
     {
-      "size": "Large",
-      "weightRange": "55-85 lbs",
-      "heightRange": "23-27 inches",
-      "energyLevel": "Medium/High",
-      "trainability": 4,
-      "funFact": "Italian hunting dog famous for its versatility in rough terrain.",
-      "historicalPurpose": "Hunting",
-      "originCountry": "Italy",
-      "popularityRank": 121,
-      "categoryTags": [
-        "Sporting"
-      ],
-      "thumbnail": "spinone_thumb.jpg",
-      "breed": "Spinone",
-      "coatColors": [],
-      "temperament": [
-        "Gentle",
-        "Friendly",
-        "Patient",
-        "Intelligent"
-      ],
-      "coatCount": 0,
-      "coats": [],
-      "breed_id": "spinone",
-      "breed_name": "Spinone"
-    },
-    {
       "size": "Small/Medium",
       "weightRange": "25-40 lbs",
       "heightRange": "13-15 inches",
@@ -8665,7 +8483,7 @@
           "breed_id": "kerry_blue_terrier",
           "img_filename": "kerry_blue_terrier_blue.jpg",
           "img_two_filename": "kerry_blue_terrier_blue_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         },
         {
@@ -8675,7 +8493,7 @@
           "breed_id": "kerry_blue_terrier",
           "img_filename": "kerry_blue_terrier_blue_gray.jpg",
           "img_two_filename": "kerry_blue_terrier_blue_gray_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -8771,10 +8589,10 @@
       "thumbnail": "otterhound_thumb.jpg",
       "breed": "Otterhound",
       "coatColors": [
-        "Shaggy Black",
-        "Shaggy Brindle",
-        "Shaggy Gray",
-        "Shaggy Wheaten"
+        "Black & Tan",
+        "Grizzle & Tan",
+        "Blue & Cream",
+        "Wheaten"
       ],
       "temperament": [
         "Friendly",
@@ -8786,42 +8604,42 @@
       "coats": [
         {
           "coat_id": 376,
-          "coat_name": "otterhound__shaggy_black",
-          "color_name": "Shaggy Black",
+          "coat_name": "otterhound__black_tan",
+          "color_name": "Black & Tan",
           "breed_id": "otterhound",
-          "img_filename": "otterhound_shaggy_black.jpg",
-          "img_two_filename": "otterhound_shaggy_black_two.jpg",
-          "image_exists": false,
+          "img_filename": "otterhound_black_tan.jpg",
+          "img_two_filename": "otterhound_black_tan_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         },
         {
           "coat_id": 377,
-          "coat_name": "otterhound__shaggy_brindle",
-          "color_name": "Shaggy Brindle",
+          "coat_name": "otterhound__grizzle_tan",
+          "color_name": "Grizzle & Tan",
           "breed_id": "otterhound",
-          "img_filename": "otterhound_shaggy_brindle.jpg",
-          "img_two_filename": "otterhound_shaggy_brindle_two.jpg",
-          "image_exists": false,
+          "img_filename": "otterhound_grizzle_tan.jpg",
+          "img_two_filename": "otterhound_grizzle_tan_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         },
         {
           "coat_id": 378,
-          "coat_name": "otterhound__shaggy_gray",
-          "color_name": "Shaggy Gray",
+          "coat_name": "otterhound__blue_cream",
+          "color_name": "Blue & Cream",
           "breed_id": "otterhound",
-          "img_filename": "otterhound_shaggy_gray.jpg",
-          "img_two_filename": "otterhound_shaggy_gray_two.jpg",
-          "image_exists": false,
+          "img_filename": "otterhound_blue_cream.jpg",
+          "img_two_filename": "otterhound_blue_cream_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         },
         {
           "coat_id": 379,
-          "coat_name": "otterhound__shaggy_wheaten",
-          "color_name": "Shaggy Wheaten",
+          "coat_name": "otterhound__wheaten",
+          "color_name": "Wheaten",
           "breed_id": "otterhound",
-          "img_filename": "otterhound_shaggy_wheaten.jpg",
-          "img_two_filename": "otterhound_shaggy_wheaten_two.jpg",
-          "image_exists": false,
+          "img_filename": "otterhound_wheaten.jpg",
+          "img_two_filename": "otterhound_wheaten_two.jpg",
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -9007,7 +8825,7 @@
           "breed_id": "kooikerhondje",
           "img_filename": "kooikerhondje_red_white.jpg",
           "img_two_filename": "kooikerhondje_red_white_two.jpg",
-          "image_exists": false,
+          "image_exists": true,
           "image_two_exists": false
         }
       ],
@@ -9104,6 +8922,283 @@
           "breed_id": "groenendael",
           "img_filename": "groenendael_black.jpg",
           "img_two_filename": "groenendael_black_two.jpg",
+          "image_exists": true,
+          "image_two_exists": false
+        }
+      ]
+    },
+    {
+      "size": "Large",
+      "weightRange": "70-110 lbs",
+      "heightRange": "24-28 inches",
+      "energyLevel": "Medium/High",
+      "trainability": 4,
+      "funFact": "The Bouvier des Flandres has a rugged double coat and a name meaning cattle herder of Flanders.",
+      "historicalPurpose": "Cattle herding, farm work, cart pulling, and guarding",
+      "originCountry": "Belgium",
+      "popularityRank": null,
+      "categoryTags": [
+        "Herding",
+        "Working"
+      ],
+      "thumbnail": "bouvier_des_flandres_thumb.jpg",
+      "breed_id": "bouvier_des_flandres",
+      "breed_name": "Bouvier des Flandres",
+      "coatColors": [
+        "Black",
+        "Gray",
+        "Brindle",
+        "Fawn",
+        "Salt & Pepper"
+      ],
+      "coatCount": 5,
+      "coats": [
+        {
+          "coat_id": 545,
+          "coat_name": "bouvier_des_flandres__black",
+          "color_name": "Black",
+          "breed_id": "bouvier_des_flandres",
+          "img_filename": "bouvier_des_flandres_black.jpg",
+          "img_two_filename": "bouvier_des_flandres_black_two.jpg",
+          "image_exists": true,
+          "image_two_exists": false
+        },
+        {
+          "coat_id": 546,
+          "coat_name": "bouvier_des_flandres__gray",
+          "color_name": "Gray",
+          "breed_id": "bouvier_des_flandres",
+          "img_filename": "bouvier_des_flandres_gray.jpg",
+          "img_two_filename": "bouvier_des_flandres_gray_two.jpg",
+          "image_exists": true,
+          "image_two_exists": false
+        },
+        {
+          "coat_id": 547,
+          "coat_name": "bouvier_des_flandres__brindle",
+          "color_name": "Brindle",
+          "breed_id": "bouvier_des_flandres",
+          "img_filename": "bouvier_des_flandres_brindle.jpg",
+          "img_two_filename": "bouvier_des_flandres_brindle_two.jpg",
+          "image_exists": true,
+          "image_two_exists": false
+        },
+        {
+          "coat_id": 548,
+          "coat_name": "bouvier_des_flandres__fawn",
+          "color_name": "Fawn",
+          "breed_id": "bouvier_des_flandres",
+          "img_filename": "bouvier_des_flandres_fawn.jpg",
+          "img_two_filename": "bouvier_des_flandres_fawn_two.jpg",
+          "image_exists": true,
+          "image_two_exists": false
+        },
+        {
+          "coat_id": 549,
+          "coat_name": "bouvier_des_flandres__salt_pepper",
+          "color_name": "Salt & Pepper",
+          "breed_id": "bouvier_des_flandres",
+          "img_filename": "bouvier_des_flandres_salt_pepper.jpg",
+          "img_two_filename": "bouvier_des_flandres_salt_pepper_two.jpg",
+          "image_exists": true,
+          "image_two_exists": false
+        }
+      ]
+    },
+    {
+      "size": "Small/Large",
+      "weightRange": "11-85 lbs",
+      "heightRange": "12-28 inches",
+      "energyLevel": "Medium/High",
+      "trainability": 4,
+      "funFact": "The Schnauzer family includes Miniature, Standard, and Giant varieties, all known for their distinctive beards and eyebrows.",
+      "historicalPurpose": "Farm work, guarding, ratting, and companionship",
+      "originCountry": "Germany",
+      "popularityRank": null,
+      "categoryTags": [
+        "Working",
+        "Terrier"
+      ],
+      "thumbnail": "schnauzer_thumb.jpg",
+      "breed_id": "schnauzer",
+      "breed_name": "Schnauzer",
+      "coatColors": [
+        "Salt & Pepper",
+        "Black",
+        "Black & Silver",
+        "White"
+      ],
+      "coatCount": 4,
+      "coats": [
+        {
+          "coat_id": 541,
+          "coat_name": "schnauzer__salt_pepper",
+          "color_name": "Salt & Pepper",
+          "breed_id": "schnauzer",
+          "img_filename": "schnauzer_salt_pepper.jpg",
+          "img_two_filename": "schnauzer_salt_pepper_two.jpg",
+          "image_exists": true,
+          "image_two_exists": true
+        },
+        {
+          "coat_id": 542,
+          "coat_name": "schnauzer__black",
+          "color_name": "Black",
+          "breed_id": "schnauzer",
+          "img_filename": "schnauzer_black.jpg",
+          "img_two_filename": "schnauzer_black_two.jpg",
+          "image_exists": true,
+          "image_two_exists": false
+        },
+        {
+          "coat_id": 543,
+          "coat_name": "schnauzer__black_silver",
+          "color_name": "Black & Silver",
+          "breed_id": "schnauzer",
+          "img_filename": "schnauzer_black_silver.jpg",
+          "img_two_filename": "schnauzer_black_silver_two.jpg",
+          "image_exists": true,
+          "image_two_exists": false
+        },
+        {
+          "coat_id": 544,
+          "coat_name": "schnauzer__white",
+          "color_name": "White",
+          "breed_id": "schnauzer",
+          "img_filename": "schnauzer_white.jpg",
+          "img_two_filename": "schnauzer_white_two.jpg",
+          "image_exists": true,
+          "image_two_exists": false
+        }
+      ]
+    },
+    {
+      "size": "Small",
+      "weightRange": "11-32 lbs",
+      "heightRange": "8-9 inches",
+      "energyLevel": "Medium",
+      "trainability": 3,
+      "funFact": "The Wirehaired Dachshund has a coarse double coat and distinctive facial furnishings developed for hunting in rough cover.",
+      "historicalPurpose": "Hunting badgers and other burrowing game",
+      "originCountry": "Germany",
+      "popularityRank": null,
+      "categoryTags": [
+        "Hound"
+      ],
+      "thumbnail": "wirehaired_dachshund_thumb.jpg",
+      "breed_id": "wirehaired_dachshund",
+      "breed_name": "Wirehaired Dachshund",
+      "coatColors": [
+        "Wild Boar",
+        "Wheaten",
+        "Red",
+        "Black & Tan",
+        "Chocolate & Tan Dapple"
+      ],
+      "coatCount": 5,
+      "coats": [
+        {
+          "coat_id": 536,
+          "coat_name": "wirehaired_dachshund__wild_boar",
+          "color_name": "Wild Boar",
+          "breed_id": "wirehaired_dachshund",
+          "img_filename": "wirehaired_dachshund_wild_boar.jpg",
+          "img_two_filename": "wirehaired_dachshund_wild_boar_two.jpg",
+          "image_exists": true,
+          "image_two_exists": false
+        },
+        {
+          "coat_id": 537,
+          "coat_name": "wirehaired_dachshund__wheaten",
+          "color_name": "Wheaten",
+          "breed_id": "wirehaired_dachshund",
+          "img_filename": "wirehaired_dachshund_wheaten.jpg",
+          "img_two_filename": "wirehaired_dachshund_wheaten_two.jpg",
+          "image_exists": true,
+          "image_two_exists": false
+        },
+        {
+          "coat_id": 538,
+          "coat_name": "wirehaired_dachshund__red",
+          "color_name": "Red",
+          "breed_id": "wirehaired_dachshund",
+          "img_filename": "wirehaired_dachshund_red.jpg",
+          "img_two_filename": "wirehaired_dachshund_red_two.jpg",
+          "image_exists": true,
+          "image_two_exists": false
+        },
+        {
+          "coat_id": 539,
+          "coat_name": "wirehaired_dachshund__black_tan",
+          "color_name": "Black & Tan",
+          "breed_id": "wirehaired_dachshund",
+          "img_filename": "wirehaired_dachshund_black_tan.jpg",
+          "img_two_filename": "wirehaired_dachshund_black_tan_two.jpg",
+          "image_exists": true,
+          "image_two_exists": false
+        },
+        {
+          "coat_id": 540,
+          "coat_name": "wirehaired_dachshund__chocolate_tan_dapple",
+          "color_name": "Chocolate & Tan Dapple",
+          "breed_id": "wirehaired_dachshund",
+          "img_filename": "wirehaired_dachshund_chocolate_tan_dapple.jpg",
+          "img_two_filename": "wirehaired_dachshund_chocolate_tan_dapple_two.jpg",
+          "image_exists": true,
+          "image_two_exists": false
+        }
+      ]
+    },
+    {
+      "size": "Large",
+      "weightRange": "120-230 lbs",
+      "heightRange": "27-30 inches",
+      "energyLevel": "Low",
+      "trainability": 3,
+      "funFact": "One of the heaviest dog breeds.",
+      "historicalPurpose": "Guarding estates",
+      "originCountry": "England",
+      "popularityRank": 83,
+      "categoryTags": [
+        "Working"
+      ],
+      "thumbnail": "english_mastiff_thumb.jpg",
+      "breed_id": "english_mastiff",
+      "breed_name": "English Mastiff",
+      "coatColors": [
+        "Apricot",
+        "Brindle",
+        "Fawn"
+      ],
+      "coatCount": 3,
+      "coats": [
+        {
+          "coat_id": 344,
+          "coat_name": "english_mastiff__apricot",
+          "color_name": "Apricot",
+          "breed_id": "english_mastiff",
+          "img_filename": "english_mastiff_apricot.jpg",
+          "img_two_filename": "english_mastiff_apricot_two.jpg",
+          "image_exists": true,
+          "image_two_exists": false
+        },
+        {
+          "coat_id": 345,
+          "coat_name": "english_mastiff__brindle",
+          "color_name": "Brindle",
+          "breed_id": "english_mastiff",
+          "img_filename": "english_mastiff_brindle.jpg",
+          "img_two_filename": "english_mastiff_brindle_two.jpg",
+          "image_exists": true,
+          "image_two_exists": false
+        },
+        {
+          "coat_id": 346,
+          "coat_name": "english_mastiff__fawn",
+          "color_name": "Fawn",
+          "breed_id": "english_mastiff",
+          "img_filename": "english_mastiff_fawn.jpg",
+          "img_two_filename": "english_mastiff_fawn_two.jpg",
           "image_exists": true,
           "image_two_exists": false
         }

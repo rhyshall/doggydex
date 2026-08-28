@@ -4,15 +4,19 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { DoggyDexTheme } from '@/constants/theme';
 import { auth, db } from '@/lib/firebase-services';
+import { logoutUserSession } from '@/lib/auth-session';
+import { finishSignInTransition } from '@/lib/auth-transition';
 import { getLocalImgAsset } from '@/lib/local-image-assets';
+import { playTouchSound } from '@/lib/audio-manager';
 import { getLevelProgress, getNextTrainerRank, loadBreedProgress } from '@/lib/progression-store';
+import { resolveProfilePhotoURL } from '@/lib/profile-photo';
 import { getUserProfileUsername, hasUsername, upsertUserProfile } from '@/lib/user-store';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { Redirect, useRouter } from 'expo-router';
-import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
-import { useEffect, useRef, useState } from 'react';
+import { Redirect, useFocusEffect, useRouter } from 'expo-router';
+import { onAuthStateChanged } from 'firebase/auth';
+import { collection as firestoreCollection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
@@ -20,12 +24,136 @@ import dogBreedsData from '../../data/dog-breeds.json';
 
 const DOGGYDEX_LOGO = require('../../img/doggydex.png');
 const TOTAL_CATALOG_BREEDS = dogBreedsData.breeds.length;
-const PREVIEW_DOGS = [
-  getLocalImgAsset('golden_retriever_golden.jpg'),
-  getLocalImgAsset('beagle_black_tan_white.jpg'),
-  getLocalImgAsset('border_collie_black_white.jpg'),
-  getLocalImgAsset('pug_fawn.jpg'),
-];
+
+function toSafeKey(value) {
+  return String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+}
+
+const BREED_COMPLETION_CATALOG = dogBreedsData.breeds.map((breed) => {
+  const breedName = String(breed?.breed || breed?.breed_name || '').trim();
+  const coats = Array.isArray(breed?.coats) ? breed.coats : [];
+  const breedId = String(coats[0]?.breed_id || breed?.breed_id || toSafeKey(breedName));
+
+  return {
+    breedId,
+    breedName,
+    coatAliases: coats.map((coat) => {
+      const colorName = coat?.color_name || coat?.coat_color || coat?.name || '';
+      return [
+        coat?.coat_name,
+        coat?.coat_id,
+        `${breedId}__${toSafeKey(colorName)}`,
+      ].filter((value) => value !== null && value !== undefined && String(value).trim());
+    }),
+  };
+});
+
+function countCompletedBreeds(breedProgress = [], completionCatalog = BREED_COMPLETION_CATALOG) {
+  const progressByBreed = new Map();
+
+  breedProgress.forEach((record) => {
+    [record?.id, record?.breedId, record?.breedName, toSafeKey(record?.breedName)]
+      .filter(Boolean)
+      .forEach((key) => progressByBreed.set(String(key), record));
+  });
+
+  return completionCatalog.filter((breed) => {
+    if (breed.coatAliases.length === 0) return false;
+
+    const record = progressByBreed.get(breed.breedId)
+      || progressByBreed.get(breed.breedName)
+      || progressByBreed.get(toSafeKey(breed.breedName));
+    if (record?.completed === true) return true;
+
+    const unlockedCoatIds = new Set(
+      (Array.isArray(record?.unlockedCoats) ? record.unlockedCoats : []).map(String)
+    );
+
+    return breed.coatAliases.every((aliases) => aliases.some((alias) => unlockedCoatIds.has(String(alias))));
+  }).length;
+}
+
+function buildFirestoreCompletionCatalog(breedsSnapshot, coatsSnapshot) {
+  const coatsByBreed = new Map();
+
+  coatsSnapshot.docs.forEach((coatDoc) => {
+    const coat = coatDoc.data() || {};
+    const breedId = String(coat.breed_id || '').trim();
+    if (!breedId) return;
+    if (!coatsByBreed.has(breedId)) coatsByBreed.set(breedId, []);
+    coatsByBreed.get(breedId).push([
+      coatDoc.id,
+      coat.coat_name,
+      coat.coat_id,
+      `${breedId}__${toSafeKey(coat.color_name || coat.coat_color || '')}`,
+    ].filter((value) => value !== null && value !== undefined && String(value).trim()));
+  });
+
+  return breedsSnapshot.docs.map((breedDoc) => {
+    const breed = breedDoc.data() || {};
+    const breedId = String(breed.breed_id || breedDoc.id).trim();
+    return {
+      breedId,
+      breedName: String(breed.breed_name || '').trim(),
+      coatAliases: coatsByBreed.get(breedId) || [],
+    };
+  });
+}
+
+function buildRecentDiscoveryCatalog(breedsSnapshot, coatsSnapshot) {
+  const catalog = new Map();
+  const breedNames = new Map(breedsSnapshot.docs.map((breedDoc) => {
+    const breed = breedDoc.data() || {};
+    const breedId = String(breed.breed_id || breedDoc.id).trim();
+    return [breedId, String(breed.breed_name || breed.breed || breedId).trim()];
+  }));
+
+  coatsSnapshot.docs.forEach((coatDoc) => {
+    const coat = coatDoc.data() || {};
+    const discovery = {
+      breedId: String(coat.breed_id || '').trim(),
+      breedName: breedNames.get(String(coat.breed_id || '').trim()) || String(coat.breed_id || '').trim(),
+      coatId: coatDoc.id,
+      coatName: String(coat.color_name || coat.coat_color || coat.coat_name || coatDoc.id).trim(),
+      image: getLocalImgAsset(coat.img_filename),
+    };
+
+    [coatDoc.id, coat.coat_name, coat.coat_id]
+      .filter((value) => value !== null && value !== undefined && String(value).trim())
+      .forEach((alias) => catalog.set(String(alias), discovery));
+  });
+
+  return catalog;
+}
+
+function getTimestampMillis(value) {
+  if (typeof value?.toMillis === 'function') return value.toMillis();
+  return Number(value?.seconds || value?._seconds || 0) * 1000;
+}
+
+function resolveRecentDiscoveries(userData, breedProgress, coatCatalog) {
+  const exactHistory = Array.isArray(userData?.recentlyUnlockedCoats)
+    ? userData.recentlyUnlockedCoats
+    : [];
+  const fallbackHistory = [...breedProgress]
+    .sort((left, right) => getTimestampMillis(right?.lastCorrectAt) - getTimestampMillis(left?.lastCorrectAt))
+    .flatMap((record) => [...(Array.isArray(record?.unlockedCoats) ? record.unlockedCoats : [])].reverse());
+  const history = exactHistory.length ? exactHistory : fallbackHistory;
+  const seen = new Set();
+
+  return history
+    .map((entry) => coatCatalog.get(String(entry?.coatId ?? entry)))
+    .filter((discovery) => {
+      if (!discovery?.image || seen.has(discovery.coatId)) return false;
+      seen.add(discovery.coatId);
+      return true;
+    })
+    .slice(0, 5);
+}
 
 function getBalancedRankLabel(rank = '') {
   const words = String(rank).trim().toUpperCase().split(/\s+/).filter(Boolean);
@@ -39,6 +167,10 @@ function getBalancedRankLabel(rank = '') {
   }
 
   const totalLength = words.join('').length;
+  if (words.length === 3 && totalLength >= 24) {
+    return words.join('\n');
+  }
+
   let bestSplit = 1;
   let bestDelta = Number.POSITIVE_INFINITY;
 
@@ -60,7 +192,7 @@ function getRankBadgeLabelStyle(rank = '') {
   const words = String(rank).trim().split(/\s+/).filter(Boolean);
   const longestWordLength = words.reduce((longest, word) => Math.max(longest, word.length), 0);
 
-  if (longestWordLength >= 10) {
+  if (longestWordLength >= 11) {
     return styles.levelBadgeLabelLong;
   }
 
@@ -106,8 +238,11 @@ export default function HomeScreen() {
   const [user, setUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [breedProgress, setBreedProgress] = useState([]);
+  const [recentDiscoveries, setRecentDiscoveries] = useState([]);
+  const [completionCatalog, setCompletionCatalog] = useState(BREED_COMPLETION_CATALOG);
   const [totalXP, setTotalXP] = useState(0);
   const [username, setUsername] = useState('Trainer');
+  const [profilePhotoURL, setProfilePhotoURL] = useState(null);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState(null);
@@ -151,11 +286,13 @@ export default function HomeScreen() {
 
       setIsHomeLoading(true);
       setUser(firebaseUser ?? null);
+      setProfilePhotoURL(firebaseUser?.photoURL ?? null);
       setAuthChecked(true);
 
       try {
         if (!firebaseUser) {
           setBreedProgress([]);
+          setRecentDiscoveries([]);
           setTotalXP(0);
           setUsername('Trainer');
           return;
@@ -190,25 +327,58 @@ export default function HomeScreen() {
         if (!isCurrentAuthCheck()) return;
 
         try {
-          const [storedBreedProgress, userSnap] = await Promise.all([
+          const [storedBreedProgress, userSnap, liveCatalogSnapshots] = await Promise.all([
             loadBreedProgress(firebaseUser.uid),
             getDoc(doc(db, 'users', firebaseUser.uid)),
+            Promise.all([
+              getDocs(firestoreCollection(db, 'breeds')),
+              getDocs(firestoreCollection(db, 'coats')),
+            ]).catch((catalogError) => {
+              console.warn('[HOME] Failed to load live breed catalog; using bundled fallback', catalogError);
+              return null;
+            }),
           ]);
 
           if (!isCurrentAuthCheck()) return;
 
+          const userData = userSnap.exists() ? userSnap.data() : {};
+          setProfilePhotoURL(resolveProfilePhotoURL(userData, firebaseUser.photoURL || null));
+          const storedTotalXP = Math.max(0, Number(userData.totalXP) || 0);
+          const recalculatedProgress = getLevelProgress(storedTotalXP);
+
           setBreedProgress(storedBreedProgress);
-          setTotalXP(Math.max(0, Number(userSnap.data()?.totalXP) || 0));
+          if (liveCatalogSnapshots) {
+            setCompletionCatalog(buildFirestoreCompletionCatalog(...liveCatalogSnapshots));
+            const coatCatalog = buildRecentDiscoveryCatalog(...liveCatalogSnapshots);
+            setRecentDiscoveries(resolveRecentDiscoveries(userData, storedBreedProgress, coatCatalog));
+          } else {
+            setRecentDiscoveries([]);
+          }
+          setTotalXP(storedTotalXP);
+
+          if (
+            Number(userData.level) !== recalculatedProgress.level
+            || userData.trainerRank !== recalculatedProgress.rank
+          ) {
+            await setDoc(doc(db, 'users', firebaseUser.uid), {
+              level: recalculatedProgress.level,
+              trainerRank: recalculatedProgress.rank,
+            }, { merge: true });
+          }
         } catch (progressError) {
           if (!isCurrentAuthCheck()) return;
 
           setBreedProgress([]);
+          setRecentDiscoveries([]);
           setTotalXP(0);
           console.warn('[HOME] Failed to load player progress', progressError);
         }
       } finally {
         if (isCurrentAuthCheck() || (isActive && !firebaseUser)) {
           setIsHomeLoading(false);
+          if (firebaseUser) {
+            finishSignInTransition();
+          }
         }
       }
     });
@@ -220,8 +390,31 @@ export default function HomeScreen() {
     };
   }, [router]);
 
+  useFocusEffect(useCallback(() => {
+    const currentUser = auth.currentUser;
+    if (!currentUser?.uid) return undefined;
+
+    let active = true;
+    Promise.all([
+      getUserProfileUsername(currentUser.uid),
+      getDoc(doc(db, 'users', currentUser.uid)).catch(() => null),
+      currentUser.reload().catch(() => null),
+    ])
+      .then(([storedUsername, profileSnapshot]) => {
+        if (!active) return;
+        if (hasUsername(storedUsername)) setUsername(storedUsername);
+        setProfilePhotoURL(resolveProfilePhotoURL(profileSnapshot?.data(), auth.currentUser?.photoURL || null));
+      })
+      .catch((error) => console.warn('Failed to refresh profile username', error));
+
+    return () => {
+      active = false;
+    };
+  }, []));
+
   function handleOpenQuiz() {
     if (isLaunchingQuiz) return;
+    playTouchSound();
     setIsProfileMenuOpen(false);
     setIsLaunchingQuiz(true);
     setTimeout(() => {
@@ -229,14 +422,45 @@ export default function HomeScreen() {
     }, 120);
   }
 
+  function handleOpenLeaderboards() {
+    playTouchSound();
+    setIsProfileMenuOpen(false);
+    router.push('/leaderboards');
+  }
+
+  function handleOpenAbout() {
+    playTouchSound();
+    setIsProfileMenuOpen(false);
+    router.push('/about');
+  }
+
+  function handleOpenAccount() {
+    playTouchSound();
+    setIsProfileMenuOpen(false);
+    router.push('/account');
+  }
+
+  function handleOpenSettings() {
+    playTouchSound();
+    setIsProfileMenuOpen(false);
+    router.push('/settings');
+  }
+
   async function handleSignOut() {
+    playTouchSound();
     setIsProfileMenuOpen(false);
     setSignOutError(null);
     setIsSigningOut(true);
 
     try {
-      await signOut(auth);
+      await logoutUserSession();
+      authCheckIdRef.current += 1;
       setUser(null);
+      setBreedProgress([]);
+      setRecentDiscoveries([]);
+      setTotalXP(0);
+      setUsername('Trainer');
+      setIsLaunchingQuiz(false);
       router.replace('/doggydex');
     } catch (error) {
       console.warn('Failed to clear signed-in user', error);
@@ -249,14 +473,18 @@ export default function HomeScreen() {
   if (!authChecked) return <SplashTransition />;
   if (!user) return <Redirect href="/doggydex" />;
 
-  const discoveredBreeds = breedProgress.filter((breed) => breed.discovered).length;
+  const completedBreeds = countCompletedBreeds(breedProgress, completionCatalog);
+  const totalCatalogBreeds = completionCatalog.length || TOTAL_CATALOG_BREEDS;
   const levelProgress = getLevelProgress(totalXP);
   const nextRank = getNextTrainerRank(levelProgress.level);
   const collectionPercentage = Math.min(
     100,
-    Math.round((discoveredBreeds / TOTAL_CATALOG_BREEDS) * 100)
+    Math.round((completedBreeds / totalCatalogBreeds) * 100)
   );
   const avatarLetter = username.charAt(0).toUpperCase();
+  const visibleRecentDiscoveries = recentDiscoveries.slice(0, 5);
+  const collectionCardWidth = Math.min(Math.max(0, windowWidth - 28), 620);
+  const recentThumbnailSize = Math.min(80, Math.max(48, (collectionCardWidth - 74) / 5 - 4));
 
   return (
     <ThemedView style={styles.screen}>
@@ -278,11 +506,14 @@ export default function HomeScreen() {
                 accessibilityLabel="Open player menu"
                 accessibilityRole="button"
                 accessibilityState={{ expanded: isProfileMenuOpen }}
-                onPress={() => setIsProfileMenuOpen((open) => !open)}
+                onPress={() => {
+                  playTouchSound();
+                  setIsProfileMenuOpen((open) => !open);
+                }}
                 style={({ pressed }) => [styles.profileGroup, pressed && styles.profilePressed]}
               >
-                {user.photoURL ? (
-                  <Image source={{ uri: user.photoURL }} style={styles.avatar} contentFit="cover" />
+                {profilePhotoURL ? (
+                  <Image source={{ uri: profilePhotoURL }} style={styles.avatar} contentFit="cover" />
                 ) : (
                   <View style={[styles.avatar, styles.avatarFallback]}>
                     <ThemedText style={styles.avatarLetter}>{avatarLetter}</ThemedText>
@@ -309,26 +540,24 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          <View style={styles.infoCard}>
+          <View style={[styles.infoCard, styles.trainerCard]}>
             <View style={styles.levelBadge}>
               <MaterialIcons name="pets" size={23} color="#FFD260" />
               <ThemedText
                 style={[styles.levelBadgeLabel, getRankBadgeLabelStyle(levelProgress.rank)]}
-                numberOfLines={2}
+                numberOfLines={3}
                 adjustsFontSizeToFit
-                minimumFontScale={0.84}
+                minimumFontScale={0.76}
                 ellipsizeMode="clip"
               >
                 {getBalancedRankLabel(levelProgress.rank)}
               </ThemedText>
-              <ThemedText style={styles.levelBadgeSmall}>LEVEL</ThemedText>
-              <ThemedText style={styles.levelBadgeNumber}>{levelProgress.level}</ThemedText>
             </View>
 
             <View style={styles.progressDetails}>
               <ThemedText style={styles.eyebrow}>TRAINER PROGRESS</ThemedText>
               <ThemedText style={styles.levelTitle}>
-                Level <ThemedText style={styles.orange}>{levelProgress.level}</ThemedText>
+                Level <ThemedText style={[styles.orange, styles.levelValue]}>{levelProgress.level}</ThemedText>
               </ThemedText>
               <ThemedText style={styles.xpText}>
                 <ThemedText style={styles.orange}>{levelProgress.currentLevelXP}</ThemedText> / {levelProgress.xpForNextLevel} XP
@@ -346,38 +575,66 @@ export default function HomeScreen() {
                 <GameIcon name="workspace-premium" size={31} />
               </View>
               <ThemedText style={styles.rewardLabel}>{nextRank ? 'NEXT RANK' : 'TOP RANK'}</ThemedText>
-              <ThemedText style={styles.rewardRank}>{nextRank ? nextRank.name : 'Champion'}</ThemedText>
+              <ThemedText
+                style={styles.rewardRank}
+                numberOfLines={3}
+                adjustsFontSizeToFit
+                minimumFontScale={0.76}
+                ellipsizeMode="clip"
+              >
+                {nextRank ? nextRank.name : 'Champion'}
+              </ThemedText>
               {nextRank ? <ThemedText style={styles.rewardLevel}>Level {nextRank.minLevel}</ThemedText> : null}
             </View>
           </View>
 
           <Pressable
-            onPress={() => router.push('/doggydex')}
+            onPress={() => {
+              playTouchSound();
+              router.push('/doggydex');
+            }}
             style={({ pressed }) => [styles.infoCard, styles.collectionCard, pressed && styles.pressed]}
           >
-            <CollectionRing percentage={collectionPercentage} />
-            <View style={styles.collectionDetails}>
-              <ThemedText style={styles.eyebrow}>DOGGYDEX COLLECTION</ThemedText>
-              <ThemedText style={styles.collectionCount}>
-                <ThemedText style={styles.orange}>{discoveredBreeds}</ThemedText> / {TOTAL_CATALOG_BREEDS}
-              </ThemedText>
-              <ThemedText style={styles.helperText}>Breeds discovered</ThemedText>
-              <View style={styles.previewRow}>
-                {discoveredBreeds === 0
-                  ? PREVIEW_DOGS.map((_, index) => (
-                    <View key={index} style={styles.lockedPreview}>
-                      <MaterialIcons name="pets" size={17} color="#A89A8D" />
-                    </View>
-                  ))
-                  : PREVIEW_DOGS.map((source, index) => (
-                    <Image key={index} source={source} style={styles.previewDog} contentFit="cover" />
-                  ))}
+            <View style={styles.collectionSummary}>
+              <CollectionRing percentage={collectionPercentage} />
+              <View style={styles.collectionDetails}>
+                <ThemedText style={styles.eyebrow}>DOGGYDEX COLLECTION</ThemedText>
+                <ThemedText style={styles.collectionCount}>
+                  <ThemedText style={styles.orange}>{completedBreeds}</ThemedText> / {totalCatalogBreeds}
+                </ThemedText>
+                <ThemedText style={styles.helperText}>Breeds complete</ThemedText>
+              </View>
+              <View style={styles.collectionLink}>
+                <MaterialIcons name="chevron-right" size={26} color="#3D332B" />
               </View>
             </View>
-            <View style={styles.collectionLink}>
-              <GameIcon name="menu-book" size={28} />
-              <MaterialIcons name="chevron-right" size={26} color="#3D332B" />
-            </View>
+            {recentDiscoveries.length ? (
+              <View style={styles.recentDiscoveries}>
+                <ThemedText style={styles.recentDiscoveriesLabel}>Recently discovered</ThemedText>
+                <View style={styles.previewRow}>
+                  {visibleRecentDiscoveries.map((discovery) => (
+                    <View key={discovery.coatId} style={styles.previewItem}>
+                      <Image
+                        source={discovery.image}
+                        style={[
+                          styles.previewDog,
+                          { width: recentThumbnailSize, height: recentThumbnailSize },
+                        ]}
+                        contentFit="cover"
+                      />
+                      <View style={styles.previewLabelArea}>
+                        <ThemedText style={styles.previewBreedName} numberOfLines={2} ellipsizeMode="tail">
+                          {discovery.breedName}
+                        </ThemedText>
+                        <ThemedText style={styles.previewCoatName} numberOfLines={1} ellipsizeMode="tail">
+                          {discovery.coatName}
+                        </ThemedText>
+                      </View>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            ) : null}
           </Pressable>
 
           <Pressable
@@ -417,17 +674,6 @@ export default function HomeScreen() {
             </View>
           </Pressable>
 
-          <Pressable
-            onPress={() => router.push('/doggydex')}
-            style={({ pressed }) => [styles.secondaryAction, pressed && styles.pressed]}
-          >
-            <GameIcon name="menu-book" size={27} compact style={styles.secondaryActionIcon} />
-            <View style={styles.actionCopy}>
-              <ThemedText style={styles.secondaryActionTitle}>View DoggyDex</ThemedText>
-              <ThemedText style={styles.secondaryActionBody}>View your coat collection for each breed</ThemedText>
-            </View>
-            <MaterialIcons name="chevron-right" size={28} color="#332A22" />
-          </Pressable>
         </View>
       </ScrollView>
 
@@ -436,14 +682,17 @@ export default function HomeScreen() {
           <Pressable
             accessibilityLabel="Close player menu"
             accessibilityRole="button"
-            onPress={() => setIsProfileMenuOpen(false)}
+            onPress={() => {
+              playTouchSound();
+              setIsProfileMenuOpen(false);
+            }}
             style={styles.profileMenuBackdrop}
           />
           <View
             style={[
               styles.profileMenu,
               {
-                top: Math.max(insets.top + 14, 32) + 68,
+                top: Math.max(insets.top + 14, 32) + 82,
                 left: Math.max(14, (windowWidth - 620) / 2),
               },
             ]}
@@ -452,6 +701,38 @@ export default function HomeScreen() {
             <ThemedText style={styles.profileMenuEmail} numberOfLines={1}>
               {user.email || 'Signed-in player'}
             </ThemedText>
+            <Pressable
+              accessibilityRole="button"
+              onPress={handleOpenAccount}
+              style={({ pressed }) => [styles.profileMenuItem, pressed && styles.profilePressed]}
+            >
+              <MaterialIcons name="manage-accounts" size={21} color="#C88727" />
+              <ThemedText style={styles.profileMenuItemText}>Account</ThemedText>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={handleOpenLeaderboards}
+              style={({ pressed }) => [styles.profileMenuItem, styles.profileMenuItemFollowing, pressed && styles.profilePressed]}
+            >
+              <MaterialIcons name="emoji-events" size={21} color="#C88727" />
+              <ThemedText style={styles.profileMenuItemText}>Leaderboards</ThemedText>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={handleOpenSettings}
+              style={({ pressed }) => [styles.profileMenuItem, styles.profileMenuItemFollowing, pressed && styles.profilePressed]}
+            >
+              <MaterialIcons name="settings" size={21} color="#C88727" />
+              <ThemedText style={styles.profileMenuItemText}>Settings</ThemedText>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={handleOpenAbout}
+              style={({ pressed }) => [styles.profileMenuItem, styles.profileMenuItemFollowing, pressed && styles.profilePressed]}
+            >
+              <MaterialIcons name="info-outline" size={21} color="#C88727" />
+              <ThemedText style={styles.profileMenuItemText}>Help &amp; About</ThemedText>
+            </Pressable>
             <View style={styles.profileMenuDivider} />
             <Pressable
               accessibilityRole="button"
@@ -482,9 +763,9 @@ const styles = StyleSheet.create({
   profileMenuAnchor: { flex: 1, position: 'relative' },
   profileGroup: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 18, position: 'relative' },
   avatar: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
+    width: 72,
+    height: 72,
+    borderRadius: 36,
     borderWidth: 3,
     borderColor: '#FFF6E7',
   },
@@ -522,6 +803,9 @@ const styles = StyleSheet.create({
   },
   profileMenuName: { color: '#2D241D', fontSize: 17, lineHeight: 22, fontWeight: '900' },
   profileMenuEmail: { color: '#71665D', fontSize: 12, lineHeight: 17, marginTop: 1 },
+  profileMenuItem: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 13, paddingVertical: 6 },
+  profileMenuItemFollowing: { marginTop: 3 },
+  profileMenuItemText: { flex: 1, color: DoggyDexTheme.colors.text, fontSize: 14, lineHeight: 18, fontWeight: '800' },
   profileMenuDivider: { height: 1, backgroundColor: '#E6D8C8', marginVertical: 11 },
   signOutMenuButton: { flexDirection: 'row', alignItems: 'center', gap: 9, paddingVertical: 5 },
   signOutMenuText: { color: '#B42318', fontSize: 15, lineHeight: 20, fontWeight: '800' },
@@ -577,12 +861,15 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.8)',
     ...DoggyDexTheme.shadow,
   },
+  trainerCard: {
+    paddingVertical: 12,
+  },
   levelBadge: {
     width: 102,
-    minHeight: 126,
+    minHeight: 110,
     borderRadius: 20,
     paddingVertical: 9,
-    paddingHorizontal: 5,
+    paddingHorizontal: 2,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#342541',
@@ -602,10 +889,8 @@ const styles = StyleSheet.create({
     wordBreak: 'normal',
     overflowWrap: 'normal',
   },
-  levelBadgeLabelMedium: { fontSize: 14, lineHeight: 15 },
-  levelBadgeLabelLong: { fontSize: 13, lineHeight: 14 },
-  levelBadgeSmall: { color: '#FFE26A', fontSize: 10, fontWeight: '900', marginTop: 6 },
-  levelBadgeNumber: { color: '#FFB51B', fontSize: 30, lineHeight: 34, fontWeight: '900' },
+  levelBadgeLabelMedium: { fontSize: 13, lineHeight: 15 },
+  levelBadgeLabelLong: { fontSize: 12, lineHeight: 14 },
   progressDetails: { flex: 1, minWidth: 0, alignSelf: 'flex-start', paddingTop: 3 },
   eyebrow: {
     color: DoggyDexTheme.colors.textSecondary,
@@ -615,16 +900,17 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     marginBottom: 4,
   },
-  levelTitle: { color: DoggyDexTheme.colors.text, fontSize: 28, lineHeight: 33, fontWeight: '900', marginBottom: 6 },
+  levelTitle: { color: DoggyDexTheme.colors.text, fontSize: 28, lineHeight: 33, fontWeight: '900', marginBottom: 3 },
+  levelValue: { fontSize: 31 },
   orange: { color: DoggyDexTheme.colors.primary, fontWeight: '900' },
-  xpText: { color: DoggyDexTheme.colors.text, fontSize: 16, lineHeight: 22, fontWeight: '900', marginTop: 2, marginBottom: 6 },
+  xpText: { color: DoggyDexTheme.colors.text, fontSize: 16, lineHeight: 22, fontWeight: '900', marginTop: 0, marginBottom: 3 },
   progressTrack: {
     height: 11,
     borderRadius: 6,
     overflow: 'hidden',
     backgroundColor: DoggyDexTheme.colors.track,
-    marginTop: 15,
-    marginBottom: 15,
+    marginTop: 8,
+    marginBottom: 8,
   },
   progressFill: { height: '100%', minWidth: 3, borderRadius: 6, backgroundColor: DoggyDexTheme.colors.primary },
   helperText: { color: DoggyDexTheme.colors.textSecondary, fontSize: 13, lineHeight: 17, fontWeight: '600' },
@@ -633,58 +919,93 @@ const styles = StyleSheet.create({
   rewardLabel: {
     marginTop: 10,
     color: DoggyDexTheme.colors.textMuted,
-    fontSize: 9,
+    fontSize: 8,
     lineHeight: 12,
     textAlign: 'center',
     fontWeight: '800',
     letterSpacing: 0.4,
   },
   rewardRank: {
+    width: '100%',
     marginTop: 2,
     color: DoggyDexTheme.colors.text,
     fontSize: 12,
     lineHeight: 15,
     textAlign: 'center',
     fontWeight: '900',
+    flexShrink: 1,
+    includeFontPadding: false,
   },
   rewardLevel: {
     marginTop: 1,
     color: DoggyDexTheme.colors.textSecondary,
-    fontSize: 10,
+    fontSize: 11,
     lineHeight: 13,
     textAlign: 'center',
     fontWeight: '800',
   },
-  collectionCard: { minHeight: 138, marginTop: 8 },
+  collectionCard: {
+    minHeight: 138,
+    marginTop: 8,
+    paddingVertical: 5,
+    flexDirection: 'column',
+    alignItems: 'stretch',
+  },
+  collectionSummary: { minHeight: 102, flexDirection: 'row', alignItems: 'center', gap: 13 },
   collectionRingWrap: { width: 102, height: 102, alignItems: 'center', justifyContent: 'center', opacity: 0.9 },
   collectionRingSvg: { position: 'absolute' },
   collectionPercent: { color: '#231F1B', fontSize: 23, lineHeight: 27, fontWeight: '900' },
   collectionComplete: { color: '#6B625A', fontSize: 8, lineHeight: 10, fontWeight: '800' },
   collectionDetails: { flex: 1, minWidth: 0 },
   collectionCount: { color: '#28221D', fontSize: 29, lineHeight: 34, fontWeight: '900' },
-  previewRow: { flexDirection: 'row', marginTop: 16 },
+  recentDiscoveries: { width: '100%', marginTop: -4, paddingBottom: 6 },
+  recentDiscoveriesLabel: {
+    color: DoggyDexTheme.colors.textSecondary,
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '700',
+    marginLeft: 14,
+  },
+  previewRow: {
+    marginHorizontal: 8,
+    flexDirection: 'row',
+    gap: 4,
+    marginTop: 3,
+  },
+  previewItem: { flex: 1, minWidth: 0, alignItems: 'center' },
   previewDog: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
+    borderRadius: 13,
     borderWidth: 2,
     borderColor: '#FFF8EC',
-    marginRight: -3,
   },
-  lockedPreview: {
-    width: 34,
-    height: 34,
-    borderRadius: DoggyDexTheme.radii.small,
-    borderWidth: 1,
-    borderColor: '#D8C9B8',
-    backgroundColor: '#E9E0D4',
+  previewLabelArea: {
+    width: '100%',
+    height: 36,
+    marginTop: 4,
     alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: -3,
   },
-  collectionLink: { alignItems: 'center', gap: 8 },
+  previewBreedName: {
+    width: '100%',
+    color: DoggyDexTheme.colors.textSecondary,
+    fontSize: 9,
+    lineHeight: 10,
+    fontWeight: '700',
+    textAlign: 'center',
+    minHeight: 20,
+  },
+  previewCoatName: {
+    width: '100%',
+    marginTop: 2,
+    color: DoggyDexTheme.colors.textMuted,
+    fontSize: 8,
+    lineHeight: 10,
+    fontWeight: '500',
+    textAlign: 'center',
+  },
+  collectionLink: { marginLeft: 'auto', alignItems: 'center', justifyContent: 'center' },
   primaryAction: {
     minHeight: 76,
+    marginTop: 2,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
@@ -719,20 +1040,5 @@ const styles = StyleSheet.create({
   actionCopy: { flex: 1, minWidth: 0 },
   primaryActionTitle: { color: '#FFFFFF', fontSize: 24, lineHeight: 28, fontWeight: '900' },
   primaryActionBody: { color: '#FFFDF7', fontSize: 12, lineHeight: 17, fontWeight: '700', marginTop: 3 },
-  secondaryAction: {
-    minHeight: 70,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 13,
-    marginTop: 5,
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: DoggyDexTheme.radii.medium,
-    backgroundColor: 'rgba(255,253,247,0.96)',
-    ...DoggyDexTheme.shadow,
-  },
-  secondaryActionTitle: { color: DoggyDexTheme.colors.text, fontSize: 20, lineHeight: 24, fontWeight: '900' },
-  secondaryActionBody: { color: DoggyDexTheme.colors.textSecondary, fontSize: 13, lineHeight: 17, fontWeight: '600' },
-  secondaryActionIcon: { marginLeft: 6 },
   pressed: { opacity: 0.9, transform: [{ scale: 0.985 }] },
 });

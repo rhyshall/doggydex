@@ -1,0 +1,11 @@
+{
+  "generated_at": "2026-08-16T18:02:45.740Z",
+  "valid": true,
+  "totals": {
+    "breeds": 133,
+    "coats": 513,
+    "issues": 0
+  },
+  "issues_by_code": {},
+  "issues": []
+}

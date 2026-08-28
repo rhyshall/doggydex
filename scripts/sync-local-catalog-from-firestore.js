@@ -14,7 +14,6 @@ const BREED_ID_ALIASES = Object.freeze({
 });
 
 const COAT_BREED_ID_ALIASES = Object.freeze({
-  american_cocker_spaniel: 'cocker_spaniel',
   rough_collie: 'collie',
 });
 
@@ -70,6 +69,7 @@ function getRemoteBreedDefaults(data) {
     historicalPurpose: data.historical_purpose,
     originCountry: data.origin_country,
     popularityRank: data.popularity_rank,
+    progressRank: data.progress_rank,
     categoryTags: data.category_tags,
     thumbnail: data.thumbnail,
   };
