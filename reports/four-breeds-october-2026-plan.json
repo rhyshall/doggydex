@@ -1,0 +1,497 @@
+{
+  "project": "doggydex-f83a1",
+  "applied": false,
+  "verified": false,
+  "documents": [
+    {
+      "path": "breeds/anatolian_shepherd_dog",
+      "data": {
+        "breed_id": "anatolian_shepherd_dog",
+        "breed_name": "Anatolian Shepherd Dog",
+        "class": "sleuth",
+        "size_category": "Large",
+        "weight_min_lbs": 80,
+        "weight_max_lbs": 150,
+        "height_min_inches": 27,
+        "height_max_inches": 29,
+        "energy_level": "Medium",
+        "trainability": 3,
+        "origin_country": "Turkey",
+        "category_tags": [
+          "Working",
+          "Livestock Guardian"
+        ],
+        "historical_purpose": "Developed in Turkey to guard livestock against predators. These independent dogs watched over flocks and made their own decisions while working.",
+        "fun_fact": "An Anatolian Shepherd can curl its tail into a wheel when alert. Adult females stand from 27 inches and males from 29 inches, so some dogs are taller than the typical height figures shown here.",
+        "id": 134,
+        "coat_count": 5,
+        "popularity_rank": null,
+        "progress_rank": null,
+        "thumbnail": "anatolian_shepherd_dog_thumb.jpg"
+      }
+    },
+    {
+      "path": "coats/anatolian_shepherd_dog__pinto",
+      "data": {
+        "coat_id": 579,
+        "coat_name": "anatolian_shepherd_dog__pinto",
+        "breed_id": "anatolian_shepherd_dog",
+        "color_name": "Pinto",
+        "image_exists": false,
+        "image_two_exists": false,
+        "image_three_exists": false,
+        "image_four_exists": false,
+        "image_five_exists": false,
+        "img_filename": "anatolian_shepherd_dog_pinto.jpg",
+        "img_two_filename": "anatolian_shepherd_dog_pinto_two.jpg",
+        "img_three_filename": "anatolian_shepherd_dog_pinto_three.jpg",
+        "img_four_filename": "anatolian_shepherd_dog_pinto_four.jpg",
+        "img_five_filename": "anatolian_shepherd_dog_pinto_five.jpg"
+      }
+    },
+    {
+      "path": "coats/anatolian_shepherd_dog__brindle",
+      "data": {
+        "coat_id": 580,
+        "coat_name": "anatolian_shepherd_dog__brindle",
+        "breed_id": "anatolian_shepherd_dog",
+        "color_name": "Brindle",
+        "image_exists": false,
+        "image_two_exists": false,
+        "image_three_exists": false,
+        "image_four_exists": false,
+        "image_five_exists": false,
+        "img_filename": "anatolian_shepherd_dog_brindle.jpg",
+        "img_two_filename": "anatolian_shepherd_dog_brindle_two.jpg",
+        "img_three_filename": "anatolian_shepherd_dog_brindle_three.jpg",
+        "img_four_filename": "anatolian_shepherd_dog_brindle_four.jpg",
+        "img_five_filename": "anatolian_shepherd_dog_brindle_five.jpg"
+      }
+    },
+    {
+      "path": "coats/anatolian_shepherd_dog__black_white",
+      "data": {
+        "coat_id": 581,
+        "coat_name": "anatolian_shepherd_dog__black_white",
+        "breed_id": "anatolian_shepherd_dog",
+        "color_name": "Black & White",
+        "image_exists": false,
+        "image_two_exists": false,
+        "image_three_exists": false,
+        "image_four_exists": false,
+        "image_five_exists": false,
+        "img_filename": "anatolian_shepherd_dog_black_white.jpg",
+        "img_two_filename": "anatolian_shepherd_dog_black_white_two.jpg",
+        "img_three_filename": "anatolian_shepherd_dog_black_white_three.jpg",
+        "img_four_filename": "anatolian_shepherd_dog_black_white_four.jpg",
+        "img_five_filename": "anatolian_shepherd_dog_black_white_five.jpg"
+      }
+    },
+    {
+      "path": "coats/anatolian_shepherd_dog__cream",
+      "data": {
+        "coat_id": 582,
+        "coat_name": "anatolian_shepherd_dog__cream",
+        "breed_id": "anatolian_shepherd_dog",
+        "color_name": "Cream",
+        "image_exists": false,
+        "image_two_exists": false,
+        "image_three_exists": false,
+        "image_four_exists": false,
+        "image_five_exists": false,
+        "img_filename": "anatolian_shepherd_dog_cream.jpg",
+        "img_two_filename": "anatolian_shepherd_dog_cream_two.jpg",
+        "img_three_filename": "anatolian_shepherd_dog_cream_three.jpg",
+        "img_four_filename": "anatolian_shepherd_dog_cream_four.jpg",
+        "img_five_filename": "anatolian_shepherd_dog_cream_five.jpg"
+      }
+    },
+    {
+      "path": "coats/anatolian_shepherd_dog__fawn",
+      "data": {
+        "coat_id": 583,
+        "coat_name": "anatolian_shepherd_dog__fawn",
+        "breed_id": "anatolian_shepherd_dog",
+        "color_name": "Fawn",
+        "image_exists": false,
+        "image_two_exists": false,
+        "image_three_exists": false,
+        "image_four_exists": false,
+        "image_five_exists": false,
+        "img_filename": "anatolian_shepherd_dog_fawn.jpg",
+        "img_two_filename": "anatolian_shepherd_dog_fawn_two.jpg",
+        "img_three_filename": "anatolian_shepherd_dog_fawn_three.jpg",
+        "img_four_filename": "anatolian_shepherd_dog_fawn_four.jpg",
+        "img_five_filename": "anatolian_shepherd_dog_fawn_five.jpg"
+      }
+    },
+    {
+      "path": "breeds/azawakh",
+      "data": {
+        "breed_id": "azawakh",
+        "breed_name": "Azawakh",
+        "class": "companion",
+        "size_category": "Medium/Large",
+        "weight_min_lbs": 33,
+        "weight_max_lbs": 55,
+        "height_min_inches": 23,
+        "height_max_inches": 29,
+        "energy_level": "High",
+        "trainability": 3,
+        "origin_country": "Mali, Niger & Burkina Faso",
+        "category_tags": [
+          "Hound",
+          "Sighthound"
+        ],
+        "historical_purpose": "A sighthound and companion of nomadic communities in the southern Sahara, traditionally used to pursue game and help guard camps.",
+        "fun_fact": "The Azawakh has unusually long legs and a body that is shorter than its height, giving it a distinctive upright silhouette.",
+        "id": 135,
+        "coat_count": 5,
+        "popularity_rank": null,
+        "progress_rank": null,
+        "thumbnail": "azawakh_thumb.jpg"
+      }
+    },
+    {
+      "path": "coats/azawakh__black_white",
+      "data": {
+        "coat_id": 584,
+        "coat_name": "azawakh__black_white",
+        "breed_id": "azawakh",
+        "color_name": "Black & White",
+        "image_exists": false,
+        "image_two_exists": false,
+        "image_three_exists": false,
+        "image_four_exists": false,
+        "image_five_exists": false,
+        "img_filename": "azawakh_black_white.jpg",
+        "img_two_filename": "azawakh_black_white_two.jpg",
+        "img_three_filename": "azawakh_black_white_three.jpg",
+        "img_four_filename": "azawakh_black_white_four.jpg",
+        "img_five_filename": "azawakh_black_white_five.jpg"
+      }
+    },
+    {
+      "path": "coats/azawakh__red_white",
+      "data": {
+        "coat_id": 585,
+        "coat_name": "azawakh__red_white",
+        "breed_id": "azawakh",
+        "color_name": "Red & White",
+        "image_exists": false,
+        "image_two_exists": false,
+        "image_three_exists": false,
+        "image_four_exists": false,
+        "image_five_exists": false,
+        "img_filename": "azawakh_red_white.jpg",
+        "img_two_filename": "azawakh_red_white_two.jpg",
+        "img_three_filename": "azawakh_red_white_three.jpg",
+        "img_four_filename": "azawakh_red_white_four.jpg",
+        "img_five_filename": "azawakh_red_white_five.jpg"
+      }
+    },
+    {
+      "path": "coats/azawakh__sand",
+      "data": {
+        "coat_id": 586,
+        "coat_name": "azawakh__sand",
+        "breed_id": "azawakh",
+        "color_name": "Sand",
+        "image_exists": false,
+        "image_two_exists": false,
+        "image_three_exists": false,
+        "image_four_exists": false,
+        "image_five_exists": false,
+        "img_filename": "azawakh_sand.jpg",
+        "img_two_filename": "azawakh_sand_two.jpg",
+        "img_three_filename": "azawakh_sand_three.jpg",
+        "img_four_filename": "azawakh_sand_four.jpg",
+        "img_five_filename": "azawakh_sand_five.jpg"
+      }
+    },
+    {
+      "path": "coats/azawakh__brindle",
+      "data": {
+        "coat_id": 587,
+        "coat_name": "azawakh__brindle",
+        "breed_id": "azawakh",
+        "color_name": "Brindle",
+        "image_exists": false,
+        "image_two_exists": false,
+        "image_three_exists": false,
+        "image_four_exists": false,
+        "image_five_exists": false,
+        "img_filename": "azawakh_brindle.jpg",
+        "img_two_filename": "azawakh_brindle_two.jpg",
+        "img_three_filename": "azawakh_brindle_three.jpg",
+        "img_four_filename": "azawakh_brindle_four.jpg",
+        "img_five_filename": "azawakh_brindle_five.jpg"
+      }
+    },
+    {
+      "path": "coats/azawakh__cream_white",
+      "data": {
+        "coat_id": 588,
+        "coat_name": "azawakh__cream_white",
+        "breed_id": "azawakh",
+        "color_name": "Cream & White",
+        "image_exists": false,
+        "image_two_exists": false,
+        "image_three_exists": false,
+        "image_four_exists": false,
+        "image_five_exists": false,
+        "img_filename": "azawakh_cream_white.jpg",
+        "img_two_filename": "azawakh_cream_white_two.jpg",
+        "img_three_filename": "azawakh_cream_white_three.jpg",
+        "img_four_filename": "azawakh_cream_white_four.jpg",
+        "img_five_filename": "azawakh_cream_white_five.jpg"
+      }
+    },
+    {
+      "path": "breeds/xoloitzcuintli",
+      "data": {
+        "breed_id": "xoloitzcuintli",
+        "breed_name": "Xoloitzcuintli",
+        "class": "sleuth",
+        "size_category": "Small/Medium",
+        "weight_min_lbs": 10,
+        "weight_max_lbs": 55,
+        "height_min_inches": 10,
+        "height_max_inches": 23,
+        "energy_level": "Medium",
+        "trainability": 4,
+        "origin_country": "Mexico",
+        "category_tags": [
+          "Non-Sporting",
+          "Companion",
+          "Watchdog"
+        ],
+        "historical_purpose": "An ancient Mexican companion and watchdog with a special place in Aztec culture, where it was associated with the god Xolotl.",
+        "fun_fact": "Xolos come in toy, miniature, and standard sizes, and each size can be hairless or coated. The height and weight ranges here cover all three sizes.",
+        "id": 136,
+        "coat_count": 5,
+        "popularity_rank": null,
+        "progress_rank": null,
+        "thumbnail": "xoloitzcuintli_thumb.jpg"
+      }
+    },
+    {
+      "path": "coats/xoloitzcuintli__piebald",
+      "data": {
+        "coat_id": 589,
+        "coat_name": "xoloitzcuintli__piebald",
+        "breed_id": "xoloitzcuintli",
+        "color_name": "Piebald",
+        "image_exists": false,
+        "image_two_exists": false,
+        "image_three_exists": false,
+        "image_four_exists": false,
+        "image_five_exists": false,
+        "img_filename": "xoloitzcuintli_piebald.jpg",
+        "img_two_filename": "xoloitzcuintli_piebald_two.jpg",
+        "img_three_filename": "xoloitzcuintli_piebald_three.jpg",
+        "img_four_filename": "xoloitzcuintli_piebald_four.jpg",
+        "img_five_filename": "xoloitzcuintli_piebald_five.jpg"
+      }
+    },
+    {
+      "path": "coats/xoloitzcuintli__bronze",
+      "data": {
+        "coat_id": 590,
+        "coat_name": "xoloitzcuintli__bronze",
+        "breed_id": "xoloitzcuintli",
+        "color_name": "Bronze",
+        "image_exists": false,
+        "image_two_exists": false,
+        "image_three_exists": false,
+        "image_four_exists": false,
+        "image_five_exists": false,
+        "img_filename": "xoloitzcuintli_bronze.jpg",
+        "img_two_filename": "xoloitzcuintli_bronze_two.jpg",
+        "img_three_filename": "xoloitzcuintli_bronze_three.jpg",
+        "img_four_filename": "xoloitzcuintli_bronze_four.jpg",
+        "img_five_filename": "xoloitzcuintli_bronze_five.jpg"
+      }
+    },
+    {
+      "path": "coats/xoloitzcuintli__brown_white",
+      "data": {
+        "coat_id": 591,
+        "coat_name": "xoloitzcuintli__brown_white",
+        "breed_id": "xoloitzcuintli",
+        "color_name": "Brown & White",
+        "image_exists": false,
+        "image_two_exists": false,
+        "image_three_exists": false,
+        "image_four_exists": false,
+        "image_five_exists": false,
+        "img_filename": "xoloitzcuintli_brown_white.jpg",
+        "img_two_filename": "xoloitzcuintli_brown_white_two.jpg",
+        "img_three_filename": "xoloitzcuintli_brown_white_three.jpg",
+        "img_four_filename": "xoloitzcuintli_brown_white_four.jpg",
+        "img_five_filename": "xoloitzcuintli_brown_white_five.jpg"
+      }
+    },
+    {
+      "path": "coats/xoloitzcuintli__red",
+      "data": {
+        "coat_id": 592,
+        "coat_name": "xoloitzcuintli__red",
+        "breed_id": "xoloitzcuintli",
+        "color_name": "Red",
+        "image_exists": false,
+        "image_two_exists": false,
+        "image_three_exists": false,
+        "image_four_exists": false,
+        "image_five_exists": false,
+        "img_filename": "xoloitzcuintli_red.jpg",
+        "img_two_filename": "xoloitzcuintli_red_two.jpg",
+        "img_three_filename": "xoloitzcuintli_red_three.jpg",
+        "img_four_filename": "xoloitzcuintli_red_four.jpg",
+        "img_five_filename": "xoloitzcuintli_red_five.jpg"
+      }
+    },
+    {
+      "path": "coats/xoloitzcuintli__black",
+      "data": {
+        "coat_id": 593,
+        "coat_name": "xoloitzcuintli__black",
+        "breed_id": "xoloitzcuintli",
+        "color_name": "Black",
+        "image_exists": false,
+        "image_two_exists": false,
+        "image_three_exists": false,
+        "image_four_exists": false,
+        "image_five_exists": false,
+        "img_filename": "xoloitzcuintli_black.jpg",
+        "img_two_filename": "xoloitzcuintli_black_two.jpg",
+        "img_three_filename": "xoloitzcuintli_black_three.jpg",
+        "img_four_filename": "xoloitzcuintli_black_four.jpg",
+        "img_five_filename": "xoloitzcuintli_black_five.jpg"
+      }
+    },
+    {
+      "path": "breeds/catahoula_leopard_dog",
+      "data": {
+        "breed_id": "catahoula_leopard_dog",
+        "breed_name": "Catahoula Leopard Dog",
+        "class": "adventurer",
+        "size_category": "Medium/Large",
+        "weight_min_lbs": 50,
+        "weight_max_lbs": 95,
+        "height_min_inches": 22,
+        "height_max_inches": 24,
+        "energy_level": "High",
+        "trainability": 3,
+        "origin_country": "United States",
+        "category_tags": [
+          "Herding",
+          "Working",
+          "Hunting"
+        ],
+        "historical_purpose": "Developed in Louisiana as a versatile working dog for tracking wild game and gathering or holding feral hogs and cattle.",
+        "fun_fact": "The Catahoula Leopard Dog became the official state dog of Louisiana in 1979. Despite the name, Catahoulas can have solid coats as well as leopard patterns.",
+        "id": 137,
+        "coat_count": 5,
+        "popularity_rank": null,
+        "progress_rank": null,
+        "thumbnail": "catahoula_leopard_dog_thumb.jpg"
+      }
+    },
+    {
+      "path": "coats/catahoula_leopard_dog__chocolate_leopard",
+      "data": {
+        "coat_id": 594,
+        "coat_name": "catahoula_leopard_dog__chocolate_leopard",
+        "breed_id": "catahoula_leopard_dog",
+        "color_name": "Chocolate Leopard",
+        "image_exists": false,
+        "image_two_exists": false,
+        "image_three_exists": false,
+        "image_four_exists": false,
+        "image_five_exists": false,
+        "img_filename": "catahoula_leopard_dog_chocolate_leopard.jpg",
+        "img_two_filename": "catahoula_leopard_dog_chocolate_leopard_two.jpg",
+        "img_three_filename": "catahoula_leopard_dog_chocolate_leopard_three.jpg",
+        "img_four_filename": "catahoula_leopard_dog_chocolate_leopard_four.jpg",
+        "img_five_filename": "catahoula_leopard_dog_chocolate_leopard_five.jpg"
+      }
+    },
+    {
+      "path": "coats/catahoula_leopard_dog__blue_leopard_tricolor",
+      "data": {
+        "coat_id": 595,
+        "coat_name": "catahoula_leopard_dog__blue_leopard_tricolor",
+        "breed_id": "catahoula_leopard_dog",
+        "color_name": "Blue Leopard Tricolor",
+        "image_exists": false,
+        "image_two_exists": false,
+        "image_three_exists": false,
+        "image_four_exists": false,
+        "image_five_exists": false,
+        "img_filename": "catahoula_leopard_dog_blue_leopard_tricolor.jpg",
+        "img_two_filename": "catahoula_leopard_dog_blue_leopard_tricolor_two.jpg",
+        "img_three_filename": "catahoula_leopard_dog_blue_leopard_tricolor_three.jpg",
+        "img_four_filename": "catahoula_leopard_dog_blue_leopard_tricolor_four.jpg",
+        "img_five_filename": "catahoula_leopard_dog_blue_leopard_tricolor_five.jpg"
+      }
+    },
+    {
+      "path": "coats/catahoula_leopard_dog__red_leopard_white",
+      "data": {
+        "coat_id": 596,
+        "coat_name": "catahoula_leopard_dog__red_leopard_white",
+        "breed_id": "catahoula_leopard_dog",
+        "color_name": "Red Leopard & White",
+        "image_exists": false,
+        "image_two_exists": false,
+        "image_three_exists": false,
+        "image_four_exists": false,
+        "image_five_exists": false,
+        "img_filename": "catahoula_leopard_dog_red_leopard_white.jpg",
+        "img_two_filename": "catahoula_leopard_dog_red_leopard_white_two.jpg",
+        "img_three_filename": "catahoula_leopard_dog_red_leopard_white_three.jpg",
+        "img_four_filename": "catahoula_leopard_dog_red_leopard_white_four.jpg",
+        "img_five_filename": "catahoula_leopard_dog_red_leopard_white_five.jpg"
+      }
+    },
+    {
+      "path": "coats/catahoula_leopard_dog__black_leopard",
+      "data": {
+        "coat_id": 597,
+        "coat_name": "catahoula_leopard_dog__black_leopard",
+        "breed_id": "catahoula_leopard_dog",
+        "color_name": "Black Leopard",
+        "image_exists": false,
+        "image_two_exists": false,
+        "image_three_exists": false,
+        "image_four_exists": false,
+        "image_five_exists": false,
+        "img_filename": "catahoula_leopard_dog_black_leopard.jpg",
+        "img_two_filename": "catahoula_leopard_dog_black_leopard_two.jpg",
+        "img_three_filename": "catahoula_leopard_dog_black_leopard_three.jpg",
+        "img_four_filename": "catahoula_leopard_dog_black_leopard_four.jpg",
+        "img_five_filename": "catahoula_leopard_dog_black_leopard_five.jpg"
+      }
+    },
+    {
+      "path": "coats/catahoula_leopard_dog__black",
+      "data": {
+        "coat_id": 598,
+        "coat_name": "catahoula_leopard_dog__black",
+        "breed_id": "catahoula_leopard_dog",
+        "color_name": "Black",
+        "image_exists": false,
+        "image_two_exists": false,
+        "image_three_exists": false,
+        "image_four_exists": false,
+        "image_five_exists": false,
+        "img_filename": "catahoula_leopard_dog_black.jpg",
+        "img_two_filename": "catahoula_leopard_dog_black_two.jpg",
+        "img_three_filename": "catahoula_leopard_dog_black_three.jpg",
+        "img_four_filename": "catahoula_leopard_dog_black_four.jpg",
+        "img_five_filename": "catahoula_leopard_dog_black_five.jpg"
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "function": "projects/doggydex-f83a1/locations/us-central1/functions/trainerPathAction",
+  "status": "ACTIVE",
+  "version": "7",
+  "updatedAt": "2026-10-26T04:02:36.912Z",
+  "hash": "8d8479119d53de73c86b1859ad7acca5c0a1e069",
+  "checks": [
+    "all trainer paths with live tier configuration",
+    "early-tier guarantee and retry safety",
+    "Firestore emulator integration"
+  ],
+  "playerDataModified": false
+}

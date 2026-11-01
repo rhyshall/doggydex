@@ -145,7 +145,7 @@ async function audit() {
     if (local.coat?.coat_id != null && remote.coat_id != null && Number(local.coat.coat_id) !== Number(remote.coat_id)) {
       addMismatch(report, 'coat_id', docId, Number(local.coat.coat_id), Number(remote.coat_id));
     }
-    for (const field of ['img_filename', 'img_two_filename', 'image_exists', 'image_two_exists']) {
+    for (const field of ['img_filename', 'img_two_filename', 'img_three_filename', 'img_four_filename', 'img_five_filename', 'image_exists', 'image_two_exists', 'image_three_exists', 'image_four_exists', 'image_five_exists']) {
       if (Object.prototype.hasOwnProperty.call(local.coat, field) && local.coat[field] !== remote[field]) {
         addMismatch(report, field, docId, local.coat[field], remote[field] ?? null);
       }

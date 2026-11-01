@@ -1,0 +1,81 @@
+Starter + Opening Discovery (version 2)
+
+New accounts enroll through onboarding.firstDiscoveryVersion = 2. The existing
+three-question guided practice still precedes First Dog selection. Existing
+version 1 accounts retain their original onboarding and progression; accounts
+without explicit enrollment are never sent through the new flow.
+
+Progression data
+---------------
+data/opening-breed-tiers.json is the fixed base mapping for new accounts only.
+The repository had 11 tiers, not the 15 in the requested design. To implement
+the specified counts, the 123 non-starters keep their previous progression order
+(old unlock level, then breed ID) and are partitioned into the requested sizes:
+6, 6, 6, 7, 7, 8, 9, 9, 10, 10, 11, 9, 9, 9, 7.
+This necessarily changes tier boundaries. The first 11 unlock levels remain
+1, 4, 8, 12, 17, 22, 27, 33, 39, 45, 52. The added tiers unlock at 59, 66, 73, 80.
+Legacy catalog ranks and Firestore breed records are not rewritten.
+
+The 12 starters have no base tier. All remain excluded from every opening draw.
+On the account, firstDiscovery stores the First Dog identity, coat ID, category,
+isFirstDog, and chosenAt; starterCategory stores companion/sleuth/adventurer.
+The First Dog never receives a normal tier. After the ninth round's reveal is
+acknowledged, starterTierAssignments saves the other 11 breed IDs with independent
+uniform random tier numbers 1-15. These are permanent and never rerolled by reads.
+
+Sequence and persistence
+------------------------
+firstDiscoverySetup stores version, stage, round, the current three-card offer,
+Sleuth clue slot, selected card slots, every selected breed and coat, and bonus use.
+openingDiscoveryBreedIds stores individual onboarding quiz unlocks.
+Each reveal atomically grants its first coat in users/{uid}/breedProgress/{breedId}
+and updates the saved state. Existing coat unlocks and discovery dates survive.
+Actions carry both stage and round; stale or repeated actions cannot grant twice.
+Offers are persisted before display. Failed writes reveal nothing and may be retried.
+All transaction reads precede all writes; transactions inspect current individual
+discoveries when generating offers. No XP or score writes occur in this flow.
+
+Rounds: Tier 1 x3, Tier 2 x2, Tier 3 x1, then Wild x3.
+Companion: after the third Tier 1 reveal, keep one of that offer's remaining cards.
+Sleuth: one persisted random rarity clue in each Wild round; never a breed hint.
+Adventurer: the second Wild round is an Expedition, with all cards at Tier 7+.
+Expeditions retain rarity weights over their eligible bands (Common is excluded).
+Wild draws pick a weighted band, then uniformly choose an eligible breed in it.
+Empty bands are omitted and remaining weights are renormalized. Every card draw
+excludes all previously discovered breeds and that offer's earlier card draws.
+Unselected breeds may occur in a later round. Fewer than 3 eligible dogs produces
+a recoverable catalog error rather than duplicates.
+
+After redistribution, a persisted summary shows the First Dog, opening discoveries,
+rare/ultra-rare discoveries, category ability used, and total discovered out of 135.
+The final Continue marks completion and opens DoggyDex. Restarting at the summary
+does not reroll assignments or repeat grants.
+
+Eligibility and presentation
+----------------------------
+personalized-progression.js supplies shared per-account unlock levels for quiz
+loading, DoggyDex sections/locks, tier celebrations, and trainer rank rewards.
+Quiz eligibility is normal tier unlocked OR individually discovered. Quiz loading
+reads breedProgress, including future individual rewards outside onboarding.
+Only the discovered breed is eligible; peers in its locked tier stay locked.
+Legacy Adventurer early eligibility remains honored for old accounts only.
+
+discovery-cards.jsx is reusable and exposes only permitted rarity clues. It flips
+only saved reveals and hides unchosen identities from accessibility labels.
+Rare and Ultra Rare reveals differ in color, animation strength/duration, sound,
+and haptics. Motion honors Reduce Motion; audio/haptics use app preference handling.
+
+Verification
+------------
+node scripts/test-opening-discovery.cjs
+node scripts/test-opening-discovery-flow.cjs
+node scripts/test-first-discovery.cjs
+node scripts/test-onboarding.cjs
+node scripts/test-guided-quiz.cjs
+node scripts/test-tier-unlocks.cjs
+node scripts/test-trainer-profile.cjs
+
+The flow test uses a transaction retry/offline/concurrency harness and a 135-breed
+fixture backed by bundled images. Seven breeds have fixture metadata because the
+checked-in seed catalog is older than the rank catalog. This does not substitute
+for a live Firebase/device smoke test. No production catalog migration is needed.

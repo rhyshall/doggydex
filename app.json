@@ -15,11 +15,14 @@
       "supportsTablet": true
     },
     "android": {
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA"
+      ],
+      "icon": "./assets/images/icon.png",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "foregroundImage": "./assets/images/icon.png",
+        "backgroundColor": "#FF6A00"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.rhys_hall.dogquiz"
@@ -29,6 +32,7 @@
       "favicon": "./assets/images/paw-favicon.png"
     },
     "plugins": [
+      "./plugins/with-launcher-icon-framing",
       "expo-router",
       [
         "expo-splash-screen",
@@ -36,6 +40,11 @@
           "image": "./img/doggydex_splash.png",
           "resizeMode": "cover",
           "backgroundColor": "#160800",
+          "android": {
+            "drawable": {
+              "icon": "./assets/images/android-splash-empty.xml"
+            }
+          },
           "dark": {
             "backgroundColor": "#160800"
           }

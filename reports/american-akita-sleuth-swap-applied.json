@@ -1,0 +1,263 @@
+{
+  "applied": true,
+  "updates": [
+    {
+      "path": "breeds/akita_american",
+      "data": {
+        "breed_name": "American Akita"
+      }
+    },
+    {
+      "path": "trainerPaths/sleuth",
+      "data": {
+        "tiers": [
+          {
+            "number": 1,
+            "size": 8,
+            "entries": [
+              "wildcard",
+              "poodle",
+              "doberman_pinscher",
+              "pembroke_welsh_corgi",
+              "rough_collie",
+              "shetland_sheepdog",
+              "bull_terrier",
+              "cane_corso"
+            ]
+          },
+          {
+            "number": 2,
+            "size": 6,
+            "entries": [
+              "schnauzer",
+              "akita",
+              "american_staffordshire_terrier",
+              "australian_cattle_dog",
+              "old_english_sheepdog",
+              "belgian_malinois"
+            ]
+          },
+          {
+            "number": 3,
+            "size": 6,
+            "entries": [
+              "cairn_terrier",
+              "german_pinscher",
+              "bullmastiff",
+              "scottish_terrier",
+              "airedale_terrier",
+              "dogue_de_bordeaux"
+            ]
+          },
+          {
+            "number": 4,
+            "size": 8,
+            "entries": [
+              "cardigan_welsh_corgi",
+              "briard",
+              "chow_chow",
+              "rat_terrier",
+              "akita_american",
+              "puli",
+              "neapolitan_mastiff",
+              "irish_terrier"
+            ]
+          },
+          {
+            "number": 5,
+            "size": 7,
+            "entries": [
+              "wildcard",
+              "pomeranian",
+              "dachshund",
+              "dalmatian",
+              "pug",
+              "chinese_shar_pei",
+              "border_terrier"
+            ]
+          },
+          {
+            "number": 6,
+            "size": 9,
+            "entries": [
+              "wildcard",
+              "boxer",
+              "yorkshire_terrier",
+              "bearded_collie",
+              "american_cocker_spaniel",
+              "weimaraner",
+              "belgian_tervuren",
+              "basset_hound",
+              "shiba_inu"
+            ]
+          },
+          {
+            "number": 7,
+            "size": 9,
+            "entries": [
+              "wildcard",
+              "shih_tzu",
+              "great_pyrenees",
+              "great_dane",
+              "alaskan_malamute",
+              "bloodhound",
+              "english_bulldog",
+              "bouvier_des_flandres",
+              "anatolian_shepherd_dog"
+            ]
+          },
+          {
+            "number": 8,
+            "size": 12,
+            "entries": [
+              "wildcard",
+              "cavalier_king_charles_spaniel",
+              "irish_setter",
+              "rhodesian_ridgeback",
+              "schipperke",
+              "saint_bernard",
+              "wire_fox_terrier",
+              "bernese_mountain_dog",
+              "samoyed",
+              "english_springer_spaniel",
+              "maltese",
+              "great_swiss_mountain_dog"
+            ]
+          },
+          {
+            "number": 9,
+            "size": 13,
+            "entries": [
+              "wildcard",
+              "havanese",
+              "staffordshire_bull_terrier",
+              "brittany",
+              "german_shorthaired_pointer",
+              "vizsla",
+              "dogo_argentino",
+              "basenji",
+              "english_mastiff",
+              "mudi",
+              "groenendael",
+              "pekingese",
+              "boston_terrier"
+            ]
+          },
+          {
+            "number": 10,
+            "size": 15,
+            "entries": [
+              "wildcard",
+              "english_cocker_spaniel",
+              "bichon_frise",
+              "west_highland_white_terrier",
+              "portuguese_water_dog",
+              "miniature_pinscher",
+              "chesapeake_bay_retriever",
+              "soft_coated_wheaten_terrier",
+              "australian_terrier",
+              "german_wirehaired_pointer",
+              "nova_scotia_duck_tolling_retriever",
+              "irish_wolfhound",
+              "kerry_blue_terrier",
+              "norwich_terrier",
+              "saluki"
+            ]
+          },
+          {
+            "number": 11,
+            "size": 13,
+            "entries": [
+              "wildcard",
+              "newfoundland",
+              "lhasa_apso",
+              "sealyham_terrier",
+              "english_pointer",
+              "whippet",
+              "english_setter",
+              "afghan_hound",
+              "bluetick_coonhound",
+              "brussels_griffon",
+              "finnish_spitz",
+              "glen_of_imaal_terrier",
+              "papillon"
+            ]
+          },
+          {
+            "number": 12,
+            "size": 10,
+            "entries": [
+              "wildcard",
+              "schapendoes",
+              "keeshond",
+              "skye_terrier",
+              "leonberger",
+              "spinone_italiano",
+              "borzoi",
+              "chinese_crested",
+              "barbet",
+              "spanish_water_dog"
+            ]
+          },
+          {
+            "number": 13,
+            "size": 9,
+            "entries": [
+              "wildcard",
+              "swedish_vallhund",
+              "norwegian_elkhound",
+              "irish_water_spaniel",
+              "japanese_chin",
+              "boykin_spaniel",
+              "gordon_setter",
+              "italian_greyhound",
+              "kooikerhondje"
+            ]
+          },
+          {
+            "number": 14,
+            "size": 8,
+            "entries": [
+              "wildcard",
+              "coton_de_tulear",
+              "scottish_deerhound",
+              "flat_coated_retriever",
+              "sussex_spaniel",
+              "japanese_spitz",
+              "canadian_eskimo",
+              "norfolk_terrier"
+            ]
+          },
+          {
+            "number": 15,
+            "size": 8,
+            "entries": [
+              "wildcard",
+              "american_water_spaniel",
+              "otterhound",
+              "clumber_spaniel",
+              "tibetan_spaniel",
+              "american_eskimo_dog",
+              "wirehaired_dachshund",
+              "blue_picardy_spaniel"
+            ]
+          },
+          {
+            "number": 16,
+            "size": 6,
+            "entries": [
+              "lowchen",
+              "griffon_nivernais",
+              "bolognese",
+              "basset_fauve_de_bretagne",
+              "dandie_dinmont_terrier",
+              "australian_kelpie"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "playerWrites": 0,
+  "verified": true
+}

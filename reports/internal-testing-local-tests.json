@@ -1,0 +1,437 @@
+[
+  {
+    "file": "test-about-help.cjs",
+    "status": 0,
+    "output": "PASS: configuration-driven help, hidden-breed protection, single-open accordion, back navigation, support links and policy availability.\n"
+  },
+  {
+    "file": "test-account-auth-errors.cjs",
+    "status": 0,
+    "output": "Account auth error tests passed: verification versus deletion, ambiguous credentials, session mismatch, network and rate limiting.\n"
+  },
+  {
+    "file": "test-avatar-crop.cjs",
+    "status": 0,
+    "output": "Avatar crop bounds, preview alignment, duplicate taps, retry and profile-save checks passed.\n"
+  },
+  {
+    "file": "test-breed-detail-layout.cjs",
+    "status": 0,
+    "output": "Breed detail: safe-area geometry across six screen sizes, compact image/paging dimensions, fixed heading and First Discovery guard passed.\n"
+  },
+  {
+    "file": "test-breed-phonetics.cjs",
+    "status": 0,
+    "output": "Reviewed pronunciation coverage: 152/152 breeds.\nPhonetics passed: complete roster, persistence, immediate updates, account isolation, races, failures, quiz toggle, speaker preservation and wrapping.\n"
+  },
+  {
+    "file": "test-breed-pronunciation.cjs",
+    "status": 0,
+    "output": "PASS: tap-only playback, stop-before-replay, cancellation during voice lookup, latest-tap wins, English voice selection, central overrides and speech failure fallback.\n"
+  },
+  {
+    "file": "test-catalog-counts.cjs",
+    "status": 0,
+    "output": "Catalog counts passed: 152 breeds, 593 coats; full completion catalog and assigned legacy ranks validated.\n"
+  },
+  {
+    "file": "test-catalog-performance.cjs",
+    "status": 0,
+    "output": "PASS: 564 coats indexed in 1833 identity reads; catalog requests coalesced, refreshed, retried and isolated by account.\n"
+  },
+  {
+    "file": "test-coat-discovery-notification.cjs",
+    "status": 0,
+    "output": "PASS: actual coat photos/names, 1.8-second FIFO display, noninteractive card, stable question rerenders, background pause, and timer cleanup.\n"
+  },
+  {
+    "file": "test-coat-notification-position.cjs",
+    "status": 0,
+    "output": "PASS: selected-answer placement, narrow screens, safe-area bounds and occupied-space fallback.\n"
+  },
+  {
+    "file": "test-countdown-feedback.cjs",
+    "status": 0,
+    "output": "Countdown sequence, re-render deduplication, timer resets, independent settings dispatch, blocked/resume behavior, and reduced motion passed.\n"
+  },
+  {
+    "file": "test-default-coats.cjs",
+    "status": 0,
+    "output": "PASS: Firestore overrides bundled defaults, coat names resolve from coat records, offline fallback, invalid/missing/duplicate/cross-breed defaults and unavailable images.\n"
+  },
+  {
+    "file": "test-dex-tier-slots.cjs",
+    "status": 0,
+    "output": "PASS: all three paths place wildcard slots within tiers, chosen breeds replace slots without duplicates, legends and legacy views preserved.\n"
+  },
+  {
+    "file": "test-dex-view-switch.cjs",
+    "status": 0,
+    "output": "PASS: collection reorder reuses cards; changed progression still renders.\n"
+  },
+  {
+    "file": "test-email-action.mjs",
+    "status": 0,
+    "output": "Hosted verification: valid, missing, wrong-mode, expired, reused, disabled and network-failure cases passed.\n"
+  },
+  {
+    "file": "test-email-verification.cjs",
+    "status": 0,
+    "output": "Email verification passed: password-only gate, verified/Google exemptions, send deduplication, resend cooldown, failure retry, server reload, token refresh, username routing and account isolation.\n"
+  },
+  {
+    "file": "test-endgame-milestones.cjs",
+    "status": 0,
+    "output": "Endgame eligibility, dynamic catalogs, separate awards, retry/race-safe persistence, once-only playback, offline recovery and account isolation passed.\n"
+  },
+  {
+    "file": "test-feature-tutorial.cjs",
+    "status": 0,
+    "output": "PASS: tutorials do not save on entry/steps, abandoned tour retries, save failure retries, finish/skip deduplicate, independent quiz/dex completion.\n"
+  },
+  {
+    "file": "test-first-discovery.cjs",
+    "status": 0,
+    "output": "First Discovery: starter pools, all bonuses, grants without XP, retry/concurrent taps, persisted resume, legacy exemptions, invalid/offline/auth states, and Adventurer eligibility passed.\n"
+  },
+  {
+    "file": "test-game-over-persistence.cjs",
+    "status": 0,
+    "output": "PASS: immediate results entrance, offline exit, durable finish/session/count, no speculative leaderboard, confirmed receipt only, once-only finalization and local retry.\n"
+  },
+  {
+    "file": "test-gameplay-presentation.cjs",
+    "status": 0,
+    "output": "PASS: anonymous tier cards, accurate discoverable counts, unique discovered collection count, shared catalog cache and retry.\n"
+  },
+  {
+    "file": "test-google-reauth-navigation.cjs",
+    "status": 0,
+    "output": "PASS: active verification callbacks stay on Account; unrelated links, normal sign-in and cold starts are preserved.\n"
+  },
+  {
+    "file": "test-google-reauthenticate.cjs",
+    "status": 0,
+    "output": "Google reauthentication: native PKCE, existing-user verification, cancellation, mismatch and web popup passed.\n"
+  },
+  {
+    "file": "test-guided-quiz.cjs",
+    "status": 0,
+    "output": "Guided quiz passed: unlimited same-question retries, three correct answers, discovery preview, no three-streak bonus, save retry, no permanent rewards, unchanged normal penalties.\n"
+  },
+  {
+    "file": "test-home-collection-refresh.cjs",
+    "status": 0,
+    "output": "PASS: empty cache, seven onboarding discoveries, live updates, single count writer, account changes, cleanup.\n"
+  },
+  {
+    "file": "test-hosted-password-reset.mjs",
+    "status": 0,
+    "output": "Hosted password reset: confirmation, validation, expired links, errors, duplicate submits and confirmed success passed.\n"
+  },
+  {
+    "file": "test-leaderboard-loading.cjs",
+    "status": 0,
+    "output": "Leaderboard empty states, eligibility, ranking, weekly rollover, index ordering and genuine failures passed.\n"
+  },
+  {
+    "file": "test-leaderboards-locked.cjs",
+    "status": 0,
+    "output": "Locked milestone: loading, retry, missing/invalid XP, zero XP, partial XP and Level 7 boundary passed.\n"
+  },
+  {
+    "file": "test-legendary-celebration.cjs",
+    "status": 0,
+    "output": "PASS: five Legendary presentations/classes, skip versus dismiss, timed reveal, reduced motion, sound once, queued deduplication and account cancellation.\n\"shadow*\" style props are deprecated. Use \"boxShadow\".\nonLayout relies on ResizeObserver which is not supported by your browser. Please include a polyfill, e.g., https://github.com/que-etc/resize-observer-polyfill.\nprops.pointerEvents is deprecated. Use style.pointerEvents\n"
+  },
+  {
+    "file": "test-legendary-rules.cjs",
+    "status": 0,
+    "output": "PASS: legendary class discovery, chosen-class gate, partial coat completion, live catalog and idempotency.\n"
+  },
+  {
+    "file": "test-level-up-feedback.cjs",
+    "status": 0,
+    "output": "Level-up range/priority, queued levels, duplicate protection, dismissal, lifecycle/reset, paired sound/haptic, reduced motion, and non-interactive 2.5s speech bubble passed.\n"
+  },
+  {
+    "file": "test-mystery-friends.cjs",
+    "status": 0,
+    "output": "PASS: 4+3 grid, stable card positions, hidden identities, flip-before-celebration, selection lock, persistent fronts, reduced motion, paginated resume.\n\"shadow*\" style props are deprecated. Use \"boxShadow\".\nonLayout relies on ResizeObserver which is not supported by your browser. Please include a polyfill, e.g., https://github.com/que-etc/resize-observer-polyfill.\nprops.pointerEvents is deprecated. Use style.pointerEvents\nAnimated: `useNativeDriver` is not supported because the native animated module is missing. Falling back to JS-based animation. To resolve this, add `RCTAnimation` module to this app, or remove `useNativeDriver`. Make sure to run `bundle exec pod install` first. Read more about autolinking: https://github.com/react-native-community/cli/blob/master/docs/autolinking.md\n"
+  },
+  {
+    "file": "test-new-breed-dismissal.cjs",
+    "status": 0,
+    "output": "New breed rewards wait for a tap; repeated taps are safe; coat-only timing is unchanged.\n"
+  },
+  {
+    "file": "test-onboarding-class-cards.cjs",
+    "status": 0,
+    "output": "Class selection passed: nine unique cards, full pool eligibility, stable resume, three authoritative grants, retry safety, rarity tiers.\nPASS: rarity reveal feedback across all trainer paths, picks 1?3, tiers 9?16, and hidden pre-flip states.\n"
+  },
+  {
+    "file": "test-onboarding-early-tier.cjs",
+    "status": 0,
+    "output": "PASS: guaranteed early-tier onboarding pick, existing early picks, stable revealed cards, saved swaps, pool preservation and retry safety across all paths.\n"
+  },
+  {
+    "file": "test-onboarding.cjs",
+    "status": 0,
+    "output": "Onboarding passed: new/existing/legacy migration, offline safety, concurrent devices, interrupted sessions, account isolation, zero-score completion, XP preservation, tutorial sequencing and later rank guidance.\n"
+  },
+  {
+    "file": "test-opening-celebrations.cjs",
+    "status": 0,
+    "output": "Opening celebration hierarchy passed: First Dog, quick, rare, Expedition, Ultra Rare, immediate feedback, reduced motion and cleanup.\n"
+  },
+  {
+    "file": "test-opening-discovery-flow.cjs",
+    "status": 0,
+    "output": "First Dog performance: 137 → 2 reads per confirmation attempt, parallel profile/breed reads; selection and preparation use 1 read.\nOpening flow passed: 152-breed fixture with bundled images, all abilities, transaction retries, offline recovery, persistence, personalized tiers, individual eligibility, and unchanged scores.\n"
+  },
+  {
+    "file": "test-opening-discovery.cjs",
+    "status": 0,
+    "output": "Opening discovery rules passed: starter exclusions, nine rounds, uniqueness, rarity weights, exhausted pools.\n"
+  },
+  {
+    "file": "test-opening-summary.cjs",
+    "status": 0,
+    "output": "PASS: all three trainer styles render seven actual discoveries, featured starter, six named photos, wrapping grid and finish action.\n"
+  },
+  {
+    "file": "test-optional-speech.cjs",
+    "status": 0,
+    "output": "PASS: old native builds avoid speech import, supported builds retain speech, unavailable services and web/server contexts are safe.\n"
+  },
+  {
+    "file": "test-password-reset.cjs",
+    "status": 0,
+    "output": "Password reset: validation, trimming, Firebase request, account privacy, errors and retry passed.\n"
+  },
+  {
+    "file": "test-point-award-animation.cjs",
+    "status": 0,
+    "output": "Point awards: streak amounts stay visible 600ms longer; +10, entrance and fade timing remain unchanged, including reduced motion.\n"
+  },
+  {
+    "file": "test-profile-collection.cjs",
+    "status": 0,
+    "output": "Profile collections: target isolation, completed counts, permission denial and sign-out passed.\n"
+  },
+  {
+    "file": "test-progression-rules.mjs",
+    "status": 0,
+    "output": "Progression rules: all requested scenarios passed.\n"
+  },
+  {
+    "file": "test-quiz-answer-sequence.cjs",
+    "status": 0,
+    "output": "PASS: actual quiz handler advances at 650ms with zero server confirmations; rapid taps, disk retry, wrong guesses, streaks, session capture, cancellation and photo retry preserved.\nCould not store quiz answer locally disk full\n"
+  },
+  {
+    "file": "test-quiz-clock.cjs",
+    "status": 0,
+    "output": "Quiz clock: all reward/transition/background blockers, synchronous tap race, resume, timeout replay and cancellation passed.\n"
+  },
+  {
+    "file": "test-quiz-feedback-timing.cjs",
+    "status": 0,
+    "output": "Feedback timeline: mounted child animations, milestone amounts, 30ms cue, 1380ms points, 1520ms badge, rapid-answer replacement, coat lifetime and cancellation passed.\n"
+  },
+  {
+    "file": "test-quiz-first-photos.cjs",
+    "status": 0,
+    "output": "PASS: first photos decode before presentation; cancellation and failed loads do not publish a question.\n"
+  },
+  {
+    "file": "test-quiz-four-choices.cjs",
+    "status": 0,
+    "output": "PASS: 400 questions with one correct and three distinct distractors, optional decoys, Android/iOS/web 2x2 sizing at 320–768px, single immediate correct cue.\nPASS: quiz timer stays paused throughout the tour and resumes afterward.\n"
+  },
+  {
+    "file": "test-quiz-image-loader.cjs",
+    "status": 0,
+    "output": "PASS: bounded decoded-image reuse, concurrent sharing, dimensions, eviction and retries.\n"
+  },
+  {
+    "file": "test-quiz-music.cjs",
+    "status": 0,
+    "output": "Quiz audio: provider remount, settings, session restoration, effect activation ordering and stop passed.\n[AUDIO] Failed to configure audio mode; still restoring activation Error: Mode temporarily unavailable\n    at setAudioModeAsync (C:\\Users\\Rhys\\Documents\\Doggydex\\scripts\\test-quiz-music.cjs:18:79)\n    at evalmachine.<anonymous>:492:17\n"
+  },
+  {
+    "file": "test-quiz-performance.cjs",
+    "status": 0,
+    "output": "PASS: 750 catalog rows yield in batches; prefetch deferral/cancellation; 30 clock ticks = 4 photo renders; blur/retry preserved; onboarding ignores XP-only updates.\n"
+  },
+  {
+    "file": "test-quiz-question-handoff.cjs",
+    "status": 0,
+    "output": "Question handoff: parallel decoding, shared prefetch, four-image readiness, stale-level cancellation, failed-photo retry, same-coat fallback and continuously opaque grid passed.\n"
+  },
+  {
+    "file": "test-quiz-reward-presentation.cjs",
+    "status": 0,
+    "output": "Coat metadata, duplicate suppression, discovery priority and unchanged score/streak budgets passed.\n"
+  },
+  {
+    "file": "test-quiz-sixth-image.cjs",
+    "status": 0,
+    "output": "PASS: sixth image loads and can be selected; disabled, missing and unavailable slots preserve primary fallback.\n"
+  },
+  {
+    "file": "test-quiz-stall-recovery.cjs",
+    "status": 0,
+    "output": "PASS: missing animation callback recovery, cancellation, single advancement, slow catalog sharing, expiry and retry.\n"
+  },
+  {
+    "file": "test-quiz-startup-data.cjs",
+    "status": 0,
+    "output": "PASS: zero redundant V3 startup reads, uncached/legacy fallbacks, preserved ownership, network failure and account-switch protection.\n"
+  },
+  {
+    "file": "test-quiz-sync-feedback.cjs",
+    "status": 0,
+    "output": "PASS: ordered discovery callbacks, level-only mascot bubbles, no duplicate presentations, hidden queue retention and acknowledgement after rewards.\n"
+  },
+  {
+    "file": "test-quiz-sync-platform.cjs",
+    "status": 0,
+    "output": "PASS: native startup without DOM APIs, foreground recovery, web reconnect, and subscription cleanup\n"
+  },
+  {
+    "file": "test-quiz-sync-queue.cjs",
+    "status": 0,
+    "output": "PASS: durable FIFO, offline retry/backoff, finalization barrier, replay IDs, crash recovery, account isolation, local failure and presentation recovery.\n"
+  },
+  {
+    "file": "test-quiz-tier-check.cjs",
+    "status": 0,
+    "output": "PASS: first-answer sync skipped only for confirmed tiers; pending tiers, unlocks and account switches remain protected.\n"
+  },
+  {
+    "file": "test-run-discoveries.cjs",
+    "status": 0,
+    "output": "Discovery previews (0–45), actual card counts, full list, Done/Back, preserved results, totals, shared cards, and both fixed action footers passed.\n"
+  },
+  {
+    "file": "test-shared-legendary.cjs",
+    "status": 0,
+    "output": "PASS: shared legendary all-class gates, each selected path, partial coat discovery, availability, idempotency, configuration.\n"
+  },
+  {
+    "file": "test-shared-trainer-profile.cjs",
+    "status": 0,
+    "output": "PASS: one shared listener, no redundant initialization, account isolation, stale callback protection, single migration, teardown and retry.\n"
+  },
+  {
+    "file": "test-signup-password.cjs",
+    "status": 0,
+    "output": "Signup password validation and existing-account sign-in checks passed.\n"
+  },
+  {
+    "file": "test-skye-terrier.cjs",
+    "status": 0,
+    "output": "PASS: 152 breeds; Skye Terrier has four coats and appears once per path: Sleuth Tier 12, Companion/Adventurer Tier 16, with normal discovery eligibility.\n"
+  },
+  {
+    "file": "test-splash-handoff.cjs",
+    "status": 0,
+    "output": "Branded loading: ready-state reveal, interrupted fade, cleanup and reduced motion passed.\n"
+  },
+  {
+    "file": "test-starter-loyalty.cjs",
+    "status": 0,
+    "output": "PASS: original starter identity, Wildcard exclusion, ID comparison, legacy choice and missing-data fallback.\n"
+  },
+  {
+    "file": "test-streak-rewards.cjs",
+    "status": 0,
+    "output": "First-attempt discovery, retry XP, later discovery, existing coat unlocks and idempotency passed.\nStreak milestones, non-milestones, transaction retries, duplicate answers, XP preservation, level and trainer rank-ups passed.\n"
+  },
+  {
+    "file": "test-tier-discoverability.cjs",
+    "status": 0,
+    "output": "PASS: all 16 tiers/all paths make breeds discoverable without granting discoveries; Tier 4 access; starters, Wildcards, retries and graduation preserved.\n"
+  },
+  {
+    "file": "test-tier-unlocks.cjs",
+    "status": 0,
+    "output": "Tier boundaries/counts, multi-level jumps, no replay, Continue queue and navigation cancellation passed.\nTier visibility: offscreen, short scroll, viewed tier, and A-Z acknowledgement checks passed.\n"
+  },
+  {
+    "file": "test-trainer-graduation-ui.cjs",
+    "status": 0,
+    "output": "PASS: graduation copy, all class colors/reveal order, 3.15s animation, immediate dismissal, sound once, reduced motion and cleanup.\n"
+  },
+  {
+    "file": "test-trainer-graduation.cjs",
+    "status": 0,
+    "output": "Tier 5 graduation precedes wildcard in all paths; restart, retries, original class and already-graduated players passed.\n"
+  },
+  {
+    "file": "test-trainer-path-config.cjs",
+    "status": 0,
+    "output": "PASS: Firestore roundtrip, live placement overrides, isolated server rules, app hydration, invalid paths rejected.\n"
+  },
+  {
+    "file": "test-trainer-path-reconciliation.cjs",
+    "status": 0,
+    "output": "PASS: all paths, migration boundaries, retained data, claim deduplication, pending selections, discovery eligibility and Tier 4 leaderboards.\n"
+  },
+  {
+    "file": "test-trainer-paths.cjs",
+    "status": 0,
+    "output": "PASS: locked source, thresholds, three 3+3 flows, crash/retry replay, tier jumps, Wildcards, exhaustion, Tier 4 leaderboard gating, legacy ownership.\n"
+  },
+  {
+    "file": "test-trainer-profile-selection.cjs",
+    "status": 0,
+    "output": "PASS: loading, signed-out, missing saved profile, account switches and revision selection.\n"
+  },
+  {
+    "file": "test-trainer-profile.cjs",
+    "status": 0,
+    "output": "Trainer profiles: real XP/rank calculations, weekly rollover, legacy defaults, display privacy, own/other accounts, loading/error/missing/sign-out states, Back and all three entry points passed.\n"
+  },
+  {
+    "file": "test-trainer-reward-gate.cjs",
+    "status": 0,
+    "output": "Trainer reward gate: deferred catalog, reward acknowledgement, retained iOS dismissal, ordinary answers, and home reconciliation passed.\n"
+  },
+  {
+    "file": "test-trainer-save-timeout.cjs",
+    "status": 0,
+    "output": "PASS: callable and refresh timeouts, late completion, and committed-action retry.\n"
+  },
+  {
+    "file": "test-tutorial-concepts.cjs",
+    "status": 0,
+    "output": "Tutorial concepts passed: lives, timeout, timer cleanup, XP/tier eligibility, coat completion, streak example and lesson coverage.\n"
+  },
+  {
+    "file": "test-tutorial-overlay-lifecycle.cjs",
+    "status": 0,
+    "output": "PASS: unmeasured/zero/offscreen/invalid targets, route blur, stale callbacks, step changes, removed targets and absent tips never leave an overlay or backdrop.\nonLayout relies on ResizeObserver which is not supported by your browser. Please include a polyfill, e.g., https://github.com/que-etc/resize-observer-polyfill.\n"
+  },
+  {
+    "file": "test-uri-decoder.cjs",
+    "status": 0,
+    "output": "PASS: upstream parity, CommonJS routing integration, Unicode/OAuth query semantics and bounded malformed-input decoding.\n"
+  },
+  {
+    "file": "test-username-handoff.cjs",
+    "status": 0,
+    "output": "Username handoff passed: cold assets, slow auth, prepared identity, single 250ms transition, stable form, no autofocus, reduced motion, Back, errors and cleanup.\n"
+  },
+  {
+    "file": "test-wild-discovery-render.cjs",
+    "status": 0,
+    "output": "Mounted discovery screen: all nine rounds, reveals, reduced motion, immediate confirmation loading, duplicate prevention, image preload, committed handoff and failed-save retry passed.\n\"shadow*\" style props are deprecated. Use \"boxShadow\".\nonLayout relies on ResizeObserver which is not supported by your browser. Please include a polyfill, e.g., https://github.com/que-etc/resize-observer-polyfill.\nprops.pointerEvents is deprecated. Use style.pointerEvents\nAnimated: `useNativeDriver` is not supported because the native animated module is missing. Falling back to JS-based animation. To resolve this, add `RCTAnimation` module to this app, or remove `useNativeDriver`. Make sure to run `bundle exec pod install` first. Read more about autolinking: https://github.com/react-native-community/cli/blob/master/docs/autolinking.md\n"
+  },
+  {
+    "file": "test-wild-discovery-reveal.cjs",
+    "status": 0,
+    "output": "Discovery pacing passed: nine rounds, progressively faster handoffs, reduced motion, navigation and cleanup.\n"
+  }
+]

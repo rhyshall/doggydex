@@ -2,7 +2,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function isSignedIn() {
-      return request.auth != null;
+      return request.auth != null
+        && !exists(/databases/$(database)/documents/accountDeletionJobs/$(request.auth.uid));
+    }
+
+    // Status remains readable while all other personal-data access is frozen.
+    match /accountDeletionJobs/{userId} {
+      allow get: if request.auth != null && request.auth.uid == userId;
+      allow list, write: if false;
     }
 
     function isOwner(uid) {
@@ -28,12 +35,50 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      allow read: if isSignedIn();
-      allow write: if isOwner(userId);
+      allow get: if isOwner(userId) || (isSignedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('leaderboardEligible', false) == true);
+      allow list: if false;
+      // Competitive records and the eligibility grant are backend-only for all
+      // accounts. V3 progression cannot be bypassed by downgrading enrollment.
+      allow create: if isOwner(userId)
+        && !request.resource.data.keys().hasAny(['trainerPathState', 'selectedTrainerPath', 'leaderboardEligible', 'leaderboardEligibleAt', 'competitiveRecords', 'highScore', 'bestStreak', 'weeklyHighScore', 'ownedBreedIds', 'ownedCoatIds', 'preservedQuizBreedIds'])
+        && request.resource.data.get('totalXP', 0) == 0
+        && request.resource.data.get('level', 1) == 1;
+      allow update: if isOwner(userId)
+        && (resource.data.get('firstDiscovery', null) == null
+          || resource.data.firstDiscovery.get('breedId', null) == null
+          || request.resource.data.get('firstDiscovery', {}).get('breedId', null) == resource.data.get('firstDiscovery', {}).get('breedId', null))
+        && request.resource.data.get('onboarding', {}).get('firstDiscoveryVersion', 0) == resource.data.get('onboarding', {}).get('firstDiscoveryVersion', 0)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['trainerPathState', 'selectedTrainerPath', 'leaderboardEligible', 'leaderboardEligibleAt', 'competitiveRecords', 'highScore', 'bestStreak', 'weeklyHighScore', 'weeklyScoreWeek', 'legacyTrainerPathArchive', 'eligibleTrainerTier', 'ownedBreedIds', 'ownedCoatIds', 'preservedQuizBreedIds'])
+        && (resource.data.get('onboarding', {}).get('firstDiscoveryVersion', 0) != 3
+          || (request.resource.data.get('onboarding', {}).get('firstDiscoveryVersion', 0) == 3
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['totalXP', 'level', 'firstDiscovery', 'firstDiscoverySetup', 'starterCategory', 'trainerStyle', 'lastDailyQuizBonusDate', 'lastQuizCompletedAt'])));
+      allow delete: if false;
     }
 
     match /users/{userId}/breedProgress/{breedId} {
-      allow read, write: if isOwner(userId);
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId)
+        && get(/databases/$(database)/documents/users/$(userId)).data.get('onboarding', {}).get('firstDiscoveryVersion', 0) != 3;
+    }
+
+    match /leaderboardRecords/{userId} {
+      allow read: if isSignedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('leaderboardEligible', false) == true;
+      allow write: if false;
+    }
+
+    match /users/{userId}/quizSessions/{sessionId} {
+      allow read, write: if false;
+    }
+
+    // Legacy progression uses a client transaction. Permanent receipts replace
+    // the bounded recent-answer window so an old offline retry stays idempotent.
+    match /users/{userId}/quizAnswerReceipts/{answerId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && get(/databases/$(database)/documents/users/$(userId)).data.get('onboarding', {}).get('firstDiscoveryVersion', 0) != 3;
+      allow update, delete: if false;
     }
 
     match /usernames/{usernameKey} {
@@ -70,6 +115,11 @@ service cloud.firestore {
                     && resource.data.user_id == request.auth.uid
                     && request.resource.data.user_id == request.auth.uid;
       allow delete: if isSignedIn() && resource.data.user_id == request.auth.uid;
+    }
+
+    match /trainerPaths/{pathId} {
+      allow read: if true;
+      allow write: if false;
     }
 
     match /breeds/{breedId} {

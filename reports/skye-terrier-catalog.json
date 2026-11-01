@@ -1,0 +1,145 @@
+{
+  "status": "published-and-verified",
+  "deploymentNote": "Unassigned-breed backend support deployed before catalog publication. App clients must use the updated trainer-path reader.",
+  "documents": [
+    {
+      "path": "breeds/skye_terrier",
+      "data": {
+        "id": 153,
+        "breed_id": "skye_terrier",
+        "breed_name": "Skye Terrier",
+        "class": "sleuth",
+        "progress_rank": null,
+        "tier_unassigned": true,
+        "coat_count": 4,
+        "default_unlock_coat": 642,
+        "default_unlock_coat_name": "Black"
+      }
+    },
+    {
+      "path": "coats/skye_terrier__black",
+      "data": {
+        "coat_id": 642,
+        "coat_name": "skye_terrier__black",
+        "breed_id": "skye_terrier",
+        "color_name": "Black",
+        "img_filename": "skye_terrier_black.jpg",
+        "image_exists": false,
+        "img_two_filename": "skye_terrier_black_two.jpg",
+        "image_two_exists": false,
+        "img_three_filename": "skye_terrier_black_three.jpg",
+        "image_three_exists": false,
+        "img_four_filename": "skye_terrier_black_four.jpg",
+        "image_four_exists": false,
+        "img_five_filename": "skye_terrier_black_five.jpg",
+        "image_five_exists": false
+      }
+    },
+    {
+      "path": "coats/skye_terrier__gray",
+      "data": {
+        "coat_id": 643,
+        "coat_name": "skye_terrier__gray",
+        "breed_id": "skye_terrier",
+        "color_name": "Gray",
+        "img_filename": "skye_terrier_gray.jpg",
+        "image_exists": false,
+        "img_two_filename": "skye_terrier_gray_two.jpg",
+        "image_two_exists": false,
+        "img_three_filename": "skye_terrier_gray_three.jpg",
+        "image_three_exists": false,
+        "img_four_filename": "skye_terrier_gray_four.jpg",
+        "image_four_exists": false,
+        "img_five_filename": "skye_terrier_gray_five.jpg",
+        "image_five_exists": false
+      }
+    },
+    {
+      "path": "coats/skye_terrier__cream",
+      "data": {
+        "coat_id": 645,
+        "coat_name": "skye_terrier__cream",
+        "breed_id": "skye_terrier",
+        "color_name": "Cream",
+        "img_filename": "skye_terrier_cream.jpg",
+        "image_exists": false,
+        "img_two_filename": "skye_terrier_cream_two.jpg",
+        "image_two_exists": false,
+        "img_three_filename": "skye_terrier_cream_three.jpg",
+        "image_three_exists": false,
+        "img_four_filename": "skye_terrier_cream_four.jpg",
+        "image_four_exists": false,
+        "img_five_filename": "skye_terrier_cream_five.jpg",
+        "image_five_exists": false
+      }
+    },
+    {
+      "path": "coats/skye_terrier__fawn",
+      "data": {
+        "coat_id": 646,
+        "coat_name": "skye_terrier__fawn",
+        "breed_id": "skye_terrier",
+        "color_name": "Fawn",
+        "img_filename": "skye_terrier_fawn.jpg",
+        "image_exists": false,
+        "img_two_filename": "skye_terrier_fawn_two.jpg",
+        "image_two_exists": false,
+        "img_three_filename": "skye_terrier_fawn_three.jpg",
+        "image_three_exists": false,
+        "img_four_filename": "skye_terrier_fawn_four.jpg",
+        "image_four_exists": false,
+        "img_five_filename": "skye_terrier_fawn_five.jpg",
+        "image_five_exists": false
+      }
+    }
+  ],
+  "requiredImages": [
+    "img/skye_terrier_black.jpg",
+    "img/skye_terrier_gray.jpg",
+    "img/skye_terrier_cream.jpg",
+    "img/skye_terrier_fawn.jpg"
+  ],
+  "optionalAlternateImages": [
+    "img/skye_terrier_black_two.jpg",
+    "img/skye_terrier_black_three.jpg",
+    "img/skye_terrier_black_four.jpg",
+    "img/skye_terrier_black_five.jpg",
+    "img/skye_terrier_gray_two.jpg",
+    "img/skye_terrier_gray_three.jpg",
+    "img/skye_terrier_gray_four.jpg",
+    "img/skye_terrier_gray_five.jpg",
+    "img/skye_terrier_cream_two.jpg",
+    "img/skye_terrier_cream_three.jpg",
+    "img/skye_terrier_cream_four.jpg",
+    "img/skye_terrier_cream_five.jpg",
+    "img/skye_terrier_fawn_two.jpg",
+    "img/skye_terrier_fawn_three.jpg",
+    "img/skye_terrier_fawn_four.jpg",
+    "img/skye_terrier_fawn_five.jpg"
+  ],
+  "changedFiles": [
+    "data/dog-breeds.json",
+    "data/dog-breeds-list.txt",
+    "data/trainer-paths-v3.json",
+    "data/trainer-path-sources/default-coats.csv",
+    "lib/trainer-path-rules.js",
+    "lib/trainer-path-config.js",
+    "lib/default-coats.js",
+    "lib/legendary-rules.js",
+    "scripts/build-trainer-paths.cjs",
+    "scripts/test-trainer-paths.cjs",
+    "scripts/test-trainer-path-config.cjs",
+    "scripts/test-skye-terrier.cjs",
+    "functions/shared/data/trainer-paths-v3.json",
+    "functions/shared/lib/trainer-path-rules.js",
+    "functions/shared/lib/trainer-path-config.js",
+    "functions/shared/lib/default-coats.js",
+    "functions/shared/lib/legendary-rules.js",
+    "reports/skye-terrier-catalog.json",
+    "scripts/apply-skye-terrier.cjs",
+    "reports/skye-terrier-applied.json"
+  ],
+  "catalogTotal": 152,
+  "pronunciation": "Uses the displayed name Skye Terrier through existing speech functionality; no override added.",
+  "progress": "No player documents modified. No grants or tier placements added."
+}

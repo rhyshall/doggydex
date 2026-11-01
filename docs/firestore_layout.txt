@@ -1,72 +1,59 @@
-breeds
-   |
-   |-- golden_retriever
-        name: "Golden Retriever"
-        totalCoats: 3
-        |
-        |-- coats (subcollection)
-              |
-              |-- golden
-                    imageUrl: "..."
-              |
-              |-- cream
-                    imageUrl: "..."
-              |
-              |-- dark_golden
-                    imageUrl: "..."
+DoggyDex Firestore reference
+==========================
+Repository model as reviewed 2026-10-31. This is not a live database inventory.
+Exact access conditions: firestore.rules. Deployment: docs/release.md.
 
-users
-   |
-   |-- UID
-        username: "rhys"
-        email: "user@email.com"
-        createdAt: timestamp
-        quizzesCompleted: 0
-        coatsUnlocked: 0
+Top-level catalog/configuration (client-readable, Admin-maintained)
+  breeds/{breedId}
+    breed_id, breed_name, class, default_unlock_coat, other breed metadata
+    default_unlock_coat identifies the numeric coat_id used for default grants.
+  coats/{coatDocumentId}
+    breed_id, coat_id (numeric), color_name, coat_name where present
+    img_filename / image_exists
+    img_two_filename / image_two_exists
+    img_three_filename / image_three_exists
+    img_four_filename / image_four_exists
+    img_five_filename / image_five_exists
+    img_six_filename / image_six_exists
+    See docs/image-catalog.md. Coats are NOT subcollections of breeds.
+  trainerPaths/{pathId}
+    Server-decoded trainer configuration; see lib/trainer-path-config.js.
+  decoy_images/{decoyId}
+    Signed-in client reads; no client writes.
+  _meta/{docId}
+    Catalog metadata. user_id_counter has special transaction write rules.
 
-users
-   |
-   |-- UID
-        |
-        |-- unlockedCoats
-              |
-              |-- golden_retriever_golden
-                    breedId: "golden_retriever"
-                    coatId: "golden"
-                    unlockedAt: timestamp
+Player data
+  users/{uid}
+    Profile, XP/level, onboarding, trainerPathState, ownership and eligibility.
+    Modern progression/competitive fields are backend-controlled.
+    Current rules allow owner reads AND individual profile reads by eligible
+    signed-in leaderboard users; do not assume the whole document is private.
+    breedProgress/{breedId}
+      Discovery/coat collection records; modern V3 writes are server-only.
+    quizSessions/{sessionId}
+      Backend session ledger; clients cannot read or write.
+      answers/{answerId}
+        Backend answer records.
+    quizAnswerReceipts/{answerId}
+      Permanent legacy idempotency receipts, subject to dedicated rules.
+  leaderboardRecords/{uid}
+    Backend-written; readable by eligible signed-in users.
+  usernames/{usernameKey}
+    UID ownership index with constrained client operations.
 
-users
-   |
-   |-- UID
-        |
-        |-- badges
-              |
-              |-- golden_retriever
-                    earnedAt: timestamp
+Compatibility and operations
+  userProgress/{uid}, user_coats/{id}, user_breed_badges/{id}
+    Legacy records; ownership checks vary by collection.
+  trainerMigrationBaselines/{uid}
+    Administrative baseline for explicit legacy upgrade.
+  trainerPathConfigBackups/{backupId}
+    Administrative configuration backups (not client-writable).
+  accountDeletionJobs/{uid}
+    Owner can read own status; no client list/write. Presence freezes ordinary
+    personal-data access. Worker cleanup and tombstone retention are described
+    in docs/account-deletion.md.
 
-
-Final Firestore Structure
-breeds
-   breedId
-      name
-      totalCoats
-      coats (subcollection)
-
-users
-   uid
-      username
-      quizzesCompleted
-      unlockedCoats (subcollection)
-      breedProgress (subcollection)
-      badges (subcollection)
-
-users
-   |
-   |-- UID
-        |
-        |-- breedProgress
-              |
-              |-- golden_retriever
-                    coatsUnlocked: 2
-                    totalCoats: 3
-                    badgeEarned: false
+Unmatched paths are denied by the client rules. Admin SDK bypasses those rules:
+server writers must enforce authorization, idempotency and the deletion barrier.
+This is a collection overview, not an exhaustive field schema or migration plan.

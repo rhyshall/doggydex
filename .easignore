@@ -1,0 +1,79 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+.env
+
+# local Firebase admin keys
+temp/*.json
+*firebase-adminsdk*.json
+serviceAccount*.json
+
+# typescript
+*.tsbuildinfo
+
+app-example
+
+# generated native folders
+/ios
+/android
+
+# Local exports, browser profiles, and diagnostic files
+/temp/
+/.expo-stale-backup-*/
+/.agents/
+/.codex/
+/firebase-debug.log
+
+# Server-only code, account migration reports, and local diagnostics
+/functions/
+/reports/
+/hosting/
+/docs/
+/.firebase/
+/.aws/
+/.vscode/
+/firestore-debug.log
+
+# Source audio; the app bundles MP3 files
+/assets/audio/**/*.wav
+
+# EAS uses this file instead of .gitignore; also exclude local signing/build files.
+*.aab
+*.apk
+*.keystore
+credentials.json
+/firebase-debug*.log
+/firestore-debug*.log
+/ui-debug*.log
+/database-debug*.log

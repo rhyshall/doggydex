@@ -1,0 +1,10 @@
+{
+  "checkedAt": "2026-10-05T03:32:10.420Z",
+  "cloudCheck": "Blocked: Firestore quota exceeded; no cloud writes applied",
+  "activeSlots": 576,
+  "missing": [],
+  "disabledPresent": [],
+  "invalidJpegHeaders": [],
+  "convertedImages": 7,
+  "formatOriginals": "temp/photo-format-originals"
+}

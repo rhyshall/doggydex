@@ -1,0 +1,48 @@
+{
+  "fix": "Tier celebration save and graduation handoff",
+  "date": "2026-10-23T00:46:55.364Z",
+  "changes": [
+    "Replace patched top-level Firestore fields atomically, including the complete progression-state map.",
+    "Distinguish standalone graduation events from legacy tier-bound graduation events even when old tier fields remain.",
+    "Bound callable plus server profile confirmation to 25 seconds.",
+    "Retry the original action and revision after uncertain saves; prevent concurrent button submissions."
+  ],
+  "compatibility": "No bulk account migration or reset. Existing discoveries, coats, XP, achievements and reward ledgers remain intact. Install the new APK over the existing preview for client timeout and Retry changes.",
+  "tests": [
+    "trainer-save-timeout",
+    "trainer-reward-gate",
+    "trainer-graduation",
+    "trainer-graduation-ui",
+    "trainer-paths",
+    "trainer-path-reconciliation",
+    "trainer-firestore emulator",
+    "targeted ESLint"
+  ],
+  "emulatorNote": "Full rerun passed after an emulator transaction-is-invalid-or-closed error in the first run.",
+  "backend": {
+    "project": "doggydex-f83a1",
+    "function": "trainerPathAction",
+    "status": "deployed"
+  },
+  "preview": {
+    "id": "b3f775d9-5f89-4697-b285-d1119416a684",
+    "status": "FINISHED",
+    "url": "https://expo.dev/accounts/rhys_hall/projects/dog-quiz/builds/b3f775d9-5f89-4697-b285-d1119416a684",
+    "artifacts": {
+      "buildUrl": "https://expo.dev/artifacts/eas/KVm9gqG3jw2xcnk5TNtkJ0q7puQcIijX9WU91K2q2Os.apk",
+      "applicationArchiveUrl": "https://expo.dev/artifacts/eas/KVm9gqG3jw2xcnk5TNtkJ0q7puQcIijX9WU91K2q2Os.apk"
+    },
+    "completedAt": "2026-10-23T01:10:53.236Z"
+  },
+  "filesModified": [
+    "components/trainer-path-provider.jsx",
+    "lib/trainer-path-store.js",
+    "lib/trainer-path-rules.js",
+    "functions/index.js",
+    "functions/shared/lib/trainer-path-rules.js",
+    "scripts/test-trainer-save-timeout.cjs",
+    "scripts/test-trainer-reward-gate.cjs",
+    "scripts/test-trainer-graduation.cjs",
+    "scripts/test-trainer-firestore.cjs"
+  ]
+}

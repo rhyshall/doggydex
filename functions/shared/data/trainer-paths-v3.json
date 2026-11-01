@@ -1,0 +1,1739 @@
+{
+  "version": 3,
+  "progressionRevision": 2,
+  "unlockLevels": [
+    1,
+    3,
+    5,
+    7,
+    10,
+    13,
+    17,
+    22,
+    27,
+    33,
+    40,
+    47,
+    54,
+    62,
+    70,
+    80
+  ],
+  "paths": {
+    "companion": {
+      "starters": [
+        "golden_retriever",
+        "labrador_retriever",
+        "french_bulldog",
+        "chihuahua"
+      ],
+      "tiers": [
+        {
+          "number": 1,
+          "size": 8,
+          "entries": [
+            "wildcard",
+            "pomeranian",
+            "pug",
+            "american_cocker_spaniel",
+            "yorkshire_terrier",
+            "saint_bernard",
+            "shih_tzu",
+            "boston_terrier"
+          ]
+        },
+        {
+          "number": 2,
+          "size": 6,
+          "entries": [
+            "cavalier_king_charles_spaniel",
+            "english_bulldog",
+            "great_dane",
+            "boxer",
+            "maltese",
+            "bernese_mountain_dog"
+          ]
+        },
+        {
+          "number": 3,
+          "size": 6,
+          "entries": [
+            "havanese",
+            "staffordshire_bull_terrier",
+            "newfoundland",
+            "english_cocker_spaniel",
+            "italian_greyhound",
+            "miniature_pinscher"
+          ]
+        },
+        {
+          "number": 4,
+          "size": 8,
+          "entries": [
+            "great_swiss_mountain_dog",
+            "whippet",
+            "papillon",
+            "english_mastiff",
+            "west_highland_white_terrier",
+            "leonberger",
+            "bichon_frise",
+            "pekingese"
+          ]
+        },
+        {
+          "number": 5,
+          "size": 7,
+          "entries": [
+            "wildcard",
+            "poodle",
+            "pembroke_welsh_corgi",
+            "soft_coated_wheaten_terrier",
+            "dachshund",
+            "dalmatian",
+            "chinese_crested"
+          ]
+        },
+        {
+          "number": 6,
+          "size": 9,
+          "entries": [
+            "wildcard",
+            "doberman_pinscher",
+            "rough_collie",
+            "bull_terrier",
+            "basset_hound",
+            "great_pyrenees",
+            "english_springer_spaniel",
+            "boykin_spaniel",
+            "american_eskimo_dog"
+          ]
+        },
+        {
+          "number": 7,
+          "size": 10,
+          "entries": [
+            "wildcard",
+            "cane_corso",
+            "bloodhound",
+            "schnauzer",
+            "shetland_sheepdog",
+            "weimaraner",
+            "alaskan_malamute",
+            "lhasa_apso",
+            "brussels_griffon",
+            "shiba_inu"
+          ]
+        },
+        {
+          "number": 8,
+          "size": 12,
+          "entries": [
+            "wildcard",
+            "american_staffordshire_terrier",
+            "old_english_sheepdog",
+            "japanese_chin",
+            "german_shorthaired_pointer",
+            "rhodesian_ridgeback",
+            "irish_setter",
+            "belgian_malinois",
+            "akita",
+            "coton_de_tulear",
+            "australian_cattle_dog",
+            "basenji"
+          ]
+        },
+        {
+          "number": 9,
+          "size": 13,
+          "entries": [
+            "wildcard",
+            "german_pinscher",
+            "bullmastiff",
+            "scottish_terrier",
+            "airedale_terrier",
+            "brittany",
+            "portuguese_water_dog",
+            "vizsla",
+            "gordon_setter",
+            "chow_chow",
+            "keeshond",
+            "samoyed",
+            "flat_coated_retriever"
+          ]
+        },
+        {
+          "number": 10,
+          "size": 15,
+          "entries": [
+            "wildcard",
+            "cardigan_welsh_corgi",
+            "anatolian_shepherd_dog",
+            "belgian_tervuren",
+            "neapolitan_mastiff",
+            "cairn_terrier",
+            "puli",
+            "saluki",
+            "chesapeake_bay_retriever",
+            "borzoi",
+            "dogo_argentino",
+            "german_wirehaired_pointer",
+            "tibetan_spaniel",
+            "norfolk_terrier",
+            "english_setter"
+          ]
+        },
+        {
+          "number": 11,
+          "size": 13,
+          "entries": [
+            "wildcard",
+            "rat_terrier",
+            "akita_american",
+            "border_terrier",
+            "bearded_collie",
+            "irish_terrier",
+            "barbet",
+            "nova_scotia_duck_tolling_retriever",
+            "afghan_hound",
+            "lowchen",
+            "irish_wolfhound",
+            "spinone_italiano",
+            "clumber_spaniel"
+          ]
+        },
+        {
+          "number": 12,
+          "size": 10,
+          "entries": [
+            "wildcard",
+            "chinese_shar_pei",
+            "spanish_water_dog",
+            "briard",
+            "canadian_eskimo",
+            "english_pointer",
+            "japanese_spitz",
+            "bolognese",
+            "dogue_de_bordeaux",
+            "finnish_spitz"
+          ]
+        },
+        {
+          "number": 13,
+          "size": 8,
+          "entries": [
+            "wildcard",
+            "bluetick_coonhound",
+            "bouvier_des_flandres",
+            "norwegian_elkhound",
+            "dandie_dinmont_terrier",
+            "schipperke",
+            "scottish_deerhound",
+            "wire_fox_terrier"
+          ]
+        },
+        {
+          "number": 14,
+          "size": 8,
+          "entries": [
+            "wildcard",
+            "irish_water_spaniel",
+            "norwich_terrier",
+            "kerry_blue_terrier",
+            "kooikerhondje",
+            "mudi",
+            "sussex_spaniel",
+            "blue_picardy_spaniel"
+          ]
+        },
+        {
+          "number": 15,
+          "size": 8,
+          "entries": [
+            "wildcard",
+            "wirehaired_dachshund",
+            "glen_of_imaal_terrier",
+            "australian_terrier",
+            "groenendael",
+            "otterhound",
+            "american_water_spaniel",
+            "sealyham_terrier"
+          ]
+        },
+        {
+          "number": 16,
+          "size": 6,
+          "entries": [
+            "skye_terrier",
+            "schapendoes",
+            "swedish_vallhund",
+            "australian_kelpie",
+            "basset_fauve_de_bretagne",
+            "griffon_nivernais"
+          ]
+        }
+      ]
+    },
+    "sleuth": {
+      "starters": [
+        "german_shepherd",
+        "border_collie",
+        "australian_shepherd",
+        "rottweiler"
+      ],
+      "tiers": [
+        {
+          "number": 1,
+          "size": 8,
+          "entries": [
+            "wildcard",
+            "poodle",
+            "doberman_pinscher",
+            "pembroke_welsh_corgi",
+            "rough_collie",
+            "shetland_sheepdog",
+            "bull_terrier",
+            "cane_corso"
+          ]
+        },
+        {
+          "number": 2,
+          "size": 6,
+          "entries": [
+            "schnauzer",
+            "akita",
+            "american_staffordshire_terrier",
+            "australian_cattle_dog",
+            "old_english_sheepdog",
+            "belgian_malinois"
+          ]
+        },
+        {
+          "number": 3,
+          "size": 6,
+          "entries": [
+            "cairn_terrier",
+            "german_pinscher",
+            "bullmastiff",
+            "scottish_terrier",
+            "airedale_terrier",
+            "dogue_de_bordeaux"
+          ]
+        },
+        {
+          "number": 4,
+          "size": 8,
+          "entries": [
+            "cardigan_welsh_corgi",
+            "briard",
+            "chow_chow",
+            "rat_terrier",
+            "akita_american",
+            "puli",
+            "neapolitan_mastiff",
+            "irish_terrier"
+          ]
+        },
+        {
+          "number": 5,
+          "size": 7,
+          "entries": [
+            "wildcard",
+            "pomeranian",
+            "dachshund",
+            "dalmatian",
+            "pug",
+            "chinese_shar_pei",
+            "border_terrier"
+          ]
+        },
+        {
+          "number": 6,
+          "size": 9,
+          "entries": [
+            "wildcard",
+            "boxer",
+            "yorkshire_terrier",
+            "bearded_collie",
+            "american_cocker_spaniel",
+            "weimaraner",
+            "belgian_tervuren",
+            "basset_hound",
+            "shiba_inu"
+          ]
+        },
+        {
+          "number": 7,
+          "size": 9,
+          "entries": [
+            "wildcard",
+            "shih_tzu",
+            "great_pyrenees",
+            "great_dane",
+            "alaskan_malamute",
+            "bloodhound",
+            "english_bulldog",
+            "bouvier_des_flandres",
+            "anatolian_shepherd_dog"
+          ]
+        },
+        {
+          "number": 8,
+          "size": 12,
+          "entries": [
+            "wildcard",
+            "cavalier_king_charles_spaniel",
+            "irish_setter",
+            "rhodesian_ridgeback",
+            "schipperke",
+            "saint_bernard",
+            "wire_fox_terrier",
+            "bernese_mountain_dog",
+            "samoyed",
+            "english_springer_spaniel",
+            "maltese",
+            "great_swiss_mountain_dog"
+          ]
+        },
+        {
+          "number": 9,
+          "size": 13,
+          "entries": [
+            "wildcard",
+            "havanese",
+            "staffordshire_bull_terrier",
+            "brittany",
+            "german_shorthaired_pointer",
+            "vizsla",
+            "dogo_argentino",
+            "basenji",
+            "english_mastiff",
+            "mudi",
+            "groenendael",
+            "pekingese",
+            "boston_terrier"
+          ]
+        },
+        {
+          "number": 10,
+          "size": 15,
+          "entries": [
+            "wildcard",
+            "english_cocker_spaniel",
+            "bichon_frise",
+            "west_highland_white_terrier",
+            "portuguese_water_dog",
+            "miniature_pinscher",
+            "chesapeake_bay_retriever",
+            "soft_coated_wheaten_terrier",
+            "australian_terrier",
+            "german_wirehaired_pointer",
+            "nova_scotia_duck_tolling_retriever",
+            "irish_wolfhound",
+            "kerry_blue_terrier",
+            "norwich_terrier",
+            "saluki"
+          ]
+        },
+        {
+          "number": 11,
+          "size": 13,
+          "entries": [
+            "wildcard",
+            "newfoundland",
+            "lhasa_apso",
+            "sealyham_terrier",
+            "english_pointer",
+            "whippet",
+            "english_setter",
+            "afghan_hound",
+            "bluetick_coonhound",
+            "brussels_griffon",
+            "finnish_spitz",
+            "glen_of_imaal_terrier",
+            "papillon"
+          ]
+        },
+        {
+          "number": 12,
+          "size": 10,
+          "entries": [
+            "wildcard",
+            "schapendoes",
+            "keeshond",
+            "skye_terrier",
+            "leonberger",
+            "spinone_italiano",
+            "borzoi",
+            "chinese_crested",
+            "barbet",
+            "spanish_water_dog"
+          ]
+        },
+        {
+          "number": 13,
+          "size": 9,
+          "entries": [
+            "wildcard",
+            "swedish_vallhund",
+            "norwegian_elkhound",
+            "irish_water_spaniel",
+            "japanese_chin",
+            "boykin_spaniel",
+            "gordon_setter",
+            "italian_greyhound",
+            "kooikerhondje"
+          ]
+        },
+        {
+          "number": 14,
+          "size": 8,
+          "entries": [
+            "wildcard",
+            "coton_de_tulear",
+            "scottish_deerhound",
+            "flat_coated_retriever",
+            "sussex_spaniel",
+            "japanese_spitz",
+            "canadian_eskimo",
+            "norfolk_terrier"
+          ]
+        },
+        {
+          "number": 15,
+          "size": 8,
+          "entries": [
+            "wildcard",
+            "american_water_spaniel",
+            "otterhound",
+            "clumber_spaniel",
+            "tibetan_spaniel",
+            "american_eskimo_dog",
+            "wirehaired_dachshund",
+            "blue_picardy_spaniel"
+          ]
+        },
+        {
+          "number": 16,
+          "size": 6,
+          "entries": [
+            "lowchen",
+            "griffon_nivernais",
+            "bolognese",
+            "basset_fauve_de_bretagne",
+            "dandie_dinmont_terrier",
+            "australian_kelpie"
+          ]
+        }
+      ]
+    },
+    "adventurer": {
+      "starters": [
+        "siberian_husky",
+        "beagle",
+        "greyhound",
+        "jack_russell_terrier"
+      ],
+      "tiers": [
+        {
+          "number": 1,
+          "size": 8,
+          "entries": [
+            "wildcard",
+            "dachshund",
+            "dalmatian",
+            "weimaraner",
+            "basset_hound",
+            "great_pyrenees",
+            "english_springer_spaniel",
+            "alaskan_malamute"
+          ]
+        },
+        {
+          "number": 2,
+          "size": 6,
+          "entries": [
+            "irish_setter",
+            "german_shorthaired_pointer",
+            "rhodesian_ridgeback",
+            "bloodhound",
+            "samoyed",
+            "shiba_inu"
+          ]
+        },
+        {
+          "number": 3,
+          "size": 6,
+          "entries": [
+            "english_setter",
+            "brittany",
+            "irish_wolfhound",
+            "vizsla",
+            "dogo_argentino",
+            "basenji"
+          ]
+        },
+        {
+          "number": 4,
+          "size": 8,
+          "entries": [
+            "afghan_hound",
+            "saluki",
+            "chesapeake_bay_retriever",
+            "nova_scotia_duck_tolling_retriever",
+            "finnish_spitz",
+            "german_wirehaired_pointer",
+            "canadian_eskimo",
+            "gordon_setter"
+          ]
+        },
+        {
+          "number": 5,
+          "size": 7,
+          "entries": [
+            "wildcard",
+            "pomeranian",
+            "pug",
+            "poodle",
+            "doberman_pinscher",
+            "spanish_water_dog",
+            "bluetick_coonhound"
+          ]
+        },
+        {
+          "number": 6,
+          "size": 9,
+          "entries": [
+            "wildcard",
+            "american_cocker_spaniel",
+            "yorkshire_terrier",
+            "saint_bernard",
+            "pembroke_welsh_corgi",
+            "shetland_sheepdog",
+            "bull_terrier",
+            "borzoi",
+            "irish_terrier"
+          ]
+        },
+        {
+          "number": 7,
+          "size": 9,
+          "entries": [
+            "wildcard",
+            "english_bulldog",
+            "shih_tzu",
+            "great_dane",
+            "cane_corso",
+            "schnauzer",
+            "rough_collie",
+            "barbet",
+            "spinone_italiano"
+          ]
+        },
+        {
+          "number": 8,
+          "size": 12,
+          "entries": [
+            "wildcard",
+            "boston_terrier",
+            "cavalier_king_charles_spaniel",
+            "akita",
+            "american_staffordshire_terrier",
+            "boxer",
+            "maltese",
+            "old_english_sheepdog",
+            "german_pinscher",
+            "norwegian_elkhound",
+            "irish_water_spaniel",
+            "english_pointer"
+          ]
+        },
+        {
+          "number": 9,
+          "size": 13,
+          "entries": [
+            "wildcard",
+            "belgian_malinois",
+            "australian_cattle_dog",
+            "havanese",
+            "staffordshire_bull_terrier",
+            "bernese_mountain_dog",
+            "bullmastiff",
+            "scottish_deerhound",
+            "airedale_terrier",
+            "west_highland_white_terrier",
+            "portuguese_water_dog",
+            "scottish_terrier",
+            "kooikerhondje"
+          ]
+        },
+        {
+          "number": 10,
+          "size": 15,
+          "entries": [
+            "wildcard",
+            "english_cocker_spaniel",
+            "italian_greyhound",
+            "chow_chow",
+            "bichon_frise",
+            "neapolitan_mastiff",
+            "cardigan_welsh_corgi",
+            "english_mastiff",
+            "rat_terrier",
+            "akita_american",
+            "puli",
+            "miniature_pinscher",
+            "soft_coated_wheaten_terrier",
+            "sussex_spaniel",
+            "blue_picardy_spaniel"
+          ]
+        },
+        {
+          "number": 11,
+          "size": 13,
+          "entries": [
+            "wildcard",
+            "papillon",
+            "whippet",
+            "newfoundland",
+            "american_water_spaniel",
+            "belgian_tervuren",
+            "great_swiss_mountain_dog",
+            "border_terrier",
+            "bearded_collie",
+            "briard",
+            "anatolian_shepherd_dog",
+            "wirehaired_dachshund",
+            "pekingese"
+          ]
+        },
+        {
+          "number": 12,
+          "size": 10,
+          "entries": [
+            "wildcard",
+            "chinese_crested",
+            "brussels_griffon",
+            "lhasa_apso",
+            "otterhound",
+            "cairn_terrier",
+            "dogue_de_bordeaux",
+            "australian_kelpie",
+            "bouvier_des_flandres",
+            "chinese_shar_pei"
+          ]
+        },
+        {
+          "number": 13,
+          "size": 9,
+          "entries": [
+            "wildcard",
+            "japanese_spitz",
+            "coton_de_tulear",
+            "basset_fauve_de_bretagne",
+            "leonberger",
+            "keeshond",
+            "boykin_spaniel",
+            "swedish_vallhund",
+            "schipperke"
+          ]
+        },
+        {
+          "number": 14,
+          "size": 8,
+          "entries": [
+            "wildcard",
+            "griffon_nivernais",
+            "japanese_chin",
+            "flat_coated_retriever",
+            "norwich_terrier",
+            "mudi",
+            "wire_fox_terrier",
+            "norfolk_terrier"
+          ]
+        },
+        {
+          "number": 15,
+          "size": 8,
+          "entries": [
+            "wildcard",
+            "american_eskimo_dog",
+            "groenendael",
+            "clumber_spaniel",
+            "kerry_blue_terrier",
+            "australian_terrier",
+            "tibetan_spaniel",
+            "sealyham_terrier"
+          ]
+        },
+        {
+          "number": 16,
+          "size": 6,
+          "entries": [
+            "dandie_dinmont_terrier",
+            "lowchen",
+            "bolognese",
+            "glen_of_imaal_terrier",
+            "skye_terrier",
+            "schapendoes"
+          ]
+        }
+      ]
+    }
+  },
+  "breeds": {
+    "golden_retriever": {
+      "class": "companion",
+      "name": "Golden Retriever",
+      "defaultCoatId": 267,
+      "defaultCoatName": "Golden"
+    },
+    "labrador_retriever": {
+      "class": "companion",
+      "name": "Labrador Retriever",
+      "defaultCoatId": 328,
+      "defaultCoatName": "Black"
+    },
+    "french_bulldog": {
+      "class": "companion",
+      "name": "French Bulldog",
+      "defaultCoatId": 245,
+      "defaultCoatName": "Brindle"
+    },
+    "chihuahua": {
+      "class": "companion",
+      "name": "Chihuahua",
+      "defaultCoatId": 161,
+      "defaultCoatName": "Fawn"
+    },
+    "pomeranian": {
+      "class": "companion",
+      "name": "Pomeranian",
+      "defaultCoatId": 399,
+      "defaultCoatName": "Orange"
+    },
+    "pug": {
+      "class": "companion",
+      "name": "Pug",
+      "defaultCoatId": 415,
+      "defaultCoatName": "Fawn"
+    },
+    "american_cocker_spaniel": {
+      "class": "companion",
+      "name": "American Cocker Spaniel",
+      "defaultCoatId": 190,
+      "defaultCoatName": "Buff"
+    },
+    "yorkshire_terrier": {
+      "class": "companion",
+      "name": "Yorkshire Terrier",
+      "defaultCoatId": 524,
+      "defaultCoatName": "Blue & Tan"
+    },
+    "saint_bernard": {
+      "class": "companion",
+      "name": "Saint Bernard",
+      "defaultCoatId": 487,
+      "defaultCoatName": "Red & White"
+    },
+    "shih_tzu": {
+      "class": "companion",
+      "name": "Shih Tzu",
+      "defaultCoatId": 466,
+      "defaultCoatName": "Gold & White"
+    },
+    "boston_terrier": {
+      "class": "companion",
+      "name": "Boston Terrier",
+      "defaultCoatId": 110,
+      "defaultCoatName": "Tuxedo"
+    },
+    "cavalier_king_charles_spaniel": {
+      "class": "companion",
+      "name": "Cavalier King Charles Spaniel",
+      "defaultCoatId": 152,
+      "defaultCoatName": "Blenheim"
+    },
+    "english_bulldog": {
+      "class": "companion",
+      "name": "English Bulldog",
+      "defaultCoatId": 222,
+      "defaultCoatName": "Red Pied"
+    },
+    "great_dane": {
+      "class": "companion",
+      "name": "Great Dane",
+      "defaultCoatId": 273,
+      "defaultCoatName": "Fawn"
+    },
+    "boxer": {
+      "class": "companion",
+      "name": "Boxer",
+      "defaultCoatId": 112,
+      "defaultCoatName": "Fawn"
+    },
+    "maltese": {
+      "class": "companion",
+      "name": "Maltese",
+      "defaultCoatId": 343,
+      "defaultCoatName": "White"
+    },
+    "bernese_mountain_dog": {
+      "class": "companion",
+      "name": "Bernese Mountain Dog",
+      "defaultCoatId": 80,
+      "defaultCoatName": "Tricolor"
+    },
+    "havanese": {
+      "class": "companion",
+      "name": "Havanese",
+      "defaultCoatId": 291,
+      "defaultCoatName": "Gold"
+    },
+    "staffordshire_bull_terrier": {
+      "class": "companion",
+      "name": "Staffordshire Bull Terrier",
+      "defaultCoatId": 490,
+      "defaultCoatName": "Brindle"
+    },
+    "newfoundland": {
+      "class": "companion",
+      "name": "Newfoundland",
+      "defaultCoatId": 359,
+      "defaultCoatName": "Black"
+    },
+    "english_cocker_spaniel": {
+      "class": "companion",
+      "name": "English Cocker Spaniel",
+      "defaultCoatId": 184,
+      "defaultCoatName": "Golden"
+    },
+    "italian_greyhound": {
+      "class": "companion",
+      "name": "Italian Greyhound",
+      "defaultCoatId": 309,
+      "defaultCoatName": "Blue"
+    },
+    "miniature_pinscher": {
+      "class": "companion",
+      "name": "Miniature Pinscher",
+      "defaultCoatId": 633,
+      "defaultCoatName": "Red"
+    },
+    "great_swiss_mountain_dog": {
+      "class": "companion",
+      "name": "Great Swiss Mountain Dog",
+      "defaultCoatId": 558,
+      "defaultCoatName": "Tricolor"
+    },
+    "whippet": {
+      "class": "companion",
+      "name": "Whippet",
+      "defaultCoatId": 516,
+      "defaultCoatName": "Brindle"
+    },
+    "papillon": {
+      "class": "companion",
+      "name": "Papillon",
+      "defaultCoatId": 382,
+      "defaultCoatName": "White & Sable"
+    },
+    "english_mastiff": {
+      "class": "companion",
+      "name": "English Mastiff",
+      "defaultCoatId": 346,
+      "defaultCoatName": "Fawn"
+    },
+    "west_highland_white_terrier": {
+      "class": "companion",
+      "name": "West Highland White Terrier",
+      "defaultCoatId": 513,
+      "defaultCoatName": "White"
+    },
+    "leonberger": {
+      "class": "companion",
+      "name": "Leonberger",
+      "defaultCoatId": 629,
+      "defaultCoatName": "Lion Gold"
+    },
+    "bichon_frise": {
+      "class": "companion",
+      "name": "Bichon Frise",
+      "defaultCoatId": 83,
+      "defaultCoatName": "White"
+    },
+    "pekingese": {
+      "class": "companion",
+      "name": "Pekingese",
+      "defaultCoatId": 387,
+      "defaultCoatName": "Red"
+    },
+    "poodle": {
+      "class": "sleuth",
+      "name": "Poodle",
+      "defaultCoatId": 407,
+      "defaultCoatName": "White"
+    },
+    "pembroke_welsh_corgi": {
+      "class": "sleuth",
+      "name": "Pembroke Welsh Corgi",
+      "defaultCoatId": 392,
+      "defaultCoatName": "Red"
+    },
+    "soft_coated_wheaten_terrier": {
+      "class": "companion",
+      "name": "Soft Coated Wheaten Terrier",
+      "defaultCoatId": 474,
+      "defaultCoatName": "Wheaten"
+    },
+    "dachshund": {
+      "class": "adventurer",
+      "name": "Dachshund",
+      "defaultCoatId": 201,
+      "defaultCoatName": "Black & Tan"
+    },
+    "dalmatian": {
+      "class": "adventurer",
+      "name": "Dalmatian",
+      "defaultCoatId": 206,
+      "defaultCoatName": "White & Black"
+    },
+    "chinese_crested": {
+      "class": "companion",
+      "name": "Chinese Crested",
+      "defaultCoatId": 164,
+      "defaultCoatName": "Hairless Black"
+    },
+    "doberman_pinscher": {
+      "class": "sleuth",
+      "name": "Doberman Pinscher",
+      "defaultCoatId": 210,
+      "defaultCoatName": "Black & Rust"
+    },
+    "rough_collie": {
+      "class": "sleuth",
+      "name": "Rough Collie",
+      "defaultCoatId": 195,
+      "defaultCoatName": "Sable & White"
+    },
+    "bull_terrier": {
+      "class": "sleuth",
+      "name": "Bull Terrier",
+      "defaultCoatId": 132,
+      "defaultCoatName": "White"
+    },
+    "basset_hound": {
+      "class": "adventurer",
+      "name": "Basset Hound",
+      "defaultCoatId": 62,
+      "defaultCoatName": "Black, Tan & White"
+    },
+    "great_pyrenees": {
+      "class": "adventurer",
+      "name": "Great Pyrenees",
+      "defaultCoatId": 276,
+      "defaultCoatName": "White"
+    },
+    "english_springer_spaniel": {
+      "class": "adventurer",
+      "name": "English Springer Spaniel",
+      "defaultCoatId": 237,
+      "defaultCoatName": "Liver & White"
+    },
+    "boykin_spaniel": {
+      "class": "companion",
+      "name": "Boykin Spaniel",
+      "defaultCoatId": 621,
+      "defaultCoatName": "Liver"
+    },
+    "american_eskimo_dog": {
+      "class": "companion",
+      "name": "American Eskimo Dog",
+      "defaultCoatId": 25,
+      "defaultCoatName": "White"
+    },
+    "cane_corso": {
+      "class": "sleuth",
+      "name": "Cane Corso",
+      "defaultCoatId": 141,
+      "defaultCoatName": "Black"
+    },
+    "bloodhound": {
+      "class": "adventurer",
+      "name": "Bloodhound",
+      "defaultCoatId": 84,
+      "defaultCoatName": "Black & Tan"
+    },
+    "schnauzer": {
+      "class": "sleuth",
+      "name": "Schnauzer",
+      "defaultCoatId": 541,
+      "defaultCoatName": "Salt & Pepper"
+    },
+    "shetland_sheepdog": {
+      "class": "sleuth",
+      "name": "Shetland Sheepdog",
+      "defaultCoatId": 456,
+      "defaultCoatName": "Sable & White"
+    },
+    "weimaraner": {
+      "class": "adventurer",
+      "name": "Weimaraner",
+      "defaultCoatId": 512,
+      "defaultCoatName": "Silver Gray"
+    },
+    "alaskan_malamute": {
+      "class": "adventurer",
+      "name": "Alaskan Malamute",
+      "defaultCoatId": 22,
+      "defaultCoatName": "Gray & White"
+    },
+    "lhasa_apso": {
+      "class": "companion",
+      "name": "Lhasa Apso",
+      "defaultCoatId": 334,
+      "defaultCoatName": "Gold"
+    },
+    "brussels_griffon": {
+      "class": "companion",
+      "name": "Brussels Griffon",
+      "defaultCoatId": 125,
+      "defaultCoatName": "Red"
+    },
+    "shiba_inu": {
+      "class": "adventurer",
+      "name": "Shiba Inu",
+      "defaultCoatId": 460,
+      "defaultCoatName": "Red"
+    },
+    "american_staffordshire_terrier": {
+      "class": "sleuth",
+      "name": "American Staffordshire Terrier",
+      "defaultCoatId": 29,
+      "defaultCoatName": "Blue"
+    },
+    "old_english_sheepdog": {
+      "class": "sleuth",
+      "name": "Old English Sheepdog",
+      "defaultCoatId": 375,
+      "defaultCoatName": "Gray & White"
+    },
+    "japanese_chin": {
+      "class": "companion",
+      "name": "Japanese Chin",
+      "defaultCoatId": 317,
+      "defaultCoatName": "Black & White"
+    },
+    "german_shorthaired_pointer": {
+      "class": "adventurer",
+      "name": "German Shorthaired Pointer",
+      "defaultCoatId": 257,
+      "defaultCoatName": "Liver & White"
+    },
+    "rhodesian_ridgeback": {
+      "class": "adventurer",
+      "name": "Rhodesian Ridgeback",
+      "defaultCoatId": 422,
+      "defaultCoatName": "Red Wheaten"
+    },
+    "irish_setter": {
+      "class": "adventurer",
+      "name": "Irish Setter",
+      "defaultCoatId": 299,
+      "defaultCoatName": "Red"
+    },
+    "belgian_malinois": {
+      "class": "sleuth",
+      "name": "Belgian Malinois",
+      "defaultCoatId": 76,
+      "defaultCoatName": "Fawn"
+    },
+    "akita": {
+      "class": "sleuth",
+      "name": "Akita",
+      "defaultCoatId": 13,
+      "defaultCoatName": "Red"
+    },
+    "coton_de_tulear": {
+      "class": "companion",
+      "name": "Coton de Tulear",
+      "defaultCoatId": 198,
+      "defaultCoatName": "White"
+    },
+    "australian_cattle_dog": {
+      "class": "sleuth",
+      "name": "Australian Cattle Dog",
+      "defaultCoatId": 39,
+      "defaultCoatName": "Blue Speckled"
+    },
+    "basenji": {
+      "class": "adventurer",
+      "name": "Basenji",
+      "defaultCoatId": 57,
+      "defaultCoatName": "Red & White"
+    },
+    "german_pinscher": {
+      "class": "sleuth",
+      "name": "German Pinscher",
+      "defaultCoatId": 248,
+      "defaultCoatName": "Black & Tan"
+    },
+    "bullmastiff": {
+      "class": "sleuth",
+      "name": "Bullmastiff",
+      "defaultCoatId": 134,
+      "defaultCoatName": "Fawn"
+    },
+    "scottish_terrier": {
+      "class": "sleuth",
+      "name": "Scottish Terrier",
+      "defaultCoatId": 448,
+      "defaultCoatName": "Black"
+    },
+    "airedale_terrier": {
+      "class": "sleuth",
+      "name": "Airedale Terrier",
+      "defaultCoatId": 9,
+      "defaultCoatName": "Tan & Black"
+    },
+    "brittany": {
+      "class": "adventurer",
+      "name": "Brittany",
+      "defaultCoatId": 122,
+      "defaultCoatName": "Orange & White"
+    },
+    "portuguese_water_dog": {
+      "class": "companion",
+      "name": "Portuguese Water Dog",
+      "defaultCoatId": 408,
+      "defaultCoatName": "Black"
+    },
+    "vizsla": {
+      "class": "adventurer",
+      "name": "Vizsla",
+      "defaultCoatId": 509,
+      "defaultCoatName": "Golden Rust"
+    },
+    "gordon_setter": {
+      "class": "adventurer",
+      "name": "Gordon Setter",
+      "defaultCoatId": 628,
+      "defaultCoatName": "Black & Tan"
+    },
+    "chow_chow": {
+      "class": "sleuth",
+      "name": "Chow Chow",
+      "defaultCoatId": 179,
+      "defaultCoatName": "Red"
+    },
+    "keeshond": {
+      "class": "companion",
+      "name": "Keeshond",
+      "defaultCoatId": 322,
+      "defaultCoatName": "Wolf Gray"
+    },
+    "samoyed": {
+      "class": "adventurer",
+      "name": "Samoyed",
+      "defaultCoatId": 439,
+      "defaultCoatName": "White"
+    },
+    "flat_coated_retriever": {
+      "class": "companion",
+      "name": "Flat-Coated Retriever",
+      "defaultCoatId": 242,
+      "defaultCoatName": "Black"
+    },
+    "cardigan_welsh_corgi": {
+      "class": "sleuth",
+      "name": "Cardigan Welsh Corgi",
+      "defaultCoatId": 148,
+      "defaultCoatName": "Brindle"
+    },
+    "anatolian_shepherd_dog": {
+      "class": "sleuth",
+      "name": "Anatolian Shepherd Dog",
+      "defaultCoatId": 583,
+      "defaultCoatName": "Fawn"
+    },
+    "belgian_tervuren": {
+      "class": "sleuth",
+      "name": "Belgian Tervuren",
+      "defaultCoatId": 79,
+      "defaultCoatName": "Mahogany"
+    },
+    "neapolitan_mastiff": {
+      "class": "sleuth",
+      "name": "Neapolitan Mastiff",
+      "defaultCoatId": 553,
+      "defaultCoatName": "Blue"
+    },
+    "cairn_terrier": {
+      "class": "sleuth",
+      "name": "Cairn Terrier",
+      "defaultCoatId": 140,
+      "defaultCoatName": "Wheaten"
+    },
+    "puli": {
+      "class": "sleuth",
+      "name": "Puli",
+      "defaultCoatId": 417,
+      "defaultCoatName": "Black"
+    },
+    "saluki": {
+      "class": "adventurer",
+      "name": "Saluki",
+      "defaultCoatId": 431,
+      "defaultCoatName": "Cream"
+    },
+    "chesapeake_bay_retriever": {
+      "class": "adventurer",
+      "name": "Chesapeake Bay Retriever",
+      "defaultCoatId": 155,
+      "defaultCoatName": "Brown"
+    },
+    "borzoi": {
+      "class": "adventurer",
+      "name": "Borzoi",
+      "defaultCoatId": 106,
+      "defaultCoatName": "White"
+    },
+    "dogo_argentino": {
+      "class": "adventurer",
+      "name": "Dogo Argentino",
+      "defaultCoatId": 214,
+      "defaultCoatName": "White"
+    },
+    "german_wirehaired_pointer": {
+      "class": "adventurer",
+      "name": "German Wirehaired Pointer",
+      "defaultCoatId": 261,
+      "defaultCoatName": "Liver Roan"
+    },
+    "tibetan_spaniel": {
+      "class": "companion",
+      "name": "Tibetan Spaniel",
+      "defaultCoatId": 499,
+      "defaultCoatName": "Gold"
+    },
+    "norfolk_terrier": {
+      "class": "companion",
+      "name": "Norfolk Terrier",
+      "defaultCoatId": 365,
+      "defaultCoatName": "Red"
+    },
+    "english_setter": {
+      "class": "adventurer",
+      "name": "English Setter",
+      "defaultCoatId": 230,
+      "defaultCoatName": "Blue Belton"
+    },
+    "rat_terrier": {
+      "class": "sleuth",
+      "name": "Rat Terrier",
+      "defaultCoatId": 559,
+      "defaultCoatName": "Tricolor"
+    },
+    "akita_american": {
+      "class": "sleuth",
+      "name": "American Akita",
+      "defaultCoatId": 18,
+      "defaultCoatName": "Pinto"
+    },
+    "border_terrier": {
+      "class": "sleuth",
+      "name": "Border Terrier",
+      "defaultCoatId": 99,
+      "defaultCoatName": "Grizzle & Tan"
+    },
+    "bearded_collie": {
+      "class": "sleuth",
+      "name": "Bearded Collie",
+      "defaultCoatId": 71,
+      "defaultCoatName": "Black"
+    },
+    "irish_terrier": {
+      "class": "sleuth",
+      "name": "Irish Terrier",
+      "defaultCoatId": 300,
+      "defaultCoatName": "Red"
+    },
+    "barbet": {
+      "class": "adventurer",
+      "name": "Barbet",
+      "defaultCoatId": 50,
+      "defaultCoatName": "Black"
+    },
+    "nova_scotia_duck_tolling_retriever": {
+      "class": "adventurer",
+      "name": "Nova Scotia Duck Tolling Retriever",
+      "defaultCoatId": 551,
+      "defaultCoatName": "Red & White"
+    },
+    "afghan_hound": {
+      "class": "adventurer",
+      "name": "Afghan Hound",
+      "defaultCoatId": 6,
+      "defaultCoatName": "Cream"
+    },
+    "lowchen": {
+      "class": "companion",
+      "name": "Lowchen",
+      "defaultCoatId": 338,
+      "defaultCoatName": "Black & White"
+    },
+    "irish_wolfhound": {
+      "class": "adventurer",
+      "name": "Irish Wolfhound",
+      "defaultCoatId": 305,
+      "defaultCoatName": "Gray"
+    },
+    "spinone_italiano": {
+      "class": "adventurer",
+      "name": "Spinone Italiano",
+      "defaultCoatId": 483,
+      "defaultCoatName": "Orange Roan"
+    },
+    "clumber_spaniel": {
+      "class": "companion",
+      "name": "Clumber Spaniel",
+      "defaultCoatId": 181,
+      "defaultCoatName": "White & Lemon"
+    },
+    "chinese_shar_pei": {
+      "class": "sleuth",
+      "name": "Chinese Shar-Pei",
+      "defaultCoatId": 173,
+      "defaultCoatName": "Fawn"
+    },
+    "spanish_water_dog": {
+      "class": "adventurer",
+      "name": "Spanish Water Dog",
+      "defaultCoatId": 476,
+      "defaultCoatName": "Brown"
+    },
+    "briard": {
+      "class": "sleuth",
+      "name": "Briard",
+      "defaultCoatId": 115,
+      "defaultCoatName": "Black"
+    },
+    "canadian_eskimo": {
+      "class": "adventurer",
+      "name": "Canadian Eskimo",
+      "defaultCoatId": 567,
+      "defaultCoatName": "White"
+    },
+    "english_pointer": {
+      "class": "adventurer",
+      "name": "English Pointer",
+      "defaultCoatId": 623,
+      "defaultCoatName": "Black & White Ticked"
+    },
+    "japanese_spitz": {
+      "class": "companion",
+      "name": "Japanese Spitz",
+      "defaultCoatId": 321,
+      "defaultCoatName": "White"
+    },
+    "bolognese": {
+      "class": "companion",
+      "name": "Bolognese",
+      "defaultCoatId": 90,
+      "defaultCoatName": "White"
+    },
+    "dogue_de_bordeaux": {
+      "class": "sleuth",
+      "name": "Dogue de Bordeaux",
+      "defaultCoatId": 216,
+      "defaultCoatName": "Fawn"
+    },
+    "finnish_spitz": {
+      "class": "adventurer",
+      "name": "Finnish Spitz",
+      "defaultCoatId": 241,
+      "defaultCoatName": "Red-Gold"
+    },
+    "bluetick_coonhound": {
+      "class": "adventurer",
+      "name": "Bluetick Coonhound",
+      "defaultCoatId": 566,
+      "defaultCoatName": "Blue Ticked, Black & Tan"
+    },
+    "bouvier_des_flandres": {
+      "class": "sleuth",
+      "name": "Bouvier des Flandres",
+      "defaultCoatId": 545,
+      "defaultCoatName": "Black"
+    },
+    "norwegian_elkhound": {
+      "class": "adventurer",
+      "name": "Norwegian Elkhound",
+      "defaultCoatId": 368,
+      "defaultCoatName": "Gray"
+    },
+    "dandie_dinmont_terrier": {
+      "class": "companion",
+      "name": "Dandie Dinmont Terrier",
+      "defaultCoatId": 209,
+      "defaultCoatName": "Pepper"
+    },
+    "schipperke": {
+      "class": "sleuth",
+      "name": "Schipperke",
+      "defaultCoatId": 637,
+      "defaultCoatName": "Black"
+    },
+    "scottish_deerhound": {
+      "class": "adventurer",
+      "name": "Scottish Deerhound",
+      "defaultCoatId": 446,
+      "defaultCoatName": "Gray"
+    },
+    "wire_fox_terrier": {
+      "class": "sleuth",
+      "name": "Wire Fox Terrier",
+      "defaultCoatId": 522,
+      "defaultCoatName": "White & Tan"
+    },
+    "irish_water_spaniel": {
+      "class": "adventurer",
+      "name": "Irish Water Spaniel",
+      "defaultCoatId": 301,
+      "defaultCoatName": "Liver"
+    },
+    "norwich_terrier": {
+      "class": "sleuth",
+      "name": "Norwich Terrier",
+      "defaultCoatId": 372,
+      "defaultCoatName": "Red"
+    },
+    "kerry_blue_terrier": {
+      "class": "sleuth",
+      "name": "Kerry Blue Terrier",
+      "defaultCoatId": 325,
+      "defaultCoatName": "Blue"
+    },
+    "kooikerhondje": {
+      "class": "adventurer",
+      "name": "Kooikerhondje",
+      "defaultCoatId": 327,
+      "defaultCoatName": "Red & White"
+    },
+    "mudi": {
+      "class": "sleuth",
+      "name": "Mudi",
+      "defaultCoatId": 600,
+      "defaultCoatName": "Blue Merle"
+    },
+    "sussex_spaniel": {
+      "class": "adventurer",
+      "name": "Sussex Spaniel",
+      "defaultCoatId": 495,
+      "defaultCoatName": "Golden Liver"
+    },
+    "blue_picardy_spaniel": {
+      "class": "adventurer",
+      "name": "Blue Picardy Spaniel",
+      "defaultCoatId": 88,
+      "defaultCoatName": "Blue Roan & Black"
+    },
+    "wirehaired_dachshund": {
+      "class": "adventurer",
+      "name": "Wirehaired Dachshund",
+      "defaultCoatId": 536,
+      "defaultCoatName": "Wild Boar"
+    },
+    "glen_of_imaal_terrier": {
+      "class": "sleuth",
+      "name": "Glen of Imaal Terrier",
+      "defaultCoatId": 265,
+      "defaultCoatName": "Wheaten"
+    },
+    "australian_terrier": {
+      "class": "sleuth",
+      "name": "Australian Terrier",
+      "defaultCoatId": 47,
+      "defaultCoatName": "Blue & Tan"
+    },
+    "groenendael": {
+      "class": "sleuth",
+      "name": "Groenendael (Belgian Sheepdog)",
+      "defaultCoatId": 535,
+      "defaultCoatName": "Black"
+    },
+    "otterhound": {
+      "class": "adventurer",
+      "name": "Otterhound",
+      "defaultCoatId": 377,
+      "defaultCoatName": "Grizzle & Tan"
+    },
+    "american_water_spaniel": {
+      "class": "adventurer",
+      "name": "American Water Spaniel",
+      "defaultCoatId": 34,
+      "defaultCoatName": "Brown"
+    },
+    "sealyham_terrier": {
+      "class": "sleuth",
+      "name": "Sealyham Terrier",
+      "defaultCoatId": 451,
+      "defaultCoatName": "White"
+    },
+    "skye_terrier": {
+      "class": "sleuth",
+      "name": "Skye Terrier",
+      "defaultCoatId": 642,
+      "defaultCoatName": "Black"
+    },
+    "schapendoes": {
+      "class": "sleuth",
+      "name": "Schapendoes (Dutch Sheepdog)",
+      "defaultCoatId": 440,
+      "defaultCoatName": "Black & White"
+    },
+    "swedish_vallhund": {
+      "class": "sleuth",
+      "name": "Swedish Vallhund",
+      "defaultCoatId": 640,
+      "defaultCoatName": "Wolf Sable"
+    },
+    "australian_kelpie": {
+      "class": "adventurer",
+      "name": "Australian Kelpie",
+      "defaultCoatId": 614,
+      "defaultCoatName": "Black"
+    },
+    "basset_fauve_de_bretagne": {
+      "class": "adventurer",
+      "name": "Basset Fauve de Bretagne",
+      "defaultCoatId": 59,
+      "defaultCoatName": "Fawn"
+    },
+    "griffon_nivernais": {
+      "class": "adventurer",
+      "name": "Griffon Nivernais",
+      "defaultCoatId": 575,
+      "defaultCoatName": "Wolf Gray"
+    },
+    "german_shepherd": {
+      "class": "sleuth",
+      "name": "German Shepherd",
+      "defaultCoatId": 252,
+      "defaultCoatName": "Black & Tan"
+    },
+    "border_collie": {
+      "class": "sleuth",
+      "name": "Border Collie",
+      "defaultCoatId": 91,
+      "defaultCoatName": "Black & White"
+    },
+    "australian_shepherd": {
+      "class": "sleuth",
+      "name": "Australian Shepherd",
+      "defaultCoatId": 43,
+      "defaultCoatName": "Blue Merle Tri"
+    },
+    "rottweiler": {
+      "class": "sleuth",
+      "name": "Rottweiler",
+      "defaultCoatId": 425,
+      "defaultCoatName": "Black & Tan"
+    },
+    "siberian_husky": {
+      "class": "adventurer",
+      "name": "Siberian Husky",
+      "defaultCoatId": 470,
+      "defaultCoatName": "Gray & White"
+    },
+    "beagle": {
+      "class": "adventurer",
+      "name": "Beagle",
+      "defaultCoatId": 67,
+      "defaultCoatName": "Black, Tan & White"
+    },
+    "greyhound": {
+      "class": "adventurer",
+      "name": "Greyhound",
+      "defaultCoatId": 284,
+      "defaultCoatName": "Brindle"
+    },
+    "jack_russell_terrier": {
+      "class": "adventurer",
+      "name": "Jack Russell Terrier",
+      "defaultCoatId": 316,
+      "defaultCoatName": "White & Tan"
+    },
+    "azawakh": {
+      "class": "companion",
+      "name": "Azawakh",
+      "defaultCoatId": 584,
+      "defaultCoatName": "Black & White"
+    },
+    "catahoula_leopard_dog": {
+      "class": "adventurer",
+      "name": "Catahoula Leopard Dog",
+      "defaultCoatId": 594,
+      "defaultCoatName": "Chocolate Leopard"
+    },
+    "xoloitzcuintli": {
+      "class": "sleuth",
+      "name": "Xoloitzcuintli",
+      "defaultCoatId": 589,
+      "defaultCoatName": "Piebald"
+    },
+    "kai_ken": {
+      "class": "all",
+      "name": "Kai Ken",
+      "defaultCoatId": 605,
+      "defaultCoatName": "Black Brindle"
+    },
+    "hokkaido": {
+      "class": "all",
+      "name": "Hokkaido",
+      "defaultCoatId": 608,
+      "defaultCoatName": "Red"
+    }
+  },
+  "legendaryTier": {
+    "name": "Legendary",
+    "size": 5,
+    "unlock": {
+      "type": "class_discovery",
+      "chosenClassFirst": true
+    },
+    "slots": [
+      {
+        "class": "companion",
+        "breedId": "azawakh"
+      },
+      {
+        "class": "sleuth",
+        "breedId": "xoloitzcuintli"
+      },
+      {
+        "class": "adventurer",
+        "breedId": "catahoula_leopard_dog"
+      },
+      {
+        "class": "all",
+        "breedId": "kai_ken",
+        "requiredClasses": [
+          "companion",
+          "sleuth",
+          "adventurer"
+        ]
+      },
+      {
+        "class": "all",
+        "breedId": "hokkaido",
+        "requiredClasses": [
+          "companion",
+          "sleuth",
+          "adventurer"
+        ]
+      }
+    ]
+  },
+  "unclassified": [],
+  "unplaced": []
+}

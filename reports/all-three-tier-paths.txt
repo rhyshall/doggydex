@@ -1,0 +1,550 @@
+DOGGYDEX - ALL THREE TRAINER TIER PATHS
+Exported: 2026-10-18
+Source: data/trainer-paths-v3.json
+
+Breed classes are shown in brackets. Wildcard = starter dog unlock.
+The Legendary tier is shared by all three paths.
+
+======================================================================
+COMPANION PATH
+======================================================================
+Protected starters: Golden Retriever, Labrador Retriever, French Bulldog, Chihuahua
+
+Tier 1 - Level 1 - 8 slots
+1. Wildcard
+2. Pomeranian [Companion]
+3. Pug [Companion]
+4. American Cocker Spaniel [Companion]
+5. Yorkshire Terrier [Companion]
+6. Saint Bernard [Companion]
+7. Shih Tzu [Companion]
+8. Boston Terrier [Companion]
+
+Tier 2 - Level 3 - 6 slots
+1. Cavalier King Charles Spaniel [Companion]
+2. English Bulldog [Companion]
+3. Great Dane [Companion]
+4. Boxer [Companion]
+5. Maltese [Companion]
+6. Irish Terrier [Sleuth]
+
+Tier 3 - Level 5 - 6 slots
+1. Havanese [Companion]
+2. Staffordshire Bull Terrier [Companion]
+3. Bernese Mountain Dog [Companion]
+4. English Cocker Spaniel [Companion]
+5. Italian Greyhound [Companion]
+6. Great Swiss Mountain Dog [Companion]
+
+Tier 4 - Level 8 - 8 slots
+1. American Eskimo Dog [Companion]
+2. Newfoundland [Companion]
+3. Papillon [Companion]
+4. English Mastiff [Companion]
+5. West Highland White Terrier [Companion]
+6. Whippet [Companion]
+7. Bichon Frise [Companion]
+8. Pekingese [Companion]
+
+Tier 5 - Level 12 - 7 slots
+1. Wildcard
+2. Poodle [Sleuth]
+3. Pembroke Welsh Corgi [Sleuth]
+4. Soft Coated Wheaten Terrier [Companion]
+5. Dachshund [Adventurer]
+6. Dalmatian [Adventurer]
+7. Portuguese Water Dog [Companion]
+
+Tier 6 - Level 17 - 9 slots
+1. Wildcard
+2. Doberman Pinscher [Sleuth]
+3. Lhasa Apso [Companion]
+4. Bull Terrier [Sleuth]
+5. Basset Hound [Adventurer]
+6. Great Pyrenees [Adventurer]
+7. English Springer Spaniel [Adventurer]
+8. Shetland Sheepdog [Sleuth]
+9. Shiba Inu [Adventurer]
+
+Tier 7 - Level 22 - 9 slots
+1. Wildcard
+2. Cane Corso [Sleuth]
+3. Bloodhound [Adventurer]
+4. Schnauzer [Sleuth]
+5. Chinese Crested [Companion]
+6. Weimaraner [Adventurer]
+7. Alaskan Malamute [Adventurer]
+8. Japanese Spitz [Companion]
+9. Rough Collie [Sleuth]
+
+Tier 8 - Level 27 - 12 slots
+1. Wildcard
+2. American Staffordshire Terrier [Sleuth]
+3. Old English Sheepdog [Sleuth]
+4. Japanese Chin [Companion]
+5. German Shorthaired Pointer [Adventurer]
+6. Rhodesian Ridgeback [Adventurer]
+7. Irish Setter [Adventurer]
+8. English Setter [Adventurer]
+9. Akita [Sleuth]
+10. Coton de Tulear [Companion]
+11. Australian Cattle Dog [Sleuth]
+12. Basenji [Adventurer]
+
+Tier 9 - Level 33 - 13 slots
+1. Wildcard
+2. German Pinscher [Sleuth]
+3. Bullmastiff [Sleuth]
+4. Scottish Terrier [Sleuth]
+5. Airedale Terrier [Sleuth]
+6. Brittany [Adventurer]
+7. Irish Wolfhound [Adventurer]
+8. Vizsla [Adventurer]
+9. Dogo Argentino [Adventurer]
+10. Belgian Malinois [Sleuth]
+11. Keeshond [Companion]
+12. Samoyed [Adventurer]
+13. Brussels Griffon [Companion]
+
+Tier 10 - Level 40 - 15 slots
+1. Wildcard
+2. Cardigan Welsh Corgi [Sleuth]
+3. Anatolian Shepherd Dog [Sleuth]
+4. Chow Chow [Sleuth]
+5. Neapolitan Mastiff [Sleuth]
+6. Akita (American) [Sleuth]
+7. Puli [Sleuth]
+8. Saluki [Adventurer]
+9. Chesapeake Bay Retriever [Adventurer]
+10. Borzoi [Adventurer]
+11. Finnish Spitz [Adventurer]
+12. German Wirehaired Pointer [Adventurer]
+13. Tibetan Spaniel [Companion]
+14. Flat-Coated Retriever [Companion]
+15. Afghan Hound [Adventurer]
+
+Tier 11 - Level 47 - 13 slots
+1. Wildcard
+2. Rat Terrier [Sleuth]
+3. Cairn Terrier [Sleuth]
+4. Border Terrier [Sleuth]
+5. Bearded Collie [Sleuth]
+6. Belgian Tervuren [Sleuth]
+7. Barbet [Adventurer]
+8. Nova Scotia Duck Tolling Retriever [Adventurer]
+9. Norwegian Elkhound [Adventurer]
+10. Clumber Spaniel [Companion]
+11. Spanish Water Dog [Adventurer]
+12. Spinone Italiano [Adventurer]
+13. Norfolk Terrier [Companion]
+
+Tier 12 - Level 54 - 10 slots
+1. Wildcard
+2. Chinese Shar-Pei [Sleuth]
+3. Scottish Deerhound [Adventurer]
+4. Briard [Sleuth]
+5. Wire Fox Terrier [Sleuth]
+6. Bluetick Coonhound [Adventurer]
+7. Lowchen [Companion]
+8. Bolognese [Companion]
+9. Dogue de Bordeaux [Sleuth]
+10. Kooikerhondje [Adventurer]
+
+Tier 13 - Level 62 - 8 slots
+1. Wildcard
+2. Irish Water Spaniel [Adventurer]
+3. Australian Terrier [Sleuth]
+4. Dandie Dinmont Terrier [Companion]
+5. Bouvier des Flandres [Sleuth]
+6. Mudi [Sleuth]
+7. Canadian Eskimo [Adventurer]
+8. Blue Picardy Spaniel [Adventurer]
+
+Tier 14 - Level 70 - 7 slots
+1. Wildcard
+2. Wirehaired Dachshund [Adventurer]
+3. Kerry Blue Terrier [Sleuth]
+4. Norwich Terrier [Sleuth]
+5. Groenendael (Belgian Sheepdog) [Sleuth]
+6. Sussex Spaniel [Adventurer]
+7. American Water Spaniel [Adventurer]
+
+Tier 15 - Level 78 - 7 slots
+1. Wildcard
+2. Glen of Imaal Terrier [Sleuth]
+3. Schapendoes (Dutch Sheepdog) [Sleuth]
+4. Otterhound [Adventurer]
+5. Basset Fauve de Bretagne [Adventurer]
+6. Griffon Nivernais [Adventurer]
+7. Sealyham Terrier [Sleuth]
+
+======================================================================
+SLEUTH PATH
+======================================================================
+Protected starters: German Shepherd, Border Collie, Australian Shepherd, Rottweiler
+
+Tier 1 - Level 1 - 8 slots
+1. Wildcard
+2. Poodle [Sleuth]
+3. Doberman Pinscher [Sleuth]
+4. Pembroke Welsh Corgi [Sleuth]
+5. Rough Collie [Sleuth]
+6. Shetland Sheepdog [Sleuth]
+7. Bull Terrier [Sleuth]
+8. Cane Corso [Sleuth]
+
+Tier 2 - Level 3 - 6 slots
+1. Schnauzer [Sleuth]
+2. Akita [Sleuth]
+3. American Staffordshire Terrier [Sleuth]
+4. Australian Cattle Dog [Sleuth]
+5. Old English Sheepdog [Sleuth]
+6. Pekingese [Companion]
+
+Tier 3 - Level 5 - 6 slots
+1. Belgian Malinois [Sleuth]
+2. German Pinscher [Sleuth]
+3. Bullmastiff [Sleuth]
+4. Scottish Terrier [Sleuth]
+5. Airedale Terrier [Sleuth]
+6. Basenji [Adventurer]
+
+Tier 4 - Level 8 - 8 slots
+1. Cardigan Welsh Corgi [Sleuth]
+2. Cairn Terrier [Sleuth]
+3. Chow Chow [Sleuth]
+4. Rat Terrier [Sleuth]
+5. Akita (American) [Sleuth]
+6. Puli [Sleuth]
+7. Neapolitan Mastiff [Sleuth]
+8. Irish Terrier [Sleuth]
+
+Tier 5 - Level 12 - 7 slots
+1. Wildcard
+2. Pomeranian [Companion]
+3. Dachshund [Adventurer]
+4. Dalmatian [Adventurer]
+5. Pug [Companion]
+6. Chinese Shar-Pei [Sleuth]
+7. Border Terrier [Sleuth]
+
+Tier 6 - Level 17 - 9 slots
+1. Wildcard
+2. Boxer [Companion]
+3. Yorkshire Terrier [Companion]
+4. Dogue de Bordeaux [Sleuth]
+5. American Cocker Spaniel [Companion]
+6. Weimaraner [Adventurer]
+7. Bouvier des Flandres [Sleuth]
+8. Basset Hound [Adventurer]
+9. Shiba Inu [Adventurer]
+
+Tier 7 - Level 22 - 9 slots
+1. Wildcard
+2. Shih Tzu [Companion]
+3. Great Pyrenees [Adventurer]
+4. Great Dane [Companion]
+5. Alaskan Malamute [Adventurer]
+6. Bloodhound [Adventurer]
+7. English Bulldog [Companion]
+8. Belgian Tervuren [Sleuth]
+9. Bearded Collie [Sleuth]
+
+Tier 8 - Level 27 - 12 slots
+1. Wildcard
+2. Cavalier King Charles Spaniel [Companion]
+3. Irish Setter [Adventurer]
+4. Rhodesian Ridgeback [Adventurer]
+5. Anatolian Shepherd Dog [Sleuth]
+6. Saint Bernard [Companion]
+7. Wire Fox Terrier [Sleuth]
+8. Bernese Mountain Dog [Companion]
+9. Samoyed [Adventurer]
+10. English Springer Spaniel [Adventurer]
+11. Maltese [Companion]
+12. Great Swiss Mountain Dog [Companion]
+
+Tier 9 - Level 33 - 13 slots
+1. Wildcard
+2. Havanese [Companion]
+3. Staffordshire Bull Terrier [Companion]
+4. Brittany [Adventurer]
+5. German Shorthaired Pointer [Adventurer]
+6. Vizsla [Adventurer]
+7. Dogo Argentino [Adventurer]
+8. Italian Greyhound [Companion]
+9. English Mastiff [Companion]
+10. Mudi [Sleuth]
+11. Irish Wolfhound [Adventurer]
+12. Briard [Sleuth]
+13. Boston Terrier [Companion]
+
+Tier 10 - Level 40 - 15 slots
+1. Wildcard
+2. English Cocker Spaniel [Companion]
+3. Bichon Frise [Companion]
+4. West Highland White Terrier [Companion]
+5. Portuguese Water Dog [Companion]
+6. Papillon [Companion]
+7. Chesapeake Bay Retriever [Adventurer]
+8. Soft Coated Wheaten Terrier [Companion]
+9. Finnish Spitz [Adventurer]
+10. German Wirehaired Pointer [Adventurer]
+11. Afghan Hound [Adventurer]
+12. Australian Terrier [Sleuth]
+13. Kerry Blue Terrier [Sleuth]
+14. English Setter [Adventurer]
+15. Saluki [Adventurer]
+
+Tier 11 - Level 47 - 13 slots
+1. Wildcard
+2. Newfoundland [Companion]
+3. Lhasa Apso [Companion]
+4. Borzoi [Adventurer]
+5. Spinone Italiano [Adventurer]
+6. Whippet [Companion]
+7. Norwich Terrier [Sleuth]
+8. Nova Scotia Duck Tolling Retriever [Adventurer]
+9. Bluetick Coonhound [Adventurer]
+10. Brussels Griffon [Companion]
+11. Groenendael (Belgian Sheepdog) [Sleuth]
+12. Norwegian Elkhound [Adventurer]
+13. Keeshond [Companion]
+
+Tier 12 - Level 54 - 10 slots
+1. Wildcard
+2. Glen of Imaal Terrier [Sleuth]
+3. Japanese Chin [Companion]
+4. Sealyham Terrier [Sleuth]
+5. Coton de Tulear [Companion]
+6. Kooikerhondje [Adventurer]
+7. Irish Water Spaniel [Adventurer]
+8. Chinese Crested [Companion]
+9. Barbet [Adventurer]
+10. Spanish Water Dog [Adventurer]
+
+Tier 13 - Level 62 - 8 slots
+1. Wildcard
+2. Blue Picardy Spaniel [Adventurer]
+3. Scottish Deerhound [Adventurer]
+4. Flat-Coated Retriever [Companion]
+5. Norfolk Terrier [Companion]
+6. Japanese Spitz [Companion]
+7. Canadian Eskimo [Adventurer]
+8. Schapendoes (Dutch Sheepdog) [Sleuth]
+
+Tier 14 - Level 70 - 7 slots
+1. Wildcard
+2. American Water Spaniel [Adventurer]
+3. Sussex Spaniel [Adventurer]
+4. Clumber Spaniel [Companion]
+5. Tibetan Spaniel [Companion]
+6. American Eskimo Dog [Companion]
+7. Wirehaired Dachshund [Adventurer]
+
+Tier 15 - Level 78 - 7 slots
+1. Wildcard
+2. Griffon Nivernais [Adventurer]
+3. Bolognese [Companion]
+4. Basset Fauve de Bretagne [Adventurer]
+5. Dandie Dinmont Terrier [Companion]
+6. Otterhound [Adventurer]
+7. Lowchen [Companion]
+
+======================================================================
+ADVENTURER PATH
+======================================================================
+Protected starters: Siberian Husky, Beagle, Greyhound, Jack Russell Terrier
+
+Tier 1 - Level 1 - 8 slots
+1. Wildcard
+2. Dachshund [Adventurer]
+3. Dalmatian [Adventurer]
+4. Weimaraner [Adventurer]
+5. Basset Hound [Adventurer]
+6. Great Pyrenees [Adventurer]
+7. English Springer Spaniel [Adventurer]
+8. Irish Setter [Adventurer]
+
+Tier 2 - Level 3 - 6 slots
+1. Alaskan Malamute [Adventurer]
+2. German Shorthaired Pointer [Adventurer]
+3. Rhodesian Ridgeback [Adventurer]
+4. Bloodhound [Adventurer]
+5. Samoyed [Adventurer]
+6. Shiba Inu [Adventurer]
+
+Tier 3 - Level 5 - 6 slots
+1. English Setter [Adventurer]
+2. Brittany [Adventurer]
+3. Irish Wolfhound [Adventurer]
+4. Vizsla [Adventurer]
+5. Dogo Argentino [Adventurer]
+6. Basenji [Adventurer]
+
+Tier 4 - Level 8 - 8 slots
+1. Afghan Hound [Adventurer]
+2. Saluki [Adventurer]
+3. Chesapeake Bay Retriever [Adventurer]
+4. Nova Scotia Duck Tolling Retriever [Adventurer]
+5. Finnish Spitz [Adventurer]
+6. German Wirehaired Pointer [Adventurer]
+7. Canadian Eskimo [Adventurer]
+8. Pekingese [Companion]
+
+Tier 5 - Level 12 - 7 slots
+1. Wildcard
+2. Pomeranian [Companion]
+3. Pug [Companion]
+4. Poodle [Sleuth]
+5. Doberman Pinscher [Sleuth]
+6. Spanish Water Dog [Adventurer]
+7. Bluetick Coonhound [Adventurer]
+
+Tier 6 - Level 17 - 9 slots
+1. Wildcard
+2. American Cocker Spaniel [Companion]
+3. Yorkshire Terrier [Companion]
+4. Saint Bernard [Companion]
+5. Pembroke Welsh Corgi [Sleuth]
+6. Shetland Sheepdog [Sleuth]
+7. Bull Terrier [Sleuth]
+8. Borzoi [Adventurer]
+9. Irish Terrier [Sleuth]
+
+Tier 7 - Level 22 - 9 slots
+1. Wildcard
+2. English Bulldog [Companion]
+3. Shih Tzu [Companion]
+4. Great Dane [Companion]
+5. Cane Corso [Sleuth]
+6. Schnauzer [Sleuth]
+7. Rough Collie [Sleuth]
+8. Barbet [Adventurer]
+9. Spinone Italiano [Adventurer]
+
+Tier 8 - Level 27 - 12 slots
+1. Wildcard
+2. Boston Terrier [Companion]
+3. Cavalier King Charles Spaniel [Companion]
+4. Akita [Sleuth]
+5. American Staffordshire Terrier [Sleuth]
+6. Boxer [Companion]
+7. Maltese [Companion]
+8. Old English Sheepdog [Sleuth]
+9. German Pinscher [Sleuth]
+10. Norwegian Elkhound [Adventurer]
+11. Irish Water Spaniel [Adventurer]
+12. Great Swiss Mountain Dog [Companion]
+
+Tier 9 - Level 33 - 13 slots
+1. Wildcard
+2. Belgian Malinois [Sleuth]
+3. Australian Cattle Dog [Sleuth]
+4. Havanese [Companion]
+5. Staffordshire Bull Terrier [Companion]
+6. Bernese Mountain Dog [Companion]
+7. Bullmastiff [Sleuth]
+8. Scottish Terrier [Sleuth]
+9. Airedale Terrier [Sleuth]
+10. West Highland White Terrier [Companion]
+11. Portuguese Water Dog [Companion]
+12. Scottish Deerhound [Adventurer]
+13. Kooikerhondje [Adventurer]
+
+Tier 10 - Level 40 - 15 slots
+1. Wildcard
+2. English Cocker Spaniel [Companion]
+3. Italian Greyhound [Companion]
+4. Chow Chow [Sleuth]
+5. Bichon Frise [Companion]
+6. Papillon [Companion]
+7. Cardigan Welsh Corgi [Sleuth]
+8. English Mastiff [Companion]
+9. Rat Terrier [Sleuth]
+10. Akita (American) [Sleuth]
+11. Puli [Sleuth]
+12. Neapolitan Mastiff [Sleuth]
+13. Soft Coated Wheaten Terrier [Companion]
+14. Sussex Spaniel [Adventurer]
+15. Blue Picardy Spaniel [Adventurer]
+
+Tier 11 - Level 47 - 13 slots
+1. Wildcard
+2. Japanese Spitz [Companion]
+3. Whippet [Companion]
+4. Newfoundland [Companion]
+5. American Water Spaniel [Adventurer]
+6. Belgian Tervuren [Sleuth]
+7. Lhasa Apso [Companion]
+8. Border Terrier [Sleuth]
+9. Bearded Collie [Sleuth]
+10. Briard [Sleuth]
+11. Anatolian Shepherd Dog [Sleuth]
+12. Wirehaired Dachshund [Adventurer]
+13. Coton de Tulear [Companion]
+
+Tier 12 - Level 54 - 10 slots
+1. Wildcard
+2. Chinese Crested [Companion]
+3. Brussels Griffon [Companion]
+4. Keeshond [Companion]
+5. Otterhound [Adventurer]
+6. Cairn Terrier [Sleuth]
+7. Dogue de Bordeaux [Sleuth]
+8. Basset Fauve de Bretagne [Adventurer]
+9. Bouvier des Flandres [Sleuth]
+10. Chinese Shar-Pei [Sleuth]
+
+Tier 13 - Level 62 - 8 slots
+1. Wildcard
+2. Griffon Nivernais [Adventurer]
+3. Japanese Chin [Companion]
+4. Flat-Coated Retriever [Companion]
+5. Australian Terrier [Sleuth]
+6. Mudi [Sleuth]
+7. Wire Fox Terrier [Sleuth]
+8. Norfolk Terrier [Companion]
+
+Tier 14 - Level 70 - 7 slots
+1. Wildcard
+2. American Eskimo Dog [Companion]
+3. Groenendael (Belgian Sheepdog) [Sleuth]
+4. Clumber Spaniel [Companion]
+5. Kerry Blue Terrier [Sleuth]
+6. Norwich Terrier [Sleuth]
+7. Tibetan Spaniel [Companion]
+
+Tier 15 - Level 78 - 7 slots
+1. Wildcard
+2. Lowchen [Companion]
+3. Bolognese [Companion]
+4. Schapendoes (Dutch Sheepdog) [Sleuth]
+5. Sealyham Terrier [Sleuth]
+6. Glen of Imaal Terrier [Sleuth]
+7. Dandie Dinmont Terrier [Companion]
+
+======================================================================
+SHARED LEGENDARY TIER
+======================================================================
+Unlocked through class discoveries, with the chosen class first.
+
+1. Azawakh [Companion]
+2. Xoloitzcuintli [Sleuth]
+3. Catahoula Leopard Dog [Adventurer]
+4. Kai Ken [All] - Requires: Companion, Sleuth, Adventurer
+5. Hokkaido [All] - Requires: Companion, Sleuth, Adventurer
+
+======================================================================
+UNASSIGNED BREEDS
+======================================================================
+These breeds have no tier assignment.
+
+1. Australian Kelpie [Adventurer]
+2. Boykin Spaniel [Companion]
+3. English Pointer [Sleuth]
+4. Gordon Setter [Sleuth]
+5. Leonberger [Companion]
+6. Miniature Pinscher [Adventurer]
+7. Schipperke [Sleuth]
+8. Swedish Vallhund [Adventurer]

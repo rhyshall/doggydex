@@ -1,0 +1,1979 @@
+{
+  "project": "doggydex-f83a1",
+  "changes": [
+    {
+      "documentId": "afghan_hound",
+      "breedId": "afghan_hound",
+      "before": {
+        "default_unlock_coat": 6,
+        "default_unlock_coat_name": "Cream"
+      },
+      "after": {
+        "default_unlock_coat": 6,
+        "default_unlock_coat_name": "Cream"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "airedale_terrier",
+      "breedId": "airedale_terrier",
+      "before": {
+        "default_unlock_coat": 9,
+        "default_unlock_coat_name": "Tan & Black"
+      },
+      "after": {
+        "default_unlock_coat": 9,
+        "default_unlock_coat_name": "Tan & Black"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "akita",
+      "breedId": "akita",
+      "before": {
+        "default_unlock_coat": 13,
+        "default_unlock_coat_name": "Red"
+      },
+      "after": {
+        "default_unlock_coat": 13,
+        "default_unlock_coat_name": "Red"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "akita_american",
+      "breedId": "akita_american",
+      "before": {
+        "default_unlock_coat": 18,
+        "default_unlock_coat_name": "Pinto"
+      },
+      "after": {
+        "default_unlock_coat": 18,
+        "default_unlock_coat_name": "Pinto"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "alaskan_malamute",
+      "breedId": "alaskan_malamute",
+      "before": {
+        "default_unlock_coat": 22,
+        "default_unlock_coat_name": "Gray & White"
+      },
+      "after": {
+        "default_unlock_coat": 22,
+        "default_unlock_coat_name": "Gray & White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "american_cocker_spaniel",
+      "breedId": "american_cocker_spaniel",
+      "before": {
+        "default_unlock_coat": 190,
+        "default_unlock_coat_name": "Buff"
+      },
+      "after": {
+        "default_unlock_coat": 190,
+        "default_unlock_coat_name": "Buff"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "american_eskimo_dog",
+      "breedId": "american_eskimo_dog",
+      "before": {
+        "default_unlock_coat": 25,
+        "default_unlock_coat_name": "White"
+      },
+      "after": {
+        "default_unlock_coat": 25,
+        "default_unlock_coat_name": "White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "american_staffordshire_terrier",
+      "breedId": "american_staffordshire_terrier",
+      "before": {
+        "default_unlock_coat": 29,
+        "default_unlock_coat_name": "Blue"
+      },
+      "after": {
+        "default_unlock_coat": 29,
+        "default_unlock_coat_name": "Blue"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "american_water_spaniel",
+      "breedId": "american_water_spaniel",
+      "before": {
+        "default_unlock_coat": 34,
+        "default_unlock_coat_name": "Brown"
+      },
+      "after": {
+        "default_unlock_coat": 34,
+        "default_unlock_coat_name": "Brown"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "anatolian_shepherd_dog",
+      "breedId": "anatolian_shepherd_dog",
+      "before": {
+        "default_unlock_coat": 583,
+        "default_unlock_coat_name": "Fawn"
+      },
+      "after": {
+        "default_unlock_coat": 583,
+        "default_unlock_coat_name": "Fawn"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "australian_cattle_dog",
+      "breedId": "australian_cattle_dog",
+      "before": {
+        "default_unlock_coat": 39,
+        "default_unlock_coat_name": "Blue Speckled"
+      },
+      "after": {
+        "default_unlock_coat": 39,
+        "default_unlock_coat_name": "Blue Speckled"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "australian_shepherd",
+      "breedId": "australian_shepherd",
+      "before": {
+        "default_unlock_coat": 43,
+        "default_unlock_coat_name": "Blue Merle Tri"
+      },
+      "after": {
+        "default_unlock_coat": 43,
+        "default_unlock_coat_name": "Blue Merle Tri"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "australian_terrier",
+      "breedId": "australian_terrier",
+      "before": {
+        "default_unlock_coat": 47,
+        "default_unlock_coat_name": "Blue & Tan"
+      },
+      "after": {
+        "default_unlock_coat": 47,
+        "default_unlock_coat_name": "Blue & Tan"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "azawakh",
+      "breedId": "azawakh",
+      "before": {
+        "default_unlock_coat": 584,
+        "default_unlock_coat_name": "Black & White"
+      },
+      "after": {
+        "default_unlock_coat": 584,
+        "default_unlock_coat_name": "Black & White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "barbet",
+      "breedId": "barbet",
+      "before": {
+        "default_unlock_coat": 50,
+        "default_unlock_coat_name": "Black"
+      },
+      "after": {
+        "default_unlock_coat": 50,
+        "default_unlock_coat_name": "Black"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "basenji",
+      "breedId": "basenji",
+      "before": {
+        "default_unlock_coat": 57,
+        "default_unlock_coat_name": "Red & White"
+      },
+      "after": {
+        "default_unlock_coat": 57,
+        "default_unlock_coat_name": "Red & White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "basset_fauve_de_bretagne",
+      "breedId": "basset_fauve_de_bretagne",
+      "before": {
+        "default_unlock_coat": 59,
+        "default_unlock_coat_name": "Fawn"
+      },
+      "after": {
+        "default_unlock_coat": 59,
+        "default_unlock_coat_name": "Fawn"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "basset_hound",
+      "breedId": "basset_hound",
+      "before": {
+        "default_unlock_coat": 62,
+        "default_unlock_coat_name": "Black, Tan & White"
+      },
+      "after": {
+        "default_unlock_coat": 62,
+        "default_unlock_coat_name": "Black, Tan & White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "beagle",
+      "breedId": "beagle",
+      "before": {
+        "default_unlock_coat": 67,
+        "default_unlock_coat_name": "Black, Tan & White"
+      },
+      "after": {
+        "default_unlock_coat": 67,
+        "default_unlock_coat_name": "Black, Tan & White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "bearded_collie",
+      "breedId": "bearded_collie",
+      "before": {
+        "default_unlock_coat": 71,
+        "default_unlock_coat_name": "Black"
+      },
+      "after": {
+        "default_unlock_coat": 71,
+        "default_unlock_coat_name": "Black"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "belgian_malinois",
+      "breedId": "belgian_malinois",
+      "before": {
+        "default_unlock_coat": 76,
+        "default_unlock_coat_name": "Fawn"
+      },
+      "after": {
+        "default_unlock_coat": 76,
+        "default_unlock_coat_name": "Fawn"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "belgian_tervuren",
+      "breedId": "belgian_tervuren",
+      "before": {
+        "default_unlock_coat": 79,
+        "default_unlock_coat_name": "Mahogany"
+      },
+      "after": {
+        "default_unlock_coat": 79,
+        "default_unlock_coat_name": "Mahogany"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "bernese_mountain_dog",
+      "breedId": "bernese_mountain_dog",
+      "before": {
+        "default_unlock_coat": 80,
+        "default_unlock_coat_name": "Tricolor"
+      },
+      "after": {
+        "default_unlock_coat": 80,
+        "default_unlock_coat_name": "Tricolor"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "bichon_frise",
+      "breedId": "bichon_frise",
+      "before": {
+        "default_unlock_coat": 83,
+        "default_unlock_coat_name": "White"
+      },
+      "after": {
+        "default_unlock_coat": 83,
+        "default_unlock_coat_name": "White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "bloodhound",
+      "breedId": "bloodhound",
+      "before": {
+        "default_unlock_coat": 84,
+        "default_unlock_coat_name": "Black & Tan"
+      },
+      "after": {
+        "default_unlock_coat": 84,
+        "default_unlock_coat_name": "Black & Tan"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "blue_picardy_spaniel",
+      "breedId": "blue_picardy_spaniel",
+      "before": {
+        "default_unlock_coat": 88,
+        "default_unlock_coat_name": "Blue Roan & Black"
+      },
+      "after": {
+        "default_unlock_coat": 88,
+        "default_unlock_coat_name": "Blue Roan & Black"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "bluetick_coonhound",
+      "breedId": "bluetick_coonhound",
+      "before": {
+        "default_unlock_coat": 566,
+        "default_unlock_coat_name": "Blue Ticked, Black & Tan"
+      },
+      "after": {
+        "default_unlock_coat": 566,
+        "default_unlock_coat_name": "Blue Ticked, Black & Tan"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "bolognese",
+      "breedId": "bolognese",
+      "before": {
+        "default_unlock_coat": 90,
+        "default_unlock_coat_name": "White"
+      },
+      "after": {
+        "default_unlock_coat": 90,
+        "default_unlock_coat_name": "White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "border_collie",
+      "breedId": "border_collie",
+      "before": {
+        "default_unlock_coat": 91,
+        "default_unlock_coat_name": "Black & White"
+      },
+      "after": {
+        "default_unlock_coat": 91,
+        "default_unlock_coat_name": "Black & White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "border_terrier",
+      "breedId": "border_terrier",
+      "before": {
+        "default_unlock_coat": 99,
+        "default_unlock_coat_name": "Grizzle & Tan"
+      },
+      "after": {
+        "default_unlock_coat": 99,
+        "default_unlock_coat_name": "Grizzle & Tan"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "borzoi",
+      "breedId": "borzoi",
+      "before": {
+        "default_unlock_coat": 106,
+        "default_unlock_coat_name": "White"
+      },
+      "after": {
+        "default_unlock_coat": 106,
+        "default_unlock_coat_name": "White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "boston_terrier",
+      "breedId": "boston_terrier",
+      "before": {
+        "default_unlock_coat": 110,
+        "default_unlock_coat_name": "Tuxedo"
+      },
+      "after": {
+        "default_unlock_coat": 110,
+        "default_unlock_coat_name": "Tuxedo"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "bouvier_des_flandres",
+      "breedId": "bouvier_des_flandres",
+      "before": {
+        "default_unlock_coat": 545,
+        "default_unlock_coat_name": "Black"
+      },
+      "after": {
+        "default_unlock_coat": 545,
+        "default_unlock_coat_name": "Black"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "boxer",
+      "breedId": "boxer",
+      "before": {
+        "default_unlock_coat": 112,
+        "default_unlock_coat_name": "Fawn"
+      },
+      "after": {
+        "default_unlock_coat": 112,
+        "default_unlock_coat_name": "Fawn"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "briard",
+      "breedId": "briard",
+      "before": {
+        "default_unlock_coat": 115,
+        "default_unlock_coat_name": "Black"
+      },
+      "after": {
+        "default_unlock_coat": 115,
+        "default_unlock_coat_name": "Black"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "brittany",
+      "breedId": "brittany",
+      "before": {
+        "default_unlock_coat": 122,
+        "default_unlock_coat_name": "Orange & White"
+      },
+      "after": {
+        "default_unlock_coat": 122,
+        "default_unlock_coat_name": "Orange & White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "brussels_griffon",
+      "breedId": "brussels_griffon",
+      "before": {
+        "default_unlock_coat": 125,
+        "default_unlock_coat_name": "Red"
+      },
+      "after": {
+        "default_unlock_coat": 125,
+        "default_unlock_coat_name": "Red"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "bull_terrier",
+      "breedId": "bull_terrier",
+      "before": {
+        "default_unlock_coat": 132,
+        "default_unlock_coat_name": "White"
+      },
+      "after": {
+        "default_unlock_coat": 132,
+        "default_unlock_coat_name": "White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "bullmastiff",
+      "breedId": "bullmastiff",
+      "before": {
+        "default_unlock_coat": 134,
+        "default_unlock_coat_name": "Fawn"
+      },
+      "after": {
+        "default_unlock_coat": 134,
+        "default_unlock_coat_name": "Fawn"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "cairn_terrier",
+      "breedId": "cairn_terrier",
+      "before": {
+        "default_unlock_coat": 140,
+        "default_unlock_coat_name": "Wheaten"
+      },
+      "after": {
+        "default_unlock_coat": 140,
+        "default_unlock_coat_name": "Wheaten"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "canadian_eskimo",
+      "breedId": "canadian_eskimo",
+      "before": {
+        "default_unlock_coat": 567,
+        "default_unlock_coat_name": "White"
+      },
+      "after": {
+        "default_unlock_coat": 567,
+        "default_unlock_coat_name": "White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "cane_corso",
+      "breedId": "cane_corso",
+      "before": {
+        "default_unlock_coat": 141,
+        "default_unlock_coat_name": "Black"
+      },
+      "after": {
+        "default_unlock_coat": 141,
+        "default_unlock_coat_name": "Black"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "cardigan_welsh_corgi",
+      "breedId": "cardigan_welsh_corgi",
+      "before": {
+        "default_unlock_coat": 148,
+        "default_unlock_coat_name": "Brindle"
+      },
+      "after": {
+        "default_unlock_coat": 148,
+        "default_unlock_coat_name": "Brindle"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "catahoula_leopard_dog",
+      "breedId": "catahoula_leopard_dog",
+      "before": {
+        "default_unlock_coat": 594,
+        "default_unlock_coat_name": "Chocolate Leopard"
+      },
+      "after": {
+        "default_unlock_coat": 594,
+        "default_unlock_coat_name": "Chocolate Leopard"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "cavalier_king_charles_spaniel",
+      "breedId": "cavalier_king_charles_spaniel",
+      "before": {
+        "default_unlock_coat": 152,
+        "default_unlock_coat_name": "Blenheim"
+      },
+      "after": {
+        "default_unlock_coat": 152,
+        "default_unlock_coat_name": "Blenheim"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "chesapeake_bay_retriever",
+      "breedId": "chesapeake_bay_retriever",
+      "before": {
+        "default_unlock_coat": 155,
+        "default_unlock_coat_name": "Brown"
+      },
+      "after": {
+        "default_unlock_coat": 155,
+        "default_unlock_coat_name": "Brown"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "chihuahua",
+      "breedId": "chihuahua",
+      "before": {
+        "default_unlock_coat": 161,
+        "default_unlock_coat_name": "Fawn"
+      },
+      "after": {
+        "default_unlock_coat": 161,
+        "default_unlock_coat_name": "Fawn"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "chinese_crested",
+      "breedId": "chinese_crested",
+      "before": {
+        "default_unlock_coat": 164,
+        "default_unlock_coat_name": "Hairless Black"
+      },
+      "after": {
+        "default_unlock_coat": 164,
+        "default_unlock_coat_name": "Hairless Black"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "chinese_shar_pei",
+      "breedId": "chinese_shar_pei",
+      "before": {
+        "default_unlock_coat": 173,
+        "default_unlock_coat_name": "Fawn"
+      },
+      "after": {
+        "default_unlock_coat": 173,
+        "default_unlock_coat_name": "Fawn"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "chow_chow",
+      "breedId": "chow_chow",
+      "before": {
+        "default_unlock_coat": 179,
+        "default_unlock_coat_name": "Red"
+      },
+      "after": {
+        "default_unlock_coat": 179,
+        "default_unlock_coat_name": "Red"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "clumber_spaniel",
+      "breedId": "clumber_spaniel",
+      "before": {
+        "default_unlock_coat": 181,
+        "default_unlock_coat_name": "White & Lemon"
+      },
+      "after": {
+        "default_unlock_coat": 181,
+        "default_unlock_coat_name": "White & Lemon"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "coton_de_tulear",
+      "breedId": "coton_de_tulear",
+      "before": {
+        "default_unlock_coat": 198,
+        "default_unlock_coat_name": "White"
+      },
+      "after": {
+        "default_unlock_coat": 198,
+        "default_unlock_coat_name": "White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "dachshund",
+      "breedId": "dachshund",
+      "before": {
+        "default_unlock_coat": 201,
+        "default_unlock_coat_name": "Black & Tan"
+      },
+      "after": {
+        "default_unlock_coat": 201,
+        "default_unlock_coat_name": "Black & Tan"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "dalmatian",
+      "breedId": "dalmatian",
+      "before": {
+        "default_unlock_coat": 206,
+        "default_unlock_coat_name": "White & Black"
+      },
+      "after": {
+        "default_unlock_coat": 206,
+        "default_unlock_coat_name": "White & Black"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "dandie_dinmont_terrier",
+      "breedId": "dandie_dinmont_terrier",
+      "before": {
+        "default_unlock_coat": 209,
+        "default_unlock_coat_name": "Pepper"
+      },
+      "after": {
+        "default_unlock_coat": 209,
+        "default_unlock_coat_name": "Pepper"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "doberman_pinscher",
+      "breedId": "doberman_pinscher",
+      "before": {
+        "default_unlock_coat": 210,
+        "default_unlock_coat_name": "Black & Rust"
+      },
+      "after": {
+        "default_unlock_coat": 210,
+        "default_unlock_coat_name": "Black & Rust"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "dogo_argentino",
+      "breedId": "dogo_argentino",
+      "before": {
+        "default_unlock_coat": 214,
+        "default_unlock_coat_name": "White"
+      },
+      "after": {
+        "default_unlock_coat": 214,
+        "default_unlock_coat_name": "White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "dogue_de_bordeaux",
+      "breedId": "dogue_de_bordeaux",
+      "before": {
+        "default_unlock_coat": 216,
+        "default_unlock_coat_name": "Fawn"
+      },
+      "after": {
+        "default_unlock_coat": 216,
+        "default_unlock_coat_name": "Fawn"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "english_bulldog",
+      "breedId": "english_bulldog",
+      "before": {
+        "default_unlock_coat": 222,
+        "default_unlock_coat_name": "Red Pied"
+      },
+      "after": {
+        "default_unlock_coat": 222,
+        "default_unlock_coat_name": "Red Pied"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "english_cocker_spaniel",
+      "breedId": "english_cocker_spaniel",
+      "before": {
+        "default_unlock_coat": 184,
+        "default_unlock_coat_name": "Golden"
+      },
+      "after": {
+        "default_unlock_coat": 184,
+        "default_unlock_coat_name": "Golden"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "english_mastiff",
+      "breedId": "english_mastiff",
+      "before": {
+        "default_unlock_coat": 346,
+        "default_unlock_coat_name": "Fawn"
+      },
+      "after": {
+        "default_unlock_coat": 346,
+        "default_unlock_coat_name": "Fawn"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "english_setter",
+      "breedId": "english_setter",
+      "before": {
+        "default_unlock_coat": 230,
+        "default_unlock_coat_name": "Blue Belton"
+      },
+      "after": {
+        "default_unlock_coat": 230,
+        "default_unlock_coat_name": "Blue Belton"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "english_springer_spaniel",
+      "breedId": "english_springer_spaniel",
+      "before": {
+        "default_unlock_coat": 237,
+        "default_unlock_coat_name": "Liver & White"
+      },
+      "after": {
+        "default_unlock_coat": 237,
+        "default_unlock_coat_name": "Liver & White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "finnish_spitz",
+      "breedId": "finnish_spitz",
+      "before": {
+        "default_unlock_coat": 241,
+        "default_unlock_coat_name": "Red-Gold"
+      },
+      "after": {
+        "default_unlock_coat": 241,
+        "default_unlock_coat_name": "Red-Gold"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "flat_coated_retriever",
+      "breedId": "flat_coated_retriever",
+      "before": {
+        "default_unlock_coat": 242,
+        "default_unlock_coat_name": "Black"
+      },
+      "after": {
+        "default_unlock_coat": 242,
+        "default_unlock_coat_name": "Black"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "french_bulldog",
+      "breedId": "french_bulldog",
+      "before": {
+        "default_unlock_coat": 245,
+        "default_unlock_coat_name": "Brindle"
+      },
+      "after": {
+        "default_unlock_coat": 245,
+        "default_unlock_coat_name": "Brindle"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "german_pinscher",
+      "breedId": "german_pinscher",
+      "before": {
+        "default_unlock_coat": 248,
+        "default_unlock_coat_name": "Black & Tan"
+      },
+      "after": {
+        "default_unlock_coat": 248,
+        "default_unlock_coat_name": "Black & Tan"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "german_shepherd",
+      "breedId": "german_shepherd",
+      "before": {
+        "default_unlock_coat": 252,
+        "default_unlock_coat_name": "Black & Tan"
+      },
+      "after": {
+        "default_unlock_coat": 252,
+        "default_unlock_coat_name": "Black & Tan"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "german_shorthaired_pointer",
+      "breedId": "german_shorthaired_pointer",
+      "before": {
+        "default_unlock_coat": 257,
+        "default_unlock_coat_name": "Liver & White"
+      },
+      "after": {
+        "default_unlock_coat": 257,
+        "default_unlock_coat_name": "Liver & White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "german_wirehaired_pointer",
+      "breedId": "german_wirehaired_pointer",
+      "before": {
+        "default_unlock_coat": 261,
+        "default_unlock_coat_name": "Liver Roan"
+      },
+      "after": {
+        "default_unlock_coat": 261,
+        "default_unlock_coat_name": "Liver Roan"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "glen_of_imaal_terrier",
+      "breedId": "glen_of_imaal_terrier",
+      "before": {
+        "default_unlock_coat": 265,
+        "default_unlock_coat_name": "Wheaten"
+      },
+      "after": {
+        "default_unlock_coat": 265,
+        "default_unlock_coat_name": "Wheaten"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "golden_retriever",
+      "breedId": "golden_retriever",
+      "before": {
+        "default_unlock_coat": 267,
+        "default_unlock_coat_name": "Golden"
+      },
+      "after": {
+        "default_unlock_coat": 267,
+        "default_unlock_coat_name": "Golden"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "great_dane",
+      "breedId": "great_dane",
+      "before": {
+        "default_unlock_coat": 273,
+        "default_unlock_coat_name": "Fawn"
+      },
+      "after": {
+        "default_unlock_coat": 273,
+        "default_unlock_coat_name": "Fawn"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "great_pyrenees",
+      "breedId": "great_pyrenees",
+      "before": {
+        "default_unlock_coat": 276,
+        "default_unlock_coat_name": "White"
+      },
+      "after": {
+        "default_unlock_coat": 276,
+        "default_unlock_coat_name": "White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "great_swiss_mountain_dog",
+      "breedId": "great_swiss_mountain_dog",
+      "before": {
+        "default_unlock_coat": 558,
+        "default_unlock_coat_name": "Tricolor"
+      },
+      "after": {
+        "default_unlock_coat": 558,
+        "default_unlock_coat_name": "Tricolor"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "greyhound",
+      "breedId": "greyhound",
+      "before": {
+        "default_unlock_coat": 284,
+        "default_unlock_coat_name": "Brindle"
+      },
+      "after": {
+        "default_unlock_coat": 284,
+        "default_unlock_coat_name": "Brindle"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "griffon_nivernais",
+      "breedId": "griffon_nivernais",
+      "before": {
+        "default_unlock_coat": 575,
+        "default_unlock_coat_name": "Wolf Gray"
+      },
+      "after": {
+        "default_unlock_coat": 575,
+        "default_unlock_coat_name": "Wolf Gray"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "groenendael",
+      "breedId": "groenendael",
+      "before": {
+        "default_unlock_coat": 535,
+        "default_unlock_coat_name": "Black"
+      },
+      "after": {
+        "default_unlock_coat": 535,
+        "default_unlock_coat_name": "Black"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "havanese",
+      "breedId": "havanese",
+      "before": {
+        "default_unlock_coat": 291,
+        "default_unlock_coat_name": "Gold"
+      },
+      "after": {
+        "default_unlock_coat": 291,
+        "default_unlock_coat_name": "Gold"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "irish_setter",
+      "breedId": "irish_setter",
+      "before": {
+        "default_unlock_coat": 299,
+        "default_unlock_coat_name": "Red"
+      },
+      "after": {
+        "default_unlock_coat": 299,
+        "default_unlock_coat_name": "Red"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "irish_terrier",
+      "breedId": "irish_terrier",
+      "before": {
+        "default_unlock_coat": 300,
+        "default_unlock_coat_name": "Red"
+      },
+      "after": {
+        "default_unlock_coat": 300,
+        "default_unlock_coat_name": "Red"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "irish_water_spaniel",
+      "breedId": "irish_water_spaniel",
+      "before": {
+        "default_unlock_coat": 301,
+        "default_unlock_coat_name": "Liver"
+      },
+      "after": {
+        "default_unlock_coat": 301,
+        "default_unlock_coat_name": "Liver"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "irish_wolfhound",
+      "breedId": "irish_wolfhound",
+      "before": {
+        "default_unlock_coat": 305,
+        "default_unlock_coat_name": "Gray"
+      },
+      "after": {
+        "default_unlock_coat": 305,
+        "default_unlock_coat_name": "Gray"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "italian_greyhound",
+      "breedId": "italian_greyhound",
+      "before": {
+        "default_unlock_coat": 309,
+        "default_unlock_coat_name": "Blue"
+      },
+      "after": {
+        "default_unlock_coat": 309,
+        "default_unlock_coat_name": "Blue"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "jack_russell_terrier",
+      "breedId": "jack_russell_terrier",
+      "before": {
+        "default_unlock_coat": 316,
+        "default_unlock_coat_name": "White & Tan"
+      },
+      "after": {
+        "default_unlock_coat": 316,
+        "default_unlock_coat_name": "White & Tan"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "japanese_chin",
+      "breedId": "japanese_chin",
+      "before": {
+        "default_unlock_coat": 317,
+        "default_unlock_coat_name": "Black & White"
+      },
+      "after": {
+        "default_unlock_coat": 317,
+        "default_unlock_coat_name": "Black & White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "japanese_spitz",
+      "breedId": "japanese_spitz",
+      "before": {
+        "default_unlock_coat": 321,
+        "default_unlock_coat_name": "White"
+      },
+      "after": {
+        "default_unlock_coat": 321,
+        "default_unlock_coat_name": "White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "keeshond",
+      "breedId": "keeshond",
+      "before": {
+        "default_unlock_coat": 322,
+        "default_unlock_coat_name": "Wolf Gray"
+      },
+      "after": {
+        "default_unlock_coat": 322,
+        "default_unlock_coat_name": "Wolf Gray"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "kerry_blue_terrier",
+      "breedId": "kerry_blue_terrier",
+      "before": {
+        "default_unlock_coat": 325,
+        "default_unlock_coat_name": "Blue"
+      },
+      "after": {
+        "default_unlock_coat": 325,
+        "default_unlock_coat_name": "Blue"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "kooikerhondje",
+      "breedId": "kooikerhondje",
+      "before": {
+        "default_unlock_coat": 327,
+        "default_unlock_coat_name": "Red & White"
+      },
+      "after": {
+        "default_unlock_coat": 327,
+        "default_unlock_coat_name": "Red & White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "labrador_retriever",
+      "breedId": "labrador_retriever",
+      "before": {
+        "default_unlock_coat": 328,
+        "default_unlock_coat_name": "Black"
+      },
+      "after": {
+        "default_unlock_coat": 328,
+        "default_unlock_coat_name": "Black"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "lhasa_apso",
+      "breedId": "lhasa_apso",
+      "before": {
+        "default_unlock_coat": 334,
+        "default_unlock_coat_name": "Gold"
+      },
+      "after": {
+        "default_unlock_coat": 334,
+        "default_unlock_coat_name": "Gold"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "lowchen",
+      "breedId": "lowchen",
+      "before": {
+        "default_unlock_coat": 338,
+        "default_unlock_coat_name": "Black & White"
+      },
+      "after": {
+        "default_unlock_coat": 338,
+        "default_unlock_coat_name": "Black & White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "maltese",
+      "breedId": "maltese",
+      "before": {
+        "default_unlock_coat": 343,
+        "default_unlock_coat_name": "White"
+      },
+      "after": {
+        "default_unlock_coat": 343,
+        "default_unlock_coat_name": "White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "mudi",
+      "breedId": "mudi",
+      "before": {
+        "default_unlock_coat": 600,
+        "default_unlock_coat_name": "Blue Merle"
+      },
+      "after": {
+        "default_unlock_coat": 600,
+        "default_unlock_coat_name": "Blue Merle"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "neapolitan_mastiff",
+      "breedId": "neapolitan_mastiff",
+      "before": {
+        "default_unlock_coat": 553,
+        "default_unlock_coat_name": "Blue"
+      },
+      "after": {
+        "default_unlock_coat": 553,
+        "default_unlock_coat_name": "Blue"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "newfoundland",
+      "breedId": "newfoundland",
+      "before": {
+        "default_unlock_coat": 359,
+        "default_unlock_coat_name": "Black"
+      },
+      "after": {
+        "default_unlock_coat": 359,
+        "default_unlock_coat_name": "Black"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "norfolk_terrier",
+      "breedId": "norfolk_terrier",
+      "before": {
+        "default_unlock_coat": 365,
+        "default_unlock_coat_name": "Red"
+      },
+      "after": {
+        "default_unlock_coat": 365,
+        "default_unlock_coat_name": "Red"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "norwegian_elkhound",
+      "breedId": "norwegian_elkhound",
+      "before": {
+        "default_unlock_coat": 368,
+        "default_unlock_coat_name": "Gray"
+      },
+      "after": {
+        "default_unlock_coat": 368,
+        "default_unlock_coat_name": "Gray"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "norwich_terrier",
+      "breedId": "norwich_terrier",
+      "before": {
+        "default_unlock_coat": 372,
+        "default_unlock_coat_name": "Red"
+      },
+      "after": {
+        "default_unlock_coat": 372,
+        "default_unlock_coat_name": "Red"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "nova_scotia_duck_tolling_retriever",
+      "breedId": "nova_scotia_duck_tolling_retriever",
+      "before": {
+        "default_unlock_coat": 551,
+        "default_unlock_coat_name": "Red & White"
+      },
+      "after": {
+        "default_unlock_coat": 551,
+        "default_unlock_coat_name": "Red & White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "old_english_sheepdog",
+      "breedId": "old_english_sheepdog",
+      "before": {
+        "default_unlock_coat": 375,
+        "default_unlock_coat_name": "Gray & White"
+      },
+      "after": {
+        "default_unlock_coat": 375,
+        "default_unlock_coat_name": "Gray & White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "otterhound",
+      "breedId": "otterhound",
+      "before": {
+        "default_unlock_coat": 377,
+        "default_unlock_coat_name": "Grizzle & Tan"
+      },
+      "after": {
+        "default_unlock_coat": 377,
+        "default_unlock_coat_name": "Grizzle & Tan"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "papillon",
+      "breedId": "papillon",
+      "before": {
+        "default_unlock_coat": 382,
+        "default_unlock_coat_name": "White & Sable"
+      },
+      "after": {
+        "default_unlock_coat": 382,
+        "default_unlock_coat_name": "White & Sable"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "pekingese",
+      "breedId": "pekingese",
+      "before": {
+        "default_unlock_coat": 387,
+        "default_unlock_coat_name": "Red"
+      },
+      "after": {
+        "default_unlock_coat": 387,
+        "default_unlock_coat_name": "Red"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "pembroke_welsh_corgi",
+      "breedId": "pembroke_welsh_corgi",
+      "before": {
+        "default_unlock_coat": 392,
+        "default_unlock_coat_name": "Red"
+      },
+      "after": {
+        "default_unlock_coat": 392,
+        "default_unlock_coat_name": "Red"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "pomeranian",
+      "breedId": "pomeranian",
+      "before": {
+        "default_unlock_coat": 399,
+        "default_unlock_coat_name": "Orange"
+      },
+      "after": {
+        "default_unlock_coat": 399,
+        "default_unlock_coat_name": "Orange"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "poodle",
+      "breedId": "poodle",
+      "before": {
+        "default_unlock_coat": 403,
+        "default_unlock_coat_name": "Black"
+      },
+      "after": {
+        "default_unlock_coat": 403,
+        "default_unlock_coat_name": "Black"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "portuguese_water_dog",
+      "breedId": "portuguese_water_dog",
+      "before": {
+        "default_unlock_coat": 408,
+        "default_unlock_coat_name": "Black"
+      },
+      "after": {
+        "default_unlock_coat": 408,
+        "default_unlock_coat_name": "Black"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "pug",
+      "breedId": "pug",
+      "before": {
+        "default_unlock_coat": 415,
+        "default_unlock_coat_name": "Fawn"
+      },
+      "after": {
+        "default_unlock_coat": 415,
+        "default_unlock_coat_name": "Fawn"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "puli",
+      "breedId": "puli",
+      "before": {
+        "default_unlock_coat": 417,
+        "default_unlock_coat_name": "Black"
+      },
+      "after": {
+        "default_unlock_coat": 417,
+        "default_unlock_coat_name": "Black"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "rat_terrier",
+      "breedId": "rat_terrier",
+      "before": {
+        "default_unlock_coat": 559,
+        "default_unlock_coat_name": "Tricolor"
+      },
+      "after": {
+        "default_unlock_coat": 559,
+        "default_unlock_coat_name": "Tricolor"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "rhodesian_ridgeback",
+      "breedId": "rhodesian_ridgeback",
+      "before": {
+        "default_unlock_coat": 422,
+        "default_unlock_coat_name": "Red Wheaten"
+      },
+      "after": {
+        "default_unlock_coat": 422,
+        "default_unlock_coat_name": "Red Wheaten"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "rottweiler",
+      "breedId": "rottweiler",
+      "before": {
+        "default_unlock_coat": 425,
+        "default_unlock_coat_name": "Black & Tan"
+      },
+      "after": {
+        "default_unlock_coat": 425,
+        "default_unlock_coat_name": "Black & Tan"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "rough_collie",
+      "breedId": "rough_collie",
+      "before": {
+        "default_unlock_coat": 195,
+        "default_unlock_coat_name": "Sable & White"
+      },
+      "after": {
+        "default_unlock_coat": 195,
+        "default_unlock_coat_name": "Sable & White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "saint_bernard",
+      "breedId": "saint_bernard",
+      "before": {
+        "default_unlock_coat": 487,
+        "default_unlock_coat_name": "Red & White"
+      },
+      "after": {
+        "default_unlock_coat": 487,
+        "default_unlock_coat_name": "Red & White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "saluki",
+      "breedId": "saluki",
+      "before": {
+        "default_unlock_coat": 431,
+        "default_unlock_coat_name": "Cream"
+      },
+      "after": {
+        "default_unlock_coat": 431,
+        "default_unlock_coat_name": "Cream"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "samoyed",
+      "breedId": "samoyed",
+      "before": {
+        "default_unlock_coat": 439,
+        "default_unlock_coat_name": "White"
+      },
+      "after": {
+        "default_unlock_coat": 439,
+        "default_unlock_coat_name": "White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "schapendoes",
+      "breedId": "schapendoes",
+      "before": {
+        "default_unlock_coat": 440,
+        "default_unlock_coat_name": "Black & White"
+      },
+      "after": {
+        "default_unlock_coat": 440,
+        "default_unlock_coat_name": "Black & White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "schnauzer",
+      "breedId": "schnauzer",
+      "before": {
+        "default_unlock_coat": 541,
+        "default_unlock_coat_name": "Salt & Pepper"
+      },
+      "after": {
+        "default_unlock_coat": 541,
+        "default_unlock_coat_name": "Salt & Pepper"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "scottish_deerhound",
+      "breedId": "scottish_deerhound",
+      "before": {
+        "default_unlock_coat": 446,
+        "default_unlock_coat_name": "Gray"
+      },
+      "after": {
+        "default_unlock_coat": 446,
+        "default_unlock_coat_name": "Gray"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "scottish_terrier",
+      "breedId": "scottish_terrier",
+      "before": {
+        "default_unlock_coat": 448,
+        "default_unlock_coat_name": "Black"
+      },
+      "after": {
+        "default_unlock_coat": 448,
+        "default_unlock_coat_name": "Black"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "sealyham_terrier",
+      "breedId": "sealyham_terrier",
+      "before": {
+        "default_unlock_coat": 451,
+        "default_unlock_coat_name": "White"
+      },
+      "after": {
+        "default_unlock_coat": 451,
+        "default_unlock_coat_name": "White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "shetland_sheepdog",
+      "breedId": "shetland_sheepdog",
+      "before": {
+        "default_unlock_coat": 456,
+        "default_unlock_coat_name": "Sable & White"
+      },
+      "after": {
+        "default_unlock_coat": 456,
+        "default_unlock_coat_name": "Sable & White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "shiba_inu",
+      "breedId": "shiba_inu",
+      "before": {
+        "default_unlock_coat": 460,
+        "default_unlock_coat_name": "Red"
+      },
+      "after": {
+        "default_unlock_coat": 460,
+        "default_unlock_coat_name": "Red"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "shih_tzu",
+      "breedId": "shih_tzu",
+      "before": {
+        "default_unlock_coat": 466,
+        "default_unlock_coat_name": "Gold & White"
+      },
+      "after": {
+        "default_unlock_coat": 466,
+        "default_unlock_coat_name": "Gold & White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "siberian_husky",
+      "breedId": "siberian_husky",
+      "before": {
+        "default_unlock_coat": 470,
+        "default_unlock_coat_name": "Gray & White"
+      },
+      "after": {
+        "default_unlock_coat": 470,
+        "default_unlock_coat_name": "Gray & White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "soft_coated_wheaten_terrier",
+      "breedId": "soft_coated_wheaten_terrier",
+      "before": {
+        "default_unlock_coat": 474,
+        "default_unlock_coat_name": "Wheaten"
+      },
+      "after": {
+        "default_unlock_coat": 474,
+        "default_unlock_coat_name": "Wheaten"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "spanish_water_dog",
+      "breedId": "spanish_water_dog",
+      "before": {
+        "default_unlock_coat": 476,
+        "default_unlock_coat_name": "Brown"
+      },
+      "after": {
+        "default_unlock_coat": 476,
+        "default_unlock_coat_name": "Brown"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "spinone_italiano",
+      "breedId": "spinone_italiano",
+      "before": {
+        "default_unlock_coat": 483,
+        "default_unlock_coat_name": "Orange Roan"
+      },
+      "after": {
+        "default_unlock_coat": 483,
+        "default_unlock_coat_name": "Orange Roan"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "staffordshire_bull_terrier",
+      "breedId": "staffordshire_bull_terrier",
+      "before": {
+        "default_unlock_coat": 490,
+        "default_unlock_coat_name": "Brindle"
+      },
+      "after": {
+        "default_unlock_coat": 490,
+        "default_unlock_coat_name": "Brindle"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "sussex_spaniel",
+      "breedId": "sussex_spaniel",
+      "before": {
+        "default_unlock_coat": 495,
+        "default_unlock_coat_name": "Golden Liver"
+      },
+      "after": {
+        "default_unlock_coat": 495,
+        "default_unlock_coat_name": "Golden Liver"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "tibetan_spaniel",
+      "breedId": "tibetan_spaniel",
+      "before": {
+        "default_unlock_coat": 499,
+        "default_unlock_coat_name": "Gold"
+      },
+      "after": {
+        "default_unlock_coat": 499,
+        "default_unlock_coat_name": "Gold"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "vizsla",
+      "breedId": "vizsla",
+      "before": {
+        "default_unlock_coat": 509,
+        "default_unlock_coat_name": "Golden Rust"
+      },
+      "after": {
+        "default_unlock_coat": 509,
+        "default_unlock_coat_name": "Golden Rust"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "weimaraner",
+      "breedId": "weimaraner",
+      "before": {
+        "default_unlock_coat": 512,
+        "default_unlock_coat_name": "Silver Gray"
+      },
+      "after": {
+        "default_unlock_coat": 512,
+        "default_unlock_coat_name": "Silver Gray"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "west_highland_white_terrier",
+      "breedId": "west_highland_white_terrier",
+      "before": {
+        "default_unlock_coat": 513,
+        "default_unlock_coat_name": "White"
+      },
+      "after": {
+        "default_unlock_coat": 513,
+        "default_unlock_coat_name": "White"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "whippet",
+      "breedId": "whippet",
+      "before": {
+        "default_unlock_coat": 516,
+        "default_unlock_coat_name": "Brindle"
+      },
+      "after": {
+        "default_unlock_coat": 516,
+        "default_unlock_coat_name": "Brindle"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "wire_fox_terrier",
+      "breedId": "wire_fox_terrier",
+      "before": {
+        "default_unlock_coat": 522,
+        "default_unlock_coat_name": "White & Tan"
+      },
+      "after": {
+        "default_unlock_coat": 522,
+        "default_unlock_coat_name": "White & Tan"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "wirehaired_dachshund",
+      "breedId": "wirehaired_dachshund",
+      "before": {
+        "default_unlock_coat": 536,
+        "default_unlock_coat_name": "Wild Boar"
+      },
+      "after": {
+        "default_unlock_coat": 536,
+        "default_unlock_coat_name": "Wild Boar"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "xoloitzcuintli",
+      "breedId": "xoloitzcuintli",
+      "before": {
+        "default_unlock_coat": 589,
+        "default_unlock_coat_name": "Piebald"
+      },
+      "after": {
+        "default_unlock_coat": 589,
+        "default_unlock_coat_name": "Piebald"
+      },
+      "source": "firestore",
+      "changed": false
+    },
+    {
+      "documentId": "yorkshire_terrier",
+      "breedId": "yorkshire_terrier",
+      "before": {
+        "default_unlock_coat": 524,
+        "default_unlock_coat_name": "Blue & Tan"
+      },
+      "after": {
+        "default_unlock_coat": 524,
+        "default_unlock_coat_name": "Blue & Tan"
+      },
+      "source": "firestore",
+      "changed": false
+    }
+  ]
+}

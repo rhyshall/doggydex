@@ -1,3 +1,4 @@
+/* global __dirname */
 // Validate the live Firestore breeds and coats catalog without modifying data.
 // Usage: node scripts/validate-firestore-catalog.js
 
@@ -15,7 +16,7 @@ initializeApp({ credential: cert(serviceAccount) });
 
 const db = getFirestore();
 const outputPath = path.resolve(__dirname, '../reports/firestore-catalog-validation.json');
-const allowedProgressRanks = new Set([1, 3, 5, 8, 12, 17, 23, 30, 37, 44, 50]);
+const allowedProgressRanks = new Set(require('../data/breed-unlock-levels.json'));
 
 const breedRequirements = {
   breed_id: 'string',

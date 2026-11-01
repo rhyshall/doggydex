@@ -1,10 +1,17 @@
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
-export function DoggyDexHeader({ style }) {
+export function DoggyDexHeader({ style, imageStyle, onDisplay, onError }) {
   return (
     <View style={[styles.logoWrap, style]}>
-      <Image source={require('../img/doggydex.png')} style={styles.logoImage} contentFit="contain" />
+      <Image
+        source={require('../img/doggydex.png')}
+        style={[styles.logoImage, imageStyle]}
+        contentFit="contain"
+        transition={0}
+        onDisplay={onDisplay}
+        onError={onError}
+      />
     </View>
   );
 }

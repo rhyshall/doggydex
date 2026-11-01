@@ -1,21 +1,26 @@
+import { httpsCallable } from 'firebase/functions';
 import { SplashTransition } from '@/components/splash-transition';
+import { ProfilePhotoSheet } from '@/components/profile-photo-sheet';
+import { ProfilePhotoCropper } from '@/components/profile-photo-cropper';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { DoggyDexTheme } from '@/constants/theme';
-import { clearLocalAccountState } from '@/lib/auth-session';
-import { auth, db } from '@/lib/firebase-services';
+import { accountAuthMessage } from '@/lib/account-auth-errors';
+import { reauthenticateGoogle } from '@/lib/google-reauthenticate';
+import { auth, db, functions } from '@/lib/firebase-services';
 import { resolveProfilePhotoURL } from '@/lib/profile-photo';
 import { getUserProfileUsername, setUserProfileUsername, USERNAME_TAKEN_ERROR_CODE } from '@/lib/user-store';
 import { MaterialIcons } from '@expo/vector-icons';
+import { requireOptionalNativeModule } from 'expo';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import {
-  EmailAuthProvider, GoogleAuthProvider, deleteUser, onAuthStateChanged,
-  reauthenticateWithCredential, reauthenticateWithPopup, updatePassword, updateProfile,
+  EmailAuthProvider, onAuthStateChanged,
+  reauthenticateWithCredential, sendPasswordResetEmail, updatePassword, updateProfile,
 } from 'firebase/auth';
 import {
-  collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp,
-  setDoc, where, writeBatch,
+  doc, getDoc, serverTimestamp,
+  setDoc,
 } from 'firebase/firestore';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -25,23 +30,11 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const USERNAME_MIN_LENGTH = 3;
-const USERNAME_MAX_LENGTH = 20;
+const USERNAME_MAX_LENGTH = 25;
 const MAX_PROFILE_PHOTO_BASE64_LENGTH = 700000;
 
 function sanitizeUsername(value) {
-  return String(value || '').replace(/[^a-zA-Z0-9_]/g, '').slice(0, USERNAME_MAX_LENGTH);
-}
-
-function authMessage(error, fallback) {
-  const messages = {
-    'auth/invalid-credential': 'Your current password is incorrect.',
-    'auth/wrong-password': 'Your current password is incorrect.',
-    'auth/weak-password': 'Your new password must be at least 6 characters.',
-    'auth/too-many-requests': 'Too many attempts. Please wait and try again.',
-    'auth/requires-recent-login': 'For security, sign in again and retry this action.',
-    'auth/network-request-failed': 'Check your connection and try again.',
-  };
-  return messages[error?.code] || fallback;
+  return String(value || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, USERNAME_MAX_LENGTH);
 }
 
 function googlePhotoURL(user) {
@@ -58,27 +51,10 @@ function logPhotoStorageError(action, error, details = {}) {
   });
 }
 
-async function deleteRefs(refs) {
-  for (let index = 0; index < refs.length; index += 450) {
-    const batch = writeBatch(db);
-    refs.slice(index, index + 450).forEach((documentRef) => batch.delete(documentRef));
-    await batch.commit();
-  }
-}
-
-async function deleteDoggyDexData(user, username) {
-  const uid = user.uid;
-  const [progress, coats, badges] = await Promise.all([
-    getDocs(collection(db, 'users', uid, 'breedProgress')),
-    getDocs(query(collection(db, 'user_coats'), where('user_id', '==', uid))),
-    getDocs(query(collection(db, 'user_breed_badges'), where('user_id', '==', uid))),
-  ]);
-  await deleteRefs([...progress.docs, ...coats.docs, ...badges.docs].map((item) => item.ref));
-  await Promise.all([
-    deleteDoc(doc(db, 'users', uid)),
-    deleteDoc(doc(db, 'userProgress', uid)).catch(() => {}),
-    username ? deleteDoc(doc(db, 'usernames', username.toLowerCase())).catch(() => {}) : Promise.resolve(),
-  ]);
+async function deleteDoggyDexData() {
+  const { data } = await httpsCallable(functions, 'deleteTrainerData')({});
+  if (!data?.accepted) throw new Error('Deletion request was not confirmed. Please retry.');
+  return data;
 }
 
 function Feedback({ value }) {
@@ -95,6 +71,8 @@ export default function AccountScreen() {
   const [savedUsername, setSavedUsername] = useState('');
   const [photoURL, setPhotoURL] = useState(null);
   const [hasCustomPhoto, setHasCustomPhoto] = useState(false);
+  const [photoActionsVisible, setPhotoActionsVisible] = useState(false);
+  const [photoEditor, setPhotoEditor] = useState(null);
   const [editingUsername, setEditingUsername] = useState(false);
   const [editingPassword, setEditingPassword] = useState(false);
   const [usernameFeedback, setUsernameFeedback] = useState(null);
@@ -110,8 +88,10 @@ export default function AccountScreen() {
   const [deletePassword, setDeletePassword] = useState('');
   const [deleteFeedback, setDeleteFeedback] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [sendingPasswordReset, setSendingPasswordReset] = useState(false);
 
   useEffect(() => onAuthStateChanged(auth, async (firebaseUser) => {
+
     if (!firebaseUser) { router.replace('/doggydex'); return; }
     setUser(firebaseUser);
     try {
@@ -121,6 +101,7 @@ export default function AccountScreen() {
       const nextUsername = storedUsername || firebaseUser.displayName || '';
       setUsername(nextUsername);
       setSavedUsername(nextUsername);
+
       setPhotoURL(resolveProfilePhotoURL(profile.data(), firebaseUser.photoURL || null));
       setHasCustomPhoto(Boolean(profile.data()?.profilePhotoBase64 || profile.data()?.profilePhotoDataUrl || profile.data()?.customPhotoURL));
     } catch (error) {
@@ -144,8 +125,18 @@ export default function AccountScreen() {
   async function choosePhoto() {
     setPhotoNotice(null);
     let ImagePicker;
+    let manipulator;
     try {
+      if (Platform.OS !== 'web' && !requireOptionalNativeModule('ExponentImagePicker')) {
+        Alert.alert('App update required', 'Rebuild and reinstall the DoggyDex development app to enable profile photo editing.');
+        return;
+      }
       ImagePicker = await import('expo-image-picker');
+      // Metro can report errors during module evaluation even when import() is caught.
+      // Check native availability before importing a package that requires it at load time.
+      if (Platform.OS === 'web' || requireOptionalNativeModule('ExpoImageManipulator')) {
+        manipulator = await import('expo-image-manipulator');
+      }
     } catch (error) {
       console.warn('Profile photo picker is unavailable in this native build', error);
       Alert.alert(
@@ -154,16 +145,36 @@ export default function AccountScreen() {
       );
       return;
     }
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      setPhotoNotice('Photo library access is needed to choose a profile photo.');
-      return;
+    try {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        setPhotoNotice('Photo library access is needed to choose a profile photo.');
+        return;
+      }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        ...(manipulator
+          ? { allowsEditing: false, quality: 1 }
+          : { allowsEditing: true, aspect: [1, 1], quality: 0.25, base64: true }),
+      });
+      if (result.canceled || !result.assets?.[0]?.uri || !user) return;
+      const selectedAsset = result.assets[0];
+      if (!manipulator) {
+        await saveCroppedPhoto(selectedAsset);
+        return;
+      }
+      if (!(selectedAsset.width > 0 && selectedAsset.height > 0)) {
+        setPhotoNotice('Couldn’t open this photo. Please choose another.');
+        return;
+      }
+      setPhotoEditor({ asset: selectedAsset, manipulator });
+    } catch {
+      setPhotoNotice('Couldn’t open the photo library. Please try again.');
     }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.25, base64: true,
-    });
-    if (result.canceled || !result.assets?.[0]?.uri || !user) return;
-    const selectedAsset = result.assets[0];
+  }
+
+  async function saveCroppedPhoto(selectedAsset) {
+    if (!user || auth.currentUser?.uid !== user.uid) return false;
     setUploadingPhoto(true);
     try {
       if (!selectedAsset.base64) throw new Error('Image picker did not return image data.');
@@ -185,6 +196,8 @@ export default function AccountScreen() {
       setPhotoURL(displayPhotoURL);
       setHasCustomPhoto(true);
       setPhotoNotice('Profile photo updated.');
+      setPhotoEditor(null);
+      return true;
     } catch (error) {
       logPhotoStorageError('upload', error, {
         uid: user.uid,
@@ -193,6 +206,7 @@ export default function AccountScreen() {
         fileSize: selectedAsset.fileSize || null,
       });
       setPhotoNotice('Couldn’t update profile photo. Try again.');
+      return false;
     } finally { setUploadingPhoto(false); }
   }
 
@@ -225,36 +239,32 @@ export default function AccountScreen() {
   }
 
   function openPhotoActions() {
-    const actions = [{ text: 'Choose new photo', onPress: choosePhoto }];
-    if (hasCustomPhoto) {
-      actions.push({ text: 'Remove profile photo', style: 'destructive', onPress: confirmRemovePhoto });
-    }
-    actions.push({ text: 'Cancel', style: 'cancel' });
-    Alert.alert('Profile photo', undefined, actions);
+    if (!uploadingPhoto) setPhotoActionsVisible(true);
   }
 
   async function saveUsername() {
     const normalized = username.trim();
     setUsernameFeedback(null);
     if (normalized.length < USERNAME_MIN_LENGTH) {
-      setUsernameFeedback({ type: 'error', text: `Username must be at least ${USERNAME_MIN_LENGTH} characters.` }); return;
+      setUsernameFeedback({ type: 'error', text: `Trainer Name must be at least ${USERNAME_MIN_LENGTH} characters.` }); return;
     }
-    if (!/^[a-zA-Z0-9_]+$/.test(normalized)) {
-      setUsernameFeedback({ type: 'error', text: 'Use only letters, numbers, and underscores.' }); return;
+    if (!/^[a-zA-Z0-9_-]+$/.test(normalized)) {
+      setUsernameFeedback({ type: 'error', text: 'Use only letters, numbers, underscores, and hyphens.' }); return;
     }
     setSavingUsername(true);
     try {
       const saved = await setUserProfileUsername(user, normalized);
       await updateProfile(user, { displayName: saved }).catch(() => {});
       setUsername(saved); setSavedUsername(saved); setEditingUsername(false);
-      setUsernameFeedback({ type: 'success', text: 'Username updated.' });
+      setUsernameFeedback({ type: 'success', text: 'Trainer Name updated.' });
     } catch (error) {
-      const text = error?.code === USERNAME_TAKEN_ERROR_CODE ? 'That username is already taken.' : 'Could not update your username.';
+      const text = error?.code === USERNAME_TAKEN_ERROR_CODE ? 'That Trainer Name is already taken.' : 'Could not update your Trainer Name.';
       setUsernameFeedback({ type: 'error', text });
     } finally { setSavingUsername(false); }
   }
 
   async function changePassword() {
+    if (changingPassword || sendingPasswordReset) return;
     setPasswordFeedback(null);
     if (!currentPassword || !newPassword || !confirmPassword) {
       setPasswordFeedback({ type: 'error', text: 'Complete all password fields.' }); return;
@@ -262,45 +272,80 @@ export default function AccountScreen() {
     if (newPassword !== confirmPassword) {
       setPasswordFeedback({ type: 'error', text: 'New passwords do not match.' }); return;
     }
-    if (newPassword.length < 6 || !user?.email) {
-      setPasswordFeedback({ type: 'error', text: 'Your new password must be at least 6 characters.' }); return;
+    if (newPassword.length < 8 || !user?.email) {
+      setPasswordFeedback({ type: 'error', text: 'Your new password must be at least 8 characters.' }); return;
     }
     setChangingPassword(true);
+    let verifyingPassword = true;
     try {
       await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, currentPassword));
+      verifyingPassword = false;
       await updatePassword(user, newPassword);
       setCurrentPassword(''); setNewPassword(''); setConfirmPassword(''); setEditingPassword(false);
       setPasswordFeedback({ type: 'success', text: 'Password changed successfully.' });
     } catch (error) {
-      setPasswordFeedback({ type: 'error', text: authMessage(error, 'Could not change your password.') });
+      setPasswordFeedback({ type: 'error', text: accountAuthMessage(error, 'Could not change your password.', { verifyingPassword }) });
     } finally { setChangingPassword(false); }
   }
 
-  async function confirmDelete() {
-    if (!user) return;
-    setDeleteFeedback(null); setDeleting(true);
+  async function sendAccountPasswordReset(context = 'change') {
+    if (deleting || changingPassword || sendingPasswordReset || !hasPassword) return;
+    const setFeedback = context === 'delete' ? setDeleteFeedback : setPasswordFeedback;
+    const currentUser = auth.currentUser;
+    if (!currentUser?.email || currentUser.uid !== user?.uid) {
+      setFeedback({ type: 'error', text: 'Sign in again before resetting your password.' });
+      return;
+    }
+    setSendingPasswordReset(true);
+    setFeedback(null);
     try {
+      await sendPasswordResetEmail(auth, currentUser.email);
+      if (context === 'delete') setDeletePassword('');
+      else { setCurrentPassword(''); setNewPassword(''); setConfirmPassword(''); }
+      setFeedback({ type: 'success', text: `Check ${currentUser.email} for a password reset link, including your spam folder. After resetting, sign in again with your new password, ${context === 'delete' ? 'then retry deletion.' : 'to continue using DoggyDex.'}` });
+    } catch (error) {
+      console.warn('[ACCOUNT] Password reset failed', { code: error?.code || 'unknown' });
+      setFeedback({ type: 'error', text: accountAuthMessage(error, 'Could not send a reset email. Please try again.') });
+    } finally { setSendingPasswordReset(false); }
+  }
+
+  async function confirmDelete() {
+    if (!user || deleting || sendingPasswordReset) return;
+    setDeleteFeedback(null); setDeleting(true);
+    let stage = 'verify-identity';
+    try {
+      if (auth.currentUser?.uid !== user.uid) {
+        setDeleteFeedback({ type: 'error', text: 'Your signed-in account has changed. Reopen Account and try again.' }); return;
+      }
       if (hasPassword) {
         if (!deletePassword || !user.email) {
           setDeleteFeedback({ type: 'error', text: 'Enter your current password to confirm.' }); return;
         }
         await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, deletePassword));
-      } else if (hasGoogle && Platform.OS === 'web') {
-        await reauthenticateWithPopup(user, new GoogleAuthProvider());
       } else if (hasGoogle) {
-        const lastSignIn = new Date(user.metadata.lastSignInTime || 0).getTime();
-        if (Date.now() - lastSignIn > 5 * 60 * 1000) {
-          setDeleteFeedback({ type: 'error', text: 'For security, sign out, sign back in with Google, then return here to delete your account.' }); return;
-        }
+        await reauthenticateGoogle(user);
       }
-      await deleteDoggyDexData(user, savedUsername);
-      await deleteUser(user);
-      await clearLocalAccountState();
+      if (auth.currentUser?.uid !== user.uid) throw Object.assign(new Error('Your signed-in account has changed.'), { code: 'auth/user-mismatch' });
+      // Ensure the callable sees the fresh auth_time from identity verification.
+      await user.getIdToken(true);
+      stage = 'delete-profile-data';
+      await deleteDoggyDexData();
+      // The durable worker owns data AND Authentication deletion. The global
+      // gate displays progress and resumes after reconnecting or restarting.
       setDeleteVisible(false);
-      router.replace('/doggydex');
+      setDeleteFeedback({ type: 'success', text: 'Deletion requested. Cleanup will continue even if you close the app.' });
     } catch (error) {
-      console.warn('Failed to delete account', error);
-      setDeleteFeedback({ type: 'error', text: authMessage(error, 'Could not delete your account.') });
+      console.warn('[ACCOUNT] Account deletion failed', { stage, code: error?.code || 'unknown' });
+      if (stage === 'verify-identity' && hasGoogle && !hasPassword) {
+        const message = error?.code === 'auth/popup-closed-by-user'
+          ? 'Verification canceled. Your account has not been deleted.'
+          : error?.code === 'auth/user-mismatch'
+            ? 'Choose the Google account you use for DoggyDex, then try again.'
+            : 'Could not verify your Google account. Try deleting again to retry verification.';
+        setDeleteFeedback({ type: 'error', text: message });
+        return;
+      }
+      setDeleteFeedback({ type: 'error', text: accountAuthMessage(error, 'Could not delete your account. Please try again.', { verifyingPassword: stage === 'verify-identity' && hasPassword }) });
     } finally { setDeleting(false); }
   }
 
@@ -322,20 +367,21 @@ export default function AccountScreen() {
             {photoURL ? <Image source={{ uri: photoURL }} style={styles.avatar} contentFit="cover" /> : <View style={[styles.avatar, styles.avatarFallback]}><ThemedText style={styles.avatarLetter}>{avatarLetter}</ThemedText></View>}
             <View style={styles.cameraBadge}>{uploadingPhoto ? <ActivityIndicator size="small" color="#FFF" /> : <MaterialIcons name="photo-camera" size={18} color="#FFF" />}</View>
           </Pressable>
-          <ThemedText style={styles.identityName}>{savedUsername || 'Trainer'}</ThemedText>
+          <Pressable accessibilityRole="button" accessibilityLabel="View your trainer profile" onPress={() => router.push('/profile')} style={{ minHeight: 44, justifyContent: 'center' }}><ThemedText style={styles.identityName}>{savedUsername || 'Trainer'}</ThemedText></Pressable>
           <ThemedText style={styles.identityEmail}>{user?.email || 'No email address'}</ThemedText>
         </View>
 
         <Section title="PROFILE">
-          {!editingUsername ? <Row label="Username" value={savedUsername || 'Set a username'} onPress={() => { setUsername(savedUsername); setEditingUsername(true); setUsernameFeedback(null); }} /> :
-            <View style={styles.editor}><ThemedText style={styles.editorTitle}>Edit username</ThemedText><TextInput value={username} onChangeText={(value) => setUsername(sanitizeUsername(value))} autoCapitalize="none" autoCorrect={false} maxLength={USERNAME_MAX_LENGTH} style={styles.input} /><Actions onCancel={() => { setEditingUsername(false); setUsername(savedUsername); }} onSave={saveUsername} loading={savingUsername} /></View>}
+          {!editingUsername ? <Row label="Trainer Name" value={savedUsername || 'Set a Trainer Name'} onPress={() => { setUsername(savedUsername); setEditingUsername(true); setUsernameFeedback(null); }} /> :
+            <View style={styles.editor}><ThemedText style={styles.editorTitle}>Edit Trainer name</ThemedText><TextInput value={username} onChangeText={(value) => setUsername(sanitizeUsername(value))} autoCapitalize="none" autoCorrect={false} maxLength={USERNAME_MAX_LENGTH} style={styles.input} /><Actions onCancel={() => { setEditingUsername(false); setUsername(savedUsername); }} onSave={saveUsername} loading={savingUsername} /></View>}
           <Feedback value={usernameFeedback} /><View style={styles.divider} />
           <View style={styles.row}><View style={styles.rowCopy}><ThemedText style={styles.rowLabel}>Email</ThemedText><ThemedText style={styles.rowValue}>{user?.email || 'Unavailable'}</ThemedText>{hasGoogle ? <ThemedText style={styles.rowHint}>Managed by Google</ThemedText> : null}</View><MaterialIcons name={hasGoogle ? 'lock-outline' : 'mail-outline'} size={20} color="#A29486" /></View>
         </Section>
 
+
         <Section title="SIGN-IN & SECURITY">
           {hasPassword ? <>{!editingPassword ? <Row label="Change Password" value="Update your sign-in password" onPress={() => { setEditingPassword(true); setPasswordFeedback(null); }} /> :
-            <View style={styles.editor}><ThemedText style={styles.editorTitle}>Change password</ThemedText><PasswordInput placeholder="Current password" value={currentPassword} onChangeText={setCurrentPassword} /><PasswordInput placeholder="New password" value={newPassword} onChangeText={setNewPassword} /><PasswordInput placeholder="Confirm new password" value={confirmPassword} onChangeText={setConfirmPassword} /><Actions onCancel={() => setEditingPassword(false)} onSave={changePassword} loading={changingPassword} saveLabel="Update" /></View>}<Feedback value={passwordFeedback} /></> :
+            <View style={styles.editor}><ThemedText style={styles.editorTitle}>Change password</ThemedText><PasswordInput placeholder="Current password" value={currentPassword} onChangeText={setCurrentPassword} /><PasswordInput placeholder="New password" value={newPassword} onChangeText={setNewPassword} /><PasswordInput placeholder="Confirm new password" value={confirmPassword} onChangeText={setConfirmPassword} /><Pressable accessibilityRole="button" disabled={changingPassword || sendingPasswordReset} onPress={() => sendAccountPasswordReset('change')} style={styles.passwordResetButton}><ThemedText style={styles.secondaryText}>{sendingPasswordReset ? 'Sending reset email...' : 'Email me a password reset link'}</ThemedText></Pressable><Actions onCancel={() => setEditingPassword(false)} onSave={changePassword} loading={changingPassword || sendingPasswordReset} saveLabel="Update" /></View>}<Feedback value={passwordFeedback} /></> :
             <View style={styles.connected}><View style={styles.googleBadge}><ThemedText style={styles.googleText}>G</ThemedText></View><View style={styles.rowCopy}><ThemedText style={styles.rowLabel}>Connected with Google</ThemedText><ThemedText style={styles.rowValue}>Google manages your sign-in security</ThemedText></View><MaterialIcons name="verified-user" size={21} color="#C88727" /></View>}
         </Section>
 
@@ -343,11 +389,14 @@ export default function AccountScreen() {
       </ScrollView>
     </KeyboardAvoidingView>
 
-    <Modal transparent visible={deleteVisible} animationType="fade" onRequestClose={() => !deleting && setDeleteVisible(false)}><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalBackdrop}><View style={styles.modalCard}>
+    <Modal transparent visible={deleteVisible} animationType="fade" onRequestClose={() => !deleting && !sendingPasswordReset && setDeleteVisible(false)}><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalBackdrop}><View style={styles.modalCard}>
       <View style={styles.dangerIcon}><MaterialIcons name="warning-amber" size={28} color="#B42318" /></View><ThemedText style={styles.modalTitle}>Delete your account?</ThemedText><ThemedText style={styles.modalBody}>This permanently deletes your profile, progress, and account. This cannot be undone.</ThemedText>
-      {hasPassword ? <PasswordInput placeholder="Current password" value={deletePassword} onChangeText={setDeletePassword} /> : <ThemedText style={styles.modalHint}>You may be asked to verify your Google sign-in.</ThemedText>}<Feedback value={deleteFeedback} />
-      <View style={styles.modalActions}><Pressable disabled={deleting} onPress={() => setDeleteVisible(false)} style={styles.secondaryButton}><ThemedText style={styles.secondaryText}>Cancel</ThemedText></Pressable><Pressable disabled={deleting} onPress={confirmDelete} style={styles.deleteButton}>{deleting ? <ActivityIndicator color="#FFF" /> : <ThemedText style={styles.deleteText}>Delete permanently</ThemedText>}</Pressable></View>
+      {hasPassword ? <><ThemedText style={styles.modalHint}>Enter the DoggyDex password for {user?.email}.</ThemedText><PasswordInput placeholder="Current password" value={deletePassword} onChangeText={setDeletePassword} editable={!deleting} /></> : <ThemedText style={styles.modalHint}>You may be asked to verify your Google sign-in.</ThemedText>}<Feedback value={deleteFeedback} />
+      {hasPassword ? <Pressable accessibilityRole="button" disabled={deleting || sendingPasswordReset} onPress={() => sendAccountPasswordReset('delete')} style={styles.passwordResetButton}><ThemedText style={styles.secondaryText}>{sendingPasswordReset ? 'Sending reset email...' : 'Email me a password reset link'}</ThemedText></Pressable> : null}
+      <View style={styles.modalActions}><Pressable disabled={deleting || sendingPasswordReset} onPress={() => setDeleteVisible(false)} style={styles.secondaryButton}><ThemedText style={styles.secondaryText}>Cancel</ThemedText></Pressable><Pressable disabled={deleting || sendingPasswordReset} onPress={confirmDelete} style={styles.deleteButton}>{deleting ? <ActivityIndicator color="#FFF" /> : <ThemedText style={styles.deleteText}>Delete permanently</ThemedText>}</Pressable></View>
     </View></KeyboardAvoidingView></Modal>
+    <ProfilePhotoSheet visible={photoActionsVisible} canRemove={hasCustomPhoto} onClose={() => setPhotoActionsVisible(false)} onChoose={choosePhoto} onRemove={confirmRemovePhoto} />
+    {photoEditor ? <ProfilePhotoCropper asset={photoEditor.asset} manipulator={photoEditor.manipulator} onCancel={() => setPhotoEditor(null)} onSave={saveCroppedPhoto} /> : null}
     {photoNotice ? <View pointerEvents="none" style={[styles.snackbar, { bottom: Math.max(insets.bottom + 16, 24) }]}><ThemedText style={styles.snackbarText}>{photoNotice}</ThemedText></View> : null}
   </ThemedView>;
 }
@@ -361,7 +410,13 @@ function Row({ label, value, onPress }) {
 }
 
 function PasswordInput(props) {
-  return <TextInput {...props} secureTextEntry autoCapitalize="none" autoCorrect={false} placeholderTextColor="#8B8178" style={styles.input} />;
+  const [visible, setVisible] = useState(false);
+  return <View style={styles.passwordWrap}>
+    <TextInput {...props} secureTextEntry={!visible} autoCapitalize="none" autoCorrect={false} placeholderTextColor="#8B8178" style={[styles.input, styles.passwordInput]} />
+    <Pressable accessibilityRole="button" accessibilityLabel={visible ? 'Hide password' : 'Show password'} onPress={() => setVisible((current) => !current)} style={styles.passwordVisibility}>
+      <MaterialIcons name={visible ? 'visibility-off' : 'visibility'} size={22} color="#8B8178" />
+    </Pressable>
+  </View>;
 }
 
 function Actions({ onCancel, onSave, loading, saveLabel = 'Save' }) {
@@ -369,6 +424,10 @@ function Actions({ onCancel, onSave, loading, saveLabel = 'Save' }) {
 }
 
 const styles = StyleSheet.create({
+  passwordResetButton: { minHeight: 44, justifyContent: 'center', alignItems: 'center', paddingVertical: 8 },
+  passwordWrap: { position: 'relative' },
+  passwordInput: { paddingRight: 52 },
+  passwordVisibility: { position: 'absolute', right: 2, top: 0, bottom: 0, width: 48, alignItems: 'center', justifyContent: 'center' },
   screen: { flex: 1 }, content: { width: '100%', maxWidth: 620, alignSelf: 'center', paddingHorizontal: 16, gap: 18 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, backButton: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFDF8', ...DoggyDexTheme.shadow }, title: { color: DoggyDexTheme.colors.text, fontSize: 25, fontWeight: '900' }, headerSpacer: { width: 42 },
   identity: { alignItems: 'center', paddingVertical: 5 }, avatarRing: { width: 112, height: 112, borderRadius: 56, padding: 4, backgroundColor: '#FFF6E8', borderWidth: 2, borderColor: DoggyDexTheme.colors.primary, ...DoggyDexTheme.shadow }, avatar: { width: '100%', height: '100%', borderRadius: 52 }, avatarFallback: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#F29032' }, avatarLetter: { color: '#FFF', fontSize: 40, fontWeight: '900' }, cameraBadge: { position: 'absolute', right: -1, bottom: 4, width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: '#C76E1D', borderWidth: 3, borderColor: '#FFF6E8' }, identityName: { color: DoggyDexTheme.colors.text, fontSize: 22, fontWeight: '900', marginTop: 10 }, identityEmail: { color: DoggyDexTheme.colors.textSecondary, fontSize: 13, marginTop: 3 },

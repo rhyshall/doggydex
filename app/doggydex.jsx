@@ -1,27 +1,53 @@
+import { BreedPhonetic } from '@/components/breed-phonetic';
+import { withDexWildcardSlots, dexTierPosition, dexTypePosition } from '@/lib/dex-tier-slots';
+import { config as trainerPathConfig } from '@/lib/trainer-path-rules';
+import { TRAINER_CLASS_PRESENTATION } from '@/lib/trainer-class-presentation';
+import { FeatureTutorial, useFeatureTour } from '@/components/feature-tutorial';
+import { useTrainerProfile } from '@/hooks/use-trainer-profile';
 import { DoggyDexHeader } from '@/components/doggydex-header';
+import { UsernameSetupHandoff } from '@/components/username-setup-handoff';
+import { CollectionMilestoneBadge } from '@/components/collection-milestone-badge';
+import { getBreedDetailLayout } from '@/lib/breed-detail-layout';
+import { FirstDiscoveryBadge } from '@/components/first-discovery-badge';
+import { BreedSilhouette } from '@/components/breed-silhouette';
+import { BreedPronunciationButton } from '@/components/breed-pronunciation-button';
+import { useTierVisibility } from '@/hooks/use-tier-visibility';
+import { useIsFocused } from '@react-navigation/native';
 import { FrostedGlassCard } from '@/components/frosted-glass-card';
 import { GameIcon } from '@/components/game-icon';
-import { SplashTransition } from '@/components/splash-transition';
+import { SplashHandoff, SplashTransition } from '@/components/splash-transition';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { auth, db, storage } from '@/lib/firebase-services';
 import { isSignInTransitionPending } from '@/lib/auth-transition';
+import { playSoundEffect, playTouchSound, SFX } from '@/lib/audio-manager';
 import { getLocalImgAsset } from '@/lib/local-image-assets';
-import { loadBreedProgress } from '@/lib/progression-store';
+import { getLevelProgress, loadBreedProgress } from '@/lib/progression-store';
+import { getBreedProgressRank, getOriginalStarterBreedId } from '@/lib/progression-rules';
+import { isQuizBreedEligible, needsFirstDiscovery } from '@/lib/first-discovery-rules';
+import { getPersonalizedUnlockLevel, getPersonalizedTier, usesOpeningProgression } from '@/lib/personalized-progression';
+import { TrainerRankImage } from '@/components/trainer-rank-image';
+import breedProgressRanks from '../data/breed-progress-ranks.json';
 import { getUserProfileUsername, hasUsername, upsertUserProfile } from '@/lib/user-store';
+import { requiresEmailVerification } from '@/lib/email-verification';
 import { DoggyDexTheme } from '@/constants/theme';
 import { MaterialIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image } from 'expo-image';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { BlurView } from 'expo-blur';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { onAuthStateChanged } from 'firebase/auth';
-import { collection as firestoreCollection, getCountFromServer, getDocs } from 'firebase/firestore';
+import { collection as firestoreCollection, doc, getCountFromServer, getDocs, onSnapshot } from 'firebase/firestore';
 import { getDownloadURL, ref as storageRef } from 'firebase/storage';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import dogBreedsData from '../data/dog-breeds.json';
 
 const BREED_BADGES_KEY = 'breedBadges';
+const COLLECTION_VIEW_KEY = 'doggydexCollectionView';
+let cachedCollectionView = null;
+const BREED_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const PAW_FOCUS_COLOR = '#FF8C66';
 const APP_FONT_FAMILY = Platform.select({
   web: '"Segoe UI", Roboto, Helvetica, Arial, sans-serif',
@@ -102,11 +128,6 @@ function getBreedId(breedData) {
   return breedData?.breed_id || toSafeKey(getBreedName(breedData));
 }
 
-function getBreedTier(breedData) {
-  const tier = Number(breedData?.tier);
-  return Number.isFinite(tier) && tier > 0 ? tier : 1;
-}
-
 function getBreedCoats(breedData) {
   if (Array.isArray(breedData?.coats) && breedData.coats.length) {
     return breedData.coats.map((coat, index) => {
@@ -164,8 +185,8 @@ function getBreedCoats(breedData) {
   });
 }
 
-function buildBreedCatalog() {
-  return dogBreedsData.breeds.map((breedData) => {
+function buildBreedCatalog(source = dogBreedsData.breeds, offline = true) {
+  return source.map((breedData) => {
     const breedId = getBreedId(breedData);
     const name = getBreedName(breedData);
     const coats = getBreedCoats(breedData);
@@ -173,7 +194,8 @@ function buildBreedCatalog() {
     return {
       id: breedId,
       name,
-      tier: getBreedTier(breedData),
+      trainerClass: breedData?.class || (offline ? trainerPathConfig.breeds[breedId]?.class : null),
+      progressRank: getBreedProgressRank(breedData) ?? breedProgressRanks[breedId] ?? null,
       coats,
       totalCoats: coats.length,
       funFact: breedData?.funFact || breedData?.fun_fact || '',
@@ -182,30 +204,238 @@ function buildBreedCatalog() {
   });
 }
 
-const LANDING_BREED_COUNT = dogBreedsData.breeds.length;
-const LANDING_COAT_COUNT = dogBreedsData.breeds.reduce(
-  (total, breed) => total + getBreedCoats(breed).length,
-  0,
-);
+// Sorting only moves these keyed cards; unchanged contents do not rerender.
+const DexBreedCard = memo(function DexBreedCard({ breed, isExpanded, isHighlightedBreed,
+  progressionProfile, firstDiscovery, coatImageCatalog, highlightedCoatIds,
+  toggleBreedExpanded, openCoatDetail, cardRef, coatsRef }) {
+                  const isMystery = !breed.isDiscovered;
+                  const mysteryHint = breed.isLocked
+                    ? 'Locked'
+                    : 'Ready to Discover';
+                  const intrinsicClass = breed.trainerClass;
+                  const isDiscoveredCompanion = !isMystery && intrinsicClass === 'companion';
+                  const classTheme = TRAINER_CLASS_PRESENTATION[intrinsicClass];
+                  const matchesClass = intrinsicClass === 'all' || intrinsicClass === (progressionProfile?.selectedTrainerPath || progressionProfile?.trainerStyle);
+  return (                      <View
+                        ref={cardRef}
+                        collapsable={false}
+                        style={[
+                          styles.dexBreedCard,
+                          !isMystery && classTheme && { backgroundColor: matchesClass ? classTheme.selectedTint : classTheme.tint, borderColor: matchesClass ? classTheme.selectedBorder : classTheme.border },
+                          breed.isLocked && styles.dexBreedCardLocked,
+                          isMystery && !breed.isLocked && styles.dexBreedCardUndiscovered,
+                          isHighlightedBreed && styles.dexBreedCardHighlighted,
+                          !isMystery && breed.isComplete && classTheme && { backgroundColor: matchesClass ? classTheme.selectedTint : classTheme.tint, borderColor: matchesClass ? classTheme.selectedBorder : classTheme.border },
+                          isDiscoveredCompanion && styles.dexCompanionSurface,
+                        ]}
+                      >
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityState={{ expanded: isExpanded, disabled: isMystery }}
+                        accessibilityLabel={isMystery
+                          ? `???, ${mysteryHint}`
+                          : `${breed.name}, ${breed.unlockedCoats.length} of ${breed.totalCoats} coats`}
+                        disabled={isMystery}
+                        onPress={isMystery ? undefined : () => toggleBreedExpanded(breed.id)}
+                        style={({ pressed }) => [
+                          styles.dexBreedHeader,
+                          !isExpanded && styles.dexBreedHeaderCollapsed,
+                          pressed && styles.dexBreedHeaderPressed,
+                        ]}
+                      >
+                        <View style={[
+                          styles.dexBreedIcon,
+                          isMystery && styles.dexBreedSilhouette,
+                          breed.isComplete && styles.dexBreedIconComplete,
+                        ]}>
+                          {isMystery ? (
+                            <BreedSilhouette name={breed.name} color={breed.isLocked ? '#53483E' : '#443326'} />
+                          ) : (
+                            <MaterialIcons
+                              name={breed.isComplete ? 'emoji-events' : 'pets'}
+                              size={24}
+                              color={breed.isComplete ? DoggyDexTheme.colors.gold : DoggyDexTheme.colors.primary}
+                            />
+                          )}
+                        </View>
+                        <View style={styles.dexBreedTitleWrap}>
+                          <View style={styles.dexBreedNameRow}>
+                            <ThemedText style={[styles.dexBreedName, isDiscoveredCompanion && styles.dexCompanionPrimaryText]}>{isMystery ? '???' : breed.name}</ThemedText>
+                            {isHighlightedBreed ? (
+                              <View style={styles.dexBreedNewBadge}>
+                                <ThemedText style={styles.dexNewBadgeText}>NEW</ThemedText>
+                              </View>
+                            ) : null}
+                          </View>
+                          <View style={styles.dexBreedMetaRow}>
+                            <ThemedText style={[styles.dexBreedMeta, isDiscoveredCompanion && styles.dexCompanionSecondaryText]}>
+                              {isMystery
+                                ? mysteryHint
+                                : `${breed.unlockedCoats.length}/${breed.totalCoats} coats unlocked`}
+                            </ThemedText>
+                            {breed.isComplete ? (
+                              <View style={styles.dexCompleteBadge}>
+                                <ThemedText style={styles.dexCompleteBadgeText}>Complete</ThemedText>
+                              </View>
+                            ) : null}
+                          </View>
+                          {!isMystery && firstDiscovery?.breedId === breed.id ? <FirstDiscoveryBadge firstDog={firstDiscovery?.isFirstDog} starterBonus={getOriginalStarterBreedId(progressionProfile) === breed.id} /> : null}
+                        </View>
+                        <MaterialIcons
+                          name={breed.isLocked ? 'lock-outline' : isMystery ? 'auto-awesome' : isExpanded ? 'expand-less' : 'expand-more'}
+                          accessible={false}
+                          pointerEvents="none"
+                          size={isMystery ? 24 : 20}
+                          color={isMystery ? DoggyDexTheme.colors.textSecondary : '#92816F'}
+                          style={styles.dexBreedChevron}
+                        />
+                      </Pressable>
 
-export default function DoggyDexScreen() {
+                      {isExpanded ? <View ref={coatsRef} collapsable={false} style={styles.dexCoatGrid}>
+                        {breed.coats.map((coat) => {
+                          const coatImageSource = resolveCoatImageSource(breed.id, coat, coatImageCatalog);
+                          const isUnlocked = Boolean(coatImageSource)
+                            && breed.unlockedCoats.some((unlockedCoat) => unlockedCoat.id === coat.id);
+                          const isHighlightedCoat = isUnlocked
+                            && [coat.id, ...(Array.isArray(coat.aliases) ? coat.aliases : [])]
+                              .filter(Boolean)
+                              .some((coatId) => highlightedCoatIds.has(String(coatId)));
+
+                          return (
+                            <View
+                              key={coat.id}
+                              style={[
+                                styles.dexCoatTile,
+                                !isUnlocked && styles.dexCoatTileLocked,
+                                isHighlightedCoat && styles.dexCoatTileHighlighted,
+                                isDiscoveredCompanion && styles.dexCompanionSurface,
+                              ]}
+                            >
+                              {isHighlightedCoat ? (
+                                <View style={styles.dexNewBadge}>
+                                  <ThemedText style={styles.dexNewBadgeText}>NEW</ThemedText>
+                                </View>
+                              ) : null}
+                              <View style={styles.dexCoatImageWrap}>
+                                {isUnlocked ? (
+                                  <Pressable
+                                    accessibilityRole="button"
+                                    accessibilityLabel={`View ${breed.name}, ${coat.colorName}`}
+                                    onPress={() => openCoatDetail(breed.id, coat.id)}
+                                    style={({ pressed }) => [styles.dexCoatImageButton, pressed && styles.dexCoatImagePressed]}
+                                  >
+                                    <Image source={getDoggyDexImageSource(coatImageSource)} style={styles.dexCoatImage} contentFit="cover" />
+                                  </Pressable>
+                                ) : (
+                                  <View style={styles.dexCoatPlaceholder}>
+                                    <View style={styles.dexLockedCoatIcon}>
+                                      <MaterialIcons name="lock" size={17} color="#A28F7A" />
+                                    </View>
+                                  </View>
+                                )}
+                              </View>
+                              <ThemedText
+                                numberOfLines={2}
+                                style={[styles.dexCoatName, !isUnlocked && styles.dexCoatNameLocked, isDiscoveredCompanion && (isUnlocked ? styles.dexCompanionPrimaryText : styles.dexCompanionSecondaryText)]}
+                              >
+                                {coat.colorName}
+                              </ThemedText>
+                            </View>
+                          );
+                        })}
+                      </View> : null}
+                      </View>);
+});
+
+function TierStatus({ tier, isNew }) {
+  const complete = tier.total > 0 && tier.discovered === tier.total;
+  // Already-completed tiers do not celebrate again on mounting or view switches.
+  const celebrated = useRef(complete);
+  const scale = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (!complete || celebrated.current) return undefined;
+    celebrated.current = true;
+    let active = true;
+    let animation;
+    AccessibilityInfo.isReduceMotionEnabled().then((reduceMotion) => {
+      if (!active || reduceMotion) return;
+      animation = Animated.sequence([
+        Animated.timing(scale, { toValue: 1.06, duration: 110, useNativeDriver: true }),
+        Animated.timing(scale, { toValue: 1, duration: 190, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+      ]);
+      animation.start();
+    }).catch(() => {});
+    return () => { active = false; animation?.stop(); scale.setValue(1); };
+  }, [complete, scale]);
+  return (
+    <View style={styles.dexTierLabelRow}>
+      <ThemedText style={styles.dexTierHeading}>
+        {tier.label || (tier.tierNumber == null ? 'UNRANKED' : `TIER ${tier.tierNumber}`)}
+        {isNew ? <ThemedText style={styles.dexTierNew}>  NEW</ThemedText> : null}
+      </ThemedText>
+      <Animated.View style={{ flexShrink: 1, transform: [{ scale }] }}>
+        <ThemedText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={styles.dexTierDiscovered}>
+          {complete ? '✓ COMPLETE · ' : ''}{tier.discovered}/{tier.total}
+        </ThemedText>
+      </Animated.View>
+    </View>
+  );
+}
+
+export default function DoggyDexRoute() {
+  const { user, profile, loading, error, retry } = useTrainerProfile();
+  if (loading) return <SplashTransition />;
+  if (error) return <Pressable onPress={retry}><ThemedText>Could not load your profile. Retry</ThemedText></Pressable>;
+  if (needsFirstDiscovery(profile)) return <Redirect href="/first-discovery" />;
+  return <DoggyDexScreen tutorialUid={user?.uid} tutorialNeeded={profile?.trainerPathState?.stage === 'complete' && profile.dexTutorialCompleted !== true} />;
+}
+function DoggyDexScreen({ tutorialUid, tutorialNeeded }) {
+  const dexTour = useFeatureTour({ uid: tutorialUid, enabled: tutorialNeeded, feature: 'dex' });
+  const playTourRef = useRef(null);
+  const playStarting = useRef(false);
+  const [playPromptDismissed, setPlayPromptDismissed] = useState(false);
+  useEffect(() => { setPlayPromptDismissed(false); }, [tutorialUid]);
+  const discoveredTourRef = useRef(null), unknownTourRef = useRef(null), coatsTourRef = useRef(null), progressTourRef = useRef(null);
+  const tourScrollOffset = useRef(0);
+  const [firstDiscovery, setFirstDiscovery] = useState(null);
+  const [progressionProfile, setProgressionProfile] = useState(null);
+  const [adventurerBreedIds, setAdventurerBreedIds] = useState([]);
+  const insets = useSafeAreaInsets();
+  const isFocused = useIsFocused();
+  useEffect(() => { if (isFocused) playStarting.current = false; }, [isFocused]);
   const router = useRouter();
-  const { width: viewportWidth } = useWindowDimensions();
+  const { width: viewportWidth, height: viewportHeight } = useWindowDimensions();
   const localSearchParams = useLocalSearchParams();
   const [collection, setCollection] = useState([]);
   const [badges, setBadges] = useState([]);
   const [breedProgressRecords, setBreedProgressRecords] = useState([]);
+  const [playerProgress, setPlayerProgress] = useState(() => getLevelProgress(0));
+  const playerProgressLevel = playerProgress.level;
   const [coatImageCatalog, setCoatImageCatalog] = useState({});
   const [breedDetailsById, setBreedDetailsById] = useState({});
+  const [liveBreedCatalog, setLiveBreedCatalog] = useState(null);
   const [isSignedIn, setIsSignedIn] = useState(false);
   const [needsUsernameSetup, setNeedsUsernameSetup] = useState(false);
+  const [usernameSetupRequested, setUsernameSetupRequested] = useState(false);
+  const [usernameSetupAttempt, setUsernameSetupAttempt] = useState(0);
+  const [usernameSetupError, setUsernameSetupError] = useState(false);
+  const cancelUsernameSetup = useCallback(() => setUsernameSetupRequested(false), []);
+  const failUsernameSetup = useCallback(() => {
+    setUsernameSetupRequested(false);
+    setUsernameSetupError(true);
+  }, []);
   const [checkedAuth, setCheckedAuth] = useState(false);
-  const [landingCatalogCounts, setLandingCatalogCounts] = useState({
-    breeds: LANDING_BREED_COUNT,
-    coats: LANDING_COAT_COUNT,
-  });
+  const [landingCatalogCounts, setLandingCatalogCounts] = useState(null);
   const [syncNotice, setSyncNotice] = useState(null);
   const [collectionFilter, setCollectionFilter] = useState('all');
+  const [collectionView, setCollectionView] = useState(() => cachedCollectionView || 'tier');
+  const [unseenTierLevels, setUnseenTierLevels] = useState([]);
+  const [collectionMilestones, setCollectionMilestones] = useState({});
+  useEffect(() => {
+    const filter = localSearchParams.collectionFilter;
+    if (filter === 'completed' || filter === 'all') setCollectionFilter(filter);
+  }, [localSearchParams.collectionFilter]);
+  const tierVisibility = useTierVisibility({ uid: auth.currentUser?.uid, levels: unseenTierLevels, enabled: isFocused && collectionView === 'tier' });
   const [expandedBreedIds, setExpandedBreedIds] = useState(() => new Set());
   const [activeBreedLetter, setActiveBreedLetter] = useState(null);
   const [selectedCoatDetail, setSelectedCoatDetail] = useState(null);
@@ -213,6 +443,67 @@ export default function DoggyDexScreen() {
   const dexScrollRef = useRef(null);
   const detailCoatScrollRef = useRef(null);
   const breedLetterOffsetsRef = useRef(new Map());
+
+  useEffect(() => {
+    if (cachedCollectionView !== null) return;
+    let isActive = true;
+    AsyncStorage.getItem(COLLECTION_VIEW_KEY).then((savedView) => {
+      // A tap made while storage loads takes precedence over the saved value.
+      if (!isActive || cachedCollectionView !== null) return;
+      cachedCollectionView = savedView === 'az' ? 'az' : 'tier';
+      breedLetterOffsetsRef.current.clear();
+      setCollectionView(cachedCollectionView);
+    }).catch((error) => console.warn('Failed to load collection view', error));
+    return () => { isActive = false; };
+  }, []);
+
+  const changeCollectionView = useCallback((nextView) => {
+    if (nextView === collectionView) return;
+    playTouchSound();
+    cachedCollectionView = nextView;
+    breedLetterOffsetsRef.current.clear();
+    setCollectionView(nextView);
+    AsyncStorage.setItem(COLLECTION_VIEW_KEY, nextView)
+      .catch((error) => console.warn('Failed to save collection view', error));
+  }, [collectionView]);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      dexScrollRef.current?.scrollTo({ y: 0, animated: false });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [collectionView]);
+
+  useEffect(() => {
+    let unsubscribeProfile;
+    const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
+      unsubscribeProfile?.();
+      setPlayerProgress(getLevelProgress(0));
+      setFirstDiscovery(null);
+      setProgressionProfile(null);
+      setAdventurerBreedIds([]);
+      setUnseenTierLevels([]);
+      setCollectionMilestones({});
+      if (user) {
+        unsubscribeProfile = onSnapshot(doc(db, 'users', user.uid), (snapshot) => {
+          if (auth.currentUser?.uid !== user.uid) return;
+          setPlayerProgress(getLevelProgress(snapshot.data()?.totalXP));
+          setFirstDiscovery(snapshot.data()?.firstDiscovery || null);
+          const profile = snapshot.data();
+          setProgressionProfile(profile);
+          setAdventurerBreedIds(profile?.trainerStyle === 'adventurer' && Array.isArray(profile.adventurerBreedIds) ? profile.adventurerBreedIds : []);
+          setUnseenTierLevels(snapshot.data()?.unseenTierUnlocks || []);
+          setCollectionMilestones(snapshot.data()?.collectionMilestones || {});
+        }, (error) => {
+          console.warn('Failed to sync collection rank', error);
+        });
+      }
+    });
+    return () => {
+      unsubscribeAuth();
+      unsubscribeProfile?.();
+    };
+  }, []);
   const rewardHighlights = useMemo(() => {
     try {
       const rawHighlights = localSearchParams?.rewardHighlights;
@@ -238,8 +529,6 @@ export default function DoggyDexScreen() {
   ), [rewardHighlights]);
 
   useEffect(() => {
-    if (!checkedAuth || !isSignedIn) return undefined;
-
     let isCancelled = false;
 
     Promise.all([
@@ -258,7 +547,7 @@ export default function DoggyDexScreen() {
     return () => {
       isCancelled = true;
     };
-  }, [checkedAuth, isSignedIn]);
+  }, []);
 
   const loadCollection = useCallback(async () => {
     try {
@@ -334,6 +623,10 @@ export default function DoggyDexScreen() {
   }, [persistLocalProgress]);
 
   useEffect(() => {
+    if (isFocused && isSignedIn && auth.currentUser?.uid) loadRemoteProgress(auth.currentUser.uid);
+  }, [isFocused, isSignedIn, loadRemoteProgress]);
+
+  useEffect(() => {
     let isActive = true;
     let loggedOutSettleTimer = null;
 
@@ -367,6 +660,11 @@ export default function DoggyDexScreen() {
       }
 
       clearTimeout(loggedOutSettleTimer);
+
+      if (requiresEmailVerification(user)) {
+        router.replace('/verify-email');
+        return;
+      }
 
       try {
         await upsertUserProfile(user);
@@ -511,6 +809,18 @@ export default function DoggyDexScreen() {
           });
         });
 
+        const coatsByBreed = new Map();
+        coatsSnapshot.docs.forEach((coatDoc) => {
+          const coat = coatDoc.data();
+          const coats = coatsByBreed.get(coat.breed_id) || [];
+          coats.push({ ...coat, coat_name: coat.coat_name || coatDoc.id });
+          coatsByBreed.set(coat.breed_id, coats);
+        });
+        setLiveBreedCatalog(breedsSnapshot.docs.map((breedDoc) => ({
+          ...breedDoc.data(),
+          breed_id: breedDoc.id,
+          coats: coatsByBreed.get(breedDoc.id) || [],
+        })));
         setCoatImageCatalog(catalogByBreed);
         setBreedDetailsById(breedDetails);
       } catch (error) {
@@ -526,7 +836,7 @@ export default function DoggyDexScreen() {
   }, []);
 
   const breedCatalog = useMemo(() => {
-    const baseCatalog = buildBreedCatalog();
+    const baseCatalog = buildBreedCatalog(liveBreedCatalog || dogBreedsData.breeds, !liveBreedCatalog);
 
     return baseCatalog.map((breed) => {
       const imageCatalogForBreed = coatImageCatalog[breed.id] || {};
@@ -547,8 +857,8 @@ export default function DoggyDexScreen() {
 
       return { ...breed, coats };
     });
-  }, [coatImageCatalog]);
-  const tierSections = useMemo(() => {
+  }, [coatImageCatalog, liveBreedCatalog]);
+  const rankSections = useMemo(() => {
     const progressByBreed = new Map();
 
     breedProgressRecords.forEach((record) => {
@@ -583,31 +893,37 @@ export default function DoggyDexScreen() {
 
       return {
         ...breed,
+        isLegendary: trainerPathConfig.legendaryTier.slots.some(slot => slot.breedId === breed.id),
+        progressRank: getPersonalizedUnlockLevel(breed.id, progressionProfile, breed.progressRank),
         isDiscovered,
+        isLocked: !isDiscovered && !isQuizBreedEligible(getPersonalizedUnlockLevel(breed.id, progressionProfile, breed.progressRank), playerProgressLevel, breed.id, adventurerBreedIds),
         unlockedCoats,
         isComplete: unlockedCoats.length >= breed.totalCoats && breed.totalCoats > 0,
       };
     });
 
-    const sectionsByTier = new Map();
+    const sectionsByRank = new Map();
 
     breeds.forEach((breed) => {
-      if (!sectionsByTier.has(breed.tier)) {
-        sectionsByTier.set(breed.tier, []);
+      const sectionKey = breed.isLegendary ? 'legendary' : breed.progressRank;
+      if (!sectionsByRank.has(sectionKey)) {
+        sectionsByRank.set(sectionKey, []);
       }
 
-      sectionsByTier.get(breed.tier).push(breed);
+      sectionsByRank.get(sectionKey).push(breed);
     });
 
-    return Array.from(sectionsByTier.entries())
-      .map(([tier, tierBreeds]) => {
-        const discoveredBreeds = tierBreeds.filter((breed) => breed.isDiscovered);
-        const unlockedCoats = tierBreeds.reduce((sum, breed) => sum + breed.unlockedCoats.length, 0);
-        const totalCoats = tierBreeds.reduce((sum, breed) => sum + breed.totalCoats, 0);
+    return Array.from(sectionsByRank.entries())
+      .map(([sectionKey, rankBreeds]) => {
+        const discoveredBreeds = rankBreeds.filter((breed) => breed.isDiscovered);
+        const unlockedCoats = rankBreeds.reduce((sum, breed) => sum + breed.unlockedCoats.length, 0);
+        const totalCoats = rankBreeds.reduce((sum, breed) => sum + breed.totalCoats, 0);
 
         return {
-          tier,
-          breeds: tierBreeds,
+          sectionKey,
+          isLegendary: sectionKey === 'legendary',
+          progressRank: rankBreeds[0].progressRank,
+          breeds: rankBreeds,
           discoveredBreeds,
           isUnlocked: discoveredBreeds.length > 0,
           unlockedCoats,
@@ -619,39 +935,79 @@ export default function DoggyDexScreen() {
           return a.isUnlocked ? -1 : 1;
         }
 
-        return a.tier - b.tier;
+        return (a.progressRank ?? Infinity) - (b.progressRank ?? Infinity);
       });
-  }, [badges, breedCatalog, breedProgressRecords, coatImageCatalog, collection]);
-  const totalDiscoveredBreeds = tierSections.reduce((sum, section) => sum + section.discoveredBreeds.length, 0);
-  const totalBreedCount = landingCatalogCounts.breeds;
-  const totalUnlockedCoats = tierSections.reduce((sum, section) => sum + section.unlockedCoats, 0);
-  const totalAvailableCoats = landingCatalogCounts.coats;
-  const totalCompleteBreeds = tierSections.reduce(
+  }, [adventurerBreedIds, badges, breedCatalog, breedProgressRecords, coatImageCatalog, collection, playerProgressLevel, progressionProfile]);
+  const totalDiscoveredBreeds = rankSections.reduce((sum, section) => sum + section.discoveredBreeds.length, 0);
+  const totalBreedCount = breedCatalog.length;
+  const totalUnlockedCoats = rankSections.reduce((sum, section) => sum + section.unlockedCoats, 0);
+  const totalAvailableCoats = landingCatalogCounts?.coats
+    ?? breedCatalog.reduce((sum, breed) => sum + breed.totalCoats, 0);
+  const totalCompleteBreeds = rankSections.reduce(
     (sum, section) => sum + section.breeds.filter((breed) => breed.isComplete).length,
     0,
   );
   const breedsDiscoveredPercent = getProgressPercent(totalDiscoveredBreeds, totalBreedCount);
   const coatsUnlockedPercent = getProgressPercent(totalUnlockedCoats, totalAvailableCoats);
   const breedsCompletePercent = getProgressPercent(totalCompleteBreeds, totalBreedCount);
-  const filteredBreeds = useMemo(() => tierSections
+  const filteredBreeds = useMemo(() => rankSections
     .flatMap((section) => section.breeds)
     .filter((breed) => {
       if (collectionFilter === 'completed') return breed.isComplete;
       if (collectionFilter === 'in-progress') return breed.isDiscovered && !breed.isComplete;
-      return breed.isDiscovered;
+      return true;
     })
-    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })), [collectionFilter, tierSections]);
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })), [collectionFilter, rankSections]);
   const availableBreedLetters = useMemo(() => Array.from(new Set(
     filteredBreeds
       .map((breed) => breed.name.trim().charAt(0).toUpperCase())
       .filter((letter) => /^[A-Z]$/.test(letter)),
   )), [filteredBreeds]);
+  const tierProgress = useMemo(() => new Map(
+    [...rankSections]
+      .sort((a, b) => (a.progressRank ?? Infinity) - (b.progressRank ?? Infinity))
+      .map((section, index) => [section.sectionKey, {
+        tierNumber: usesOpeningProgression(progressionProfile) ? getPersonalizedTier(section.breeds[0]?.id, progressionProfile) : section.progressRank == null ? null : index + 1,
+        label: section.isLegendary ? 'LEGENDARY' : usesOpeningProgression(progressionProfile) && section.progressRank == null ? (progressionProfile.onboarding?.firstDiscoveryVersion === 3 ? 'OTHER BREEDS' : progressionProfile.starterTierAssignments ? 'FIRST DOG' : 'STARTER POOL') : null,
+        discovered: section.discoveredBreeds.length,
+        total: section.breeds.length + (progressionProfile?.onboarding?.firstDiscoveryVersion === 3 && !section.isLegendary && section.progressRank != null
+          && trainerPathConfig.paths[progressionProfile.selectedTrainerPath]?.tiers.find(t => trainerPathConfig.unlockLevels[t.number - 1] === section.progressRank)?.entries.includes('wildcard')
+          && !progressionProfile.trainerPathState?.wildcardAssignments?.[getPersonalizedTier(section.breeds[0]?.id, progressionProfile)] ? 1 : 0),
+      }]),
+  ), [rankSections, progressionProfile]);
+  const tierBreeds = useMemo(() => withDexWildcardSlots(rankSections
+    .flatMap((section) => section.breeds), progressionProfile, trainerPathConfig)
+    .sort((a, b) => {
+      if (a.isLegendary !== b.isLegendary) return a.isLegendary ? 1 : -1;
+      if (a.isLegendary) return trainerPathConfig.legendaryTier.slots.findIndex(slot => slot.breedId === a.id) - trainerPathConfig.legendaryTier.slots.findIndex(slot => slot.breedId === b.id);
+      // Unassigned starter choices stay together until the First Dog is chosen.
+      const unrankedOrder = usesOpeningProgression(progressionProfile) ? -1 : Infinity;
+      const rankOrder = (a.progressRank ?? unrankedOrder) - (b.progressRank ?? unrankedOrder);
+      if (!rankOrder && a.progressRank != null && b.progressRank != null) {
+        const selectedType = progressionProfile?.selectedTrainerPath || progressionProfile?.trainerStyle;
+        const typeOrder = dexTypePosition(a, selectedType) - dexTypePosition(b, selectedType);
+        if (typeOrder) return typeOrder;
+      }
+      if (progressionProfile?.onboarding?.firstDiscoveryVersion === 3 && !rankOrder && a.progressRank != null) {
+        const tier = a.tierNumber || getPersonalizedTier(a.id, progressionProfile);
+        const entries = trainerPathConfig.paths[progressionProfile.selectedTrainerPath]?.tiers[tier - 1]?.entries || [];
+        return dexTierPosition(a, entries) - dexTierPosition(b, entries);
+      }
+      if (!rankOrder && a.progressRank == null && b.progressRank == null) {
+        const firstDogOrder = Number(b.id === firstDiscovery?.breedId) - Number(a.id === firstDiscovery?.breedId);
+        if (firstDogOrder) return firstDogOrder;
+      }
+      return rankOrder || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+    }), [rankSections, progressionProfile, firstDiscovery?.breedId]);
+  const visibleBreeds = collectionView === 'az' ? filteredBreeds : tierBreeds;
+  const discoveredTourBreed = useMemo(() => visibleBreeds.find(b => b.isDiscovered), [visibleBreeds]);
+  const unknownTourBreed = useMemo(() => visibleBreeds.find(b => !b.isDiscovered && !b.isWildcardSlot), [visibleBreeds]);
   const selectedDetailBreed = useMemo(() => {
     if (!selectedCoatDetail?.breedId) return null;
-    return tierSections
+    return rankSections
       .flatMap((section) => section.breeds)
-      .find((breed) => String(breed.id) === String(selectedCoatDetail.breedId)) || null;
-  }, [selectedCoatDetail?.breedId, tierSections]);
+      .find((breed) => breed.isDiscovered && String(breed.id) === String(selectedCoatDetail.breedId)) || null;
+  }, [selectedCoatDetail?.breedId, rankSections]);
   const selectedDetailCoats = selectedDetailBreed?.unlockedCoats || [];
   const selectedDetailCoatIndex = Math.max(0, selectedDetailCoats.findIndex(
     (coat) => String(coat.id) === String(selectedCoatDetail?.coatId),
@@ -664,11 +1020,13 @@ export default function DoggyDexScreen() {
     selectedBreedDetails.heightMinInches,
     selectedBreedDetails.heightMaxInches,
   );
-  const detailImageWidth = Math.min(Math.max(viewportWidth - 32, 280), 720);
+  const detailLayout = getBreedDetailLayout(viewportWidth, viewportHeight, insets);
+  const { imageWidth: detailImageWidth, pageWidth: detailPageWidth, imageHeight: detailImageHeight } = detailLayout;
   useEffect(() => {
     setActiveBreedLetter(availableBreedLetters[0] || null);
-  }, [availableBreedLetters, collectionFilter]);
+  }, [availableBreedLetters, collectionFilter, collectionView]);
   const toggleBreedExpanded = useCallback((breedId) => {
+    playTouchSound();
     setExpandedBreedIds((currentIds) => {
       const nextIds = new Set(currentIds);
       if (nextIds.has(breedId)) nextIds.delete(breedId);
@@ -677,21 +1035,25 @@ export default function DoggyDexScreen() {
     });
   }, []);
   const openCoatDetail = useCallback((breedId, coatId) => {
+    playTouchSound();
     setSelectedCoatDetail({ breedId, coatId, sessionKey: Date.now() });
   }, []);
   const closeCoatDetail = useCallback(() => {
+    playSoundEffect(SFX.PAGE_TURN);
     setSelectedCoatDetail(null);
   }, []);
   const handleDetailCoatSwipe = useCallback((event) => {
-    if (!selectedDetailBreed || detailImageWidth <= 0) return;
-    const nextIndex = Math.round(event.nativeEvent.contentOffset.x / detailImageWidth);
+    if (!selectedDetailBreed || detailPageWidth <= 0) return;
+    const nextIndex = Math.round(event.nativeEvent.contentOffset.x / detailPageWidth);
     const nextCoat = selectedDetailBreed.unlockedCoats[nextIndex];
-    if (!nextCoat) return;
+    if (!nextCoat || String(nextCoat.id) === String(selectedCoatDetail?.coatId)) return;
+    playTouchSound();
     setSelectedCoatDetail((current) => current ? { ...current, coatId: nextCoat.id } : current);
-  }, [detailImageWidth, selectedDetailBreed]);
+  }, [detailPageWidth, selectedDetailBreed, selectedCoatDetail?.coatId]);
   const scrollToBreedLetter = useCallback((letter) => {
     const offset = breedLetterOffsetsRef.current.get(letter);
     if (typeof offset !== 'number') return;
+    playTouchSound();
     setActiveBreedLetter(letter);
     dexScrollRef.current?.scrollTo({ y: Math.max(0, offset - 12), animated: true });
   }, []);
@@ -711,7 +1073,7 @@ export default function DoggyDexScreen() {
   }
 
   if (!isSignedIn || needsUsernameSetup) {
-    return (
+    const welcome = (
       <ThemedView style={styles.container}>
         <View style={styles.chooserContainer}>
           <View style={styles.chooserBgOverlay} pointerEvents="none" />
@@ -745,7 +1107,9 @@ export default function DoggyDexScreen() {
               ))}
             </View>
             <ThemedText style={styles.previewStatLine}>
-              {landingCatalogCounts.breeds} breeds • {formatApproximateCatalogCount(landingCatalogCounts.coats)} coat variations
+              {landingCatalogCounts
+                ? `${landingCatalogCounts.breeds} breeds • ${formatApproximateCatalogCount(landingCatalogCounts.coats)} coat variations`
+                : 'Discover breeds and coat variations'}
             </ThemedText>
             <View style={styles.chooserCards}>
               <Pressable
@@ -756,7 +1120,16 @@ export default function DoggyDexScreen() {
                   (hovered || pressed) && [styles.chooserCardHover, { transform: [{ scale: 1.035 }] }],
                   pressed && styles.buttonPressed,
                 ]}
-                onPress={() => router.replace(needsUsernameSetup ? '/username-setup' : '/signup')}>
+                onPress={() => {
+                  playTouchSound();
+                  if (needsUsernameSetup) {
+                    if (usernameSetupError) {
+                      setUsernameSetupError(false);
+                      setUsernameSetupAttempt(value => value + 1);
+                    }
+                    setUsernameSetupRequested(true);
+                  } else router.replace('/signup');
+                }}>
                 {({ hovered, pressed }) => (
                   <>
                     <GameIcon name={needsUsernameSetup ? 'person' : 'person-add'} size={25} compact style={styles.landingActionIcon} />
@@ -765,21 +1138,24 @@ export default function DoggyDexScreen() {
                         {needsUsernameSetup ? 'Continue Setup' : 'Create Account'}
                       </ThemedText>
                       <ThemedText style={styles.chooserCardBody}>
-                        {needsUsernameSetup ? 'Choose your trainer name' : 'Begin your collection'}
+                        {usernameSetupError ? 'Could not load setup. Tap to retry.' : needsUsernameSetup ? 'Choose your trainer name' : 'Begin your collection'}
                       </ThemedText>
                     </View>
                     <MaterialIcons name="chevron-right" size={26} color={DoggyDexTheme.colors.textSecondary} />
                   </>
                 )}
               </Pressable>
-              <Pressable
+              {!isSignedIn ? <Pressable
                 style={({ hovered, pressed }) => [
                   styles.chooserCard,
                   styles.landingActionCard,
                   (hovered || pressed) && [styles.chooserCardHover, { transform: [{ scale: 1.035 }] }],
                   pressed && styles.buttonPressed,
                 ]}
-                onPress={() => router.replace('/login')}>
+                onPress={() => {
+                  playTouchSound();
+                  router.replace('/login');
+                }}>
                 {({ hovered, pressed }) => (
                   <>
                     <GameIcon name="login" size={25} compact style={styles.landingActionIcon} />
@@ -790,57 +1166,101 @@ export default function DoggyDexScreen() {
                     <MaterialIcons name="chevron-right" size={26} color={DoggyDexTheme.colors.textSecondary} />
                   </>
                 )}
-              </Pressable>
+              </Pressable> : null}
             </View>
           </FrostedGlassCard>
         </View>
       </ThemedView>
     );
+    const welcomeHandoff = <View style={{ flex: 1 }}>{welcome}<SplashHandoff visible={false} loading={false} /></View>;
+    return needsUsernameSetup ? <UsernameSetupHandoff
+      key={`${auth.currentUser?.uid}-${usernameSetupAttempt}`}
+      requested={usernameSetupRequested} preparedUserId={auth.currentUser?.uid}
+      onError={failUsernameSetup} onCancel={cancelUsernameSetup}
+    >{welcomeHandoff}</UsernameSetupHandoff> : welcomeHandoff;
   }
 
   return (
     <ThemedView style={styles.dexScreen}>
-      <ScrollView
-        ref={dexScrollRef}
-        style={styles.dexScroll}
-        contentContainerStyle={styles.dexScrollContent}
-        showsVerticalScrollIndicator={false}
-        onScroll={handleDexScroll}
-        scrollEventThrottle={32}
-      >
-        <View style={styles.dexHeaderRow}>
+      <View style={[styles.dexFixedHeader, { paddingTop: insets.top }]}>
+        <BlurView pointerEvents="none" tint="light" intensity={35} style={StyleSheet.absoluteFillObject} />
+        <View style={[styles.dexHeaderRow, { paddingLeft: Math.max(14, insets.left + 14), paddingRight: Math.max(14, insets.right + 14) }]}>
           <Pressable
             accessibilityLabel="Back to home"
             accessibilityRole="button"
-            onPress={() => router.replace('/')}
-            style={({ pressed }) => [styles.dexBackButton, pressed && styles.buttonPressed]}
+            onPress={() => {
+              playTouchSound();
+              router.replace('/');
+            }}
+            style={({ pressed }) => [styles.dexNavButton, styles.dexBackButton, pressed && styles.buttonPressed]}
           >
             <MaterialIcons name="chevron-left" size={26} color={DoggyDexTheme.colors.text} />
           </Pressable>
-          <DoggyDexHeader style={styles.dexLogo} />
+          <View pointerEvents="none" style={[styles.dexLogoCenter, { paddingHorizontal: Math.max(72, insets.left + 72, insets.right + 72) }]}><DoggyDexHeader style={styles.dexLogo} imageStyle={styles.dexLogoImage} /></View>
           <Pressable
+            ref={playTourRef}
+            collapsable={false}
             accessibilityLabel="Play quiz"
             accessibilityRole="button"
-            onPress={() => router.push('/quiz')}
-            style={({ pressed }) => [styles.dexPlayButton, pressed && styles.buttonPressed]}
+            onPress={() => {
+              playTouchSound();
+              if (playStarting.current) return;
+              playStarting.current = true;
+              setPlayPromptDismissed(true);
+              if (dexTour.active) void dexTour.finish();
+              router.push('/quiz');
+            }}
+            style={({ pressed }) => [styles.dexNavButton, styles.dexPlayButton, pressed && styles.buttonPressed]}
           >
             <MaterialIcons name="play-arrow" size={24} color="#FFFFFF" />
           </Pressable>
         </View>
+      </View>
+      <ScrollView
+        ref={dexScrollRef}
+        contentInsetAdjustmentBehavior="never"
+        automaticallyAdjustContentInsets={false}
+        style={styles.dexScroll}
+        contentContainerStyle={[styles.dexScrollContent, { paddingBottom: insets.bottom + 42, paddingLeft: Math.max(14, insets.left + 14), paddingRight: Math.max(14, insets.right + 14) }]}
+        showsVerticalScrollIndicator={false}
+        onScroll={event => { tourScrollOffset.current = event.nativeEvent.contentOffset.y; (collectionView === 'az' ? handleDexScroll : tierVisibility.onScroll)(event); }}
+        onLayout={tierVisibility.onLayout}
+        scrollEventThrottle={32}
+      >
+        <View style={styles.dexIntroContent}>
+
 
         <View style={styles.dexHeroCard}>
-          <View style={styles.dexHeroIcon}>
-            <GameIcon name="menu-book" size={27} />
+          <View style={styles.dexHeroTop}>
+            <TrainerRankImage rank={playerProgress.rank} size={68} />
+            <View style={styles.dexHeroCopy}>
+              <ThemedText style={styles.dexTitle}>Your DoggyDex</ThemedText>
+              <ThemedText style={styles.dexRankTitle}>
+                {playerProgress.rank}
+              </ThemedText>
+              <ThemedText style={styles.dexRankNumber}>Rank {playerProgressLevel}</ThemedText>
+            </View>
           </View>
-          <View style={styles.dexHeroCopy}>
-            <ThemedText style={styles.dexTitle}>Your DoggyDex</ThemedText>
-            <ThemedText style={styles.dexSubtitle} numberOfLines={2}>
-              Discover every breed. Collect every coat.
-            </ThemedText>
+          <View style={styles.dexRankProgress}>
+            <View style={styles.dexRankProgressLabels}>
+              <ThemedText style={styles.dexRankProgressLabel}>
+                Progress to Rank {playerProgressLevel + 1}
+              </ThemedText>
+              <ThemedText style={styles.dexRankProgressValue}>{playerProgress.percentage}%</ThemedText>
+            </View>
+            <View
+              style={styles.dexRankTrack}
+              accessibilityRole="progressbar"
+              accessibilityLabel={`Progress to Rank ${playerProgressLevel + 1}`}
+              accessibilityValue={{ min: 0, max: 100, now: playerProgress.percentage }}
+            >
+              <View style={[styles.dexRankFill, { width: `${playerProgress.percentage}%` }]} />
+            </View>
           </View>
         </View>
 
-        <View style={styles.dexStatsRow}>
+        {collectionMilestones.ultimateDogMaster?.earnedAt ? <CollectionMilestoneBadge kind="ultimateDogMaster" /> : null}
+        <View ref={progressTourRef} collapsable={false} style={styles.dexStatsRow}>
           <View style={styles.dexStatCard}>
             <View style={styles.dexStatTopRow}>
               <View style={styles.dexStatIcon}>
@@ -851,10 +1271,13 @@ export default function DoggyDexScreen() {
             <View style={styles.dexStatTrack}>
               <View style={[styles.dexStatFill, { width: `${breedsDiscoveredPercent}%` }]} />
             </View>
-            <ThemedText numberOfLines={1} adjustsFontSizeToFit style={styles.dexStatValue}>
-              {totalDiscoveredBreeds}/{totalBreedCount}
-            </ThemedText>
-            <ThemedText style={styles.dexStatLabel}>Breeds Discovered</ThemedText>
+            <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' }}>
+              <ThemedText numberOfLines={1} adjustsFontSizeToFit style={[styles.dexStatValue, viewportWidth < 360 && styles.dexStatValueCompact]}>
+                {totalDiscoveredBreeds}/{totalBreedCount}
+              </ThemedText>
+              {collectionMilestones.doggydexComplete?.earnedAt ? <CollectionMilestoneBadge kind="doggydexComplete" compact /> : null}
+            </View>
+            <ThemedText style={styles.dexStatLabel}>{'Breeds\nDiscovered'}</ThemedText>
           </View>
           <View style={styles.dexStatCard}>
             <View style={styles.dexStatTopRow}>
@@ -866,10 +1289,10 @@ export default function DoggyDexScreen() {
             <View style={styles.dexStatTrack}>
               <View style={[styles.dexStatFill, { width: `${coatsUnlockedPercent}%` }]} />
             </View>
-            <ThemedText numberOfLines={1} adjustsFontSizeToFit style={styles.dexStatValue}>
+            <ThemedText numberOfLines={1} adjustsFontSizeToFit style={[styles.dexStatValue, viewportWidth < 360 && styles.dexStatValueCompact]}>
               {totalUnlockedCoats}/{totalAvailableCoats}
             </ThemedText>
-            <ThemedText style={styles.dexStatLabel}>Coats Unlocked</ThemedText>
+            <ThemedText style={styles.dexStatLabel}>{'Coats\nUnlocked'}</ThemedText>
           </View>
           <View style={styles.dexStatCard}>
             <View style={styles.dexStatTopRow}>
@@ -881,15 +1304,40 @@ export default function DoggyDexScreen() {
             <View style={styles.dexStatTrack}>
               <View style={[styles.dexStatFill, styles.dexStatFillGold, { width: `${breedsCompletePercent}%` }]} />
             </View>
-            <ThemedText numberOfLines={1} adjustsFontSizeToFit style={styles.dexStatValue}>
-              {totalCompleteBreeds}/{totalBreedCount}
-            </ThemedText>
-            <ThemedText style={styles.dexStatLabel}>Breeds Complete</ThemedText>
+            <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' }}>
+              <ThemedText numberOfLines={1} adjustsFontSizeToFit style={[styles.dexStatValue, viewportWidth < 360 && styles.dexStatValueCompact]}>
+                {totalCompleteBreeds}/{totalBreedCount}
+              </ThemedText>
+              {collectionMilestones.ultimateDogMaster?.earnedAt ? <CollectionMilestoneBadge kind="ultimateDogMaster" compact /> : null}
+            </View>
+            <ThemedText style={styles.dexStatLabel}>{'Breeds\nComplete'}</ThemedText>
           </View>
         </View>
 
         {syncNotice ? <ThemedText style={styles.dexSyncNotice}>{syncNotice}</ThemedText> : null}
-        {totalDiscoveredBreeds > 0 ? (
+        <View style={styles.dexCollectionControls}>
+        <View style={styles.dexViewSelector} accessibilityRole="tablist">
+          {[{ key: 'az', label: 'A–Z' }, { key: 'tier', label: 'Tier' }].map((view) => (
+            <Pressable
+              key={view.key}
+              accessibilityRole="tab"
+              accessibilityLabel={view.key === 'az' ? 'View breeds alphabetically' : 'View breeds by tier'}
+              accessibilityState={{ selected: collectionView === view.key }}
+              onPress={() => changeCollectionView(view.key)}
+              style={({ pressed }) => [
+                styles.dexViewSegment,
+                collectionView === view.key && styles.dexViewSegmentActive,
+                pressed && styles.buttonPressed,
+              ]}
+            >
+              <ThemedText style={[
+                styles.dexFilterChipText,
+                collectionView === view.key && styles.dexFilterChipTextActive,
+              ]}>{view.label}</ThemedText>
+            </Pressable>
+          ))}
+        </View>
+        {collectionView === 'az' && totalDiscoveredBreeds > 0 ? (
           <View style={styles.dexFilterRow}>
             {[
               { key: 'all', label: 'All', icon: 'grid-view' },
@@ -900,7 +1348,11 @@ export default function DoggyDexScreen() {
               return (
                 <Pressable
                   key={filter.key}
-                  onPress={() => setCollectionFilter(filter.key)}
+                  onPress={() => {
+                    if (isActive) return;
+                    playTouchSound();
+                    setCollectionFilter(filter.key);
+                  }}
                   style={({ pressed }) => [
                     styles.dexFilterChip,
                     isActive && styles.dexFilterChipActive,
@@ -921,40 +1373,21 @@ export default function DoggyDexScreen() {
           </View>
         ) : null}
 
-        {totalDiscoveredBreeds === 0 ? (
-          <View style={styles.emptyDexCard}>
-            <GameIcon name="pets" size={30} />
-            <ThemedText style={styles.emptyDexTitle}>No breeds discovered yet</ThemedText>
-            <ThemedText style={styles.emptyDexBody}>
-              Play the quiz and correctly identify a breed to reveal its tier and unlock its base coat.
-            </ThemedText>
-            <Pressable
-              onPress={() => router.push('/quiz')}
-              style={({ pressed }) => [styles.emptyDexButton, pressed && styles.buttonPressed]}
-            >
-              <ThemedText style={styles.emptyDexButtonText}>Start Quiz</ThemedText>
-            </Pressable>
-          </View>
-        ) : null}
-
-        {totalDiscoveredBreeds > 0 && availableBreedLetters.length > 0 ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.dexAlphabetNav}
-            contentContainerStyle={styles.dexAlphabetNavContent}
-          >
-            {availableBreedLetters.map((letter) => {
+        {collectionView === 'az' ? <View style={styles.dexAlphabetNav}>
+            {BREED_ALPHABET.map((letter) => {
+              const isAvailable = availableBreedLetters.includes(letter);
               const isActive = activeBreedLetter === letter;
               return (
                 <Pressable
                   key={letter}
-                  accessibilityLabel={`Jump to breeds beginning with ${letter}`}
+                  accessibilityLabel={isAvailable ? `Jump to breeds beginning with ${letter}` : `${letter}, no breeds in this view`}
                   accessibilityRole="button"
-                  accessibilityState={{ selected: isActive }}
+                  accessibilityState={{ selected: isActive, disabled: !isAvailable }}
+                  disabled={!isAvailable}
                   onPress={() => scrollToBreedLetter(letter)}
                   style={({ pressed }) => [
                     styles.dexAlphabetButton,
+                    !isAvailable && styles.dexAlphabetButtonDisabled,
                     isActive && styles.dexAlphabetButtonActive,
                     pressed && styles.buttonPressed,
                   ]}
@@ -968,10 +1401,29 @@ export default function DoggyDexScreen() {
                 </Pressable>
               );
             })}
-          </ScrollView>
+          </View> : null}
+        </View>
+
+        {totalDiscoveredBreeds === 0 ? (
+          <View style={styles.emptyDexCard}>
+            <GameIcon name="pets" size={30} />
+            <ThemedText style={styles.emptyDexTitle}>No breeds discovered yet</ThemedText>
+            <ThemedText style={styles.emptyDexBody}>
+              Play the quiz and correctly identify a breed to add it to your DoggyDex and unlock its coat.
+            </ThemedText>
+            <Pressable
+              onPress={() => {
+                playTouchSound();
+                router.push('/quiz');
+              }}
+              style={({ pressed }) => [styles.emptyDexButton, pressed && styles.buttonPressed]}
+            >
+              <ThemedText style={styles.emptyDexButtonText}>Start Quiz</ThemedText>
+            </Pressable>
+          </View>
         ) : null}
 
-        {totalDiscoveredBreeds > 0 && filteredBreeds.length === 0 ? (
+        {totalDiscoveredBreeds > 0 && visibleBreeds.length === 0 ? (
           <View style={styles.emptyDexCard}>
             <GameIcon name="pets" size={30} />
             <ThemedText style={styles.emptyDexTitle}>
@@ -983,140 +1435,75 @@ export default function DoggyDexScreen() {
           </View>
         ) : null}
 
-        {totalDiscoveredBreeds > 0 ? filteredBreeds.map((breed, breedIndex) => (
+        </View>
+
+        {visibleBreeds.flatMap((breed, breedIndex) => (
           (() => {
                   const breedLetter = breed.name.trim().charAt(0).toUpperCase();
                   const previousBreedLetter = breedIndex > 0
-                    ? filteredBreeds[breedIndex - 1].name.trim().charAt(0).toUpperCase()
+                    ? visibleBreeds[breedIndex - 1].name.trim().charAt(0).toUpperCase()
                     : null;
                   const startsLetterSection = breedLetter !== previousBreedLetter;
-                  const isHighlightedBreed = highlightedBreedIds.has(String(breed.id));
-                  const isExpanded = expandedBreedIds.has(breed.id);
+                  const startsTierSection = breedIndex === 0
+                    || breed.isLegendary !== visibleBreeds[breedIndex - 1].isLegendary
+                    || breed.progressRank !== visibleBreeds[breedIndex - 1].progressRank;
+                  const tier = tierProgress.get(breed.isLegendary ? 'legendary' : breed.progressRank);
 
-                  return (
+
+                  const breedCard = breed.isWildcardSlot ? (
+                    <View key={breed.id} style={styles.dexAlphabetSection}>
+                      <View style={[styles.dexBreedCard, styles.wildcardSlot]} accessibilityLabel={`Tier ${breed.tierNumber} wildcard, not chosen yet`}>
+                        <MaterialIcons name="auto-awesome" size={24} color={DoggyDexTheme.colors.gold} />
+                        <View><ThemedText style={{ fontWeight: '800', color: DoggyDexTheme.colors.text }}>Wildcard</ThemedText>
+                          <ThemedText style={{ color: DoggyDexTheme.colors.textSecondary }}>A mystery friend for this tier</ThemedText></View>
+                      </View>
+                    </View>
+                  ) : (
                     <View
                       key={breed.id}
                       style={styles.dexAlphabetSection}
-                      onLayout={startsLetterSection ? (event) => {
+                      onLayout={collectionView === 'az' && startsLetterSection ? (event) => {
                         breedLetterOffsetsRef.current.set(breedLetter, event.nativeEvent.layout.y);
-                      } : undefined}
+                      } : collectionView === 'tier' && startsTierSection ? (event) => tierVisibility.onBreedLayout(breed.progressRank, event) : undefined}
                     >
-                      {startsLetterSection ? (
+                      {collectionView === 'az' && startsLetterSection ? (
                         <View style={styles.dexLetterMarker}>
                           <ThemedText style={styles.dexLetterMarkerText}>{breedLetter}</ThemedText>
                           <View style={styles.dexLetterMarkerLine} />
                         </View>
                       ) : null}
-                      <View
-                        style={[
-                          styles.dexBreedCard,
-                          breed.isComplete && styles.dexBreedCardComplete,
-                          isHighlightedBreed && styles.dexBreedCardHighlighted,
-                        ]}
-                      >
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityState={{ expanded: isExpanded }}
-                        accessibilityLabel={`${breed.name}, ${breed.unlockedCoats.length} of ${breed.totalCoats} coats`}
-                        onPress={() => toggleBreedExpanded(breed.id)}
-                        style={({ pressed }) => [
-                          styles.dexBreedHeader,
-                          !isExpanded && styles.dexBreedHeaderCollapsed,
-                          pressed && styles.dexBreedHeaderPressed,
-                        ]}
-                      >
-                        <View style={[styles.dexBreedIcon, breed.isComplete && styles.dexBreedIconComplete]}>
-                          <MaterialIcons
-                            name={breed.isComplete ? 'emoji-events' : 'pets'}
-                            size={24}
-                            color={breed.isComplete ? DoggyDexTheme.colors.gold : DoggyDexTheme.colors.primary}
-                          />
-                        </View>
-                        <View style={styles.dexBreedTitleWrap}>
-                          <View style={styles.dexBreedNameRow}>
-                            <ThemedText style={styles.dexBreedName}>{breed.name}</ThemedText>
-                            {isHighlightedBreed ? (
-                              <View style={styles.dexBreedNewBadge}>
-                                <ThemedText style={styles.dexNewBadgeText}>NEW</ThemedText>
-                              </View>
-                            ) : null}
-                          </View>
-                          <ThemedText style={styles.dexBreedMeta}>
-                            {breed.unlockedCoats.length}/{breed.totalCoats} coats unlocked
-                          </ThemedText>
-                        </View>
-                        {breed.isComplete ? (
-                          <View style={styles.dexCompleteBadge}>
-                            <MaterialIcons name="check" size={13} color="#FFFFFF" />
-                            <ThemedText style={styles.dexCompleteBadgeText}>Complete</ThemedText>
-                          </View>
-                        ) : null}
-                        <MaterialIcons
-                          name={isExpanded ? 'expand-less' : 'expand-more'}
-                          size={24}
-                          color={DoggyDexTheme.colors.textSecondary}
-                          style={styles.dexBreedChevron}
-                        />
-                      </Pressable>
-
-                      {isExpanded ? <View style={styles.dexCoatGrid}>
-                        {breed.coats.map((coat) => {
-                          const coatImageSource = resolveCoatImageSource(breed.id, coat, coatImageCatalog);
-                          const isUnlocked = Boolean(coatImageSource)
-                            && breed.unlockedCoats.some((unlockedCoat) => unlockedCoat.id === coat.id);
-                          const isHighlightedCoat = isUnlocked
-                            && [coat.id, ...(Array.isArray(coat.aliases) ? coat.aliases : [])]
-                              .filter(Boolean)
-                              .some((coatId) => highlightedCoatIds.has(String(coatId)));
-
-                          return (
-                            <View
-                              key={coat.id}
-                              style={[
-                                styles.dexCoatTile,
-                                !isUnlocked && styles.dexCoatTileLocked,
-                                isHighlightedCoat && styles.dexCoatTileHighlighted,
-                              ]}
-                            >
-                              {isHighlightedCoat ? (
-                                <View style={styles.dexNewBadge}>
-                                  <ThemedText style={styles.dexNewBadgeText}>NEW</ThemedText>
-                                </View>
-                              ) : null}
-                              <View style={styles.dexCoatImageWrap}>
-                                {isUnlocked ? (
-                                  <Pressable
-                                    accessibilityRole="button"
-                                    accessibilityLabel={`View ${breed.name}, ${coat.colorName}`}
-                                    onPress={() => openCoatDetail(breed.id, coat.id)}
-                                    style={({ pressed }) => [styles.dexCoatImageButton, pressed && styles.dexCoatImagePressed]}
-                                  >
-                                    <Image source={getDoggyDexImageSource(coatImageSource)} style={styles.dexCoatImage} contentFit="cover" />
-                                  </Pressable>
-                                ) : (
-                                  <View style={styles.dexCoatPlaceholder}>
-                                    <View style={styles.dexLockedCoatIcon}>
-                                      <MaterialIcons name="lock" size={17} color="#A28F7A" />
-                                    </View>
-                                  </View>
-                                )}
-                              </View>
-                              <ThemedText
-                                numberOfLines={2}
-                                style={[styles.dexCoatName, !isUnlocked && styles.dexCoatNameLocked]}
-                              >
-                                {coat.colorName}
-                              </ThemedText>
-                            </View>
-                          );
-                        })}
-                      </View> : null}
-                      </View>
+                      <DexBreedCard breed={breed} isExpanded={!breed.isDiscovered ? false : expandedBreedIds.has(breed.id)}
+                        isHighlightedBreed={breed.isDiscovered && highlightedBreedIds.has(String(breed.id))}
+                        progressionProfile={progressionProfile} firstDiscovery={firstDiscovery}
+                        coatImageCatalog={coatImageCatalog} highlightedCoatIds={highlightedCoatIds}
+                        toggleBreedExpanded={toggleBreedExpanded} openCoatDetail={openCoatDetail}
+                        cardRef={breed.id === discoveredTourBreed?.id ? discoveredTourRef : breed.id === unknownTourBreed?.id ? unknownTourRef : undefined}
+                        coatsRef={breed.id === discoveredTourBreed?.id ? coatsTourRef : undefined} />
                     </View>
                   );
+                  return collectionView === 'tier' && startsTierSection
+                    ? [(<View key={`tier-${breed.isLegendary ? 'legendary' : breed.progressRank ?? "unranked"}`} style={[styles.dexTierMarker, breedIndex === 0 && styles.dexTierMarkerFirst]}>
+                          <TierStatus tier={tier} isNew={unseenTierLevels.includes(breed.progressRank)} />
+                          <View
+                            style={styles.dexTierMiniTrack}
+                            accessibilityRole="progressbar"
+                            accessibilityLabel={`${tier.label || `Tier ${tier.tierNumber ?? 'unranked'}`} breeds discovered`}
+                            accessibilityValue={{ min: 0, max: tier.total, now: tier.discovered }}
+                          >
+                            <View style={[styles.dexTierMiniFill, { width: `${tier.total > 0 ? Math.min(100, tier.discovered / tier.total * 100) : 0}%` }]} />
+                          </View>
+                        </View>), breedCard]
+                    : [breedCard];
                 })()
-        )) : null}
+        ))}
       </ScrollView>
+      <FeatureTutorial tour={{ ...dexTour, active: dexTour.active && !playPromptDismissed }} ready={visibleBreeds.length > 0} scrollRef={dexScrollRef} scrollOffset={tourScrollOffset} steps={[
+        { title: 'Your Dogs & Coats', body: 'Your discovered dogs live here. Collect their coats to complete each breed.', target: Boolean(discoveredTourBreed) ? coatsTourRef : progressTourRef,
+          prepare: () => { const first = discoveredTourBreed; if (first) setExpandedBreedIds(current => new Set([...current, first.id])); } },
+        { title: 'Undiscovered Dogs', body: 'Find mysterious dogs through quizzes and progression.', target: Boolean(unknownTourBreed) ? unknownTourRef : progressTourRef },
+        { title: 'Collection Progress', body: 'Track your discovered dogs, coats, and completed breeds here.', target: progressTourRef },
+        { title: 'Start your adventure', body: "You're all set! \u{1F43E} Tap Play to begin your adventure!", target: playTourRef, interactive: true, completionPrompt: true },
+      ]} />
 
       <Modal
         visible={Boolean(selectedDetailBreed && selectedDetailCoat)}
@@ -1125,17 +1512,22 @@ export default function DoggyDexScreen() {
         statusBarTranslucent
         onRequestClose={closeCoatDetail}
       >
-        <View style={styles.coatDetailBackdrop}>
+        <View style={[styles.coatDetailBackdrop, { paddingTop: detailLayout.topInset, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }]}>
           <View style={styles.coatDetailSheet}>
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={styles.coatDetailContent}
-            >
               <View style={styles.coatDetailHeader}>
                 <View style={styles.coatDetailTitleWrap}>
-                  <ThemedText style={styles.coatDetailBreedName}>
-                    {selectedBreedDetails.breedName || selectedDetailBreed?.name}
-                  </ThemedText>
+                  <View style={styles.coatDetailNameRow}>
+                    <ThemedText style={styles.coatDetailBreedName}>
+                      {selectedBreedDetails.breedName || selectedDetailBreed?.name}
+                    </ThemedText>
+                    {selectedDetailBreed && selectedDetailCoat ? <BreedPronunciationButton
+                      breedId={selectedDetailBreed.id}
+                      name={selectedBreedDetails.breedName || selectedDetailBreed.name}
+                      questionKey={selectedCoatDetail?.sessionKey}
+                      active={isFocused}
+                    /> : null}
+                  </View>
+                  {selectedDetailBreed && selectedDetailCoat ? <BreedPhonetic breedId={selectedDetailBreed.id} style={styles.dexBreedPronunciation} /> : null}
                   <ThemedText style={styles.coatDetailCoatName}>{selectedDetailCoat?.colorName}</ThemedText>
                 </View>
                 <Pressable
@@ -1148,7 +1540,8 @@ export default function DoggyDexScreen() {
                 </Pressable>
               </View>
 
-              <View style={[styles.coatDetailImageStage, { width: detailImageWidth }]}>
+            <ScrollView key={selectedDetailBreed?.id} style={styles.coatDetailScroll} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} showsVerticalScrollIndicator={false} contentContainerStyle={styles.coatDetailContent}>
+              <View style={[styles.coatDetailImageStage, { width: detailImageWidth, height: detailImageHeight + 4 }]}>
                 <ScrollView
                   key={selectedCoatDetail?.sessionKey}
                   ref={detailCoatScrollRef}
@@ -1156,11 +1549,11 @@ export default function DoggyDexScreen() {
                   pagingEnabled
                   bounces={false}
                   showsHorizontalScrollIndicator={false}
-                  contentOffset={{ x: selectedDetailCoatIndex * detailImageWidth, y: 0 }}
+                  contentOffset={{ x: selectedDetailCoatIndex * detailPageWidth, y: 0 }}
                   onMomentumScrollEnd={handleDetailCoatSwipe}
                 >
                   {selectedDetailCoats.map((coat) => (
-                    <View key={coat.id} style={{ width: detailImageWidth, height: detailImageWidth }}>
+                    <View key={coat.id} style={{ width: detailPageWidth, height: detailImageHeight }}>
                       <Image
                         source={getDoggyDexImageSource(resolveCoatImageSource(selectedDetailBreed?.id, coat, coatImageCatalog))}
                         style={styles.coatDetailImage}
@@ -1169,6 +1562,7 @@ export default function DoggyDexScreen() {
                     </View>
                   ))}
                 </ScrollView>
+                {firstDiscovery?.breedId === selectedDetailBreed?.id ? <View pointerEvents="none" style={styles.coatDetailFirstStamp}><FirstDiscoveryBadge detail firstDog={firstDiscovery?.isFirstDog} starterBonus={getOriginalStarterBreedId(progressionProfile) === selectedDetailBreed?.id} /></View> : null}
               </View>
               {selectedDetailCoats.length > 1 ? (
                 <ThemedText style={styles.coatDetailSwipeHint}>
@@ -1196,7 +1590,7 @@ export default function DoggyDexScreen() {
                   ) : null}
                   {selectedBreedDetails.energyLevel ? (
                     <View style={styles.coatDetailFactRow}>
-                      <ThemedText style={styles.coatDetailFactLabel}>Energy</ThemedText>
+                      <View style={styles.coatDetailEnergyLabel}><MaterialIcons name="bolt" size={16} color={DoggyDexTheme.colors.primary} /><ThemedText style={[styles.coatDetailFactLabel, { width: undefined }]}>Energy</ThemedText></View>
                       <ThemedText style={styles.coatDetailFactValue}>{selectedBreedDetails.energyLevel}</ThemedText>
                     </View>
                   ) : null}
@@ -1223,8 +1617,8 @@ export default function DoggyDexScreen() {
                   </View>
                 ) : null}
                 {selectedBreedDetails.funFact ? (
-                  <View style={styles.coatDetailStoryBlock}>
-                    <ThemedText style={styles.coatDetailStoryLabel}>Did you know?</ThemedText>
+                  <View style={styles.coatDetailTrivia}>
+                    <View style={styles.coatDetailTriviaHeading}><MaterialIcons name="lightbulb-outline" size={18} color={DoggyDexTheme.colors.primary} /><ThemedText style={[styles.coatDetailStoryLabel, { color: DoggyDexTheme.colors.primary }]}>Did you know?</ThemedText></View>
                     <ThemedText style={styles.coatDetailStoryText}>{selectedBreedDetails.funFact}</ThemedText>
                   </View>
                 ) : null}
@@ -1244,6 +1638,7 @@ const styles = StyleSheet.create({
   },
   dexScroll: {
     flex: 1,
+    minHeight: 0,
   },
   dexScrollContent: {
     width: '100%',
@@ -1254,56 +1649,55 @@ const styles = StyleSheet.create({
     paddingBottom: 42,
     gap: 12,
   },
+  dexIntroContent: {
+    gap: 12,
+  },
+  dexFixedHeader: { flexShrink: 0, zIndex: 10, overflow: 'hidden', backgroundColor: 'rgba(255,246,232,0.88)', borderBottomWidth: 1, borderBottomColor: 'rgba(221,193,150,0.45)' },
   dexHeaderRow: {
+    height: 84,
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
   },
-  dexLogo: {
-    flex: 1,
-    maxWidth: 220,
-    marginBottom: 0,
-    marginTop: -18,
-    transform: [{ scale: 0.66 }],
-  },
-  dexBackButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255,253,247,0.96)',
-    borderWidth: 1,
-    borderColor: DoggyDexTheme.colors.border,
+  dexLogoCenter: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  dexLogo: { width: '100%', maxWidth: 260, marginBottom: 0, marginTop: 0 },
+  dexLogoImage: { width: '100%', height: 76, borderRadius: 0 },
+  dexNavButton: {
+    width: 44, height: 44, borderRadius: 22, flexShrink: 0,
+    alignItems: 'center', justifyContent: 'center', borderWidth: 1,
     ...DoggyDexTheme.shadow,
   },
-  dexPlayButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: DoggyDexTheme.colors.primary,
-    borderWidth: 1,
-    borderColor: DoggyDexTheme.colors.gold,
-    ...DoggyDexTheme.shadow,
-  },
+  dexBackButton: { backgroundColor: 'rgba(255,253,247,0.96)', borderColor: DoggyDexTheme.colors.border },
+  dexPlayButton: { backgroundColor: DoggyDexTheme.colors.primary, borderColor: DoggyDexTheme.colors.gold },
   dexHeroCard: {
+    marginTop: 0,
+    gap: 6,
+    padding: 12,
+    borderRadius: DoggyDexTheme.radii.large,
+    backgroundColor: '#FFF0D9',
+    borderWidth: 1,
+    borderColor: '#F2C58D',
+    borderTopColor: '#FFFDF7',
+    ...DoggyDexTheme.shadow,
+    shadowColor: '#874516',
+    shadowOpacity: 0.18,
+  },
+  dexHeroTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: DoggyDexTheme.radii.large,
-    backgroundColor: 'rgba(255,246,232,0.96)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.85)',
-    ...DoggyDexTheme.shadow,
+    gap: 11,
   },
   dexHeroIcon: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: 56,
+    height: 56,
+    flexShrink: 0,
+    borderRadius: DoggyDexTheme.radii.medium,
+    backgroundColor: '#FFF9EF',
+    transform: [{ rotate: '-5deg' }],
   },
   dexHeroCopy: {
     flex: 1,
@@ -1311,27 +1705,74 @@ const styles = StyleSheet.create({
   },
   dexTitle: {
     color: DoggyDexTheme.colors.text,
-    fontSize: 25,
-    lineHeight: 30,
+    fontSize: 24,
+    lineHeight: 29,
     fontWeight: '900',
   },
-  dexSubtitle: {
+  dexRankTitle: {
+    color: '#A84C16',
+    fontSize: 16,
+    lineHeight: 20,
+    fontWeight: '800',
+    marginTop: 0,
+  },
+  dexRankNumber: {
     color: DoggyDexTheme.colors.textSecondary,
-    fontSize: 13,
-    lineHeight: 18,
+    fontSize: 12,
+    lineHeight: 16,
     fontWeight: '700',
-    marginTop: 1,
+    marginTop: 0,
+  },
+  dexRankProgress: {
+    gap: 4,
+    paddingTop: 6,
+    borderTopWidth: 1,
+    borderTopColor: '#EED6B5',
+  },
+  dexRankProgressLabels: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    gap: 8,
+  },
+  dexRankProgressLabel: {
+    flex: 1,
+    color: DoggyDexTheme.colors.textSecondary,
+    fontSize: 11,
+    lineHeight: 16,
+    fontWeight: '600',
+  },
+  dexRankProgressValue: {
+    color: '#A84C16',
+    fontSize: 14,
+    lineHeight: 18,
+    fontWeight: '800',
+  },
+  dexRankTrack: {
+    height: 5,
+    borderRadius: 999,
+    overflow: 'hidden',
+    backgroundColor: '#EBD7BB',
+  },
+  dexRankFill: {
+    height: '100%',
+    borderRadius: 999,
+    backgroundColor: DoggyDexTheme.colors.primary,
   },
   dexStatsRow: {
     flexDirection: 'row',
-    gap: 9,
+    gap: 7,
   },
   dexStatCard: {
+    minWidth: 0,
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 2,
     flex: 1,
-    justifyContent: 'space-between',
-    minHeight: 104,
-    paddingVertical: 10,
-    paddingHorizontal: 9,
+    justifyContent: 'flex-start',
+    minHeight: 112,
+    paddingVertical: 9,
+    paddingHorizontal: 7,
     borderRadius: DoggyDexTheme.radii.medium,
     backgroundColor: 'rgba(255,253,247,0.96)',
     borderWidth: 1,
@@ -1339,35 +1780,37 @@ const styles = StyleSheet.create({
     ...DoggyDexTheme.shadow,
   },
   dexStatTopRow: {
+    height: 22,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 6,
+    gap: 3,
     width: '100%',
   },
   dexStatIcon: {
-    width: 28,
-    height: 28,
+    width: 22,
+    height: 22,
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFF2D2',
-    borderWidth: 1,
+    backgroundColor: 'transparent',
+    borderWidth: 0,
     borderColor: '#F0D394',
   },
   dexStatPercent: {
-    color: DoggyDexTheme.colors.text,
-    fontSize: 16,
-    lineHeight: 20,
-    fontWeight: '900',
+    fontVariant: ['tabular-nums'],
+    color: DoggyDexTheme.colors.textSecondary,
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '700',
   },
   dexStatTrack: {
     width: '100%',
-    height: 7,
+    height: 4,
     borderRadius: 999,
     overflow: 'hidden',
     backgroundColor: '#E8DDCF',
-    marginTop: 9,
+    marginTop: 7,
     marginBottom: 7,
   },
   dexStatFill: {
@@ -1380,19 +1823,22 @@ const styles = StyleSheet.create({
     backgroundColor: DoggyDexTheme.colors.gold,
   },
   dexStatValue: {
+    fontVariant: ['tabular-nums'],
     color: DoggyDexTheme.colors.primary,
     fontSize: 19,
-    lineHeight: 23,
+    lineHeight: 24,
     fontWeight: '900',
     textAlign: 'center',
   },
   dexStatLabel: {
+    height: 26,
+    marginTop: 2,
     color: DoggyDexTheme.colors.textSecondary,
-    fontSize: 10,
+    fontSize: 9,
     lineHeight: 13,
-    fontWeight: '800',
+    fontWeight: '700',
     textTransform: 'uppercase',
-    letterSpacing: 0.45,
+    letterSpacing: 0.15,
     textAlign: 'center',
   },
   dexSyncNotice: {
@@ -1405,19 +1851,104 @@ const styles = StyleSheet.create({
     borderRadius: DoggyDexTheme.radii.small,
     padding: 10,
   },
+  dexCollectionControls: {
+    padding: 10,
+    gap: 8,
+    borderRadius: DoggyDexTheme.radii.medium,
+    backgroundColor: 'rgba(255,246,232,0.97)',
+    borderWidth: 1,
+    borderColor: DoggyDexTheme.colors.border,
+  },
+  dexStatValueCompact: {
+    fontSize: 16,
+  },
+  dexViewSelector: {
+    flexDirection: 'row',
+    padding: 3,
+    borderRadius: DoggyDexTheme.radii.small,
+    backgroundColor: '#EFE0CB',
+    borderWidth: 1,
+    borderColor: DoggyDexTheme.colors.border,
+  },
+  dexViewSegment: {
+    flex: 1,
+    minHeight: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: DoggyDexTheme.radii.small - 4,
+  },
+  dexViewSegmentActive: {
+    backgroundColor: DoggyDexTheme.colors.primary,
+    shadowColor: '#98400C',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.18,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+  dexTierHeading: {
+    flexShrink: 0,
+    color: '#3F291D',
+    fontSize: 19,
+    lineHeight: 26,
+    fontWeight: '700',
+  },
+  dexTierNew: { color: DoggyDexTheme.colors.primary, fontSize: 10, fontWeight: '900' },
+  dexTierMarker: {
+    gap: 10,
+    paddingHorizontal: 4,
+    // Direct list children have a 12px gap: 27px above and 19px below.
+    marginTop: 15,
+    marginBottom: 7,
+  },
+  dexTierMarkerFirst: {
+    marginTop: 0,
+  },
+  dexTierLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    backgroundColor: 'rgba(255,246,232,0.86)',
+  },
+  dexTierMiniTrack: {
+    height: 3,
+    borderRadius: 2,
+    overflow: 'hidden',
+    backgroundColor: 'rgba(128,91,57,0.16)',
+  },
+  dexTierMiniFill: {
+    height: '100%',
+    borderRadius: 2,
+    backgroundColor: DoggyDexTheme.colors.primary,
+  },
+  dexTierDiscovered: {
+    textAlign: 'right',
+    fontVariant: ['tabular-nums'],
+    flexShrink: 1,
+    color: '#594333',
+    fontSize: 11,
+    lineHeight: 22,
+    fontWeight: '700',
+  },
   dexFilterRow: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 6,
     flexWrap: 'wrap',
     justifyContent: 'center',
   },
   dexFilterChip: {
+    flexGrow: 1,
+    minHeight: 40,
+    justifyContent: 'center',
     borderRadius: 999,
     backgroundColor: 'rgba(255,253,247,0.92)',
     borderWidth: 1,
     borderColor: DoggyDexTheme.colors.border,
     paddingVertical: 8,
-    paddingHorizontal: 13,
+    paddingHorizontal: 8,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
@@ -1436,11 +1967,17 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   dexAlphabetNav: {
-    flexGrow: 0,
-  },
-  dexAlphabetNavContent: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     paddingHorizontal: 2,
+    paddingTop: 9,
+    borderTopWidth: 1,
+    borderTopColor: DoggyDexTheme.colors.border,
     gap: 5,
+  },
+  dexAlphabetButtonDisabled: {
+    opacity: 0.4,
   },
   dexAlphabetButton: {
     width: 31,
@@ -1506,6 +2043,7 @@ const styles = StyleSheet.create({
     lineHeight: 21,
     fontWeight: '900',
   },
+  wildcardSlot: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 },
   dexTierSection: {
     gap: 20,
     padding: 14,
@@ -1558,26 +2096,22 @@ const styles = StyleSheet.create({
     backgroundColor: DoggyDexTheme.colors.primary,
   },
   dexBreedCard: {
-    padding: 14,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
     borderRadius: DoggyDexTheme.radii.medium,
-    backgroundColor: 'rgba(255,253,247,0.97)',
+    backgroundColor: '#FFFDF7',
     borderWidth: 1,
     borderColor: DoggyDexTheme.colors.border,
   },
-  dexBreedCardComplete: {
-    borderColor: DoggyDexTheme.colors.gold,
-    borderLeftWidth: 4,
-    backgroundColor: '#FFF9EA',
-    shadowColor: '#7A4E00',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    elevation: 3,
+  dexCompanionSurface: {
+    backgroundColor: '#F4C3C5',
+    borderColor: '#C94E59',
   },
+  dexCompanionPrimaryText: { color: '#382924' },
+  dexCompanionSecondaryText: { color: '#64514A' },
   dexBreedCardHighlighted: {
     borderColor: DoggyDexTheme.colors.gold,
     borderWidth: 2,
-    backgroundColor: '#FFF9EA',
   },
   dexAlphabetSection: {
     gap: 6,
@@ -1612,11 +2146,19 @@ const styles = StyleSheet.create({
   dexBreedHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 11,
+    gap: 8,
     marginBottom: 12,
   },
   dexBreedHeaderCollapsed: {
     marginBottom: 0,
+  },
+  dexBreedCardLocked: {
+    backgroundColor: '#E9DFD1',
+    borderColor: '#C2AC91',
+  },
+  dexBreedCardUndiscovered: {
+    backgroundColor: '#FFF4DF',
+    borderColor: '#D9B67E',
   },
   dexBreedHeaderPressed: {
     opacity: 0.78,
@@ -1625,6 +2167,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   dexBreedIcon: {
+    flexShrink: 0,
     width: 44,
     height: 44,
     borderRadius: 14,
@@ -1638,6 +2181,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF6D8',
     borderColor: DoggyDexTheme.colors.gold,
   },
+  dexBreedSilhouette: {
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+    overflow: 'visible',
+  },
   dexBreedTitleWrap: {
     flex: 1,
     minWidth: 0,
@@ -1649,17 +2197,26 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   dexBreedName: {
+    flexShrink: 1,
     color: DoggyDexTheme.colors.text,
-    fontSize: 21,
-    lineHeight: 26,
+    fontSize: 18,
+    lineHeight: 22,
     fontWeight: '900',
   },
   dexBreedMeta: {
     color: DoggyDexTheme.colors.textSecondary,
-    fontSize: 13,
-    lineHeight: 18,
-    fontWeight: '700',
-    marginTop: 1,
+    fontSize: 11,
+    lineHeight: 16,
+    fontWeight: '500',
+    marginTop: 0,
+  },
+  dexBreedMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    columnGap: 6,
+    rowGap: 3,
+    marginTop: 2,
   },
   dexBreedNewBadge: {
     borderRadius: 999,
@@ -1670,21 +2227,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   dexCompleteBadge: {
+    flexShrink: 0,
     borderRadius: 999,
-    backgroundColor: DoggyDexTheme.colors.primary,
+    backgroundColor: '#FFF0D9',
     borderWidth: 1,
-    borderColor: DoggyDexTheme.colors.gold,
-    paddingVertical: 4,
-    paddingHorizontal: 8,
+    borderColor: '#EDC393',
+    paddingVertical: 1,
+    paddingHorizontal: 5,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
   },
   dexCompleteBadgeText: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    lineHeight: 13,
-    fontWeight: '900',
+    color: '#995015',
+    fontSize: 9,
+    lineHeight: 12,
+    fontWeight: '800',
     textTransform: 'uppercase',
   },
   dexCoatGrid: {
@@ -1788,7 +2346,8 @@ const styles = StyleSheet.create({
   coatDetailSheet: {
     width: '100%',
     maxWidth: 760,
-    height: '94%',
+    flex: 1,
+    minHeight: 0,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     overflow: 'hidden',
@@ -1804,7 +2363,12 @@ const styles = StyleSheet.create({
     paddingBottom: 42,
     gap: 14,
   },
+  coatDetailScroll: { flex: 1, minHeight: 0 },
   coatDetailHeader: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 12,
+    flexShrink: 0,
     width: '100%',
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -1815,11 +2379,14 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   coatDetailBreedName: {
+    flexShrink: 1,
     color: DoggyDexTheme.colors.text,
     fontSize: 27,
     lineHeight: 32,
     fontWeight: '900',
   },
+  dexBreedPronunciation: { textAlign: 'left', marginTop: 2, marginBottom: 3 },
+  coatDetailNameRow: { flexDirection: 'row', alignItems: 'center', gap: 4, minWidth: 0 },
   coatDetailCoatName: {
     color: DoggyDexTheme.colors.primary,
     fontSize: 18,
@@ -1828,9 +2395,9 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   coatDetailCloseButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#FFFDF8',
@@ -1839,7 +2406,6 @@ const styles = StyleSheet.create({
   },
   coatDetailImageStage: {
     maxWidth: '100%',
-    aspectRatio: 1,
     alignSelf: 'center',
     overflow: 'hidden',
     borderRadius: DoggyDexTheme.radii.large,
@@ -1877,15 +2443,16 @@ const styles = StyleSheet.create({
     letterSpacing: 0.55,
   },
   coatDetailFacts: {
-    gap: 9,
+    gap: 4,
   },
   coatDetailFactRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 14,
-    paddingBottom: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(203,181,150,0.42)',
+    paddingVertical: 7,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    backgroundColor: '#FFF5E5',
   },
   coatDetailFactLabel: {
     width: 72,
@@ -1902,6 +2469,10 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     textAlign: 'right',
   },
+  coatDetailFirstStamp: { position: 'absolute', top: 12, left: 12, zIndex: 2 },
+  coatDetailEnergyLabel: { width: 72, flexDirection: 'row', alignItems: 'center', gap: 3 },
+  coatDetailTrivia: { gap: 5, paddingVertical: 9, paddingHorizontal: 12, borderLeftWidth: 3, borderLeftColor: DoggyDexTheme.colors.primary, borderRadius: 8, backgroundColor: '#FFF0D9' },
+  coatDetailTriviaHeading: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   coatDetailStoryBlock: {
     gap: 4,
   },

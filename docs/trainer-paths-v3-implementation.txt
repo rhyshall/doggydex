@@ -1,0 +1,271 @@
+DOGGYDEX TRAINER PATHS V3 — IMPLEMENTATION AND RELEASE NOTES
+2026-10-11
+
+Status
+------
+Implemented in the workspace. Production Firestore has only been read. No
+catalog migration, user migration, rules deployment, or Functions deployment
+was performed. Release the backend/rules and client together after reviewing
+the catalog changes and the device smoke checks below.
+
+Authoritative inputs
+--------------------
+data/trainer-path-sources/locked-paths.txt is the supplied locked draft.
+data/trainer-path-sources/default-coats.csv is the supplied default-coat file.
+reports/firestore-breed-coats.csv is the live inventory exported earlier.
+The locked draft contains 124 ordinary breeds and 12 shared protected starters:
+136 classified breeds, across each of the three paths. The live catalog has
+136 breeds and 527 coats. All 136 proposed numeric default IDs match their
+canonical Firestore breed IDs and names; their default images are available.
+reports/trainer-path-migration.json contains every proposed before/after value.
+Its dry run reports zero mapping errors and 136 changed documents; ready=true.
+All 136 breeds now have intrinsic classes. No class named REVIEW is written.
+
+Decisions and unresolved items
+-----------------------------
+1. Updated source files supplied 2026-10-11 place all five previously missing
+   breeds into each path, without changing any existing breed placement or order.
+   All 136 breeds are classified and placed (124 ordinary + 12 shared starters).
+   Default coat IDs are unchanged and validated against live Firestore.
+   Future onboarding pools now include the added breeds matching the selected
+   intrinsic class. Legacy upgrades preserve all existing quiz eligibility in
+   server-protected preservedQuizBreedIds, including undiscovered accessible dogs.
+   Ownership, unlocked coats and mastery records remain intact.
+2. The four unchosen Tier 1 dogs remain undiscovered after opening. They are
+   eligible quiz candidates at level 1, using the existing correct-first-attempt
+   breed discovery mechanic. First discovery grants the configured default coat.
+   Subsequent coats use normal answer-based unlocking. The opening UI explains it.
+3. Existing accounts retain their current progression until they explicitly choose
+   Switch to Trainer Paths in Settings. This requires an admin-approved XP baseline
+   matching their current XP. Collections and XP are preserved; previous First Dog,
+   setup, trainer style and old scores are archived without deleting their fields.
+   They choose a new combined path/First Dog. If they already own part/all of an
+   opening pool, they pick up to three remaining dogs; exhausted pools advance.
+   Already-owned tier breeds are not replaced with extra rewards.
+4. Old records never populate the new leaderboardRecords collection. Only sessions
+   started after the Tier 10 Wildcard finishes can write competitive records.
+5. The existing app awards +10 base XP and +1 run score per correct answer. Both
+   were preserved. The prompt's three-answer choice count is implemented (the
+   previous screen used four choices). Rank names, XP curve, streak rewards and
+   daily reward amount remain unchanged. Trusted daily awards use the UTC day.
+
+Behavior
+--------
+Fresh accounts use onboarding.firstDiscoveryVersion=3. Trainer Name comes first,
+then the existing combined category/starter screen with the new protected roster.
+The initial starter consumes the Tier 1 Wildcard. Seven face-down regular Tier 1
+cards are offered, with three distinct picks, then all eligible future-class
+cards in persisted shuffled order, with another three distinct picks. Large pools
+are paginated nine cards per page. Unchosen identities are never rendered.
+The summary returns Home. Quiz and Dex tutorials are separate first-visit screens;
+the timed quiz is not mounted while its tutorial is open. Skip marks completion.
+
+Level thresholds: 1,3,5,8,12,17,22,27,33,40,47,54,62,70,78.
+Config is immutable and validated at module load. The builder checks the original
+breed order, tier counts, shared class markers, starter membership and CSV IDs.
+Tier 1 is special; its other four breeds are never auto-granted. Later eligible
+tiers process one at a time. All regular breeds are granted atomically with the
+event, skipping owned breeds. Presentation acknowledgments are separate durable
+state transitions. Every action carries an exact revision. Repeated/stale actions
+are no-ops; reward writes and state changes commit in the same transaction.
+
+Tiers 5–15 show the tier popup, then every remaining unowned starter as a mystery
+card, then the selected dog's reveal. Empty Wildcard pools resolve automatically.
+Tier 10 then enables leaderboard eligibility and presents its unlock popup.
+The global presenter resumes saved events after restart and waits between events.
+Quiz timers/input pause during the queue. Wildcard assignments retain the tier
+where each starter was chosen. Dex uses the selected path's regular breed order.
+Quiz candidates include owned breeds immediately, regardless of nominal tier.
+
+Files added
+-----------
+data/trainer-paths-v3.json: generated canonical paths/classes/numeric default IDs.
+data/trainer-path-sources/locked-paths.txt: supplied exact ordered path source.
+data/trainer-path-sources/default-coats.csv: supplied recommendations.
+lib/trainer-path-rules.js: immutable config validation and pure revisioned state.
+lib/trainer-path-store.js: callable adapter, live coat-document resolution, sessions.
+components/trainer-card-grid.jsx: stable paginated face-down card pool.
+components/trainer-path-provider.jsx: resumable ordered tier/Wildcard/gate presenter.
+components/trainer-path-upgrade.jsx: explicit legacy-account transition entry.
+components/feature-tutorial.jsx: separate persistent Quiz and Dex tutorials.
+functions/index.js: trusted progression, quiz sessions, records and account deletion.
+functions/package.json: backend dependencies and Node 22 runtime.
+functions/shared/: deployment copies generated from the canonical root modules.
+scripts/build-trainer-paths.cjs: parse/validate locked source and defaults.
+scripts/prepare-trainer-functions.cjs: reproducible backend shared-file packaging.
+scripts/migrate-trainer-paths.cjs: read-only-default catalog migration and report.
+scripts/prepare-legacy-trainer-users.cjs: dry-run-default legacy XP baseline backup.
+scripts/test-trainer-paths.cjs: path/state/threshold/replay/ownership tests.
+scripts/test-trainer-firestore.cjs: real emulator rules and callable transaction tests.
+firebase.trainer-test.json: isolated demo emulator configuration.
+reports/trainer-path-migration.json: live catalog validation and proposed changes.
+
+Existing files changed for this work
+-----------------------------------
+components/opening-discovery-screen.jsx: retain combined starter UI; branch V3 picks.
+components/username-setup-screen.jsx: Trainer Name copy and immediate starter handoff.
+app/first-discovery.jsx: V3 route support alongside legacy screens.
+app/_layout.jsx and app/_layout.web.jsx: shared resumable event provider.
+app/quiz.js: name/opening/tutorial gates, three choices, trusted sessions, queue
+  pause, refreshed owned-breed eligibility, and gated personal-record UI.
+app/doggydex.jsx: first-visit tutorial, opening gate, path order and section labels.
+app/settings.jsx: explicit migration entry.
+app/leaderboards.jsx: locked explanation before eligibility.
+app/profile.jsx: hide personal record widgets before eligibility.
+app/account.jsx: Trainer Name wording; trusted deletion for protected account data.
+lib/first-discovery-rules.js: V3 resume eligibility, preserving V1/V2 behavior.
+lib/onboarding-rules.js: fresh enrollment in V3; legacy guided tutorial stays available.
+lib/personalized-progression.js: path-specific levels and persisted Wildcard tiers.
+lib/progression-store.js: trusted V3 answer/daily rewards and existing rank feedback.
+lib/leaderboard-store.js: backend-only score writes, dedicated gated record reads.
+lib/trainer-profile.js: display only new competitive records after eligibility.
+lib/user-store.js: Trainer Name errors; avoid stale XP writes during profile refresh.
+firestore.rules: protect eligibility/state/XP/collection; deny client record writes.
+firestore.indexes.json: new leaderboardRecords category indexes.
+firebase.json: Functions source and shared-module predeploy packaging.
+functions/package-lock.json: resolved backend dependencies, compatible security fixes.
+.gitignore: exclude private legacy migration backups.
+scripts/test-first-discovery.cjs, test-onboarding.cjs, test-guided-quiz.cjs,
+test-streak-rewards.cjs, test-trainer-profile.cjs: updated enrollment/record expectations
+and dependency mocks while retaining coverage of existing behavior.
+The workspace already contained extensive unrelated modifications; those were kept.
+
+Validation performed
+--------------------
+PASS node scripts/test-trainer-paths.cjs
+PASS node scripts/test-guided-quiz.cjs
+PASS node scripts/test-streak-rewards.cjs
+PASS node scripts/test-onboarding.cjs
+PASS node scripts/test-first-discovery.cjs
+PASS node scripts/test-trainer-profile.cjs
+PASS node scripts/test-tier-unlocks.cjs
+PASS node scripts/test-opening-discovery-flow.cjs
+PASS Firestore emulator: protected-field write denials, downgrade denial, leaderboard
+  read/write gate, tutorial flag write, persisted 3+3 picks, two devices selecting
+  different cards at one revision, stale-action replay, tier jumps, Tier 10 ordering,
+  pre-unlock session exclusion, eligible score writes, and concurrent finish retries.
+  Emulator lock conflicts retried; the initial all-actions-concurrent stress run was
+  stopped after repeated emulator lock waits. Focused card/finish races passed.
+PASS Expo web export: 20 static routes, output temp/trainer-path-web.
+PASS targeted ESLint: zero errors; existing quiz warnings remain.
+PASS git diff --check.
+PASS live migration dry run: 136 breeds / 527 coats / zero mapping or image errors.
+The legacy tests initially failed on deliberately changed enrollment/record behavior
+and missing mocks; those fixtures were updated and reruns passed.
+Backend dependency audit fixes removed high/critical findings; ten moderate
+transitive findings remain under the current compatible Functions dependency range.
+
+Manual release steps (not performed)
+-----------------------------------
+Use a current Firebase CLI supporting Node 22; the repository's older pinned CLI
+is sufficient for the emulator but does not list nodejs22 for deployment.
+Firebase runtime reference: https://firebase.google.com/docs/functions/manage-functions
+
+1. Review reports/trainer-path-migration.json; the five class decisions are resolved.
+2. node scripts/build-trainer-paths.cjs
+   node scripts/prepare-trainer-functions.cjs
+   npm.cmd ci --prefix functions
+3. Read-only validation:
+   node scripts/migrate-trainer-paths.cjs
+4. Apply only after approval:
+   node scripts/migrate-trainer-paths.cjs --apply
+   It writes a timestamped full catalog backup, uses resumable transactional chunks,
+   refuses concurrent changes and verifies every field after applying. A rerun skips
+   unchanged documents. It never modifies player collections or XP.
+5. Before enabling each legacy upgrade, inspect existing XP and run:
+   node scripts/prepare-legacy-trainer-users.cjs
+   node scripts/prepare-legacy-trainer-users.cjs --apply
+   The second command backs up profiles/progress locally, then writes backend-only
+   baselines. Refresh it if a player earns XP before opting in. The historical XP
+   originated in the legacy client, so owner review is a trust decision, not proof
+   that those old scores/XP were earned legitimately.
+6. Deploy backend, rules and indexes before releasing the updated client:
+   npx.cmd --yes --package firebase-tools@latest firebase deploy --project doggydex-f83a1 --only "functions,firestore:rules,firestore:indexes"
+   Do not deploy the restrictive rules alone while expecting old clients to keep
+   submitting leaderboard records. The new client intentionally stops those writes.
+7. Test fresh accounts on all three paths, small-phone layouts, Reduce Motion,
+   sound/haptics disabled, losing connection during a card pick, app termination
+   during reveal, two devices, account switching, deletion, and Tier 10 while in a run.
+   Run device/Firebase smoke tests; the web build and emulator do not replace them.
+
+Security scope
+--------------
+V3 users cannot directly write XP, owned coats, tier state, eligibility or records,
+nor downgrade enrollment. Legacy accounts need a backend-only reviewed XP baseline
+to migrate. Score totals are accumulated by the server and never accepted from
+the game-over payload. Session eligibility is frozen server-side at start.
+Quiz answers and reported streaks are still judged by the existing client, with
+backend breed/coat/ownership checks and bounded streak values. There is no trusted
+question issuance, server timer/life validation, or complete anti-cheat system.
+Do not market this as anti-cheat protection. Production Functions access, billing,
+deployment, latency and native-device behavior have not been smoke-tested here.
+
+Updated-path validation: exact placements for the five additions, matching-class
+onboarding eligibility, all three opening flows and tier boundaries pass.
+Live Firestore dry run: ready=true, zero unclassified or unplaced breeds.
+
+TRAINER PATH GRADUATION AND CLASS COLOURS
+Graduation is a persisted Tier 5 queue phase at Level 12. Continue Journey records
+completedEvents graduation before presenting the existing Tier 5 and Wildcard steps.
+No collection/mastery requirement. Interrupted presentations resume; stale/repeated
+actions cannot advance twice. Already processed Tier 5 accounts are not replayed.
+Class cards use rose (Companion), lavender (Sleuth), sage (Adventurer), with stronger
+tints for the selected class. Existing locked, undiscovered, completed and highlight
+states retain priority. Navigation and card interactions are unchanged.
+The supplied request ended at Class-specific messages; short draft copy and muted
+colours were used pending the remaining wording. Animation respects Reduce Motion.
+Changed: trainer-path-rules, trainer-path-provider, trainer-path-graduation,
+trainer-class-presentation, doggydex cards, shared Functions rules and tests.
+
+LEGENDARY CLASS DISCOVERY
+Kai Ken and Hokkaido also occupy the Legendary tier, bringing its size to five.
+Both use class "all" and belong to Companion, Sleuth, and Adventurer. They require
+discovery of every non-legendary breed across all three classes. One discovered
+coat per breed counts; neither coat mastery nor discovery of other legendaries is
+required. Rewards with unavailable default-coat images remain pending until the
+images are available and the next reward reconciliation runs.
+The Legendary tier also contains Azawakh (Companion), Xoloitzcuintli (Sleuth),
+and Catahoula Leopard Dog (Adventurer). The selected trainer class's legendary
+is granted after every non-legendary breed of that class is discovered. After
+that gate, each other single-class legendary requires discovery of its own class's breeds.
+One discovered coat counts; coat mastery is not required. Firestore breed classes
+and default coats are authoritative. Grants and ownership writes are atomic with
+quiz answers and path actions. Sync reconciles already-eligible collections at
+app entry. Replays preserve existing discoveries and do not award a breed twice.
+Validated with pure rules tests and the demo Firestore transaction emulator.
+The five-slot configuration and callable changes were deployed on October 15,
+2026. The updated app presentation ships with the next app build. Kai Ken and
+Hokkaido now have nine mapped images across their seven coats, including both
+default-coat images; the matching Firestore availability flags are enabled.
+
+FIRESTORE PATH SOURCE
+trainerPaths/companion, trainerPaths/sleuth and trainerPaths/adventurer store
+starters and the ordered tier records (number, size, entries). trainerPaths/settings
+stores version, unlockLevels and legendaryTier. Publish related path edits in one
+atomic batch. Breed metadata continues to come from breeds; coats remains the
+source for coat records. App startup loads and validates the Firestore configuration
+before mounting path-dependent screens. Network unavailability permits the bundled
+offline fallback; missing, invalid or forbidden configuration shows a retry state.
+Server callables use isolated validated Firestore rules with a 60-second catalog
+cache and never use the bundled paths to award rewards. Clients may read the new
+collection but cannot write it. seed-trainer-paths.cjs --apply creates only absent
+documents, preserving live edits. JSON and locked-paths.txt now describe the offline
+fallback, not the authoritative live paths. verify-trainer-paths.cjs --live checks
+for drift between the live paths and fallback. App, Functions and security-rule
+changes require deployment; creating the collection alone does not update clients.
+
+LEGENDARY DISCOVERY PRESENTATION
+Confirmed Legendary grant IDs enter a frontend-only queue in TrainerPathProvider.
+Quiz rewards wait for their existing normal-breed popup (if the triggering breed
+is ordinary), then show Legendary screens before endgame or the next question.
+Path sync grants use the same queue. Replayed server results do not notify; duplicate
+IDs share one queued screen. Account changes cancel outstanding presentation waits.
+No ownership, XP, discovery requirements or backend reward writes were changed.
+The two-second reveal uses native-driver transforms/opacity, existing mapped breed
+photos, existing class accents, and the settings-aware Tier Unlock sound. Tapping
+skips to the settled card; a separate Continue tap dismisses it. Reduced motion
+shows the settled card immediately. Compact sizing, safe-area padding and scrolling
+support small screens and larger accessibility text. Frontend changes require an
+app release. Render/interaction tests cover all three classes, normal/reduced motion,
+skip and timed completion, one sound, committed-grant callbacks, replay and account
+isolation. Native-device visual testing remains a release check.

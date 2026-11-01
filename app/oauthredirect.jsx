@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 
 import { useRouter } from 'expo-router';
 import { onAuthStateChanged } from 'firebase/auth';
+import { isSignInTransitionPending } from '@/lib/auth-transition';
 
 export default function OAuthRedirect() {
   const router = useRouter();
@@ -18,11 +19,12 @@ export default function OAuthRedirect() {
         return;
       }
 
-      router.replace('/doggydex');
+      // A null initial auth snapshot can precede the Google credential exchange.
+      if (!isSignInTransitionPending()) router.replace('/login');
     });
 
     return unsubscribe;
   }, [router]);
 
-  return <SplashTransition />;
+  return <SplashTransition message="Finishing sign-in…" />;
 }

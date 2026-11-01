@@ -1,0 +1,1000 @@
+{
+  "applied": true,
+  "breeds": 141,
+  "changed": 135,
+  "counts": {
+    "companion": 46,
+    "sleuth": 48,
+    "adventurer": 47
+  },
+  "changes": [
+    {
+      "documentId": "afghan_hound",
+      "breedId": "afghan_hound",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "airedale_terrier",
+      "breedId": "airedale_terrier",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "akita",
+      "breedId": "akita",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "akita_american",
+      "breedId": "akita_american",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "alaskan_malamute",
+      "breedId": "alaskan_malamute",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "american_cocker_spaniel",
+      "breedId": "american_cocker_spaniel",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "american_eskimo_dog",
+      "breedId": "american_eskimo_dog",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "american_staffordshire_terrier",
+      "breedId": "american_staffordshire_terrier",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "american_water_spaniel",
+      "breedId": "american_water_spaniel",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "anatolian_shepherd_dog",
+      "breedId": "anatolian_shepherd_dog",
+      "before": "sleuth",
+      "after": "sleuth",
+      "changed": false
+    },
+    {
+      "documentId": "australian_cattle_dog",
+      "breedId": "australian_cattle_dog",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "australian_shepherd",
+      "breedId": "australian_shepherd",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "australian_terrier",
+      "breedId": "australian_terrier",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "azawakh",
+      "breedId": "azawakh",
+      "before": "companion",
+      "after": "companion",
+      "changed": false
+    },
+    {
+      "documentId": "barbet",
+      "breedId": "barbet",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "basenji",
+      "breedId": "basenji",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "basset_fauve_de_bretagne",
+      "breedId": "basset_fauve_de_bretagne",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "basset_hound",
+      "breedId": "basset_hound",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "beagle",
+      "breedId": "beagle",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "bearded_collie",
+      "breedId": "bearded_collie",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "belgian_malinois",
+      "breedId": "belgian_malinois",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "belgian_tervuren",
+      "breedId": "belgian_tervuren",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "bernese_mountain_dog",
+      "breedId": "bernese_mountain_dog",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "bichon_frise",
+      "breedId": "bichon_frise",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "bloodhound",
+      "breedId": "bloodhound",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "blue_picardy_spaniel",
+      "breedId": "blue_picardy_spaniel",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "bluetick_coonhound",
+      "breedId": "bluetick_coonhound",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "bolognese",
+      "breedId": "bolognese",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "border_collie",
+      "breedId": "border_collie",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "border_terrier",
+      "breedId": "border_terrier",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "borzoi",
+      "breedId": "borzoi",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "boston_terrier",
+      "breedId": "boston_terrier",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "bouvier_des_flandres",
+      "breedId": "bouvier_des_flandres",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "boxer",
+      "breedId": "boxer",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "briard",
+      "breedId": "briard",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "brittany",
+      "breedId": "brittany",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "brussels_griffon",
+      "breedId": "brussels_griffon",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "bull_terrier",
+      "breedId": "bull_terrier",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "bullmastiff",
+      "breedId": "bullmastiff",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "cairn_terrier",
+      "breedId": "cairn_terrier",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "canadian_eskimo",
+      "breedId": "canadian_eskimo",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "cane_corso",
+      "breedId": "cane_corso",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "cardigan_welsh_corgi",
+      "breedId": "cardigan_welsh_corgi",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "catahoula_leopard_dog",
+      "breedId": "catahoula_leopard_dog",
+      "before": "adventurer",
+      "after": "adventurer",
+      "changed": false
+    },
+    {
+      "documentId": "cavalier_king_charles_spaniel",
+      "breedId": "cavalier_king_charles_spaniel",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "chesapeake_bay_retriever",
+      "breedId": "chesapeake_bay_retriever",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "chihuahua",
+      "breedId": "chihuahua",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "chinese_crested",
+      "breedId": "chinese_crested",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "chinese_shar_pei",
+      "breedId": "chinese_shar_pei",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "chow_chow",
+      "breedId": "chow_chow",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "clumber_spaniel",
+      "breedId": "clumber_spaniel",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "coton_de_tulear",
+      "breedId": "coton_de_tulear",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "dachshund",
+      "breedId": "dachshund",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "dalmatian",
+      "breedId": "dalmatian",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "dandie_dinmont_terrier",
+      "breedId": "dandie_dinmont_terrier",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "doberman_pinscher",
+      "breedId": "doberman_pinscher",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "dogo_argentino",
+      "breedId": "dogo_argentino",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "dogue_de_bordeaux",
+      "breedId": "dogue_de_bordeaux",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "english_bulldog",
+      "breedId": "english_bulldog",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "english_cocker_spaniel",
+      "breedId": "english_cocker_spaniel",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "english_mastiff",
+      "breedId": "english_mastiff",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "english_setter",
+      "breedId": "english_setter",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "english_springer_spaniel",
+      "breedId": "english_springer_spaniel",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "finnish_spitz",
+      "breedId": "finnish_spitz",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "flat_coated_retriever",
+      "breedId": "flat_coated_retriever",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "french_bulldog",
+      "breedId": "french_bulldog",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "german_pinscher",
+      "breedId": "german_pinscher",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "german_shepherd",
+      "breedId": "german_shepherd",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "german_shorthaired_pointer",
+      "breedId": "german_shorthaired_pointer",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "german_wirehaired_pointer",
+      "breedId": "german_wirehaired_pointer",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "glen_of_imaal_terrier",
+      "breedId": "glen_of_imaal_terrier",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "golden_retriever",
+      "breedId": "golden_retriever",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "great_dane",
+      "breedId": "great_dane",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "great_pyrenees",
+      "breedId": "great_pyrenees",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "great_swiss_mountain_dog",
+      "breedId": "great_swiss_mountain_dog",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "greyhound",
+      "breedId": "greyhound",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "griffon_nivernais",
+      "breedId": "griffon_nivernais",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "groenendael",
+      "breedId": "groenendael",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "havanese",
+      "breedId": "havanese",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "irish_setter",
+      "breedId": "irish_setter",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "irish_terrier",
+      "breedId": "irish_terrier",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "irish_water_spaniel",
+      "breedId": "irish_water_spaniel",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "irish_wolfhound",
+      "breedId": "irish_wolfhound",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "italian_greyhound",
+      "breedId": "italian_greyhound",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "jack_russell_terrier",
+      "breedId": "jack_russell_terrier",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "japanese_chin",
+      "breedId": "japanese_chin",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "japanese_spitz",
+      "breedId": "japanese_spitz",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "keeshond",
+      "breedId": "keeshond",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "kerry_blue_terrier",
+      "breedId": "kerry_blue_terrier",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "kooikerhondje",
+      "breedId": "kooikerhondje",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "labrador_retriever",
+      "breedId": "labrador_retriever",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "lhasa_apso",
+      "breedId": "lhasa_apso",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "lowchen",
+      "breedId": "lowchen",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "maltese",
+      "breedId": "maltese",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "mudi",
+      "breedId": "mudi",
+      "before": "sleuth",
+      "after": "sleuth",
+      "changed": false
+    },
+    {
+      "documentId": "neapolitan_mastiff",
+      "breedId": "neapolitan_mastiff",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "newfoundland",
+      "breedId": "newfoundland",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "norfolk_terrier",
+      "breedId": "norfolk_terrier",
+      "before": "companion",
+      "after": "companion",
+      "changed": false
+    },
+    {
+      "documentId": "norwegian_elkhound",
+      "breedId": "norwegian_elkhound",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "norwich_terrier",
+      "breedId": "norwich_terrier",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "nova_scotia_duck_tolling_retriever",
+      "breedId": "nova_scotia_duck_tolling_retriever",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "old_english_sheepdog",
+      "breedId": "old_english_sheepdog",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "otterhound",
+      "breedId": "otterhound",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "papillon",
+      "breedId": "papillon",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "pekingese",
+      "breedId": "pekingese",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "pembroke_welsh_corgi",
+      "breedId": "pembroke_welsh_corgi",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "pomeranian",
+      "breedId": "pomeranian",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "poodle",
+      "breedId": "poodle",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "portuguese_water_dog",
+      "breedId": "portuguese_water_dog",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "pug",
+      "breedId": "pug",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "puli",
+      "breedId": "puli",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "rat_terrier",
+      "breedId": "rat_terrier",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "rhodesian_ridgeback",
+      "breedId": "rhodesian_ridgeback",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "rottweiler",
+      "breedId": "rottweiler",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "rough_collie",
+      "breedId": "rough_collie",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "saint_bernard",
+      "breedId": "saint_bernard",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "saluki",
+      "breedId": "saluki",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "samoyed",
+      "breedId": "samoyed",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "schapendoes",
+      "breedId": "schapendoes",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "schnauzer",
+      "breedId": "schnauzer",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "scottish_deerhound",
+      "breedId": "scottish_deerhound",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "scottish_terrier",
+      "breedId": "scottish_terrier",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "sealyham_terrier",
+      "breedId": "sealyham_terrier",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "shetland_sheepdog",
+      "breedId": "shetland_sheepdog",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "shiba_inu",
+      "breedId": "shiba_inu",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "shih_tzu",
+      "breedId": "shih_tzu",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "siberian_husky",
+      "breedId": "siberian_husky",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "soft_coated_wheaten_terrier",
+      "breedId": "soft_coated_wheaten_terrier",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "spanish_water_dog",
+      "breedId": "spanish_water_dog",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "spinone_italiano",
+      "breedId": "spinone_italiano",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "staffordshire_bull_terrier",
+      "breedId": "staffordshire_bull_terrier",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "sussex_spaniel",
+      "breedId": "sussex_spaniel",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "tibetan_spaniel",
+      "breedId": "tibetan_spaniel",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "vizsla",
+      "breedId": "vizsla",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "weimaraner",
+      "breedId": "weimaraner",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "west_highland_white_terrier",
+      "breedId": "west_highland_white_terrier",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "whippet",
+      "breedId": "whippet",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    },
+    {
+      "documentId": "wire_fox_terrier",
+      "breedId": "wire_fox_terrier",
+      "before": null,
+      "after": "sleuth",
+      "changed": true
+    },
+    {
+      "documentId": "wirehaired_dachshund",
+      "breedId": "wirehaired_dachshund",
+      "before": null,
+      "after": "adventurer",
+      "changed": true
+    },
+    {
+      "documentId": "xoloitzcuintli",
+      "breedId": "xoloitzcuintli",
+      "before": "sleuth",
+      "after": "sleuth",
+      "changed": false
+    },
+    {
+      "documentId": "yorkshire_terrier",
+      "breedId": "yorkshire_terrier",
+      "before": null,
+      "after": "companion",
+      "changed": true
+    }
+  ],
+  "verified": true
+}

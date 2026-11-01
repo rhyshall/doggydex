@@ -1,0 +1,40 @@
+{
+  "applied": true,
+  "verified": true,
+  "document": "breeds/skye_terrier",
+  "fields": {
+    "size_category": "Medium",
+    "weight_min_lbs": 35,
+    "weight_max_lbs": 45,
+    "height_min_inches": 9.5,
+    "height_max_inches": 10,
+    "energy_level": "Low",
+    "trainability": 3,
+    "origin_country": "Scotland",
+    "category_tags": [
+      "Terrier"
+    ],
+    "temperament": [
+      "Courageous",
+      "Loyal",
+      "Intelligent"
+    ],
+    "historical_purpose": "Developed in Scotland as a working terrier to pursue quarry above and below ground. Its sturdy, low-set body helped it work close to the ground.",
+    "fun_fact": "Skye Terriers can have either upright or drop ears. Both ear types are accepted by the breed standard.",
+    "coat_colors": [
+      "Black",
+      "Gray",
+      "Cream",
+      "Fawn"
+    ],
+    "thumbnail": "skye_terrier_black.jpg",
+    "popularity_rank": null
+  },
+  "sources": [
+    "https://www.akc.org/dog-breeds/Skye-Terrier/",
+    "https://www.akc.org/expert-advice/dog-breeds/skye-terrier-right-for-you/",
+    "https://skyeterrierclubofamerica.org/akc-breed-standard/"
+  ],
+  "editorialRatings": "Low energy and 3/5 trainability summarize the AKC exercise/training descriptions.",
+  "weightNote": "35–45 lb is the AKC male range; females may be slightly lighter."
+}

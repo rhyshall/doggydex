@@ -1,6 +1,9 @@
 import { Platform, StyleSheet } from 'react-native';
-import { DOGGYDEX_CORAL_RED, DOGGYDEX_ORANGE } from '../constants/theme';
-import { DoggyDexTheme } from '../constants/theme';
+import { DOGGYDEX_CORAL_RED, DOGGYDEX_ORANGE, DoggyDexTheme } from '../constants/theme';
+
+const QUIZ_STACK_GAP = 10;
+const QUIZ_HEADER_BOTTOM_SPACE = 10;
+const MASCOT_CARD_OVERLAP = 11;
 
 export const quizStyles = StyleSheet.create({
   unlockRewardOverlay: {
@@ -248,8 +251,8 @@ export const quizStyles = StyleSheet.create({
     maxWidth: '100%',
     minHeight: 258,
     borderRadius: DoggyDexTheme.radii.large,
-    borderWidth: 2,
-    borderColor: '#F4D35E',
+    borderWidth: 2.5,
+    borderColor: '#EBA83E',
     backgroundColor: 'rgba(253, 255, 247, 0.99)',
     paddingVertical: 14,
     paddingHorizontal: 16,
@@ -261,7 +264,7 @@ export const quizStyles = StyleSheet.create({
           boxShadow: '0 18px 42px rgba(31, 41, 55, 0.24), 0 0 0 1px rgba(255,255,255,0.92) inset',
         }
       : {
-          shadowColor: '#1F2937',
+          shadowColor: '#DFA52C',
           shadowOffset: { width: 0, height: 10 },
           shadowOpacity: 0.24,
           shadowRadius: 18,
@@ -333,9 +336,9 @@ export const quizStyles = StyleSheet.create({
         }),
   },
   breedMilestoneImageWrap: {
-    width: 74,
-    height: 74,
-    borderRadius: 37,
+    width: 84,
+    height: 84,
+    borderRadius: 42,
     backgroundColor: '#5FA777',
     borderWidth: 3,
     borderColor: '#F4D35E',
@@ -362,8 +365,8 @@ export const quizStyles = StyleSheet.create({
   },
   breedMilestoneBreed: {
     color: DoggyDexTheme.colors.text,
-    fontSize: 22,
-    lineHeight: 26,
+    fontSize: 24,
+    lineHeight: 29,
     fontWeight: '900',
     textAlign: 'center',
     marginTop: 2,
@@ -392,8 +395,8 @@ export const quizStyles = StyleSheet.create({
     position: 'absolute',
     bottom: 8,
     color: '#9A6813',
-    fontSize: 10,
-    lineHeight: 13,
+    fontSize: 13,
+    lineHeight: 18,
     fontWeight: '800',
     textAlign: 'center',
   },
@@ -502,13 +505,22 @@ export const quizStyles = StyleSheet.create({
     letterSpacing: 0.2,
   },
   dimmedCard: {
-    opacity: 0.45,
+    opacity: 0.65,
   },
   gameOverRewardFlow: {
     width: '100%',
     gap: 8,
     marginTop: -4,
     marginBottom: 4,
+  },
+  gameOverResultsScroll: {
+    width: '100%',
+    flexShrink: 1,
+    minHeight: 0,
+  },
+  gameOverResultsContent: {
+    alignItems: 'center',
+    paddingBottom: 8,
   },
   gameOverXpMini: {
     width: '100%',
@@ -1150,7 +1162,7 @@ export const quizStyles = StyleSheet.create({
     alignSelf: 'center',
     width: '100%',
     maxWidth: 600,
-    paddingTop: Platform.OS === 'web' ? 6 : 10,
+    paddingTop: Platform.OS === 'web' ? 6 : 2,
     paddingBottom: Platform.OS === 'web' ? 14 : 8,
   },
   card: {
@@ -1223,6 +1235,8 @@ export const quizStyles = StyleSheet.create({
   },
   mobileScoreWrap: {
     flex: 1,
+    flexDirection: 'row',
+    gap: 4,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
@@ -1278,8 +1292,6 @@ export const quizStyles = StyleSheet.create({
     gap: 2,
   },
   mobileTimerChipCritical: {
-    minWidth: 86,
-    paddingVertical: 8,
     backgroundColor: '#2B0710',
     borderWidth: 2,
     borderColor: DOGGYDEX_CORAL_RED,
@@ -1307,8 +1319,8 @@ export const quizStyles = StyleSheet.create({
   },
   mobileTimerCritical: {
     color: '#FFFFFF',
-    fontSize: 31,
-    lineHeight: 35,
+    fontSize: 25,
+    lineHeight: 28,
     fontWeight: '900',
     textShadowColor: DOGGYDEX_CORAL_RED,
     textShadowOffset: { width: 0, height: 0 },
@@ -1319,12 +1331,18 @@ export const quizStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  breedPromptRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+    maxWidth: '100%',
+  },
   mobileQuizStack: {
     flex: 1,
     width: '100%',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 10,
+    gap: QUIZ_STACK_GAP,
     marginTop: 0,
     transform: [{ translateY: -34 }],
     paddingBottom: 20,
@@ -1364,10 +1382,23 @@ export const quizStyles = StyleSheet.create({
   mobileTopBackWrap: {
     width: '100%',
     maxWidth: 452,
+    height: 65,
+    flexShrink: 0,
     alignSelf: 'center',
     alignItems: 'flex-start',
-    marginLeft: -2,
-    marginBottom: 10,
+    justifyContent: 'center',
+    marginBottom: QUIZ_HEADER_BOTTOM_SPACE,
+    overflow: 'visible',
+    zIndex: 10,
+    elevation: 10,
+  },
+  quizMascotCenter: {
+    ...StyleSheet.absoluteFillObject,
+    // The cropped viewport ends at the visible paws. Extend across the existing
+    // header/card spacing so those paws overlap the card without moving either.
+    bottom: -(QUIZ_STACK_GAP + QUIZ_HEADER_BOTTOM_SPACE + MASCOT_CARD_OVERLAP),
+    alignItems: 'center',
+    justifyContent: 'flex-end',
   },
   mobileTopBackButton: {
     width: 48,

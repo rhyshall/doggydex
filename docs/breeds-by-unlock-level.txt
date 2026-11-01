@@ -2,153 +2,159 @@ DoggyDex Breeds by Unlock Level
 ================================
 
 Level 1
-Labrador Retriever - Level 1
-Golden Retriever - Level 1
-German Shepherd - Level 1
-French Bulldog - Level 1
-Poodle - Level 1
 Beagle - Level 1
-Dachshund - Level 1
-Chihuahua - Level 1
-Siberian Husky - Level 1
-Rottweiler - Level 1
-Boxer - Level 1
-English Bulldog - Level 1
-Pug - Level 1
-Dalmatian - Level 1
-Yorkshire Terrier - Level 1
 Border Collie - Level 1
+Boxer - Level 1
+Chihuahua - Level 1
+Dachshund - Level 1
+Dalmatian - Level 1
+English Bulldog - Level 1
+French Bulldog - Level 1
+German Shepherd - Level 1
+Golden Retriever - Level 1
+Labrador Retriever - Level 1
+Poodle - Level 1
+Pug - Level 1
+Rottweiler - Level 1
+Siberian Husky - Level 1
+Yorkshire Terrier - Level 1
 
-Level 3
-Australian Shepherd - Level 3
-Pembroke Welsh Corgi - Level 3
-Shih Tzu - Level 3
-Pomeranian - Level 3
-Boston Terrier - Level 3
-Great Dane - Level 3
-Cavalier King Charles Spaniel - Level 3
-Bernese Mountain Dog - Level 3
-Jack Russell Terrier - Level 3
-
-Level 5
-Doberman Pinscher - Level 5
-Saint Bernard - Level 5
-Samoyed - Level 5
-Maltese - Level 5
-Bichon Frise - Level 5
-Newfoundland - Level 5
-Great Pyrenees - Level 5
-Shiba Inu - Level 5
-Greyhound - Level 5
-American Cocker Spaniel - Level 5
-English Springer Spaniel - Level 5
-West Highland White Terrier - Level 5
+Level 4
+American Cocker Spaniel - Level 4
+Australian Shepherd - Level 4
+Bernese Mountain Dog - Level 4
+Boston Terrier - Level 4
+Cavalier King Charles Spaniel - Level 4
+Great Dane - Level 4
+Greyhound - Level 4
+Jack Russell Terrier - Level 4
+Maltese - Level 4
+Pembroke Welsh Corgi - Level 4
+Pomeranian - Level 4
+Saint Bernard - Level 4
+Schnauzer - Level 4
+Shih Tzu - Level 4
 
 Level 8
-Akita - Level 8
-Alaskan Malamute - Level 8
+Basset Hound - Level 8
 Cane Corso - Level 8
-English Mastiff - Level 8
+Doberman Pinscher - Level 8
 English Cocker Spaniel - Level 8
+English Mastiff - Level 8
+English Springer Spaniel - Level 8
+German Pinscher - Level 8
 Havanese - Level 8
-Italian Greyhound - Level 8
-Whippet - Level 8
-Staffordshire Bull Terrier - Level 8
-American Staffordshire Terrier - Level 8
-Weimaraner - Level 8
-Vizsla - Level 8
 Irish Setter - Level 8
-Schnauzer - Level 8
-German Shorthaired Pointer - Level 8
+Rhodesian Ridgeback - Level 8
+Shetland Sheepdog - Level 8
+Staffordshire Bull Terrier - Level 8
+Weimaraner - Level 8
 
 Level 12
-Belgian Malinois - Level 12
-Australian Cattle Dog - Level 12
-Basset Hound - Level 12
-Bull Terrier - Level 12
-Chow Chow - Level 12
-Chinese Shar-Pei - Level 12
-Collie - Level 12
-Shetland Sheepdog - Level 12
+Alaskan Malamute - Level 12
+American Staffordshire Terrier - Level 12
+Bullmastiff - Level 12
 English Setter - Level 12
-Rhodesian Ridgeback - Level 12
-Portuguese Water Dog - Level 12
-Papillon - Level 12
-Pekingese - Level 12
+German Shorthaired Pointer - Level 12
+Great Pyrenees - Level 12
+Italian Greyhound - Level 12
+Newfoundland - Level 12
+Old English Sheepdog - Level 12
+Samoyed - Level 12
 Scottish Terrier - Level 12
-Keeshond - Level 12
+West Highland White Terrier - Level 12
+Whippet - Level 12
 
 Level 17
+Akita - Level 17
+Australian Cattle Dog - Level 17
 Basenji - Level 17
-Bloodhound - Level 17
-Airedale Terrier - Level 17
-Cairn Terrier - Level 17
-Lhasa Apso - Level 17
-Norwegian Elkhound - Level 17
-Old English Sheepdog - Level 17
-Soft Coated Wheaten Terrier - Level 17
-Flat-Coated Retriever - Level 17
-Brittany - Level 17
-German Wirehaired Pointer - Level 17
-Bullmastiff - Level 17
-Chesapeake Bay Retriever - Level 17
+Belgian Malinois - Level 17
+Bichon Frise - Level 17
+Bull Terrier - Level 17
+Chinese Shar-Pei - Level 17
+Chow Chow - Level 17
+Papillon - Level 17
+Pekingese - Level 17
+Portuguese Water Dog - Level 17
+Rough Collie - Level 17
+Shiba Inu - Level 17
 
-Level 23
-Cardigan Welsh Corgi - Level 23
-Belgian Tervuren - Level 23
-American Eskimo Dog - Level 23
-Bearded Collie - Level 23
-Borzoi - Level 23
-Saluki - Level 23
-Finnish Spitz - Level 23
-Border Terrier - Level 23
-Irish Terrier - Level 23
-Tibetan Spaniel - Level 23
-Japanese Chin - Level 23
-Chinese Crested - Level 23
+Level 22
+Airedale Terrier - Level 22
+Bloodhound - Level 22
+Brittany - Level 22
+Cairn Terrier - Level 22
+Cardigan Welsh Corgi - Level 22
+Chesapeake Bay Retriever - Level 22
+Finnish Spitz - Level 22
+German Wirehaired Pointer - Level 22
+Lhasa Apso - Level 22
+Neapolitan Mastiff - Level 22
+Saluki - Level 22
+Soft Coated Wheaten Terrier - Level 22
+Vizsla - Level 22
 
-Level 30
-German Pinscher - Level 30
-Australian Terrier - Level 30
-Norwich Terrier - Level 30
-Japanese Spitz - Level 30
-Briard - Level 30
-Clumber Spaniel - Level 30
-Irish Water Spaniel - Level 30
-Spinone Italiano - Level 30
-American Water Spaniel - Level 30
-Brussels Griffon - Level 30
-Afghan Hound - Level 30
+Level 27
+American Eskimo Dog - Level 27
+Bearded Collie - Level 27
+Border Terrier - Level 27
+Borzoi - Level 27
+Chinese Crested - Level 27
+Flat-Coated Retriever - Level 27
+Irish Terrier - Level 27
+Japanese Chin - Level 27
+Norwegian Elkhound - Level 27
+Nova Scotia Duck Tolling Retriever - Level 27
+Tibetan Spaniel - Level 27
 
-Level 37
-Spanish Water Dog - Level 37
-Coton de Tulear - Level 37
-Dogo Argentino - Level 37
-Kerry Blue Terrier - Level 37
-Puli - Level 37
-Wire Fox Terrier - Level 37
-Wirehaired Dachshund - Level 37
-Irish Wolfhound - Level 37
-Scottish Deerhound - Level 37
-Dogue de Bordeaux - Level 37
+Level 33
+Afghan Hound - Level 33
+American Water Spaniel - Level 33
+Australian Terrier - Level 33
+Bluetick Coonhound - Level 33
+Briard - Level 33
+Brussels Griffon - Level 33
+Clumber Spaniel - Level 33
+Great Swiss Mountain Dog - Level 33
+Irish Water Spaniel - Level 33
+Japanese Spitz - Level 33
+Norwich Terrier - Level 33
+Rat Terrier - Level 33
+Spinone Italiano - Level 33
 
-Level 44
-Bouvier des Flandres - Level 44
-Groenendael (Belgian Sheepdog) - Level 44
-Akita (American) - Level 44
-Bolognese - Level 44
-Blue Picardy Spaniel - Level 44
-Norfolk Terrier - Level 44
-Lowchen - Level 44
-Sealyham Terrier - Level 44
-Glen of Imaal Terrier - Level 44
+Level 39
+Belgian Tervuren - Level 39
+Coton de Tulear - Level 39
+Dogo Argentino - Level 39
+Dogue de Bordeaux - Level 39
+Irish Wolfhound - Level 39
+Kerry Blue Terrier - Level 39
+Puli - Level 39
+Scottish Deerhound - Level 39
+Spanish Water Dog - Level 39
+Wire Fox Terrier - Level 39
+Wirehaired Dachshund - Level 39
 
-Level 50
-Dandie Dinmont Terrier - Level 50
-Sussex Spaniel - Level 50
-Basset Fauve de Bretagne - Level 50
-Otterhound - Level 50
-Barbet - Level 50
-Kooikerhondje - Level 50
-Schapendoes (Dutch Sheepdog) - Level 50
+Level 45
+Akita (American) - Level 45
+Blue Picardy Spaniel - Level 45
+Bolognese - Level 45
+Bouvier des Flandres - Level 45
+Glen of Imaal Terrier - Level 45
+Groenendael (Belgian Sheepdog) - Level 45
+Keeshond - Level 45
+Lowchen - Level 45
+Norfolk Terrier - Level 45
+Sealyham Terrier - Level 45
+
+Level 52
+Barbet - Level 52
+Basset Fauve de Bretagne - Level 52
+Canadian Eskimo - Level 52
+Dandie Dinmont Terrier - Level 52
+Kooikerhondje - Level 52
+Otterhound - Level 52
+Schapendoes (Dutch Sheepdog) - Level 52
+Sussex Spaniel - Level 52
 

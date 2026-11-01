@@ -1,0 +1,77 @@
+DoggyDex 16-tier progression update
+
+Historical rollout record: subsequent changes supersede counts and leaderboard
+tier descriptions below. The final source lists and Skye Terrier regression use
+eight tier-15 slots on all paths; the verifier now checks that value. Live parity
+passed on 2026-10-31. Current code uses Tier 4 leaderboard gating. See
+docs/release-checks-2026-10-31.md for remaining release failures.
+
+Source and scope
+The supplied Tier13_Expansion.txt is preserved in data/trainer-path-sources/final-paths.txt.
+Its explicit ordered tier lists take precedence over its stale introductory summary.
+The user's level table overrides the source's old levels and TBD placeholders.
+All paths contain 134 regular breeds, 12 protected starters, and 5 shared Legendaries.
+Companion tier 7 has 10 slots and tier 13 has 8; the other paths have 9 in both.
+Tier 16 has six breeds and no Wildcard. Wildcards remain at tiers 1 and 5-15.
+English Pointer and Gordon Setter are Adventurer; Miniature Pinscher is Companion;
+Swedish Vallhund is Sleuth, as specified in the supplied source.
+
+Compatibility
+Onboarding remains version 3. Configuration and trainer state use progressionRevision 2.
+Existing onboarding and pending tier/Wildcard selections finish normally. At the next
+sync with no pending selection, the transaction archives processed tier numbers in
+previousProcessedTiers and reconciles current level eligibility against the new paths.
+Existing discoveries, coat records, XP, achievements and leaderboard records are retained.
+Existing Wildcard assignments and completed-event IDs retain their tier numbers; they
+are the claim ledger and are not reset or shifted when breed placements change.
+Each newly eligible tier grants only missing discoveries. Previously claimed Wildcards
+are skipped. Tier 1 retains its first-correct-answer discovery behavior. Existing
+discoveries remain usable even when their new tier is above the player's level.
+No tier reward grants XP. Legendary discovery rules are unchanged and already-earned
+Legendaries are never removed because a breed's classification changed.
+Leaderboards unlock after the Tier 5 Wildcard at level 10. Existing eligibility remains;
+previously completed Tier 5 selections are recognized during sync. Existing session
+eligibility snapshots continue to prevent retroactive ranking of earlier runs.
+Legacy pre-v3 accounts retain their existing explicit upgrade/onboarding flow.
+
+Deployment
+Local implementation does not publish to production or mutate live player data.
+Do not use seed-trainer-paths.cjs to replace existing settings: it only creates absent docs.
+Coordinate the app release, Functions deployment and configuration publication; old
+15-tier app/functions validators reject the new settings and new validators reject old
+settings. Use a controlled rollout window and require the updated client. Functions
+cache the catalog for up to 60 seconds. Do not roll back configuration alone after players
+have reconciled; restore a coordinated compatible code/config version instead.
+
+1. Run node scripts/prepare-trainer-functions.cjs before deploying Functions.
+2. With Application Default Credentials and the intended Firebase project configured,
+   run node scripts/update-trainer-paths-16.cjs for a read-only validation/preview.
+3. Run node scripts/update-trainer-paths-16.cjs --apply during the coordinated rollout.
+   This atomically backs up existing path settings/classes and writes four trainerPaths
+   documents plus changed breed class fields. No user document is written by this tool.
+   Backup: trainerPathConfigBackups/before-16-tiers (preserved on reruns).
+4. Run node scripts/verify-trainer-paths.cjs --live with the existing verifier credentials.
+   Players reconcile lazily in existing server transactions when they next open the app.
+
+Files changed for this update
+data/trainer-path-sources/final-paths.txt (new source)
+data/trainer-path-sources/default-coats.csv (four class corrections; coats unchanged)
+data/trainer-paths-v3.json; data/dog-breeds.json
+lib/trainer-path-rules.js; lib/trainer-path-config.js; lib/quiz-tier-check.js
+lib/trainer-path-store.js; lib/leaderboard-store.js
+components/trainer-path-provider.jsx; components/leaderboards-locked.jsx
+components/trainer-path-upgrade.jsx
+functions/shared/data/trainer-paths-v3.json
+functions/shared/lib/trainer-path-rules.js; functions/shared/lib/trainer-path-config.js
+scripts/build-trainer-paths.cjs; scripts/verify-trainer-paths.cjs
+scripts/update-trainer-paths-16.cjs (new publication tool)
+scripts/test-trainer-paths.cjs; scripts/test-trainer-firestore.cjs
+scripts/test-quiz-tier-check.cjs; scripts/test-trainer-path-reconciliation.cjs (new)
+reports/trainer-path-verification.json; this document
+
+Validation
+Build/source verification checks exact ordered breeds, classes, per-path sizes, starter
+exclusion, all 48 tiers, shared Legendary order, complete coverage and shared server copies.
+Regression suites exercise onboarding, XP, eligibility boundaries, full path progression,
+Wildcard exhaustion, duplicate requests, retained data, pending selections, tier UI,
+quiz synchronization, Legendary gates and Firestore transactions/security rules.

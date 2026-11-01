@@ -1,0 +1,176 @@
+[
+  {
+    "coat": "labrador_retriever__black",
+    "filenameField": "img_two_filename",
+    "filename": "labrador_retriever_black_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "beagle__black_tan_white",
+    "filenameField": "img_two_filename",
+    "filename": "beagle_black_tan_white_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "yorkshire_terrier__blue_tan",
+    "filenameField": "img_two_filename",
+    "filename": "yorkshire_terrier_blue_tan_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "boxer__brindle",
+    "filenameField": "img_two_filename",
+    "filename": "boxer_brindle_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "cavalier_king_charles_spaniel__blenheim",
+    "filenameField": "img_two_filename",
+    "filename": "cavalier_king_charles_spaniel_blenheim_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "shih_tzu__black_white",
+    "filenameField": "img_two_filename",
+    "filename": "shih_tzu_black_white_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "boston_terrier__fawn_white",
+    "filenameField": "img_two_filename",
+    "filename": "boston_terrier_fawn_white_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "havanese__black_white",
+    "filenameField": "img_filename",
+    "filename": "havanese_black_white.jpg",
+    "flag": "image_exists"
+  },
+  {
+    "coat": "shetland_sheepdog__sable_white",
+    "filenameField": "img_two_filename",
+    "filename": "shetland_sheepdog_sable_white_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "brittany__orange_white",
+    "filenameField": "img_two_filename",
+    "filename": "brittany_orange_white_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "maltese__white",
+    "filenameField": "img_two_filename",
+    "filename": "maltese_white_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "vizsla__golden_rust",
+    "filenameField": "img_two_filename",
+    "filename": "vizsla_golden_rust_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "whippet__brindle",
+    "filenameField": "img_two_filename",
+    "filename": "whippet_brindle_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "bichon_frise__white",
+    "filenameField": "img_two_filename",
+    "filename": "bichon_frise_white_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "newfoundland__black",
+    "filenameField": "img_two_filename",
+    "filename": "newfoundland_black_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "rhodesian_ridgeback__red_wheaten",
+    "filenameField": "img_two_filename",
+    "filename": "rhodesian_ridgeback_red_wheaten_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "shiba_inu__black_tan",
+    "filenameField": "img_two_filename",
+    "filename": "shiba_inu_black_tan_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "west_highland_white_terrier__white",
+    "filenameField": "img_two_filename",
+    "filename": "west_highland_white_terrier_white_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "bernese_mountain_dog__tricolor",
+    "filenameField": "img_two_filename",
+    "filename": "bernese_mountain_dog_tricolor_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "belgian_tervuren__mahogany",
+    "filenameField": "img_two_filename",
+    "filename": "belgian_tervuren_mahogany_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "irish_terrier__red",
+    "filenameField": "img_two_filename",
+    "filename": "irish_terrier_red_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "irish_water_spaniel__liver",
+    "filenameField": "img_two_filename",
+    "filename": "irish_water_spaniel_liver_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "japanese_spitz__white",
+    "filenameField": "img_two_filename",
+    "filename": "japanese_spitz_white_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "bolognese__white",
+    "filenameField": "img_two_filename",
+    "filename": "bolognese_white_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "barbet__brown",
+    "filenameField": "img_two_filename",
+    "filename": "barbet_brown_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "groenendael__black",
+    "filenameField": "img_two_filename",
+    "filename": "groenendael_black_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "bouvier_des_flandres__gray",
+    "filenameField": "img_two_filename",
+    "filename": "bouvier_des_flandres_gray_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "schnauzer__black_silver",
+    "filenameField": "img_two_filename",
+    "filename": "schnauzer_black_silver_two.jpg",
+    "flag": "image_two_exists"
+  },
+  {
+    "coat": "wirehaired_dachshund__wheaten",
+    "filenameField": "img_two_filename",
+    "filename": "wirehaired_dachshund_wheaten_two.jpg",
+    "flag": "image_two_exists"
+  }
+]

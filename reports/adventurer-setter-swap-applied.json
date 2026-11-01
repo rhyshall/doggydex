@@ -1,0 +1,14 @@
+{
+  "before": {
+    "irishSetter": 1,
+    "alaskanMalamute": 2
+  },
+  "after": {
+    "irishSetter": 2,
+    "alaskanMalamute": 1
+  },
+  "applied": true,
+  "writes": 1,
+  "playerWrites": 0,
+  "verified": true
+}

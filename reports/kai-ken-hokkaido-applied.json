@@ -1,0 +1,281 @@
+{
+  "project": "doggydex-f83a1",
+  "applied": true,
+  "verified": true,
+  "sources": [
+    "https://www.akc.org/dog-breeds/kai-ken/",
+    "https://www.ukcdogs.com/breed-standards/kai",
+    "https://www.akc.org/dog-breeds/hokkaido/",
+    "https://res.ukcdogs.com/pdf/breedstandards/Hokkaido.pdf"
+  ],
+  "notes": [
+    "Ranks are null because no published popularity rank or trainer progression slot is assigned.",
+    "Thumbnail filenames are reserved; no images have been created. New coats have all image availability flags false."
+  ],
+  "documents": [
+    {
+      "path": "breeds/kai_ken",
+      "data": {
+        "breed_id": "kai_ken",
+        "breed_name": "Kai Ken",
+        "class": "sleuth",
+        "size_category": "Medium",
+        "weight_min_lbs": 25,
+        "weight_max_lbs": 55,
+        "height_min_inches": 17.5,
+        "height_max_inches": 22,
+        "energy_level": "High",
+        "trainability": 4,
+        "origin_country": "Japan",
+        "category_tags": [
+          "Spitz",
+          "Hunting"
+        ],
+        "temperament": [
+          "Intelligent",
+          "Loyal",
+          "Alert"
+        ],
+        "historical_purpose": "Developed in the mountainous Kai region of Honshu, Japan, to track and hunt game over steep, wooded terrain.",
+        "fun_fact": "The Kai Ken is one of Japan's six native dog breeds. Its striped brindle coat helps it blend into wooded terrain.",
+        "coat_colors": [
+          "Black Brindle",
+          "Brindle",
+          "Red Brindle"
+        ],
+        "id": 139,
+        "breed": "Kai Ken",
+        "size": "Medium",
+        "weight_range": "25-55 lbs",
+        "height_range": "17.5-22 inches",
+        "coat_count": 3,
+        "default_unlock_coat": 605,
+        "default_unlock_coat_name": "Black Brindle",
+        "popularity_rank": null,
+        "progress_rank": null,
+        "thumbnail": "kai_ken_thumb.jpg",
+        "trainer_path_version": 3,
+        "trainer_path_excluded": true
+      }
+    },
+    {
+      "path": "coats/kai_ken__black_brindle",
+      "data": {
+        "coat_id": 605,
+        "coat_name": "kai_ken__black_brindle",
+        "breed_id": "kai_ken",
+        "color_name": "Black Brindle",
+        "image_exists": false,
+        "img_filename": "kai_ken_black_brindle.jpg",
+        "image_two_exists": false,
+        "img_two_filename": "kai_ken_black_brindle_two.jpg",
+        "image_three_exists": false,
+        "img_three_filename": "kai_ken_black_brindle_three.jpg",
+        "image_four_exists": false,
+        "img_four_filename": "kai_ken_black_brindle_four.jpg",
+        "image_five_exists": false,
+        "img_five_filename": "kai_ken_black_brindle_five.jpg"
+      }
+    },
+    {
+      "path": "coats/kai_ken__brindle",
+      "data": {
+        "coat_id": 606,
+        "coat_name": "kai_ken__brindle",
+        "breed_id": "kai_ken",
+        "color_name": "Brindle",
+        "image_exists": false,
+        "img_filename": "kai_ken_brindle.jpg",
+        "image_two_exists": false,
+        "img_two_filename": "kai_ken_brindle_two.jpg",
+        "image_three_exists": false,
+        "img_three_filename": "kai_ken_brindle_three.jpg",
+        "image_four_exists": false,
+        "img_four_filename": "kai_ken_brindle_four.jpg",
+        "image_five_exists": false,
+        "img_five_filename": "kai_ken_brindle_five.jpg"
+      }
+    },
+    {
+      "path": "coats/kai_ken__red_brindle",
+      "data": {
+        "coat_id": 607,
+        "coat_name": "kai_ken__red_brindle",
+        "breed_id": "kai_ken",
+        "color_name": "Red Brindle",
+        "image_exists": false,
+        "img_filename": "kai_ken_red_brindle.jpg",
+        "image_two_exists": false,
+        "img_two_filename": "kai_ken_red_brindle_two.jpg",
+        "image_three_exists": false,
+        "img_three_filename": "kai_ken_red_brindle_three.jpg",
+        "image_four_exists": false,
+        "img_four_filename": "kai_ken_red_brindle_four.jpg",
+        "image_five_exists": false,
+        "img_five_filename": "kai_ken_red_brindle_five.jpg"
+      }
+    },
+    {
+      "path": "breeds/hokkaido",
+      "data": {
+        "breed_id": "hokkaido",
+        "breed_name": "Hokkaido",
+        "class": "adventurer",
+        "size_category": "Medium",
+        "weight_min_lbs": 44,
+        "weight_max_lbs": 66,
+        "height_min_inches": 18,
+        "height_max_inches": 20.5,
+        "energy_level": "High",
+        "trainability": 3,
+        "origin_country": "Japan",
+        "category_tags": [
+          "Spitz",
+          "Hunting"
+        ],
+        "temperament": [
+          "Loyal",
+          "Alert",
+          "Brave"
+        ],
+        "historical_purpose": "Bred by the Ainu people of northern Japan to hunt bears and other game, working in harsh cold and deep snow.",
+        "fun_fact": "Also known as the Ainu-ken, the Hokkaido was designated a Japanese National Monument in 1937.",
+        "coat_colors": [
+          "Red",
+          "White",
+          "Black",
+          "Black & Tan",
+          "Sesame",
+          "Brindle"
+        ],
+        "id": 140,
+        "breed": "Hokkaido",
+        "size": "Medium",
+        "weight_range": "44-66 lbs",
+        "height_range": "18-20.5 inches",
+        "coat_count": 6,
+        "default_unlock_coat": 608,
+        "default_unlock_coat_name": "Red",
+        "popularity_rank": null,
+        "progress_rank": null,
+        "thumbnail": "hokkaido_thumb.jpg",
+        "trainer_path_version": 3,
+        "trainer_path_excluded": true
+      }
+    },
+    {
+      "path": "coats/hokkaido__red",
+      "data": {
+        "coat_id": 608,
+        "coat_name": "hokkaido__red",
+        "breed_id": "hokkaido",
+        "color_name": "Red",
+        "image_exists": false,
+        "img_filename": "hokkaido_red.jpg",
+        "image_two_exists": false,
+        "img_two_filename": "hokkaido_red_two.jpg",
+        "image_three_exists": false,
+        "img_three_filename": "hokkaido_red_three.jpg",
+        "image_four_exists": false,
+        "img_four_filename": "hokkaido_red_four.jpg",
+        "image_five_exists": false,
+        "img_five_filename": "hokkaido_red_five.jpg"
+      }
+    },
+    {
+      "path": "coats/hokkaido__white",
+      "data": {
+        "coat_id": 609,
+        "coat_name": "hokkaido__white",
+        "breed_id": "hokkaido",
+        "color_name": "White",
+        "image_exists": false,
+        "img_filename": "hokkaido_white.jpg",
+        "image_two_exists": false,
+        "img_two_filename": "hokkaido_white_two.jpg",
+        "image_three_exists": false,
+        "img_three_filename": "hokkaido_white_three.jpg",
+        "image_four_exists": false,
+        "img_four_filename": "hokkaido_white_four.jpg",
+        "image_five_exists": false,
+        "img_five_filename": "hokkaido_white_five.jpg"
+      }
+    },
+    {
+      "path": "coats/hokkaido__black",
+      "data": {
+        "coat_id": 610,
+        "coat_name": "hokkaido__black",
+        "breed_id": "hokkaido",
+        "color_name": "Black",
+        "image_exists": false,
+        "img_filename": "hokkaido_black.jpg",
+        "image_two_exists": false,
+        "img_two_filename": "hokkaido_black_two.jpg",
+        "image_three_exists": false,
+        "img_three_filename": "hokkaido_black_three.jpg",
+        "image_four_exists": false,
+        "img_four_filename": "hokkaido_black_four.jpg",
+        "image_five_exists": false,
+        "img_five_filename": "hokkaido_black_five.jpg"
+      }
+    },
+    {
+      "path": "coats/hokkaido__black_tan",
+      "data": {
+        "coat_id": 611,
+        "coat_name": "hokkaido__black_tan",
+        "breed_id": "hokkaido",
+        "color_name": "Black & Tan",
+        "image_exists": false,
+        "img_filename": "hokkaido_black_tan.jpg",
+        "image_two_exists": false,
+        "img_two_filename": "hokkaido_black_tan_two.jpg",
+        "image_three_exists": false,
+        "img_three_filename": "hokkaido_black_tan_three.jpg",
+        "image_four_exists": false,
+        "img_four_filename": "hokkaido_black_tan_four.jpg",
+        "image_five_exists": false,
+        "img_five_filename": "hokkaido_black_tan_five.jpg"
+      }
+    },
+    {
+      "path": "coats/hokkaido__sesame",
+      "data": {
+        "coat_id": 612,
+        "coat_name": "hokkaido__sesame",
+        "breed_id": "hokkaido",
+        "color_name": "Sesame",
+        "image_exists": false,
+        "img_filename": "hokkaido_sesame.jpg",
+        "image_two_exists": false,
+        "img_two_filename": "hokkaido_sesame_two.jpg",
+        "image_three_exists": false,
+        "img_three_filename": "hokkaido_sesame_three.jpg",
+        "image_four_exists": false,
+        "img_four_filename": "hokkaido_sesame_four.jpg",
+        "image_five_exists": false,
+        "img_five_filename": "hokkaido_sesame_five.jpg"
+      }
+    },
+    {
+      "path": "coats/hokkaido__brindle",
+      "data": {
+        "coat_id": 613,
+        "coat_name": "hokkaido__brindle",
+        "breed_id": "hokkaido",
+        "color_name": "Brindle",
+        "image_exists": false,
+        "img_filename": "hokkaido_brindle.jpg",
+        "image_two_exists": false,
+        "img_two_filename": "hokkaido_brindle_two.jpg",
+        "image_three_exists": false,
+        "img_three_filename": "hokkaido_brindle_three.jpg",
+        "image_four_exists": false,
+        "img_four_filename": "hokkaido_brindle_four.jpg",
+        "image_five_exists": false,
+        "img_five_filename": "hokkaido_brindle_five.jpg"
+      }
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "date": "2026-10-23T02:15:43.482Z",
+  "request": "Gameplay fixes, UI improvements and progression updates from the user-pasted request",
+  "backend": {
+    "project": "doggydex-f83a1",
+    "functions": [
+      "trainerPathAction",
+      "trainerCorrectAnswer"
+    ],
+    "status": "deployed"
+  },
+  "preview": {
+    "id": "802995d8-83aa-4ff4-988e-7dd37d721e30",
+    "status": "finished",
+    "url": "https://expo.dev/accounts/rhys_hall/projects/dog-quiz/builds/802995d8-83aa-4ff4-988e-7dd37d721e30",
+    "artifacts": {
+      "buildUrl": "https://expo.dev/artifacts/eas/HXAY0gmcmFpXWJb2_LUcdaVMeenVQN3Y77ao-q9jPuM.apk",
+      "applicationArchiveUrl": "https://expo.dev/artifacts/eas/HXAY0gmcmFpXWJb2_LUcdaVMeenVQN3Y77ao-q9jPuM.apk"
+    },
+    "completedAt": "2026-10-23T02:36:49.679Z"
+  },
+  "behavior": [
+    "Regular tier unlocks change eligibility only; first-correct-answer discovery remains authoritative.",
+    "Starter and Wildcard grants remain unchanged.",
+    "Leaderboards unlock at Tier 4 / Level 7, including existing processed tiers.",
+    "Tier cards use anonymous padded silhouettes and discoverable counts without waiting for photo catalogs.",
+    "Home collection counts unique discovered breeds; breed completion remains separate.",
+    "Public catalog requests are shared and warmed; question timers still wait for decoded images and a ready session.",
+    "Streak reward duration is 1800ms; page-turn sound starts once per question handoff.",
+    "Coat notifications use the confirmed coat name and image with wider aligned layout; coat-only saves skip redundant full-collection reads.",
+    "Out of Lives renders before persistence completes; results saves and failed answer saves have bounded retry flows with stable idempotency keys.",
+    "Wildcard choices use one responsive grid; onboarding pagination is retained.",
+    "Zero-breed-discovery result chips are hidden."
+  ],
+  "compatibility": [
+    "No account resets or bulk player-data migration.",
+    "Existing saved discoveries, coats, XP, achievements and reward ledgers retained, including old automatic grants that cannot reliably be distinguished from legitimate discoveries.",
+    "Tier assignments and all 16 unlock levels unchanged.",
+    "Install the updated APK over the existing preview."
+  ],
+  "validation": [
+    "Full Firestore emulator suite passed: tier unlock does not create discovery; subsequent answer discovers; retries, Wildcards, Legendary gating, graduation and retained data.",
+    "All 16 tiers in all three paths verified against source configuration.",
+    "Targeted ESLint passed.",
+    "Quiz timer, image preparation, question handoff, failed-answer retry, immediate game-over rendering, result retry, mystery-card grid, hidden identities, counters and catalog-cache tests passed."
+  ],
+  "filesModified": [
+    "app/quiz.js",
+    "app/(tabs)/index.jsx",
+    "components/trainer-tier-unlock-card.jsx",
+    "components/trainer-path-provider.jsx",
+    "components/breed-silhouette.jsx",
+    "components/trainer-card-grid.jsx",
+    "components/discovery-cards.jsx",
+    "components/mystery-friends.jsx",
+    "components/quiz-xp-reward.jsx",
+    "components/run-discoveries.jsx",
+    "components/leaderboards-locked.jsx",
+    "components/trainer-path-upgrade.jsx",
+    "lib/trainer-path-rules.js",
+    "lib/trainer-path-store.js",
+    "lib/catalog-snapshots.js",
+    "lib/persistence-deadline.js",
+    "lib/quiz-reward-presentation.js",
+    "lib/leaderboard-store.js",
+    "functions/index.js",
+    "functions/shared/lib/trainer-path-rules.js",
+    "scripts/test-tier-discoverability.cjs",
+    "scripts/test-gameplay-presentation.cjs",
+    "scripts/test-game-over-persistence.cjs",
+    "scripts/test-trainer-paths.cjs",
+    "scripts/test-trainer-path-reconciliation.cjs",
+    "scripts/test-trainer-graduation.cjs",
+    "scripts/test-trainer-firestore.cjs",
+    "scripts/test-trainer-reward-gate.cjs",
+    "scripts/test-quiz-answer-sequence.cjs",
+    "scripts/test-mystery-friends.cjs",
+    "scripts/test-run-discoveries.cjs"
+  ]
+}

@@ -1,28 +1,63 @@
+import { useQuizSync } from '@/hooks/use-quiz-sync';
+import { quizSync } from '@/lib/quiz-sync-store';
+import { confirmedQuizEvents } from '@/lib/quiz-sync-presentation';
+import { ConfirmedQuizFeedback } from '@/components/quiz-sync-feedback';
+import { CoatDiscoveryNotification } from '@/components/coat-discovery-notification';
+import { QuizBreedPrompt } from '@/components/quiz-breed-prompt';
+import { loadQuizPlayerData } from '@/lib/quiz-player-data';
+import { mapQuizCatalog, scheduleQuizPreparation } from '@/lib/quiz-scheduling';
+import { prepareQuizCatalog } from '@/lib/catalog-snapshots';
+import { FeatureTutorial, useFeatureTour } from '@/components/feature-tutorial';
+import { useTrainerPathFlow } from '@/components/trainer-path-provider';
+import { eligibleTier } from '@/lib/trainer-path-rules';
+import { startTrainerQuiz, clearTrainerQuiz, currentTrainerQuiz } from '@/lib/trainer-path-store';
+import { RunDiscoveryCard, RunDiscoveryTotals, RunDiscoveriesModal } from '@/components/run-discoveries';
+import { QuizMascot } from '@/components/quiz-mascot';
+import { useTrainerProfile } from '@/hooks/use-trainer-profile';
+import { needsFirstDiscovery, isQuizBreedEligible } from '@/lib/first-discovery-rules';
+import { getIndividuallyEligibleBreedIds } from '@/lib/personalized-progression';
+import { CelebrationConfetti as RankConfetti } from '@/components/celebration-confetti';
+import { TierUnlockCelebration } from '@/components/tier-unlock-celebration';
+import { useTierUnlockCelebrations } from '@/hooks/use-tier-unlock-celebrations';
 import { ThemedText } from '@/components/themed-text';
+import { QuizXpReward } from '@/components/quiz-xp-reward';
+import { loadQuizQuestionImages } from '@/lib/quiz-question-images';
+import { createQuizImageLoader } from '@/lib/quiz-image-loader';
+import { reconciledQuizTier, confirmedQuizUnlockLevel } from '@/lib/quiz-tier-check';
+import { QuizCoachmarkBackdrop } from '@/components/quiz-coachmark-backdrop';
+import { GuidedTutorialComplete, QuizTutorialHint, getQuizTutorialTip, onboardingStyles } from '@/components/player-onboarding';
+import { useUserOnboarding } from '@/hooks/use-user-onboarding';
+import { useQuizTutorial } from '@/hooks/use-quiz-tutorial';
+import { useIsFocused } from '@react-navigation/native';
+import { completeFirstQuizOnboarding, markFirstQuizStarted, saveGuidedTutorialProgress } from '@/lib/user-store';
+import { shouldOfferGuidedTutorial } from '@/lib/onboarding-rules';
+import { getGuidedAnswerResult, getGuidedQuestionMessage, getGuidedResultMessage } from '@/lib/guided-quiz-rules';
 import { ThemedView } from '@/components/themed-view';
 import { SplashTransition } from '@/components/splash-transition';
 import { LifePawIcon } from '@/components/game-icon';
 import { DOGGYDEX_CORAL_RED, DoggyDexTheme } from '@/constants/theme';
 import { auth, db } from '@/lib/firebase-services';
+import { requiresEmailVerification } from '@/lib/email-verification';
 import { getLocalDecoyAssets, getLocalImgAsset } from '@/lib/local-image-assets';
-import { recordQuizLeaderboardResult } from '@/lib/leaderboard-store';
-import { awardDailyQuizCompletion, getLevelProgress, recordCorrectAnswer } from '@/lib/progression-store';
-import { getBreedProgressRank, isBreedEligibleForLevel } from '@/lib/progression-rules';
-import { HAPTIC, playSoundEffect, SFX, startQuizMusic, stopQuizMusic, triggerHaptic } from '@/lib/audio-manager';
+import { getLevelProgress } from '@/lib/progression-store';
+import { getBreedProgressRank, getStreakBonusXP, getStarterBonusXP } from '@/lib/progression-rules';
+import { reconcileEndgameMilestones } from '@/lib/endgame-store';
+import { preloadCorrectSound, HAPTIC, playSoundEffect, SFX, startQuizMusic, stopQuizMusic, triggerHaptic } from '@/lib/audio-manager';
 // import { loadUserProgress, saveUserProgress } from '@/lib/progress-store';
 import { indexVariantsByBreed } from '@/lib/storage-coat-variants';
 import { quizStyles } from '@/styles/quizStyles';
 import { MaterialIcons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 
 import { onAuthStateChanged } from 'firebase/auth';
-import { doc, collection as firestoreCollection, getDoc, getDocs, setDoc } from 'firebase/firestore';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, FlatList, Platform, Pressable, Animated as RNAnimated, Easing as RNEasing, View } from 'react-native';
-import Animated, { Easing as ReanimatedEasing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import breedTiers from '../data/dog-breeds-tiers.json';
+import { doc, collection as firestoreCollection, getDoc, setDoc } from 'firebase/firestore';
+import { createQuizAnswerSequence } from '@/lib/quiz-answer-sequence';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, AppState, Dimensions, PixelRatio, ScrollView, Platform, Pressable, Animated as RNAnimated, Easing as RNEasing, View, useWindowDimensions } from 'react-native';
+import Animated, { Easing as ReanimatedEasing, runOnJS, cancelAnimation, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 const LOCAL_DECOY_VARIANTS = getLocalDecoyAssets().map(({ filename, asset }) => ({
   id: `decoy__${filename}`,
@@ -47,8 +82,8 @@ function shuffle(arr) {
 
 const MIN_BREEDS_PER_QUESTION = 4;
 const DECOY_QUESTION_CHANCE = 0.16;
-const QUESTION_TRANSITION_DISTANCE = 58;
-const QUESTION_TRANSITION_DURATION = 240;
+const QUESTION_TRANSITION_DISTANCE = 6;
+const QUESTION_TRANSITION_DURATION = 180;
 const QUESTION_TRANSITION_EASING = ReanimatedEasing.inOut(ReanimatedEasing.cubic);
 function weightedPick(items, weightFn) {
   if (!items.length) return null;
@@ -92,29 +127,15 @@ function toTitleCaseFromId(value) {
     .join(' ');
 }
 
-async function preloadQuizImageSource(source) {
-  if (!source) return;
-  return Image.loadAsync(source);
+const loadDecodedQuizImage = createQuizImageLoader((source, options) => Image.loadAsync(source, options));
+function preloadQuizImageSource(source) {
+  // Decode for a two-column card, not the original camera resolution.
+  const edge = Math.min(1024, Math.max(512, Math.ceil(Dimensions.get('window').width * PixelRatio.get() / 2)));
+  return loadDecodedQuizImage(source, { maxWidth: edge, maxHeight: edge });
 }
 
 async function preloadQuestionImages(question) {
-  if (!Array.isArray(question?.choices)) {
-    return question;
-  }
-
-  const choices = await Promise.all(
-    question.choices.map(async (choice) => {
-      try {
-        const preloadedSource = await preloadQuizImageSource(choice.uri);
-        return preloadedSource ? { ...choice, preloadedSource } : choice;
-      } catch (error) {
-        console.warn('Failed to preload quiz image', error);
-        return choice;
-      }
-    })
-  );
-
-  return { ...question, choices };
+  return loadQuizQuestionImages(question, preloadQuizImageSource);
 }
 
 function getQuizImageSource(choice) {
@@ -129,6 +150,20 @@ function getQuizImageSourceForAttempt(choice, attempt = 0) {
     : [choice?.uri].filter(Boolean);
   const source = imagePool[attempt % imagePool.length] || choice?.uri;
   return typeof source === 'string' ? { uri: source } : source;
+}
+
+// Countdown/profile updates must not resubmit four native image views.
+const QuizAnswerImage = memo(function QuizAnswerImage({ choice, attempt, wrong, onError }) {
+  const source = useMemo(() => getQuizImageSourceForAttempt(choice, attempt), [choice, attempt]);
+  const handleError = useCallback(event => onError(choice, attempt, event), [choice, attempt, onError]);
+  return <Image transition={0} source={source} style={quizStyles.image} contentFit="cover" blurRadius={wrong ? 7 : 0} onError={handleError} />;
+});
+
+function QuestionPhotoRetry({ onRetry }) {
+  if (!onRetry) return null;
+  return <Pressable accessibilityRole="button" accessibilityLabel="Retry loading next question photos" onPress={onRetry} style={{ padding: 12, borderRadius: 12, backgroundColor: DoggyDexTheme.colors.card }}>
+    <ThemedText style={{ color: DoggyDexTheme.colors.textSecondary, textAlign: 'center' }}>Could not load the next photos. Tap to retry.</ThemedText>
+  </Pressable>;
 }
 
 function formatCoatLabel(value) {
@@ -149,69 +184,6 @@ function getUnlockRewardType(reward) {
   return Array.isArray(reward?.newlyUnlockedCoats) && reward.newlyUnlockedCoats.length > 0
     ? 'coat'
     : null;
-}
-
-const RANK_CONFETTI = Array.from({ length: 28 }, (_, index) => {
-  const angle = (index / 28) * Math.PI * 2;
-  const distance = 125 + (index % 5) * 18;
-  return {
-    color: ['#F4D35E', '#FF9F1C', '#5FA777', '#FFFFFF', '#C887E8'][index % 5],
-    x: Math.cos(angle) * distance,
-    y: Math.sin(angle) * distance + 65,
-    rotation: 180 + (index % 4) * 105,
-    delay: (index % 7) * 28,
-    isRound: index % 3 === 0,
-  };
-});
-
-function RankConfetti() {
-  const particleAnimations = useRef(RANK_CONFETTI.map(() => new RNAnimated.Value(0))).current;
-
-  useEffect(() => {
-    const animation = RNAnimated.parallel(
-      particleAnimations.map((value, index) => RNAnimated.sequence([
-        RNAnimated.delay(RANK_CONFETTI[index].delay),
-        RNAnimated.timing(value, {
-          toValue: 1,
-          duration: 1050,
-          easing: RNEasing.out(RNEasing.cubic),
-          useNativeDriver: true,
-        }),
-      ]))
-    );
-    animation.start();
-    return () => animation.stop();
-  }, [particleAnimations]);
-
-  return (
-    <View pointerEvents="none" style={quizStyles.rankConfettiLayer}>
-      {RANK_CONFETTI.map((particle, index) => {
-        const progress = particleAnimations[index];
-        return (
-          <RNAnimated.View
-            key={`rank-confetti-${index}`}
-            style={[
-              quizStyles.rankConfettiParticle,
-              particle.isRound && quizStyles.rankConfettiParticleRound,
-              {
-                backgroundColor: particle.color,
-                opacity: progress.interpolate({
-                  inputRange: [0, 0.12, 0.72, 1],
-                  outputRange: [0, 1, 1, 0],
-                }),
-                transform: [
-                  { translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [0, particle.x] }) },
-                  { translateY: progress.interpolate({ inputRange: [0, 0.45, 1], outputRange: [0, particle.y - 55, particle.y] }) },
-                  { rotate: progress.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${particle.rotation}deg`] }) },
-                  { scale: progress.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0.3, 1, 0.75] }) },
-                ],
-              },
-            ]}
-          />
-        );
-      })}
-    </View>
-  );
 }
 
 const COMPLETE_BURST_PARTICLES = Array.from({ length: 16 }, (_, index) => {
@@ -343,7 +315,23 @@ function BreedCompleteImpact({ discoveredCoatCount, totalCoatCount }) {
   );
 }
 
-function UnlockRewardFeedback({ reward, opacity, translateY, scale, canDismiss = false, onDismiss }) {
+function DiscoverySparkle({ reduceMotion }) {
+  const glow = useRef(new RNAnimated.Value(0)).current;
+  useEffect(() => {
+    if (reduceMotion) return;
+    const animation = RNAnimated.sequence([
+      RNAnimated.timing(glow, { toValue: 1, duration: 240, useNativeDriver: true }),
+      RNAnimated.timing(glow, { toValue: 0, duration: 650, useNativeDriver: true }),
+    ]);
+    animation.start();
+    return () => animation.stop();
+  }, [glow, reduceMotion]);
+  return <RNAnimated.View pointerEvents="none" style={{ position: 'absolute', top: 16, right: 18, opacity: glow, transform: [{ scale: glow.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1.15] }) }] }}>
+    <MaterialIcons name="auto-awesome" size={30} color="#E9B743" />
+  </RNAnimated.View>;
+}
+
+function UnlockRewardFeedback({ reward, opacity, translateY, scale, canDismiss = false, onDismiss, reduceMotion = false }) {
   const rewardType = getUnlockRewardType(reward);
   if (!rewardType) return null;
 
@@ -351,8 +339,10 @@ function UnlockRewardFeedback({ reward, opacity, translateY, scale, canDismiss =
     const isChampion = reward.level === 75;
     return (
       <RNAnimated.View
-        pointerEvents={canDismiss ? 'auto' : 'none'}
-        onTouchEnd={canDismiss ? onDismiss : undefined}
+        pointerEvents="auto"
+        onStartShouldSetResponderCapture={() => true}
+        onResponderTerminationRequest={() => false}
+        onResponderRelease={canDismiss ? onDismiss : undefined}
         style={[quizStyles.unlockRewardOverlay, quizStyles.rankUpOverlay, { opacity }]}
       >
         <View style={[quizStyles.unlockRewardBackdrop, quizStyles.rankUpBackdrop]} />
@@ -411,8 +401,10 @@ function UnlockRewardFeedback({ reward, opacity, translateY, scale, canDismiss =
 
   return (
     <RNAnimated.View
-      pointerEvents={canDismiss ? 'auto' : 'none'}
-      onTouchEnd={canDismiss ? onDismiss : undefined}
+      pointerEvents="auto"
+        onStartShouldSetResponderCapture={() => true}
+        onResponderTerminationRequest={() => false}
+      onResponderRelease={canDismiss ? onDismiss : undefined}
       style={[
         quizStyles.unlockRewardOverlay,
         isBreedComplete && quizStyles.breedCompleteOverlay,
@@ -422,6 +414,7 @@ function UnlockRewardFeedback({ reward, opacity, translateY, scale, canDismiss =
       {rewardType !== 'coat' ? <View style={[
         quizStyles.unlockRewardBackdrop,
         isBreedComplete && quizStyles.breedCompleteBackdrop,
+        isBreedUnlock && { backgroundColor: 'rgba(39, 29, 22, 0.42)' },
       ]} /> : null}
       <RNAnimated.View style={{ transform: [{ translateY }, { scale }] }}>
       {usesLargeCard ? (
@@ -429,6 +422,7 @@ function UnlockRewardFeedback({ reward, opacity, translateY, scale, canDismiss =
           quizStyles.breedMilestoneCard,
           isBreedComplete && quizStyles.breedCompleteCard,
         ]}>
+          {isBreedUnlock ? <DiscoverySparkle reduceMotion={reduceMotion} /> : null}
           {isBreedComplete ? <View style={quizStyles.breedCompleteBurst} /> : null}
           {isBreedComplete ? <View style={quizStyles.breedCompleteBurstInner} /> : null}
           {isBreedComplete ? (
@@ -462,9 +456,7 @@ function UnlockRewardFeedback({ reward, opacity, translateY, scale, canDismiss =
                 quizStyles.breedMilestoneBreed,
                 isBreedComplete && quizStyles.breedCompleteBreed,
               ]}
-              numberOfLines={2}
-              adjustsFontSizeToFit
-              minimumFontScale={0.78}
+              numberOfLines={3}
             >
               {breedName}
             </ThemedText>
@@ -474,13 +466,15 @@ function UnlockRewardFeedback({ reward, opacity, translateY, scale, canDismiss =
               adjustsFontSizeToFit
               minimumFontScale={0.9}
             >
-              {isBreedComplete
+              {reward.practice ? 'Practice discovery · not saved' : isBreedComplete
                 ? coatName ? `${formatCoatLabel(coatName)} unlocked` : 'DoggyDex collection complete'
                 : rewardType === 'combined'
                   ? `${formatCoatLabel(coatName)} coat unlocked`
                   : 'Added to your DoggyDex'}
             </ThemedText>
-            {isBreedComplete && discoveredCoatCount != null && totalCoatCount ? (
+            {/* Confirmed completion receipts include unlockedCoats, but may omit totalCoats.
+                BreedCompleteImpact uses the completed count as the total in that case. */}
+            {isBreedComplete && discoveredCoatCount > 0 ? (
               <BreedCompleteImpact
                 discoveredCoatCount={discoveredCoatCount}
                 totalCoatCount={totalCoatCount}
@@ -490,7 +484,7 @@ function UnlockRewardFeedback({ reward, opacity, translateY, scale, canDismiss =
           <View style={quizStyles.breedMilestoneSparkleRight}>
             <MaterialIcons name="auto-awesome" size={15} color="#FFE08A" />
           </View>
-          {isBreedUnlock && canDismiss ? (
+          {(isBreedUnlock || reward.isNewBreed) && canDismiss ? (
             <ThemedText style={quizStyles.breedMilestoneContinue}>Tap to continue</ThemedText>
           ) : null}
         </View>
@@ -535,8 +529,6 @@ const GAME_OVER_REWARD_TIMING = Object.freeze({
 });
 
 const GAME_OVER_UNLOCK_PREVIEW_LIMIT = 3;
-const GAME_OVER_UNLOCK_ROW_HEIGHT = 64;
-const GAME_OVER_UNLOCK_MAX_HEIGHT = 224;
 
 function GameOverRewardFlow({
   visible,
@@ -550,7 +542,8 @@ function GameOverRewardFlow({
 }) {
   const [showUnlocks, setShowUnlocks] = useState(false);
   const [imagesReady, setImagesReady] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [discoveriesOpen, setDiscoveriesOpen] = useState(false);
+  const [selectedDiscoveryImage, setSelectedDiscoveryImage] = useState(null);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [displayedTotalXp, setDisplayedTotalXp] = useState(Math.max(0, xpStartTotal || 0));
   const [levelUpLevel, setLevelUpLevel] = useState(null);
@@ -558,7 +551,6 @@ function GameOverRewardFlow({
   const rewardTranslateY = useRef(new RNAnimated.Value(16)).current;
   const rewardScale = useRef(new RNAnimated.Value(0.97)).current;
   const xpFill = useRef(new RNAnimated.Value(getLevelProgress(xpStartTotal).percentage)).current;
-  const listHeight = useRef(new RNAnimated.Value(GAME_OVER_UNLOCK_PREVIEW_LIMIT * GAME_OVER_UNLOCK_ROW_HEIGHT)).current;
   const levelUpOpacity = useRef(new RNAnimated.Value(0)).current;
   const chipAnims = useRef(Array.from({ length: 2 }, () => new RNAnimated.Value(0))).current;
   const unlockAnims = useRef(Array.from({ length: GAME_OVER_UNLOCK_PREVIEW_LIMIT }, () => new RNAnimated.Value(0))).current;
@@ -644,7 +636,8 @@ function GameOverRewardFlow({
   useEffect(() => {
     if (!visible) {
       setShowUnlocks(false);
-      setIsExpanded(false);
+      setDiscoveriesOpen(false);
+      setSelectedDiscoveryImage(null);
       setImagesReady(false);
       setDisplayedTotalXp(startTotal);
       setLevelUpLevel(null);
@@ -652,7 +645,6 @@ function GameOverRewardFlow({
       rewardTranslateY.setValue(16);
       rewardScale.setValue(0.97);
       xpFill.setValue(getLevelProgress(startTotal).percentage);
-      listHeight.setValue(Math.min(unlockEvents.length, GAME_OVER_UNLOCK_PREVIEW_LIMIT) * GAME_OVER_UNLOCK_ROW_HEIGHT);
       levelUpOpacity.setValue(0);
       chipAnims.forEach((value) => value.setValue(0));
       unlockAnims.forEach((value) => value.setValue(0));
@@ -661,8 +653,7 @@ function GameOverRewardFlow({
 
     let isCancelled = false;
     const timers = [];
-    listHeight.setValue(Math.min(unlockEvents.length, GAME_OVER_UNLOCK_PREVIEW_LIMIT) * GAME_OVER_UNLOCK_ROW_HEIGHT);
-    const sources = unlockEvents.map((event) => event.imageSource).filter(Boolean);
+    const sources = unlockEvents.slice(0, GAME_OVER_UNLOCK_PREVIEW_LIMIT).map((event) => event.imageSource).filter(Boolean);
     Promise.all(sources.map((source) => Image.loadAsync(source).catch(() => null))).then(() => {
       if (!isCancelled) setImagesReady(true);
     });
@@ -831,7 +822,6 @@ function GameOverRewardFlow({
     rewardTranslateY,
     endTotal,
     levelUpOpacity,
-    listHeight,
     chipAnims,
     reduceMotion,
     startTotal,
@@ -843,94 +833,6 @@ function GameOverRewardFlow({
   ]);
 
   if (!visible) return null;
-
-  const renderUnlockTile = ({ item: event, index }) => {
-    const isBreed = event.type === 'breed' || event.type === 'combined' || event.type === 'complete';
-    const entryAnim = unlockAnims[index] || rewardOpacity;
-    const tier = Number(breedTiers[event.breedId]) || 1;
-    const rarityColor = ['#E8A447', '#6FAE78', '#5B8DEF', '#9B6AD6', '#D39B2A'][Math.min(4, Math.max(0, tier - 1))];
-    return (
-    <RNAnimated.View
-      style={[
-        quizStyles.gameOverUnlockTile,
-        isBreed ? quizStyles.gameOverBreedUnlockTile : quizStyles.gameOverCoatUnlockTile,
-        { borderLeftWidth: 3, borderLeftColor: rarityColor },
-        {
-          opacity: entryAnim,
-          transform: [
-            { translateY: entryAnim.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) },
-            { scale: entryAnim.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1], extrapolate: 'extend' }) },
-          ],
-        },
-      ]}
-    >
-      <View style={[quizStyles.gameOverUnlockImageWrap, isBreed && quizStyles.gameOverBreedImageWrap]}>
-        {event.imageSource ? (
-          <Image source={event.imageSource} style={quizStyles.gameOverUnlockImage} contentFit="cover" />
-        ) : (
-          <MaterialIcons name={event.type === 'level' ? 'military-tech' : 'pets'} size={24} color="#FFFFFF" />
-        )}
-      </View>
-      <View style={quizStyles.gameOverUnlockCopy}>
-        <ThemedText style={[quizStyles.gameOverUnlockTitle, isBreed && quizStyles.gameOverBreedUnlockTitle]}>
-          {event.type === 'complete'
-            ? 'Breed Complete!'
-            : event.type === 'combined'
-              ? 'New Breed + Coat!'
-              : isBreed ? 'New Breed Discovered!' : 'New Coat Unlocked!'}
-        </ThemedText>
-        <ThemedText numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.72} style={quizStyles.gameOverUnlockName}>
-          {event.name}
-        </ThemedText>
-      </View>
-      {isBreed ? (
-        <View pointerEvents="none" style={quizStyles.gameOverBreedSparkles}>
-          <MaterialIcons name="auto-awesome" size={14} color={DoggyDexTheme.colors.gold} />
-        </View>
-      ) : null}
-    </RNAnimated.View>
-    );
-  };
-
-  const renderRewardChips = () => {
-    const chips = [
-      { icon: 'pets', text: `${breedCount} ${breedCount === 1 ? 'Breed' : 'Breeds'} Discovered` },
-      { icon: 'palette', text: `${coatCount} ${coatCount === 1 ? 'Coat' : 'Coats'} Unlocked` },
-    ];
-    return (
-    <View style={quizStyles.gameOverRewardChips}>
-      {chips.map((chip, index) => (
-        <RNAnimated.View
-          key={chip.text}
-          style={[
-            quizStyles.gameOverRewardChip,
-            {
-              opacity: chipAnims[index],
-              transform: [{ scale: chipAnims[index].interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }],
-            },
-          ]}
-        >
-          <MaterialIcons name={chip.icon} size={14} color={DoggyDexTheme.colors.primary} />
-          <ThemedText style={quizStyles.gameOverRewardChipText}>{chip.text}</ThemedText>
-        </RNAnimated.View>
-      ))}
-    </View>
-    );
-  };
-
-  const collapsedHeight = Math.min(totalUnlockCount, GAME_OVER_UNLOCK_PREVIEW_LIMIT) * GAME_OVER_UNLOCK_ROW_HEIGHT;
-  const expandedHeight = Math.min(totalUnlockCount * GAME_OVER_UNLOCK_ROW_HEIGHT, GAME_OVER_UNLOCK_MAX_HEIGHT);
-
-  const toggleExpanded = () => {
-    const nextExpanded = !isExpanded;
-    setIsExpanded(nextExpanded);
-    RNAnimated.timing(listHeight, {
-      toValue: nextExpanded ? expandedHeight : collapsedHeight,
-      duration: reduceMotion ? 80 : 240,
-      easing: GAME_OVER_REWARD_EASING,
-      useNativeDriver: false,
-    }).start();
-  };
 
   const xpWidth = xpFill.interpolate({
     inputRange: [0, 100],
@@ -972,7 +874,7 @@ function GameOverRewardFlow({
                 <ThemedText style={quizStyles.gameOverRankRecapLabel}>Rank achieved</ThemedText>
                 <ThemedText style={quizStyles.gameOverRankRecapTitle}>{rank.name}</ThemedText>
                 {rank.allBreedsEligible ? (
-                  <ThemedText style={quizStyles.gameOverRankRecapReward}>All 129 breeds available in the quiz</ThemedText>
+                  <ThemedText style={quizStyles.gameOverRankRecapReward}>All breeds available in the quiz</ThemedText>
                 ) : rank.newBreedCount > 0 ? (
                   <ThemedText style={quizStyles.gameOverRankRecapReward}>
                     {rank.newBreedCount} new breeds unlocked for the quiz
@@ -1008,40 +910,46 @@ function GameOverRewardFlow({
             ]}
           >
             <ThemedText style={quizStyles.gameOverSummaryTitle}>{runMessage}</ThemedText>
-            {renderRewardChips()}
-            <RNAnimated.View style={[quizStyles.gameOverUnlockViewport, { height: listHeight }]}>
-              <FlatList
-                data={isExpanded ? unlockEvents : previewEvents}
-                renderItem={renderUnlockTile}
-                keyExtractor={(item, index) => String(item.id || `${item.type}-${index}`)}
-                ItemSeparatorComponent={() => <View style={quizStyles.gameOverUnlockSeparator} />}
-                scrollEnabled={isExpanded && totalUnlockCount > GAME_OVER_UNLOCK_PREVIEW_LIMIT}
-                nestedScrollEnabled={false}
-                showsVerticalScrollIndicator={isExpanded}
-                persistentScrollbar={isExpanded}
-                initialNumToRender={GAME_OVER_UNLOCK_PREVIEW_LIMIT}
-                maxToRenderPerBatch={6}
-                windowSize={5}
-                removeClippedSubviews={Platform.OS === 'android'}
-              />
-            </RNAnimated.View>
+            <RunDiscoveryTotals breedCount={breedCount} coatCount={coatCount} chipAnims={chipAnims} />
+            <View style={quizStyles.gameOverPreviewRow}>
+              {previewEvents.map((event, index) => (
+                <RunDiscoveryCard
+                  key={event.id || event.type + '-' + index}
+                  event={event}
+                  entryAnim={unlockAnims[index]}
+                  onImagePress={() => setSelectedDiscoveryImage(event)}
+                />
+              ))}
+            </View>
             {moreCount > 0 ? (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={isExpanded ? 'Show fewer unlocks' : `Show ${moreCount} more unlocks`}
-                onPress={toggleExpanded}
+                accessibilityLabel={`View all ${totalUnlockCount} discoveries`}
+                onPress={() => setDiscoveriesOpen(true)}
                 style={({ pressed }) => [quizStyles.gameOverMoreButton, pressed && quizStyles.gameOverMoreButtonPressed]}
               >
                 <ThemedText style={quizStyles.gameOverMoreText}>
-                  {isExpanded ? 'Show less' : `Show ${moreCount} more`}
+                  {`View all ${totalUnlockCount} discoveries`}
                 </ThemedText>
-                <MaterialIcons name={isExpanded ? 'expand-less' : 'expand-more'} size={17} color={DoggyDexTheme.colors.primary} />
+                <MaterialIcons name="chevron-right" size={17} color={DoggyDexTheme.colors.primary} />
               </Pressable>
             ) : null}
           </RNAnimated.View>
         )
       ) : null}
 
+      <RunDiscoveriesModal
+        visible={discoveriesOpen || Boolean(selectedDiscoveryImage)}
+        selectedImage={selectedDiscoveryImage}
+        events={unlockEvents}
+        breedCount={breedCount}
+        coatCount={coatCount}
+        reduceMotion={reduceMotion}
+        onClose={() => {
+          setDiscoveriesOpen(false);
+          setSelectedDiscoveryImage(null);
+        }}
+      />
       {!imagesReady && unlockEvents.length > 0 ? (
         <ThemedText style={quizStyles.gameOverPreloadText}>Preparing reward images...</ThemedText>
       ) : null}
@@ -1049,11 +957,125 @@ function GameOverRewardFlow({
   );
 }
 
-export default function QuizScreen() {
+export default function QuizRoute() {
+  const { mode } = useLocalSearchParams();
+  const { user, profile, loading, error, retry } = useTrainerProfile();
+  if (loading) return <SplashTransition message="Preparing your quiz…" />;
+  if (error) return <View style={{ padding: 32, gap: 16 }}><ThemedText>Could not load your trainer profile. Check your connection and try again.</ThemedText><Pressable accessibilityRole="button" onPress={retry}><ThemedText>Retry</ThemedText></Pressable></View>;
+  if (user && !profile?.username) return <Redirect href="/username-setup" />;
+  if (mode !== 'tutorial' && shouldOfferGuidedTutorial(profile?.onboarding)) return <Redirect href="/quiz?mode=tutorial" />;
+  if ((mode !== 'tutorial' || profile?.onboarding?.firstDiscoveryVersion === 3) && needsFirstDiscovery(profile)) return <Redirect href="/first-discovery" />;
+  // Changing modes remounts every gameplay state and animation from scratch.
+  return <MemoizedQuizScreen tutorialUid={user?.uid} tutorialNeeded={profile?.onboarding?.firstDiscoveryVersion === 3 && profile.quizTutorialCompleted !== true} key={`${user?.uid || 'guest'}-${mode === 'tutorial' ? 'tutorial' : 'quiz'}`} guided={mode === 'tutorial' && profile?.onboarding?.firstDiscoveryVersion !== 3} modern={profile?.onboarding?.firstDiscoveryVersion === 3} />;
+}
+
+const MemoizedQuizScreen = memo(QuizScreen);
+
+function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeeded }) {
+  useEffect(() => { void preloadCorrectSound(); }, []);
+  const firstQuizTour = useFeatureTour({ uid: tutorialUid, enabled: tutorialNeeded, feature: 'quiz' });
+  const answerTourRef = useRef(null), hudTourRef = useRef(null), hudFrameRef = useRef(null);
+  const trainerFlow = useTrainerPathFlow();
+  const [recordsEligible, setRecordsEligible] = useState(false);
+  const [sessionReady, setSessionReady] = useState(!modern);
+  const [sessionError, setSessionError] = useState(null);
+  const ownedInRun = useRef([]);
+  const quizInsets = useSafeAreaInsets();
+  const { height: quizScreenHeight, fontScale: quizFontScale } = useWindowDimensions();
+  const compactQuizViewport = quizScreenHeight - quizInsets.top - quizInsets.bottom < 740 || quizFontScale > 1.15;
   const router = useRouter();
+  const isQuizFocused = useIsFocused();
+  const [appActive, setAppActive] = useState(AppState.currentState === 'active');
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', state => setAppActive(state === 'active'));
+    return () => subscription.remove();
+  }, []);
+  const answerSequence = useRef(null);
+  if (!answerSequence.current) answerSequence.current = createQuizAnswerSequence();
+  const answerBusyRef = useRef(false);
+  const pendingConsumedRef = useRef(false);
+  useEffect(() => () => answerSequence.current.cancel(), []);
   const [timerPaused, setTimerPaused] = useState(false);
   // Track auth state as a single object
   const [authState, setAuthState] = useState({ checked: false, user: null });
+  const [quizRunId, setQuizRunId] = useState(() => doc(firestoreCollection(db, 'users')).id);
+  const activeQuizRunRef = useRef(quizRunId);
+  activeQuizRunRef.current = quizRunId;
+  const syncState = useQuizSync(authState.user?.uid);
+  const handledReceiptsRef = useRef(new Set());
+  const finishingRunRef = useRef(null);
+
+  const { current: tierCelebration, show: showLegacyTierUnlocks, advance: continueTierUnlock, cancel: cancelTierUnlocks } = useTierUnlockCelebrations(authState.user?.uid, isQuizFocused && !guided);
+  const flushTrainerTiers = trainerFlow.flush;
+  const getConfirmedTrainerProfile = trainerFlow.getProfile;
+  const lastTierCheckRef = useRef(null);
+  const quizBreedMetadataRef = useRef([]);
+  const showTierUnlocks = useCallback(async reward => {
+    if (!modern) {
+      const confirmed = await showLegacyTierUnlocks(reward);
+      if (confirmed) setPlayerProgressLevel(level => Math.max(level, reward.level));
+      return confirmed;
+    }
+    const uid = auth.currentUser?.uid;
+    if (!uid) return false;
+    // An ordinary answer within an already-reconciled tier cannot unlock a new
+    // tier. Avoid two extra network round trips after its feedback has finished.
+    const tier = eligibleTier(reward.level);
+    if (lastTierCheckRef.current?.uid === uid && lastTierCheckRef.current.tier === tier
+      && !reward.isNewBreed && !reward.didCompleteBreed && !reward.legendaryBreedIds?.length) return true;
+    if (!(await flushTrainerTiers())) return false;
+    if (auth.currentUser?.uid !== uid) return false;
+    const saved = getConfirmedTrainerProfile?.(uid) || (await getDoc(doc(db, 'users', uid))).data();
+    if (auth.currentUser?.uid !== uid) return false;
+    ownedInRun.current = saved?.ownedBreedIds || [];
+    setEarlyBreedIds(ownedInRun.current);
+    setBreedProgressRankByName(Object.fromEntries(quizBreedMetadataRef.current.map(({ id, name, rank }) => [name, confirmedQuizUnlockLevel(id, saved, rank)])));
+    // Refresh both eligibility inputs after the tier flow confirms its unlocks.
+    // This also invalidates prefetched questions when the playable pool grows.
+    setPlayerProgressLevel(level => Math.max(level, reward.level));
+    lastTierCheckRef.current = { uid, tier };
+    return true;
+  }, [modern, flushTrainerTiers, getConfirmedTrainerProfile, showLegacyTierUnlocks]);
+  const presentLevelUnlocks = useCallback(receipt => {
+    const reward = receipt?.reward;
+    if (!reward?.didLevelUp || eligibleTier(reward.level) <= eligibleTier(reward.previousLevel)) return;
+    return showTierUnlocks(reward);
+  }, [showTierUnlocks]);
+
+  const onboarding = useUserOnboarding(authState.user);
+  const guidedInitializedRef = useRef(false);
+  const guidedAccountRef = useRef(null);
+  const guidedMountedRef = useRef(true);
+  const guidedContinueBusyRef = useRef(false);
+  const guidedTimersRef = useRef(new Set());
+  const [guidedReady, setGuidedReady] = useState(!guided);
+  const [guidedMessage, setGuidedMessage] = useState(null);
+  const [guidedPhase, setGuidedPhase] = useState('intro');
+  const [guidedComplete, setGuidedComplete] = useState(false);
+  const [savingGuided, setSavingGuided] = useState(false);
+  const [resultSaveState, setResultSaveState] = useState('idle');
+  const [resultSaveAttempt, setResultSaveAttempt] = useState(0);
+  const resultSaveRunRef = useRef(-1);
+  const coachmarkAnchorRef = useRef(null);
+  const [coachmarkAnchorBottom, setCoachmarkAnchorBottom] = useState(null);
+  const measureCoachmarkAnchor = useCallback(() => {
+    coachmarkAnchorRef.current?.measureInWindow((_x, y, _width, height) => {
+      if (height > 0) setCoachmarkAnchorBottom(y + height);
+    });
+  }, []);
+  const scheduleGuided = useCallback((callback, delay) => {
+    const timeout = setTimeout(() => { guidedTimersRef.current.delete(timeout); callback(); }, delay);
+    guidedTimersRef.current.add(timeout);
+  }, []);
+  useEffect(() => {
+    guidedMountedRef.current = true;
+    const timers = guidedTimersRef.current;
+    return () => { guidedMountedRef.current = false; timers.forEach(clearTimeout); timers.clear(); };
+  }, []);
+  useEffect(() => {
+    if (guided || !isQuizFocused || !authState.user?.uid || !onboarding?.eligible || onboarding.hasStartedFirstQuiz) return;
+    markFirstQuizStarted(authState.user.uid).catch((error) => console.warn('Could not save first quiz start', error));
+  }, [authState.user?.uid, guided, isQuizFocused, onboarding?.eligible, onboarding?.hasStartedFirstQuiz]);
     // For fading in score, best streak, and high score after score
     const [showHighScore, setShowHighScore] = useState(false);
     const scoreOpacity = useRef(new RNAnimated.Value(0)).current;
@@ -1069,11 +1091,17 @@ export default function QuizScreen() {
     const gameOverScoreCounterRef = useRef(null);
     const gameOverScoreListenerRef = useRef(null);
     const gameOverSoundPlayedRef = useRef(false);
+    const highScoreSoundPlayedRef = useRef(false);
     const timeoutSoundPlayedRef = useRef(false);
     const [displayedFinalScore, setDisplayedFinalScore] = useState(0);
       // Track best streak
       const [bestStreak, setBestStreak] = useState(0);
-      const [currentStreak, setCurrentStreak] = useState(0);
+      const streakRef = useRef(0);
+      const answerGuardRef = useRef({ question: null, correct: false, wrong: new Set() });
+      const streakSessionRef = useRef(0);
+      const resetAnswerStreak = useCallback(() => {
+        streakRef.current = 0;
+      }, []);
     // High score state
     const [highScore, setHighScore] = useState(null);
     const [isNewHighScore, setIsNewHighScore] = useState(false);
@@ -1082,6 +1110,7 @@ export default function QuizScreen() {
     const [sessionRewardEvents, setSessionRewardEvents] = useState([]);
     const [gameOverRewardVisible, setGameOverRewardVisible] = useState(false);
     const [gameOverActionsReady, setGameOverActionsReady] = useState(false);
+  const [gameOverSummaryFinished, setGameOverSummaryFinished] = useState(false);
     const [gameOverSkipSignal, setGameOverSkipSignal] = useState(0);
     const [gameOverReduceMotion, setGameOverReduceMotion] = useState(false);
     // Game over modal state
@@ -1095,19 +1124,20 @@ export default function QuizScreen() {
     }, []);
     // Ensure storageVariantMap is defined before any use
     const [catalogVariantMap, setCatalogVariantMap] = useState({});
+    const [earlyBreedIds, setEarlyBreedIds] = useState([]);
     const [breedProgressRankByName, setBreedProgressRankByName] = useState({});
     const [playerProgressLevel, setPlayerProgressLevel] = useState(1);
     const storageVariantMap = useMemo(() => Object.fromEntries(
       Object.entries(catalogVariantMap).filter(([breedName]) => (
-        isBreedEligibleForLevel(breedProgressRankByName[breedName], playerProgressLevel)
+        isQuizBreedEligible(breedProgressRankByName[breedName], playerProgressLevel, catalogVariantMap[breedName]?.[0]?.breedId, [...earlyBreedIds, ...ownedInRun.current])
       ))
-    ), [breedProgressRankByName, catalogVariantMap, playerProgressLevel]);
+    ), [breedProgressRankByName, catalogVariantMap, earlyBreedIds, playerProgressLevel]);
     const decoyVariants = LOCAL_DECOY_VARIANTS;
     const decoyDeckRef = useRef([]);
     const [catalogCoatIdsByBreed, setCatalogCoatIdsByBreed] = useState({});
     // Inject shake keyframes for web (only once)
     useEffect(() => {
-      if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      if (Platform.OS === 'web' && typeof document !== 'undefined') {
         if (!document.getElementById('shake-heart-keyframes')) {
           const style = document.createElement('style');
           style.id = 'shake-heart-keyframes';
@@ -1126,48 +1156,42 @@ export default function QuizScreen() {
   const [pendingNext, setPendingNext] = useState(false);
   const skipNextCardEntranceRef = useRef(false);
   const gridSlideX = useSharedValue(0); // 0=center, -80=slide left, +80=slide right
-  const gridOpacity = useSharedValue(1);
-  const gridAnimating = useRef(false);
+  useEffect(() => () => {
+    cancelAnimation(gridSlideX);
+  }, [gridSlideX]);
 
   // Animated style for the dog card grid
   const dogGridStyle = useAnimatedStyle(() => {
-    const scale = 1 - 0.04 * (1 - gridOpacity.value);
+    const scale = 1 - 0.01 * Math.min(1, Math.abs(gridSlideX.value) / QUESTION_TRANSITION_DISTANCE);
     const style = {
       transform: [
         { translateX: gridSlideX.value },
         { scale },
       ],
-      opacity: gridOpacity.value,
+      opacity: 1,
     };
     // Blur removed: dog images should always be sharp
     return style;
   });
     const [timer, setTimer] = useState(30);
-    const [pulse, setPulse] = useState(false);
     const [showExitConfirm, setShowExitConfirm] = useState(false);
     const [isLeavingToHome, setIsLeavingToHome] = useState(false);
-    const [showPlusOne, setShowPlusOne] = useState(false);
-    const [plusOneStyle, setPlusOneStyle] = useState({});
-    const [plusOnePulse, setPlusOnePulse] = useState(false);
-    const plusOneMobileOpacity = useRef(new RNAnimated.Value(0)).current;
-    const plusOneMobileTranslateX = useRef(new RNAnimated.Value(0)).current;
-    const plusOneMobileTranslateY = useRef(new RNAnimated.Value(0)).current;
-    const plusOneMobileScale = useRef(new RNAnimated.Value(1)).current;
+    const xpRewardRef = useRef(null);
+    const answerCardRefs = useRef(new Map());
     // For orange pulse
     const DOGGYDEX_ORANGE = '#FF9F1C';
-    const DOGGYDEX_ORANGE_DARK = '#e07c00';
     const scorePulseAnim = useRef(new RNAnimated.Value(0)).current;
     const scoreFlashAnim = useRef(new RNAnimated.Value(0)).current;
-    const plusOneAnimRef = useRef({});
 
 
     // Track which card to blur when timer hits 0
-    const [blurredCardId, setBlurredCardId] = useState(null);
   // Time's Up feedback state
   const [showTimesUp, setShowTimesUp] = useState(false);
+  const replayInFlightRef = useRef(false);
+  const timeoutCleanupRef = useRef(() => {});
+  useEffect(() => { replayInFlightRef.current = false; }, [quizRunId]);
   const timesUpAnim = useRef(new RNAnimated.Value(0)).current;
   const [wrongAnimatedCardId, setWrongAnimatedCardId] = useState(null);
-  const [wrongToast, setWrongToast] = useState(null);
   const wrongShakeX = useRef(new RNAnimated.Value(0)).current;
   const wrongBorderOpacity = useRef(new RNAnimated.Value(0)).current;
   const quizEntranceOpacity = useRef(new RNAnimated.Value(0)).current;
@@ -1187,17 +1211,8 @@ export default function QuizScreen() {
     // Duplicate declaration removed
 
     useEffect(() => {
-      if (timer <= 0 || timerPaused) return;
-      const interval = setInterval(() => {
-        setTimer((prev) => (prev > 0 ? prev - 1 : 0));
-        setPulse((p) => !p);
-      }, 1000);
-      return () => clearInterval(interval);
-    }, [timer, timerPaused]);
-
-    useEffect(() => {
-      if (timer === 0) setCurrentStreak(0);
-    }, [timer]);
+      if (timer === 0) resetAnswerStreak();
+    }, [timer, resetAnswerStreak]);
 
     // ...existing code...
     // ...existing code...
@@ -1216,7 +1231,7 @@ export default function QuizScreen() {
       if (!pickedVariant) {
         return null;
       }
-      
+
       const chosenUri = pickImageUri(pickedVariant, previousTargetUri);
       return { ...pickedVariant, uri: chosenUri };
     }, [storageVariantMap]);
@@ -1233,7 +1248,7 @@ export default function QuizScreen() {
       // Generate quiz choices and pick a target
       const questionVariantMap = Object.fromEntries(
         Object.entries(catalogVariantMap).filter(([breedName]) => (
-          isBreedEligibleForLevel(breedProgressRankByName[breedName], playerLevel)
+          isQuizBreedEligible(breedProgressRankByName[breedName], playerLevel, catalogVariantMap[breedName]?.[0]?.breedId, [...earlyBreedIds, ...ownedInRun.current])
         ))
       );
       const breedKeys = Object.keys(questionVariantMap).filter(Boolean);
@@ -1246,7 +1261,7 @@ export default function QuizScreen() {
         (b) => !recentBreedsRef.current.includes(b)
       );
       // If not enough, allow repeats
-      const pickFrom = availableBreeds.length >= MIN_BREEDS_PER_QUESTION
+      const pickFrom = availableBreeds.length >= (guided ? 1 : MIN_BREEDS_PER_QUESTION)
         ? availableBreeds
         : breedKeys;
 
@@ -1266,7 +1281,7 @@ export default function QuizScreen() {
         coat_id: targetVariant.coat_id,
       };
       const distractorBreedPool = breedKeys.filter((breed) => breed !== targetBreed);
-      const includeDecoy = decoyVariants.length > 0 && Math.random() < DECOY_QUESTION_CHANCE;
+      const includeDecoy = !guided && decoyVariants.length > 0 && Math.random() < DECOY_QUESTION_CHANCE;
       const realDistractorCount = (MIN_BREEDS_PER_QUESTION - 1) - (includeDecoy ? 1 : 0);
 
       const pickedDistractorBreeds = shuffle(distractorBreedPool)
@@ -1305,99 +1320,94 @@ export default function QuizScreen() {
       }
 
       return { choices, targetIndex: targetIdx, targetBreed };
-    }, [breedProgressRankByName, catalogVariantMap, decoyVariants, pickNextDecoy, pickRandomCoatForBreed, playerProgressLevel]);
+    }, [breedProgressRankByName, catalogVariantMap, decoyVariants, earlyBreedIds, guided, pickNextDecoy, pickRandomCoatForBreed, playerProgressLevel]);
 
     const [activeQuestion, setActiveQuestion] = useState({ choices: [], targetIndex: -1 });
     const preparedNextQuestionRef = useRef(null);
+    const preparingQuestionRef = useRef(null);
+    const [photoRetry, setPhotoRetry] = useState(null);
+    const [answerSaveRetry, setAnswerSaveRetry] = useState(null);
+    const answerSaveAttemptRef = useRef(false);
 
     useEffect(() => {
       if (activeQuestion.choices.length || Object.keys(storageVariantMap).length < MIN_BREEDS_PER_QUESTION) {
         return;
       }
 
-      setActiveQuestion(buildQuestion({ commitRecent: true }));
+      let cancelled = false;
+      const first = buildQuestion({ commitRecent: false });
+      preloadQuestionImages(first).then(question => {
+        if (cancelled) return;
+        if (question.targetBreed) recentBreedsRef.current = [...recentBreedsRef.current.slice(-9), question.targetBreed];
+        setActiveQuestion(question);
+      }).catch(() => {
+        if (!cancelled) setLocalQuizNotice('Could not load the first quiz photos. Please reopen the quiz to retry.');
+      });
+      return () => { cancelled = true; };
     }, [activeQuestion.choices.length, buildQuestion, storageVariantMap]);
 
     const { choices, targetIndex } = activeQuestion || { choices: [], targetIndex: -1 };
 
-    const prepareNextQuestion = useCallback(async (playerLevel) => {
-      const nextQuestion = buildQuestion({ commitRecent: true, ...(playerLevel ? { playerLevel } : {}) });
-      if (!nextQuestion.choices.length) {
-        preparedNextQuestionRef.current = nextQuestion;
-        return nextQuestion;
+    const prepareNextQuestion = useCallback(async (playerLevel = playerProgressLevel) => {
+      const session = streakSessionRef.current;
+      // A level-up or newly discovered dog need not change the playable pool.
+      // Keep already decoded photos unless eligibility actually changes.
+      const owned = [...earlyBreedIds, ...ownedInRun.current];
+      const poolKey = JSON.stringify(Object.keys(catalogVariantMap).filter(name =>
+        isQuizBreedEligible(breedProgressRankByName[name], playerLevel, catalogVariantMap[name]?.[0]?.breedId, owned)
+      ).sort());
+      let task = preparingQuestionRef.current;
+      if (!task || task.questionKey !== activeQuestion || task.poolKey !== poolKey || task.catalog !== catalogVariantMap || task.session !== session) {
+        task = { questionKey: activeQuestion, poolKey, catalog: catalogVariantMap, session, question: buildQuestion({ playerLevel }), promise: null };
+        preparingQuestionRef.current = task;
       }
+      if (!task.promise) {
+        task.promise = preloadQuestionImages(task.question).catch(() => {
+          task.promise = null; // A visible Retry reuses this question, not its reward.
+          return null;
+        });
+      }
+      const next = await task.promise;
+      if (!guidedMountedRef.current || session !== streakSessionRef.current || preparingQuestionRef.current !== task) return null;
+      preparedNextQuestionRef.current = next;
+      return next;
+    }, [activeQuestion, breedProgressRankByName, buildQuestion, catalogVariantMap, earlyBreedIds, playerProgressLevel]);
 
-      const preloadedQuestion = await preloadQuestionImages(nextQuestion);
-      preparedNextQuestionRef.current = preloadedQuestion;
-      return preloadedQuestion;
-    }, [buildQuestion]);
-
-    // When timer hits 0, only show Time's Up feedback and handle heart/lives logic (no photo blurring)
+    // Every timeout owns its timers. Never schedule effects from a state updater:
+    // React may invoke updater functions more than once.
     useEffect(() => {
-      if (timer > 0) timeoutSoundPlayedRef.current = false;
-      if (
-        typeof choices !== 'undefined' &&
-        Array.isArray(choices) &&
-        choices.length > 0 &&
-        typeof targetIndex === 'number' &&
-        targetIndex >= 0
-      ) {
-        if (timer === 0) {
-          if (!timeoutSoundPlayedRef.current) {
-            timeoutSoundPlayedRef.current = true;
-            playSoundEffect(SFX.WRONG);
-          }
-          // Show Time's Up feedback
-          setShowTimesUp(true);
-          timesUpAnim.setValue(0);
-          RNAnimated.parallel([
-            RNAnimated.timing(timesUpAnim, {
-              toValue: 1,
-              duration: 500,
-              useNativeDriver: false,
-            }),
-          ]).start();
-          setTimeout(() => {
-            RNAnimated.timing(timesUpAnim, {
-              toValue: 0,
-              duration: 1600,
-              useNativeDriver: false,
-            }).start(() => setShowTimesUp(false));
-            // Remove a heart with animation if timer runs out and lives remain (after Time's Up)
-            setTimeout(() => {
-              setLives((currentLives) => {
-                if (currentLives <= 0) {
-                  return 0;
-                }
-
-                const heartToLoseIndex = currentLives - 1;
-                setHeartPulse(heartToLoseIndex); // pulse the heart that will be lost
-                setHeartPulseColor('#FF0000');
-
-                if (currentLives === 1) {
-                  setTimeout(() => {
-                    setHeartPulse(null);
-                    setHeartPulseColor(null);
-                  }, 500);
-                } else {
-                  setTimeout(() => setHeartPulseColor('#8B0000'), 400);
-                  setTimeout(() => {
-                    setHeartPulse(null);
-                    setHeartPulseColor(null);
-                  }, 900);
-                }
-
-                setTimeout(() => {
-                  setTimer(30); // Reset timer after heart is removed (now delayed by 1.5s)
-                }, 1050);
-
-                return Math.max(0, currentLives - 1);
-              });
-            }, 700); // Increased delay after Time's Up fades out
-          }, 1600);
-        }
+      if (timer > 0) { timeoutSoundPlayedRef.current = false; setShowTimesUp(false); timesUpAnim.setValue(0); return; }
+      if (!choices.length || targetIndex < 0 || livesRef.current <= 0) return;
+      const timers = [];
+      let cancelled = false;
+      const session = streakSessionRef.current;
+      const current = () => !cancelled && guidedMountedRef.current && session === streakSessionRef.current;
+      const later = (fn, ms) => { const id = setTimeout(() => { if (current()) fn(); }, ms); timers.push(id); };
+      const cleanup = () => { cancelled = true; timers.forEach(clearTimeout); timesUpAnim.stopAnimation(); };
+      timeoutCleanupRef.current = cleanup;
+      if (!timeoutSoundPlayedRef.current) {
+        timeoutSoundPlayedRef.current = true;
+        playSoundEffect(SFX.TIMES_UP);
+        triggerHaptic(HAPTIC.HEAVY);
       }
-    }, [timer, choices, targetIndex]);
+      setShowTimesUp(true);
+      timesUpAnim.setValue(0);
+      RNAnimated.timing(timesUpAnim, { toValue: 1, duration: 500, useNativeDriver: false }).start();
+      later(() => {
+        RNAnimated.timing(timesUpAnim, { toValue: 0, duration: 1600, useNativeDriver: false })
+          .start(({ finished }) => { if (finished && current()) setShowTimesUp(false); });
+      }, 1600);
+      later(() => {
+        const remaining = Math.max(0, livesRef.current - 1);
+        setLives(remaining);
+        setHeartPulse(remaining);
+        setHeartPulseColor('#FF0000');
+        later(() => setHeartPulseColor('#8B0000'), 400);
+        later(() => { setHeartPulse(null); setHeartPulseColor(null); }, 900);
+        if (remaining > 0) later(() => setTimer(30), 1050);
+      }, 2300);
+      return cleanup;
+    }, [timer, choices, targetIndex, timesUpAnim]);
   // (moved above)
   const [score, setScore] = useState(0);
   // Track selected correct card, and wrong guesses
@@ -1412,33 +1422,25 @@ export default function QuizScreen() {
     // Log userUnlocks state after every question
   }, [questionIndex]);
 
-  // Update streaks on answer
-  useEffect(() => {
-    if (!selected) return;
-    if (selected.id === choices[targetIndex]?.id) {
-      setCurrentStreak((s) => {
-        const newStreak = s + 1;
-        setBestStreak((b) => Math.max(b, newStreak));
-        return newStreak;
-      });
-    } else {
-      setCurrentStreak(0);
-    }
-  }, [selected]);
-
-  // Reset streaks on new game
-  useEffect(() => {
-    if (!showGameOver) {
-      setCurrentStreak(0);
-      setBestStreak(0);
-    }
-  }, [showGameOver]);
   const [newUnlock, setNewUnlock] = useState(null);
   const [newCoatActuallyUnlocked, setNewCoatActuallyUnlocked] = useState(false);
   // Remove unlock banner state
   // const [showNewCoatUnlocked, setShowNewCoatUnlocked] = useState(false);
   // Remove global reward animation state
   const [progressionReward, setProgressionReward] = useState(null);
+  const progressionRewardLockRef = useRef(null);
+  const [xpFeedbackBusy, setXpFeedbackBusy] = useState(false);
+  const [rewardPresentationBusy, setRewardPresentationBusy] = useState(false);
+  const [coatNotification, setCoatNotification] = useState(null);
+  const [mascotCelebration, setMascotCelebration] = useState(0);
+  const celebrateMascot = useCallback(() => setMascotCelebration(value => value + 1), []);
+  const rewardAnswerAnchor = useRef(null);
+  const rewardMascotRef = useRef(null);
+  const starterIdentity = useRef(null);
+  const finishCoatNotification = useCallback(reward => {
+    setCoatNotification(current => current === reward ? null : current);
+    reward.onComplete();
+  }, []);
   const [canDismissProgressionReward, setCanDismissProgressionReward] = useState(false);
   const progressionRewardTimeoutRef = useRef(null);
   const progressionRewardDelayRef = useRef(null);
@@ -1448,25 +1450,120 @@ export default function QuizScreen() {
   const unlockToastOpacity = useRef(new RNAnimated.Value(0)).current;
   const unlockToastTranslateY = useRef(new RNAnimated.Value(24)).current;
   const unlockToastScale = useRef(new RNAnimated.Value(0.95)).current;
-  const [localQuizSyncNotice, setLocalQuizSyncNotice] = useState(null);
   const [localQuizNotice, setLocalQuizNotice] = useState(null);
   const [isLocalQuizLoading, setIsLocalQuizLoading] = useState(true);
   const [missingLocalImageNotice, setMissingLocalImageNotice] = useState(null);
   // Duplicate declaration removed
   const [lives, setLives] = useState(3);
+  const livesRef = useRef(lives);
+  livesRef.current = lives;
+  const tutorial = useQuizTutorial({
+    uid: authState.user?.uid,
+    onboarding: guided ? null : onboarding,
+    blocked: trainerFlow.blocked || !isQuizFocused || transitioning || Boolean(progressionReward) || Boolean(tierCelebration) || showTimesUp || showExitConfirm || isLeavingToHome || isLocalQuizLoading,
+    ended: showGameOver || lives === 0,
+  });
+  const { request: requestTutorial, dismiss: dismissTutorial } = tutorial;
+
+  const showCoachmarkBackdrop = isQuizFocused && !showExitConfirm && !isLeavingToHome
+    && !progressionReward && !tierCelebration && !guidedComplete && !savingGuided
+    && Boolean(getQuizTutorialTip({ flag: tutorial.active, message: guided ? guidedMessage : null, anchorBottom: coachmarkAnchorBottom, viewportHeight: quizScreenHeight }));
+  useLayoutEffect(() => {
+    const frame = requestAnimationFrame(measureCoachmarkAnchor);
+    return () => cancelAnimationFrame(frame);
+  }, [guidedMessage, measureCoachmarkAnchor, tutorial.active]);
 
   useEffect(() => {
-    if (lives > 0) startQuizMusic();
-    else stopQuizMusic();
-  }, [lives]);
+    if (!guided || guidedInitializedRef.current || !onboarding) return;
+    if (!shouldOfferGuidedTutorial(onboarding)) {
+      router.replace('/quiz');
+      return;
+    }
+    guidedInitializedRef.current = true;
+    guidedAccountRef.current = authState.user?.uid;
+    const count = Math.min(2, Math.max(0, Number(onboarding.guidedTutorialCorrectAnswers) || 0));
+    streakRef.current = count;
+    setScore(count);
+    setQuestionIndex(count);
+    setGuidedMessage(getGuidedQuestionMessage(count));
+    setGuidedPhase('question');
+    setGuidedReady(true);
+  }, [authState.user?.uid, guided, onboarding, router]);
 
-  useEffect(() => () => stopQuizMusic(), []);
+  useEffect(() => {
+    if (guided && authState.checked && (!authState.user || (guidedInitializedRef.current && guidedAccountRef.current !== authState.user.uid))) {
+      router.replace('/');
+    }
+  }, [authState.checked, authState.user, guided, modern, router]);
+
+  useEffect(() => {
+    if (choices.length !== MIN_BREEDS_PER_QUESTION || firstQuizTour.active || guided || !sessionReady || trainerFlow.blocked || !isQuizFocused || !appActive || selected || transitioning || progressionReward || tierCelebration || showExitConfirm || showGameOver || lives <= 0 || showTimesUp || timer <= 0 || timerPaused || tutorial.active) return undefined;
+    const interval = setInterval(() => {
+      if (!answerBusyRef.current && !progressionRewardLockRef.current) setTimer((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [choices.length, firstQuizTour.active, guided, sessionReady, trainerFlow.blocked, isQuizFocused, appActive, selected, transitioning, progressionReward, tierCelebration, showExitConfirm, showGameOver, lives, showTimesUp, timer, timerPaused, tutorial.active]);
+
+  // Decode one question while the player considers the current answers. The
+  // preparation cache still invalidates for changed level, ownership or session.
+  useEffect(() => {
+    if (guided || !sessionReady || !isQuizFocused || !appActive || selected || transitioning || showGameOver || lives <= 0 || choices.length !== MIN_BREEDS_PER_QUESTION) return;
+    return scheduleQuizPreparation(() => { void prepareNextQuestion(); });
+  }, [guided, sessionReady, isQuizFocused, appActive, selected, transitioning, showGameOver, lives, choices.length, prepareNextQuestion]);
+
+  const previousWarningTimerRef = useRef(timer);
+  const countdownScale = useRef(new RNAnimated.Value(1)).current;
+  useEffect(() => {
+    const previous = previousWarningTimerRef.current;
+    previousWarningTimerRef.current = timer;
+    countdownScale.setValue(1);
+    // Consume each downward crossing even while blocked, so resuming cannot replay it.
+    if (previous <= timer || (timer !== 10 && !(timer >= 1 && timer <= 5))) return;
+    if (firstQuizTour.active || guided || timerPaused || tutorial.active || !isQuizFocused || selected || transitioning
+      || lives <= 0 || showGameOver || showExitConfirm || progressionReward || tierCelebration) return;
+    playSoundEffect(timer === 10 ? SFX.TIMER_WARNING : SFX.COUNTDOWN_TICK);
+    if (timer === 10 || timer === 5) triggerHaptic(HAPTIC.LIGHT);
+    if (timer <= 5 && !gameOverReduceMotion) {
+      const animation = RNAnimated.sequence([
+        RNAnimated.timing(countdownScale, { toValue: 1.03, duration: 120, useNativeDriver: true }),
+        RNAnimated.timing(countdownScale, { toValue: 1, duration: 200, useNativeDriver: true }),
+      ]);
+      animation.start();
+      return () => animation.stop();
+    }
+  }, [firstQuizTour.active, countdownScale, gameOverReduceMotion, guided, isQuizFocused, lives, progressionReward, selected, showExitConfirm, showGameOver, tierCelebration, timer, timerPaused, transitioning, tutorial.active]);
+
+  useEffect(() => {
+    if (!isLocalQuizLoading && choices.length && questionIndex === 0 && !selected && lives > 0) {
+      requestTutorial('hasSeenQuestionTutorial');
+    }
+  }, [choices.length, isLocalQuizLoading, lives, onboarding, questionIndex, requestTutorial, selected]);
+
+  useEffect(() => {
+    if (lives < 3 && lives > 0) requestTutorial('hasSeenLivesTutorial', 750);
+    if (lives === 0 && authState.user?.uid) {
+      completeFirstQuizOnboarding(authState.user.uid).catch((error) => console.warn('Could not save first quiz completion', error));
+    }
+  }, [authState.user?.uid, lives, requestTutorial]);
+
+  useEffect(() => {
+    if (isQuizFocused && lives > 0) startQuizMusic();
+    else stopQuizMusic();
+    return () => stopQuizMusic();
+  }, [isQuizFocused, lives]);
   const [heartPulse, setHeartPulse] = useState(null); // index of heart to pulse
   const [heartPulseColor, setHeartPulseColor] = useState(null); // color for pulsing heart
   const heartShakeX = useRef(new RNAnimated.Value(0)).current;
   const [failedImageIds, setFailedImageIds] = useState({});
   const [imageRetryCounts, setImageRetryCounts] = useState({});
-  const lastTargetImageUriRef = useRef(null);
+  const handleQuizImageError = useCallback((choice, attempt, event) => {
+    if (attempt < 2) {
+      setImageRetryCounts(previous => previous[choice.id] === attempt + 1 ? previous : { ...previous, [choice.id]: attempt + 1 });
+      return;
+    }
+    console.warn('Quiz image failed after retries', { breed: choice.breed, coat: choice.coat, filename: choice.imgFilename, error: event?.error || event?.nativeEvent?.error });
+    setFailedImageIds(previous => previous[choice.id] ? previous : { ...previous, [choice.id]: true });
+  }, []);
   const dailyQuizBonusHandledRef = useRef(false);
 
   useEffect(() => {
@@ -1509,7 +1606,84 @@ export default function QuizScreen() {
     }
   }, []);
 
+  useEffect(() => {
+    if (guided) return;
+    for (const receipt of syncState.receipts) {
+      if (receipt.operation.runId !== quizRunId || handledReceiptsRef.current.has(receipt.operation.id)) continue;
+      handledReceiptsRef.current.add(receipt.operation.id);
+      addSessionProgressReward(receipt.reward, confirmedQuizEvents(receipt, catalogVariantMap));
+      if (receipt.operation.kind === 'answer') {
+        requestTutorial('hasSeenXpTutorial', 850);
+        if (receipt.reward.streakBonusXP > 0) requestTutorial('hasSeenStreakTutorial', 1000);
+        if (receipt.reward.isNewBreed || receipt.reward.newlyUnlockedCoats?.length) requestTutorial('hasSeenDiscoveryTutorial', 850);
+      }
+    }
+  }, [guided, syncState.receipts, quizRunId, catalogVariantMap, addSessionProgressReward, requestTutorial]);
+
+  // Finalization is the tail of the same outbox, so this receipt cannot exist
+  // until every earlier answer committed. Never show a guessed personal record.
+  const finalizedRunRef = useRef(null);
+  useEffect(() => {
+    if (guided || lives > 0 || !authState.user) return;
+    const receipt = syncState.receipts.find(item => item.operation.id === quizRunId + ':finish');
+    if (!receipt) {
+      if (syncState.error) setResultSaveState('error');
+      return;
+    }
+    if (!gameOverSummaryFinished) {
+      setHighScore(receipt.reward.eligible ? receipt.reward.highScore || 0 : null);
+      setIsNewHighScore(receipt.reward.isNewHighScore === true);
+      setResultSaveState('confirmed');
+      return;
+    }
+    if (finishingRunRef.current === quizRunId || finalizedRunRef.current === quizRunId) return;
+    finishingRunRef.current = quizRunId;
+    const uid = authState.user.uid;
+    const current = () => guidedMountedRef.current && activeQuizRunRef.current === quizRunId && auth.currentUser?.uid === uid;
+    const runReceipts = syncState.receipts.filter(item => item.operation.runId === quizRunId);
+    void (async () => {
+      try {
+        for (const item of runReceipts) {
+          if (!item.reward.legendaryBreedIds?.length || item.legendaryPresented) continue;
+          if (!(await trainerFlow.celebrateLegendary(item.reward.legendaryBreedIds, uid))) return;
+          await quizSync.acknowledgeLegendary(uid, item.operation.id);
+        }
+        if (!current()) return;
+        const lastReward = [...runReceipts].reverse().find(item => Number.isFinite(item.reward.level))?.reward;
+        if (lastReward) {
+          const tierUnlocks = [...new Map(runReceipts.flatMap(item => item.reward.tierUnlocks || []).map(tier => [tier.unlockLevel, tier])).values()];
+          if (!(await showTierUnlocks({ ...lastReward, tierUnlocks, isNewBreed: runReceipts.some(item => item.reward.isNewBreed) }))) return;
+          if (!current()) return;
+          setPlayerProgressLevel(lastReward.level);
+        }
+        setHighScore(receipt.reward.eligible ? receipt.reward.highScore || 0 : null);
+        setIsNewHighScore(receipt.reward.isNewHighScore === true);
+        finalizedRunRef.current = quizRunId;
+        setResultSaveState('saved');
+        if (runReceipts.some(item => item.reward.isNewBreed || item.reward.didCompleteBreed)) {
+          // This check no longer delays an answer, and runs once per completed run.
+          const pending = await reconcileEndgameMilestones(uid, { afterProgressChange: true });
+          if (current() && pending.length) router.replace('/endgame');
+        }
+      } catch (error) {
+        if (current() && finalizedRunRef.current !== quizRunId) setResultSaveState('error');
+        console.warn('Quiz result confirmation deferred', error?.code || error?.message);
+      } finally { if (finishingRunRef.current === quizRunId) finishingRunRef.current = null; }
+    })();
+  }, [guided, lives, authState.user, quizRunId, syncState.receipts, syncState.error, resultSaveAttempt, trainerFlow, showTierUnlocks, router, gameOverSummaryFinished]);
+
   const finishGameOverRewardFlow = useCallback(() => {
+    const uid = authState.user?.uid;
+    if (uid) {
+      // The run summary has now presented every confirmed discovery and level.
+      // A single local acknowledgement prevents replaying them on Home.
+      void quizSync.acknowledgeRun(uid, quizRunId).then(() => {
+        if (activeQuizRunRef.current === quizRunId && guidedMountedRef.current) setGameOverSummaryFinished(true);
+      }).catch(() => setResultSaveState('error'));
+    } else setGameOverSummaryFinished(true);
+    if (sessionRewardEvents.some((event) => event.type === 'rank')) {
+      requestTutorial('hasSeenRankTutorial', 500);
+    }
     setGameOverActionsReady((isReady) => {
       if (isReady) return isReady;
       RNAnimated.timing(buttonsOpacity, {
@@ -1520,10 +1694,10 @@ export default function QuizScreen() {
       }).start();
       return true;
     });
-  }, [buttonsOpacity, gameOverReduceMotion]);
+  }, [authState.user?.uid, quizRunId, buttonsOpacity, gameOverReduceMotion, requestTutorial, sessionRewardEvents]);
 
   const completeGameOverReveal = useCallback(() => {
-    if (!showGameOver || gameOverActionsReady) return;
+    if (!showGameOver) return;
     gameOverSequenceTimeoutsRef.current.forEach((timeoutId) => clearTimeout(timeoutId));
     gameOverSequenceTimeoutsRef.current = [];
     gameOverScoreCounterRef.current?.stopAnimation();
@@ -1543,7 +1717,7 @@ export default function QuizScreen() {
     setGameOverRewardVisible(true);
     setGameOverActionsReady(true);
     setGameOverSkipSignal((value) => value + 1);
-  }, [bestStreakOpacity, buttonsOpacity, gameOverActionsReady, highScoreOpacity, highScoreScale, score, scoreOpacity, scoreScale, showGameOver]);
+  }, [bestStreakOpacity, buttonsOpacity, highScoreOpacity, highScoreScale, score, scoreOpacity, scoreScale, showGameOver]);
 
   const viewDoggyDexRewards = useCallback(() => {
     const highlights = sessionRewardEvents
@@ -1551,7 +1725,9 @@ export default function QuizScreen() {
       .slice(-32)
       .flatMap((event) => event.type === 'combined' || event.type === 'complete'
         ? [
-            { type: 'breed', breedId: event.breedId },
+            ...(event.type === 'combined' || event.isNewBreed === true
+              ? [{ type: 'breed', breedId: event.breedId }]
+              : []),
             ...(event.coatId ? [{ type: 'coat', breedId: event.breedId, coatId: event.coatId }] : []),
           ]
         : [{
@@ -1599,6 +1775,7 @@ export default function QuizScreen() {
         : null;
 
     if (!displayReward) {
+      progressionRewardLockRef.current = null;
       setProgressionReward(null);
       unlockToastOpacity.setValue(0);
       unlockToastTranslateY.setValue(24);
@@ -1608,7 +1785,12 @@ export default function QuizScreen() {
       return;
     }
 
+    // Lock before the delayed reveal or React render; old card handlers read
+    // this ref too. A replaced popup cannot release the new popup's lock.
+    const rewardToken = {};
+    progressionRewardLockRef.current = rewardToken;
     const playRewardFeedback = (nextReward, visibleDuration) => {
+      if (progressionRewardLockRef.current !== rewardToken) return;
       const rewardType = getUnlockRewardType(nextReward);
       const animationProfile = rewardType === 'rank'
         ? { startY: 12, startScale: 0.62, peakScale: 1.13, enter: 270, friction: 5, tension: 170, exitScale: 0.9 }
@@ -1628,6 +1810,7 @@ export default function QuizScreen() {
       unlockToastTranslateY.setValue(animationProfile.startY);
       unlockToastScale.setValue(animationProfile.startScale);
       const dismissReward = () => {
+        if (progressionRewardLockRef.current !== rewardToken) return;
         if (!progressionRewardDismissRef.current) return;
         progressionRewardDismissRef.current = null;
         setCanDismissProgressionReward(false);
@@ -1654,7 +1837,9 @@ export default function QuizScreen() {
             easing: RNEasing.in(RNEasing.cubic),
             useNativeDriver: true,
           }),
-        ]).start(() => {
+        ]).start(({ finished }) => {
+          if (!finished || progressionRewardLockRef.current !== rewardToken) return;
+          progressionRewardLockRef.current = null;
           setProgressionReward(null);
           onComplete?.();
         });
@@ -1698,8 +1883,9 @@ export default function QuizScreen() {
           setCanDismissProgressionReward(true);
           return;
         }
-        if (rewardType === 'breed' || rewardType === 'combined') {
+        if (nextReward.isNewBreed || rewardType === 'breed' || rewardType === 'combined') {
           setCanDismissProgressionReward(true);
+          return;
         }
         progressionRewardTimeoutRef.current = setTimeout(dismissReward, visibleDuration);
       });
@@ -1723,7 +1909,46 @@ export default function QuizScreen() {
     progressionRewardSequenceTimeoutsRef.current.push(revealId);
   }, [unlockToastOpacity, unlockToastScale, unlockToastTranslateY]);
 
+  const presentStarterBonus = useCallback((receipt, onComplete) => {
+    setCoatNotification({
+      id: receipt.operation.id + ':starter', kind: 'starter', bonusXP: receipt.reward.starterBonusXP,
+      answerAnchor: rewardAnswerAnchor.current?.id === receipt.operation.id ? rewardAnswerAnchor.current : null,
+      coats: [{ name: 'Starter Bonus' }], onComplete,
+    });
+  }, []);
+  const presentConfirmedDiscovery = useCallback((receipt, onComplete) => {
+    const { reward, operation } = receipt;
+    const variants = catalogVariantMap[operation.answer.breedName] || [];
+    const coats = (reward.newlyUnlockedCoats || []).map(id => variants.find(coat => String(coat.id) === String(id)));
+    const image = coats.find(Boolean) || variants.find(coat => String(coat.id) === String(operation.answer.answeredCoatId)) || variants[0];
+    if (!reward.isNewBreed && !reward.didCompleteBreed && coats.length) {
+      setCoatNotification({
+        id: operation.id,
+        breedName: operation.answer.breedName,
+        answerAnchor: rewardAnswerAnchor.current?.id === operation.id ? rewardAnswerAnchor.current : null,
+        coats: coats.map((coat, index) => ({
+          name: formatCoatLabel(coat?.coatDisplayName || coat?.coat || reward.newlyUnlockedCoats[index]),
+          imageSource: coat ? getQuizImageSource(coat) : undefined,
+        })),
+        onComplete,
+      });
+      return;
+    }
+    if (reward.didCompleteBreed) playSoundEffect(SFX.BREED_COMPLETE);
+    else if (reward.isNewBreed) playSoundEffect(SFX.DISCOVERY);
+    showProgressionReward({
+      ...reward,
+      // Rank and tier celebrations retain their separate presentation flows.
+      rankUps: [],
+      breedName: operation.answer.breedName,
+      breedId: operation.answer.breedId,
+      breedImageSource: image ? getQuizImageSource(image) : undefined,
+      newlyUnlockedCoatLabels: coats.map((coat, index) => coat?.coatDisplayName || coat?.coat || reward.newlyUnlockedCoats[index]),
+    }, undefined, 0, onComplete);
+  }, [catalogVariantMap, showProgressionReward]);
+
   useEffect(() => () => {
+    progressionRewardLockRef.current = null;
     if (progressionRewardTimeoutRef.current) {
       clearTimeout(progressionRewardTimeoutRef.current);
     }
@@ -1743,12 +1968,17 @@ export default function QuizScreen() {
 
   // Show game over modal when lives reach zero
   useEffect(() => {
+    if (lives > 0) { resultSaveRunRef.current = -1; return; }
     if (lives === 0) {
-      if (!gameOverSoundPlayedRef.current) {
+      if (resultSaveRunRef.current === resultSaveAttempt) return;
+      resultSaveRunRef.current = resultSaveAttempt;
+      const firstPresentation = !gameOverSoundPlayedRef.current;
+      if (firstPresentation) {
         gameOverSoundPlayedRef.current = true;
         playSoundEffect(SFX.GAME_OVER);
       }
       setTimerPaused(true); // Pause the timer when out of lives
+      if (firstPresentation) {
       // Reset opacities before showing modal
       scoreOpacity.setValue(0);
       bestStreakOpacity.setValue(0);
@@ -1761,55 +1991,6 @@ export default function QuizScreen() {
       setShowHighScore(false);
       setGameOverRewardVisible(false);
       setGameOverActionsReady(false);
-      // On game over, check and update high score
-      (async () => {
-        const user = auth.currentUser;
-        let prevHigh = 0;
-        let earnedNewHighScore = false;
-        if (user) {
-          if (!dailyQuizBonusHandledRef.current) {
-            dailyQuizBonusHandledRef.current = true;
-            try {
-              const dailyReward = await awardDailyQuizCompletion(user.uid);
-              if (dailyReward?.awarded) {
-                if (Array.isArray(dailyReward.rankUps) && dailyReward.rankUps.length > 0) {
-                  playSoundEffect(SFX.RANK_UNLOCK);
-                } else if (dailyReward.didLevelUp) {
-                  playSoundEffect(SFX.LEVEL_UP);
-                }
-                const dailyEvents = (Array.isArray(dailyReward.rankUps) ? dailyReward.rankUps : []).map((rank) => ({
-                  id: `rank-${rank.minLevel}-daily`,
-                  type: 'rank',
-                  name: rank.name,
-                  level: rank.minLevel,
-                  emoji: rank.emoji,
-                  newBreedCount: rank.newBreedCount,
-                  allBreedsEligible: rank.allBreedsEligible === true,
-                }));
-                setPlayerProgressLevel(dailyReward.level);
-                addSessionProgressReward(dailyReward, dailyEvents);
-              }
-            } catch (dailyBonusError) {
-              console.warn('Failed to award daily quiz XP', dailyBonusError);
-            }
-          }
-
-          try {
-            const leaderboardResult = await recordQuizLeaderboardResult(user.uid, score, bestStreak);
-            prevHigh = leaderboardResult?.previousHighScore || 0;
-            setHighScore(leaderboardResult?.highScore || 0);
-            earnedNewHighScore = leaderboardResult?.isNewHighScore === true;
-            setIsNewHighScore(earnedNewHighScore);
-          } catch (leaderboardError) {
-            console.warn('Failed to update quiz leaderboard stats', leaderboardError);
-            prevHigh = 0;
-            setHighScore(score);
-            setIsNewHighScore(false);
-          }
-        } else {
-          setHighScore(0);
-          setIsNewHighScore(false);
-        }
         const scheduleGameOverStep = (callback, delay) => {
           const timeoutId = setTimeout(callback, delay);
           gameOverSequenceTimeoutsRef.current.push(timeoutId);
@@ -1845,18 +2026,34 @@ export default function QuizScreen() {
           scheduleGameOverStep(() => {
             bestStreakOpacity.setValue(1);
             setShowHighScore(true);
-            if (earnedNewHighScore) playSoundEffect(SFX.HIGH_SCORE);
-            if (score > prevHigh) triggerHaptic(HAPTIC.SUCCESS);
           }, gameOverReduceMotion ? 150 : 1560);
-          scheduleGameOverStep(() => setGameOverRewardVisible(true), gameOverReduceMotion ? 220 : 1740);
+          scheduleGameOverStep(() => {
+            setGameOverRewardVisible(true);
+            setGameOverActionsReady(true);
+            RNAnimated.timing(buttonsOpacity, { toValue: 1, duration: 200, useNativeDriver: true }).start();
+          }, gameOverReduceMotion ? 220 : 1740);
         }, gameOverReduceMotion ? 0 : 20);
-      })();
+      }
+      setResultSaveState('saving');
+      const user = auth.currentUser;
+      if (user) {
+        void quizSync.enqueue({
+          id: quizRunId + ':finish', uid: user.uid, runId: quizRunId, kind: 'finish',
+          expectedCorrectCount: score,
+          createdAt: Date.now(), trainerSession: modern ? currentTrainerQuiz(user.uid) : null,
+        }).then(() => quizSync.wake(user.uid)).catch(() => setResultSaveState('error'));
+      } else { setHighScore(0); setIsNewHighScore(false); setResultSaveState('saved'); }
+
     }
-  }, [addSessionProgressReward, bestStreak, bestStreakOpacity, buttonsOpacity, gameOverReduceMotion, highScoreOpacity, highScoreScale, lives, modalOpacity, modalScale, modalTranslateY, score, scoreOpacity, scoreScale, showProgressionReward]);
+  }, [quizRunId, modern, resultSaveAttempt, addSessionProgressReward, bestStreak, bestStreakOpacity, buttonsOpacity, gameOverReduceMotion, highScoreOpacity, highScoreScale, lives, modalOpacity, modalScale, modalTranslateY, score, scoreOpacity, scoreScale, showProgressionReward, showTierUnlocks]);
 
   // Animate high score fade-in when showHighScore becomes true
   useEffect(() => {
     if (showHighScore) {
+      if (isNewHighScore && !highScoreSoundPlayedRef.current) {
+        highScoreSoundPlayedRef.current = true;
+        playSoundEffect(SFX.HIGH_SCORE); triggerHaptic(HAPTIC.SUCCESS);
+      }
       RNAnimated.parallel([
         RNAnimated.timing(highScoreOpacity, {
           toValue: 1,
@@ -1887,13 +2084,17 @@ export default function QuizScreen() {
   // Listen for auth state changes and set local user state
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (requiresEmailVerification(user)) {
+        router.replace('/verify-email');
+        return;
+      }
       setAuthState((prev) => {
         const next = { checked: true, user };
         return next;
       });
     });
     return () => unsubscribe();
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     if (!authState.checked) return undefined;
@@ -1905,10 +2106,14 @@ export default function QuizScreen() {
       setMissingLocalImageNotice(null);
 
       const user = authState.user;
-      const [coatsSnapshot, breedsSnapshot, userSnapshot] = await Promise.all([
-        getDocs(firestoreCollection(db, 'coats')),
-        getDocs(firestoreCollection(db, 'breeds')),
-        user ? getDoc(doc(db, 'users', user.uid)) : Promise.resolve(null),
+      clearTrainerQuiz();
+      // Observe rejection immediately, but don't hold up first-photo decoding
+      // while the callable establishes the authoritative run.
+      const sessionOutcome = (modern && user ? startTrainerQuiz(user.uid) : Promise.resolve(null))
+        .then(session => ({ session }), error => ({ error }));
+      const [[coatsSnapshot, breedsSnapshot], playerData] = await Promise.all([
+        prepareQuizCatalog(),
+        loadQuizPlayerData(user?.uid, modern),
       ]);
 
       if (isCancelled) {
@@ -1916,7 +2121,14 @@ export default function QuizScreen() {
       }
 
       const breedNameById = new Map();
+      const savedUserData = playerData.profile;
+      starterIdentity.current = { uid: user?.uid, profile: savedUserData };
+      if (!guided && needsFirstDiscovery(savedUserData)) {
+        router.replace('/first-discovery');
+        return;
+      }
       const progressRankByBreedName = {};
+      quizBreedMetadataRef.current = [];
       breedsSnapshot.docs.forEach((breedDoc) => {
         const data = breedDoc.data() || {};
         const breedId = typeof data.breed_id === 'string' ? data.breed_id.trim() : breedDoc.id;
@@ -1924,14 +2136,19 @@ export default function QuizScreen() {
 
         if (breedId && breedName) {
           breedNameById.set(breedId, breedName);
-          progressRankByBreedName[breedName] = getBreedProgressRank(data);
+          quizBreedMetadataRef.current.push({ id: breedId, name: breedName, rank: getBreedProgressRank(data) });
+          progressRankByBreedName[breedName] = guided ? getBreedProgressRank(data) : confirmedQuizUnlockLevel(breedId, savedUserData, getBreedProgressRank(data));
         }
       });
-      const savedUserData = userSnapshot?.exists?.() ? userSnapshot.data() : {};
+      const savedEarlyBreedIds = guided ? [] : getIndividuallyEligibleBreedIds(savedUserData, playerData.records);
+      setEarlyBreedIds(savedEarlyBreedIds);
       const recalculatedProgress = getLevelProgress(savedUserData.totalXP);
       const savedLevel = recalculatedProgress.level;
+      lastTierCheckRef.current = modern
+        ? reconciledQuizTier(user?.uid, savedUserData, eligibleTier(savedLevel))
+        : null;
 
-      if (user && (
+      if (!modern && !guided && user && (
         Number(savedUserData.level) !== recalculatedProgress.level
         || savedUserData.trainerRank !== recalculatedProgress.rank
       )) {
@@ -1941,8 +2158,9 @@ export default function QuizScreen() {
         }, { merge: true });
       }
 
-      const coatsWithImageFiles = coatsSnapshot.docs
-        .map((coatDoc) => {
+      const coatsWithImageFiles = (await mapQuizCatalog(coatsSnapshot.docs, (coatDoc) => {
+          // Six photo slots share one collectible identity. Firestore flags opt
+          // photos in; the installed build must also contain the matching asset.
           const data = coatDoc.data() || {};
           const breedId = typeof data.breed_id === 'string' ? data.breed_id.trim() : '';
           const imgFilename = typeof data.img_filename === 'string' ? data.img_filename.trim() : '';
@@ -1950,11 +2168,13 @@ export default function QuizScreen() {
           const imgThreeFilename = typeof data.img_three_filename === 'string' ? data.img_three_filename.trim() : '';
           const imgFourFilename = typeof data.img_four_filename === 'string' ? data.img_four_filename.trim() : '';
           const imgFiveFilename = typeof data.img_five_filename === 'string' ? data.img_five_filename.trim() : '';
+          const imgSixFilename = typeof data.img_six_filename === 'string' ? data.img_six_filename.trim() : '';
           const imageExists = !!data.image_exists;
           const imageTwoExists = !!data.image_two_exists;
           const imageThreeExists = !!data.image_three_exists;
           const imageFourExists = !!data.image_four_exists;
           const imageFiveExists = !!data.image_five_exists;
+          const imageSixExists = !!data.image_six_exists;
 
           if (!breedId || !imgFilename || !imageExists) {
             return null;
@@ -1975,19 +2195,21 @@ export default function QuizScreen() {
             breed: breedLabel,
             breedId,
             coat: coatLabel,
+            coatDisplayName: colorName,
             imgFilename,
             imgTwoFilename,
             imgThreeFilename,
             imgFourFilename,
             imgFiveFilename,
+            imgSixFilename,
             imageTwoExists,
             imageThreeExists,
             imageFourExists,
             imageFiveExists,
+            imageSixExists,
             coat_id: coatId,
           };
-        })
-        .filter(Boolean);
+        }, () => isCancelled)).filter(Boolean);
 
       const unavailableFilenames = new Set();
       const resolveImageSource = (filename) => {
@@ -1997,8 +2219,7 @@ export default function QuizScreen() {
         return localAsset;
       };
 
-      const resolvedVariants = coatsWithImageFiles
-        .map((variant) => {
+      const resolvedVariants = (await mapQuizCatalog(coatsWithImageFiles, (variant) => {
           const primaryAsset = resolveImageSource(variant.imgFilename);
           const secondaryAsset = variant.imageTwoExists
             ? resolveImageSource(variant.imgTwoFilename)
@@ -2012,18 +2233,23 @@ export default function QuizScreen() {
           const fifthAsset = variant.imageFiveExists
             ? resolveImageSource(variant.imgFiveFilename)
             : null;
+          const sixthAsset = variant.imageSixExists
+            ? resolveImageSource(variant.imgSixFilename)
+            : null;
 
           if (!primaryAsset) return null;
 
-          const images = [primaryAsset, secondaryAsset, tertiaryAsset, fourthAsset, fifthAsset].filter(Boolean);
+          // Older builds can lack newly published alternates. Skip those slots
+          // while retaining the primary photo and the coat's existing identity.
+
+          const images = [primaryAsset, secondaryAsset, tertiaryAsset, fourthAsset, fifthAsset, sixthAsset].filter(Boolean);
 
           return {
             ...variant,
             uri: primaryAsset,
             images,
           };
-        })
-        .filter(Boolean);
+        }, () => isCancelled)).filter(Boolean);
 
       if (isCancelled) {
         return;
@@ -2045,7 +2271,7 @@ export default function QuizScreen() {
       setCatalogCoatIdsByBreed(unlockableCoatsByBreed);
 
       const availableBreeds = Object.keys(variantsByBreed).filter((breedName) => (
-        isBreedEligibleForLevel(progressRankByBreedName[breedName], savedLevel)
+        isQuizBreedEligible(progressRankByBreedName[breedName], savedLevel, variantsByBreed[breedName]?.[0]?.breedId, savedEarlyBreedIds)
       ));
 
       if (unavailableFilenames.size > 0) {
@@ -2063,6 +2289,10 @@ export default function QuizScreen() {
         setLocalQuizNotice(null);
       }
 
+      const outcome = await sessionOutcome;
+      if (isCancelled) return;
+      if (outcome.error) throw outcome.error;
+      if (outcome.session) { setRecordsEligible(outcome.session.eligible); setSessionReady(true); }
       setIsLocalQuizLoading(false);
     }
 
@@ -2086,7 +2316,7 @@ export default function QuizScreen() {
     return () => {
       isCancelled = true;
     };
-  }, [authState.checked, authState.user]);
+  }, [authState.checked, authState.user, guided, modern, router]);
 
   // Track last 10 breeds to prevent repeats (already declared earlier)
   // const recentBreedsRef = useRef([]); // Removed duplicate
@@ -2101,9 +2331,13 @@ export default function QuizScreen() {
     // empty or partially populated grid as the splash unmounts.
     if (!hasShownInitialQuestionRef.current) {
       hasShownInitialQuestionRef.current = true;
+      quizEntranceOpacity.stopAnimation();
+      quizEntranceTranslateY.stopAnimation();
       quizEntranceOpacity.setValue(1);
       quizEntranceTranslateY.setValue(0);
       cardEntranceAnims.forEach((anim) => {
+        anim.opacity.stopAnimation();
+        anim.translateY.stopAnimation();
         anim.opacity.setValue(1);
         anim.translateY.setValue(0);
       });
@@ -2164,21 +2398,108 @@ export default function QuizScreen() {
     ).start();
   }, [cardEntranceAnims, questionIndex, quizEntranceOpacity, quizEntranceTranslateY, targetDog]);
 
+  async function continueGuidedTutorial() {
+    if (guidedContinueBusyRef.current || savingGuided || !isQuizFocused) return;
+    if (guidedMessage?.next) {
+      setGuidedMessage(guidedMessage.next);
+      return;
+    }
+    if (guidedPhase === 'intro') {
+      setGuidedMessage(null);
+      setGuidedPhase('question');
+      return;
+    }
+    if (guidedPhase === 'retry') {
+      answerBusyRef.current = false;
+      setSelected(null);
+      setWrongGuesses([]);
+      answerGuardRef.current = { question: activeQuestion, correct: false, wrong: new Set() };
+      setTransitioning(false);
+      setGuidedMessage(null);
+      setGuidedPhase('question');
+      return;
+    }
+    if (guidedPhase !== 'result') return;
+    guidedContinueBusyRef.current = true;
+    setSavingGuided(true);
+    try {
+      const uid = authState.user?.uid;
+      if (!uid || auth.currentUser?.uid !== uid) throw new Error('Account changed');
+      const count = streakRef.current;
+      await saveGuidedTutorialProgress(uid, count);
+      if (!guidedMountedRef.current || auth.currentUser?.uid !== uid) return;
+      if (count === 3) {
+        if ([1, 2].includes(onboarding?.firstDiscoveryVersion)) {
+          router.replace('/first-discovery');
+          return;
+        }
+        setGuidedMessage(null);
+        setGuidedComplete(true);
+        return;
+      }
+      if (!(await prepareNextQuestion())) throw new Error('Could not load the next photos.');
+      if (!guidedMountedRef.current || auth.currentUser?.uid !== uid) return;
+      setGuidedPhase('question');
+      setGuidedMessage(getGuidedQuestionMessage(count));
+      setPendingNext(true);
+    } catch (error) {
+      console.warn('Could not save guided tutorial', { code: error?.code });
+      if (guidedMountedRef.current) setGuidedMessage((message) => ({ ...message, body: 'Could not save progress. Check your connection and retry.', actionLabel: 'Retry' }));
+    } finally {
+      guidedContinueBusyRef.current = false;
+      if (guidedMountedRef.current) setSavingGuided(false);
+    }
+  }
+
+  function presentGuidedResult(count) {
+    setGuidedPhase('result');
+    setGuidedMessage(getGuidedResultMessage(count));
+  }
+
   async function handlePick(dog) {
-    if ((selected && selected.id === targetDog.id) || !targetDog || lives === 0 || transitioning) return;
+    if (progressionRewardLockRef.current) return;
+    if (firstQuizTour.active) { if (firstQuizTour.step === 1) firstQuizTour.next(); return; }
+    if (!sessionReady || trainerFlow.blocked || !isQuizFocused || !appActive || answerBusyRef.current || progressionReward || tierCelebration || showExitConfirm || showGameOver || showTimesUp) return;
+    if (guided && (!guidedReady || guidedMessage || guidedComplete || !isQuizFocused)) return;
+    if (!targetDog || selected || lives === 0 || transitioning || timer === 0) return;
+    dismissTutorial();
+    // Claim synchronously before React renders or any async progression writes.
+    if (answerGuardRef.current.question !== activeQuestion) {
+      answerGuardRef.current = { question: activeQuestion, correct: false, wrong: new Set() };
+    }
+    const guard = answerGuardRef.current;
+    if (guard.correct || guard.wrong.has(dog.id) || guard.wrong.size >= lives + wrongGuesses.length) return;
     // If already guessed this wrong dog, do nothing
     if (wrongGuesses.includes(dog.id)) return;
 
+    answerBusyRef.current = true;
+    const sequence = answerSequence.current.begin();
+    setHeartPulse(null);
+    setHeartPulseColor(null);
     if (dog.id === targetDog.id) {
-      // Show a compact XP reward near the score on every correct answer.
+      guard.correct = true;
+      const isFirstAttempt = guard.wrong.size === 0;
+      const answerId = doc(firestoreCollection(db, 'users')).id;
+      rewardAnswerAnchor.current = { id: answerId, question: activeQuestion, card: answerCardRefs.current.get(dog.id) };
+      const nextStreak = guided
+        ? getGuidedAnswerResult(streakRef.current, true).streak
+        : streakRef.current + 1;
+      streakRef.current = nextStreak;
+      setBestStreak((best) => Math.max(best, nextStreak));
+      const streakBonusXP = getStreakBonusXP(nextStreak);
+      playSoundEffect(SFX.CORRECT);
+      const correctFeedbackEndsAt = Date.now() + 650;
+      // Measure the selected card before the existing question transition starts.
       // Unlock-specific card messaging still uses the existing newUnlock logic below.
       {
-        const xpFeedbackDelay = 130;
-        const driftX = (Math.random() - 0.5) * 18;
-        const driftY = -(38 + Math.random() * 5);
-        const curve = (Math.random() - 0.5) * 6;
-        setShowPlusOne(true);
-        setPlusOnePulse(false);
+        if (!guided || nextStreak > 1) {
+          xpRewardRef.current?.show(answerCardRefs.current.get(dog.id), {
+            streak: nextStreak,
+            // Immediate feedback uses the same rules as the persisted award.
+            bonusXP: guided || auth.currentUser ? streakBonusXP : 0,
+            starterBonusXP: !guided && auth.currentUser?.uid && starterIdentity.current?.uid === auth.currentUser.uid ? getStarterBonusXP(starterIdentity.current.profile, targetDog.breedId) : 0,
+          });
+        }
         setScore((s) => s + 1);
         scorePulseAnim.stopAnimation();
         scorePulseAnim.setValue(0);
@@ -2215,96 +2536,6 @@ export default function QuizScreen() {
             }),
           ]),
         ]).start();
-        if (Platform.OS === 'web') {
-          setPlusOneStyle({
-            opacity: 0,
-            position: 'absolute',
-            left: '50%',
-            top: 8,
-            transform: `translate(-50%, 0) scale(1)`,
-            color: '#2F6B45',
-            fontWeight: 900,
-            fontSize: 15,
-            letterSpacing: 0,
-            pointerEvents: 'none',
-            zIndex: 2600,
-            border: `1.5px solid ${DoggyDexTheme.colors.gold}`,
-            borderRadius: '999px',
-            background: 'rgba(255,249,232,0.98)',
-            padding: '3px 10px',
-            boxShadow: '0 8px 18px rgba(31,41,55,0.16)',
-            transition: 'opacity 150ms ease 400ms, top 560ms cubic-bezier(0.22, 1, 0.36, 1), transform 560ms cubic-bezier(0.22, 1, 0.36, 1)',
-            textShadow: 'none',
-          });
-        } else {
-          plusOneMobileOpacity.setValue(0);
-          plusOneMobileTranslateX.setValue(0);
-          plusOneMobileTranslateY.setValue(0);
-          plusOneMobileScale.setValue(1);
-        }
-        setTimeout(() => {
-          setPlusOnePulse(true);
-          if (Platform.OS === 'web') {
-            setPlusOneStyle((prev) => ({
-              ...prev,
-              opacity: 1,
-            }));
-
-            const scheduleXpBadgeFloat = typeof requestAnimationFrame === 'function'
-              ? requestAnimationFrame
-              : (callback) => setTimeout(callback, 16);
-            scheduleXpBadgeFloat(() => {
-              setPlusOneStyle((prev) => ({
-                ...prev,
-                opacity: 0,
-                top: -18,
-                transform: `translate(calc(-50% + ${driftX}px), ${driftY}px) scale(1.08) skewX(${curve}deg)`,
-              }));
-            });
-          } else {
-            plusOneMobileOpacity.setValue(1);
-            RNAnimated.parallel([
-              RNAnimated.sequence([
-                RNAnimated.delay(400),
-                RNAnimated.timing(plusOneMobileOpacity, {
-                  toValue: 0,
-                  duration: 150,
-                  easing: RNEasing.in(RNEasing.cubic),
-                  useNativeDriver: true,
-                }),
-              ]),
-              RNAnimated.timing(plusOneMobileTranslateX, {
-                toValue: driftX,
-                duration: 550,
-                easing: RNEasing.out(RNEasing.cubic),
-                useNativeDriver: true,
-              }),
-              RNAnimated.timing(plusOneMobileTranslateY, {
-                toValue: driftY,
-                duration: 550,
-                easing: RNEasing.out(RNEasing.cubic),
-                useNativeDriver: true,
-              }),
-              RNAnimated.timing(plusOneMobileScale, {
-                toValue: 1.08,
-                duration: 550,
-                easing: RNEasing.out(RNEasing.cubic),
-                useNativeDriver: true,
-              }),
-            ]).start();
-          }
-        }, xpFeedbackDelay);
-        setTimeout(() => {
-          setShowPlusOne(false);
-          if (Platform.OS === 'web') {
-            setPlusOneStyle((prev) => ({
-              ...prev,
-              opacity: 0,
-              top: -18,
-              transform: `translate(calc(-50% + ${driftX}px), ${driftY}px) scale(1.08) skewX(${curve}deg)`,
-            }));
-          }
-        }, xpFeedbackDelay + 620);
         // Wait for progression storage to confirm whether this exact coat unlocked.
         setNewUnlock(null);
         setNewCoatActuallyUnlocked(false);
@@ -2312,185 +2543,87 @@ export default function QuizScreen() {
 
       // --- THEN all other animations/state updates ---
       setTimerPaused(true);
-      setTimer((prev) => prev); // Prevent timer decrement
-      let timerPaused = true;
       setSelected(dog);
       setTransitioning(true);
 
-      // Drive question transition from tap timing (not async unlock writes)
-      // so timing tweaks are immediately visible.
-      const slideOut = () => {
-        gridSlideX.value = 0;
-        gridOpacity.value = 1;
-        gridSlideX.value = withTiming(-QUESTION_TRANSITION_DISTANCE, {
-          duration: QUESTION_TRANSITION_DURATION,
-          easing: QUESTION_TRANSITION_EASING,
-        }, () => {
-          runOnJS(setPendingNext)(true);
-        });
-        gridOpacity.value = withTiming(0, {
-          duration: QUESTION_TRANSITION_DURATION,
-          easing: QUESTION_TRANSITION_EASING,
-        });
-      };
-      (async () => {
-        try {
-          const user = auth.currentUser;
-          if (user) {
-            const breedId = targetDog.breedId || targetDog.breed_id || targetDog.breed;
-            const availableCoatIds = catalogCoatIdsByBreed[breedId]
-              || (storageVariantMap[targetDog.breed] || []).map((variant) => variant.id);
-            const reward = await recordCorrectAnswer({
-              uid: user.uid,
-              breedId,
-              breedName: targetDog.breed,
-              availableCoatIds,
-              answeredCoatId: targetDog.id,
-              correctStreak: currentStreak + 1,
-            });
-
-            const newlyUnlockedCoats = Array.isArray(reward.newlyUnlockedCoats)
-              ? reward.newlyUnlockedCoats
-              : [];
-            if (Array.isArray(reward.rankUps) && reward.rankUps.length > 0) {
-              playSoundEffect(SFX.RANK_UNLOCK);
-            } else if (reward.didCompleteBreed) {
-              playSoundEffect(SFX.BREED_COMPLETE);
-            } else if (reward.isNewBreed) {
-              playSoundEffect(SFX.DISCOVERY);
-            } else if (reward.didLevelUp) {
-              playSoundEffect(SFX.LEVEL_UP);
-            } else {
-              // A coat-only unlock intentionally uses the normal correct-answer cue.
-              playSoundEffect(SFX.CORRECT);
-            }
-            const breedVariants = storageVariantMap[targetDog.breed] || [];
-            const rewardImageSource = getQuizImageSource(targetDog);
-            const newlyUnlockedCoatDetails = newlyUnlockedCoats.map((coatId) => {
-              const matchedVariant = breedVariants.find((variant) => String(variant.id) === String(coatId));
-              const coatIdWithoutBreed = String(coatId).replace(new RegExp(`^${breedId}__`), '');
-              const label = matchedVariant?.coat
-                || (String(targetDog.id) === String(coatId) ? targetDog.coat : '')
-                || toTitleCaseFromId(coatIdWithoutBreed);
-              return {
-                coatId,
-                label,
-                imageSource: String(targetDog.id) === String(coatId)
-                  ? rewardImageSource
-                  : getQuizImageSource(matchedVariant),
-              };
-            });
-            const newlyUnlockedCoatLabels = newlyUnlockedCoatDetails.map((coat) => coat.label);
-            const combinedBreedAndCoat = reward.isNewBreed && newlyUnlockedCoatDetails.length > 0;
-            const primaryCoat = newlyUnlockedCoatDetails[0];
-            const collectionRewardEvents = reward.didCompleteBreed ? [{
-              id: `complete-${breedId}-${Date.now()}`,
-              type: 'complete',
-              breedId,
-              coatId: primaryCoat?.coatId,
-              isNewBreed: reward.isNewBreed,
-              name: primaryCoat
-                ? `${targetDog.breed} - ${formatCoatLabel(primaryCoat.label)}`
-                : targetDog.breed,
-              imageSource: rewardImageSource,
-            }] : combinedBreedAndCoat ? [{
-              id: `combined-${breedId}-${primaryCoat.coatId}-${Date.now()}`,
-              type: 'combined',
-              breedId,
-              coatId: primaryCoat.coatId,
-              name: `${targetDog.breed} - ${formatCoatLabel(primaryCoat.label)}`,
-              imageSource: rewardImageSource,
-            }] : reward.isNewBreed ? [{
-              id: `breed-${breedId}-${Date.now()}`,
-              type: 'breed',
-              breedId,
-              name: targetDog.breed,
-              imageSource: rewardImageSource,
-            }] : newlyUnlockedCoatDetails.map((coat, index) => ({
-              id: `coat-${breedId}-${coat.coatId}-${Date.now()}-${index}`,
-              type: 'coat',
-              breedId,
-              coatId: coat.coatId,
-              name: `${targetDog.breed} - ${formatCoatLabel(coat.label)}`,
-              imageSource: coat.imageSource,
-            }));
-            const rankRewardEvents = (Array.isArray(reward.rankUps) ? reward.rankUps : []).map((rank) => ({
-              id: `rank-${rank.minLevel}-${Date.now()}`,
-              type: 'rank',
-              name: rank.name,
-              level: rank.minLevel,
-              emoji: rank.emoji,
-              newBreedCount: rank.newBreedCount,
-              allBreedsEligible: rank.allBreedsEligible === true,
-            }));
-            const rewardEvents = [
-              ...collectionRewardEvents,
-              ...rankRewardEvents,
-            ];
-            setTimeout(() => {
-              setPlayerProgressLevel(reward.level);
-              addSessionProgressReward(reward, rewardEvents);
-              setNewUnlock(null);
-              setNewCoatActuallyUnlocked(false);
-              const presentationReward = {
-                ...reward,
-                newlyUnlockedCoats,
-                breedName: targetDog.breed,
-                breedImageSource: rewardImageSource,
-                newlyUnlockedCoatLabels,
-                totalCoats: availableCoatIds.length,
-              };
-              const hasBlockingCollectionReward = reward.isNewBreed || reward.didCompleteBreed;
-
-              if (hasBlockingCollectionReward) {
-                showProgressionReward({ ...presentationReward, rankUps: [] }, undefined, 280, async () => {
-                  await prepareNextQuestion(reward.level);
-                  slideOut();
-                });
-                return;
-              }
-
-              (async () => {
-                await prepareNextQuestion(reward.level);
-                slideOut();
-              })();
-            }, 420);
-          } else {
-            playSoundEffect(SFX.CORRECT);
-            setTimeout(async () => {
-              await prepareNextQuestion();
-              slideOut();
-            }, 420);
-          }
-        } catch (progressionError) {
-          console.warn('Failed to update player progression', progressionError);
-          playSoundEffect(SFX.CORRECT);
-          setNewUnlock(null);
-          setNewCoatActuallyUnlocked(false);
-          await prepareNextQuestion();
-          slideOut();
+      const waitForAnswerFeedback = () => sequence.wait(correctFeedbackEndsAt - Date.now());
+      const advanceQuestion = async (level) => {
+        setPhotoRetry(null);
+        const next = await prepareNextQuestion(level);
+        if (!sequence.active()) return;
+        if (!next) {
+          setPhotoRetry(() => () => { void advanceQuestion(level); });
+          return; // Leave all four old photos rendered while a retry is offered.
         }
-      })();
+        if (sequence.advance()) setPendingNext(true);
+      };
+      if (guided) {
+        scheduleGuided(() => {
+          if (nextStreak === 2) {
+            showProgressionReward({
+              practice: true, isNewBreed: true, breedName: targetDog.breed, breedId: targetDog.breedId,
+              breedImageSource: getQuizImageSource(targetDog),
+              newlyUnlockedCoats: [targetDog.id], newlyUnlockedCoatLabels: [targetDog.coat || 'New coat'],
+              rankUps: [],
+            }, 650, 0, () => presentGuidedResult(nextStreak));
+          } else presentGuidedResult(nextStreak);
+        }, 300);
+        return;
+      }
+      void prepareNextQuestion();
+      // Only the local durable append gates this handoff. Firebase runs in the
+      // application-owned worker, including after this screen is unmounted.
+      const user = auth.currentUser;
+      const operation = user ? {
+        id: answerId, uid: user.uid, runId: quizRunId, kind: 'answer', createdAt: Date.now(),
+        trainerSession: modern ? currentTrainerQuiz(user.uid) : null,
+        answer: {
+          breedId: targetDog.breedId || targetDog.breed_id || targetDog.breed,
+          breedName: targetDog.breed,
+          availableCoatIds: catalogCoatIdsByBreed[targetDog.breedId || targetDog.breed_id || targetDog.breed]
+            || (storageVariantMap[targetDog.breed] || []).map(variant => variant.id),
+          answeredCoatId: targetDog.id, correctStreak: nextStreak, isFirstAttempt,
+        },
+      } : null;
+      const saveAnswer = async () => {
+        if (answerSaveAttemptRef.current) return;
+        answerSaveAttemptRef.current = true;
+        setAnswerSaveRetry(null);
+        try {
+          if (operation) {
+            if (modern && !operation.trainerSession) throw Error('Quiz session unavailable.');
+            await quizSync.enqueue(operation);
+          }
+          if (!(await waitForAnswerFeedback())) return;
+          await advanceQuestion();
+        } catch (error) {
+          // A local disk failure is different from being offline: keep the
+          // current answer recoverable until it has actually reached storage.
+          if (sequence.active()) setAnswerSaveRetry(() => saveAnswer);
+          console.warn('Could not store quiz answer locally', error?.code || error?.message);
+        } finally { answerSaveAttemptRef.current = false; }
+      };
+      void saveAnswer();
     } else {
+      guard.wrong.add(dog.id);
       playSoundEffect(SFX.WRONG);
       triggerHaptic(HAPTIC.MEDIUM);
-      setCurrentStreak(0);
+      if (!guided) resetAnswerStreak();
       setWrongGuesses((prev) => [...prev, dog.id]);
-      setWrongToast(lives <= 1 ? 'Out of lives!' : 'Not quite — try another photo');
-      setTimeout(() => setWrongToast(null), 720);
 
       setWrongAnimatedCardId(dog.id);
       wrongShakeX.setValue(0);
       wrongBorderOpacity.setValue(0);
 
       // 0-120ms: shake card, ~80ms: start red border fade-in.
-      setTimeout(() => {
+      void sequence.wait(80).then(active => {
+        if (!active) return;
         RNAnimated.timing(wrongBorderOpacity, {
           toValue: 1,
           duration: 70,
           useNativeDriver: true,
         }).start();
-      }, 80);
+      });
 
       RNAnimated.sequence([
         RNAnimated.timing(wrongShakeX, { toValue: -7, duration: 30, useNativeDriver: true }),
@@ -2499,82 +2632,100 @@ export default function QuizScreen() {
         RNAnimated.timing(wrongShakeX, { toValue: 5, duration: 25, useNativeDriver: true }),
         RNAnimated.timing(wrongShakeX, { toValue: 0, duration: 30, useNativeDriver: true }),
       ]).start(() => {
-        setTimeout(() => setWrongAnimatedCardId(null), 20);
+        void sequence.wait(20).then(active => {
+          if (!active) return;
+          setWrongAnimatedCardId(null);
+          answerBusyRef.current = false;
+        });
       });
 
+      if (guided) {
+        setTransitioning(true);
+        scheduleGuided(() => {
+          // Reuse the normal green answer reveal, then retry the same question.
+          setSelected(targetDog);
+          setGuidedPhase('retry');
+          setGuidedMessage({
+            title: 'No worries!',
+            body: "Tutorial answers don't cost lives. Try again!",
+            actionLabel: 'Try again',
+          });
+        }, 300);
+        return;
+      }
       setHeartPulse(lives - 1); // pulse the heart that will be lost
       if (lives === 1) {
         // Last heart: skip color transition
         setHeartPulseColor('#FF0000');
-        setTimeout(() => {
+        void sequence.wait(200).then(active => {
+          if (!active) return;
           setHeartPulse(null);
           setHeartPulseColor(null);
-        }, 200); // very quick or no delay
+        }); // very quick or no delay
       } else {
         setHeartPulseColor('#FF0000');
-        setTimeout(() => setHeartPulseColor('#8B0000'), 400); // slower fade
-        setTimeout(() => {
+        void sequence.wait(400).then(active => { if (active) setHeartPulseColor('#8B0000'); }); // slower fade
+        void sequence.wait(900).then(active => {
+          if (!active) return;
           setHeartPulse(null);
           setHeartPulseColor(null);
-        }, 900);
+        });
       }
       setLives((l) => Math.max(0, l - 1));
       setTimer(30); // Reset timer on wrong answer
     }
   }
 
-  // When pendingNext is set (after grid slide out), update question and animate grid in
+  const finishQuestionEntrance = useCallback(() => {
+    answerBusyRef.current = false;
+    setTransitioning(false);
+    setTimerPaused(false);
+  }, []);
+
+  // Consume the request before starting animations; catalog changes cannot replay it.
   useEffect(() => {
-    if (pendingNext) {
-      const nextQuestion = preparedNextQuestionRef.current || buildQuestion({ commitRecent: true });
+    if (!pendingNext) { pendingConsumedRef.current = false; return; }
+    if (!pendingConsumedRef.current) {
+      pendingConsumedRef.current = true;
+      setPendingNext(false);
+      const nextQuestion = preparedNextQuestionRef.current;
+      if (nextQuestion?.choices?.length !== MIN_BREEDS_PER_QUESTION) return;
+      playSoundEffect(SFX.PAGE_TURN);
+      if (nextQuestion.targetBreed) recentBreedsRef.current = [...recentBreedsRef.current.slice(-9), nextQuestion.targetBreed];
+      preparingQuestionRef.current = null;
       preparedNextQuestionRef.current = null;
       skipNextCardEntranceRef.current = true;
       setSelected(null);
       setNewUnlock(null);
       setTimer(30); // Reset timer to 30
-      setTimerPaused(false); // Resume timer
+      setWrongGuesses([]);
+      setWrongAnimatedCardId(null);
+      setNewCoatActuallyUnlocked(false);
+      wrongShakeX.stopAnimation();
+      wrongShakeX.setValue(0);
+      wrongBorderOpacity.stopAnimation();
+      wrongBorderOpacity.setValue(0);
       setActiveQuestion(nextQuestion);
       setQuestionIndex((q) => q + 1);
-      // Animate grid in from right
-      gridSlideX.value = QUESTION_TRANSITION_DISTANCE;
-      gridOpacity.value = 0;
+      // Swap the four decoded sources atomically, without hiding their native views.
+      gridSlideX.value = gameOverReduceMotion ? 0 : QUESTION_TRANSITION_DISTANCE;
       gridSlideX.value = withTiming(0, {
         duration: QUESTION_TRANSITION_DURATION,
         easing: QUESTION_TRANSITION_EASING,
-      }, () => {
-        runOnJS(setTransitioning)(false);
-        runOnJS(setPendingNext)(false);
-      });
-      gridOpacity.value = withTiming(1, {
-        duration: QUESTION_TRANSITION_DURATION,
-        easing: QUESTION_TRANSITION_EASING,
+      }, (finished) => {
+        if (finished) runOnJS(finishQuestionEntrance)();
       });
     }
-  }, [buildQuestion, pendingNext]);
+  }, [pendingNext, finishQuestionEntrance, gameOverReduceMotion, gridSlideX, wrongBorderOpacity, wrongShakeX]);
 
-  function next() {
-    if (transitioning) return;
-    // For manual next, animate grid out
-    setTransitioning(true);
-    (async () => {
-      await prepareNextQuestion();
-      gridSlideX.value = 0;
-      gridOpacity.value = 1;
-      gridSlideX.value = withTiming(-QUESTION_TRANSITION_DISTANCE, {
-        duration: QUESTION_TRANSITION_DURATION,
-        easing: QUESTION_TRANSITION_EASING,
-      }, () => {
-        runOnJS(setPendingNext)(true);
-      });
-      gridOpacity.value = withTiming(0, {
-        duration: QUESTION_TRANSITION_DURATION,
-        easing: QUESTION_TRANSITION_EASING,
-      });
-    })();
-  }
+
 
   const goHomeWithSpinner = useCallback(() => {
     if (isLeavingToHome) return;
+    answerSequence.current.cancel();
+    timeoutCleanupRef.current();
+    streakSessionRef.current += 1;
+    setShowTimesUp(false);
     setIsLeavingToHome(true);
     setShowExitConfirm(false);
     setTimeout(() => {
@@ -2583,6 +2734,27 @@ export default function QuizScreen() {
   }, [isLeavingToHome, router]);
 
   async function handlePlayAgain() {
+    if (replayInFlightRef.current) return;
+    replayInFlightRef.current = true;
+    timeoutCleanupRef.current();
+    timesUpAnim.stopAnimation();
+    timesUpAnim.setValue(0);
+    setShowTimesUp(false);
+    answerSequence.current.cancel();
+    const restartingSession = ++streakSessionRef.current;
+    let restartCommitted = false;
+    try {
+    // Keep the confirmed tier across a replay; account and tier changes are
+    // still checked by showTierUnlocks before it skips any synchronization.
+    if (modern) {
+      setSessionReady(false); setSessionError(null);
+      try { const run = await startTrainerQuiz(auth.currentUser.uid); if (!guidedMountedRef.current || restartingSession !== streakSessionRef.current) return; setRecordsEligible(run.eligible); setSessionReady(true); }
+      catch (e) { if (guidedMountedRef.current && restartingSession === streakSessionRef.current) setSessionError(e.message); return; }
+    }
+    const nextRunId = doc(firestoreCollection(db, 'users')).id;
+    activeQuizRunRef.current = nextRunId;
+    restartCommitted = true;
+    setQuizRunId(nextRunId);
     gameOverSequenceTimeoutsRef.current.forEach((timeoutId) => clearTimeout(timeoutId));
     gameOverSequenceTimeoutsRef.current = [];
     modalOpacity.stopAnimation();
@@ -2608,9 +2780,12 @@ export default function QuizScreen() {
     progressionRewardSequenceTimeoutsRef.current = [];
     dailyQuizBonusHandledRef.current = false;
     gameOverSoundPlayedRef.current = false;
+    highScoreSoundPlayedRef.current = false;
     timeoutSoundPlayedRef.current = false;
     recentBreedsRef.current = [];
     preparedNextQuestionRef.current = null;
+    preparingQuestionRef.current = null;
+    setPhotoRetry(null);
     skipNextCardEntranceRef.current = false;
     setShowGameOver(false);
     setDisplayedFinalScore(0);
@@ -2619,16 +2794,39 @@ export default function QuizScreen() {
     setSessionRewardEvents([]);
     setGameOverRewardVisible(false);
     setGameOverActionsReady(false);
+    setGameOverSummaryFinished(false);
     setGameOverSkipSignal(0);
     setScore(0);
+    cancelTierUnlocks();
+    resetAnswerStreak();
+    setBestStreak(0);
+    answerSequence.current.cancel();
+    cancelAnimation(gridSlideX);
+    answerBusyRef.current = false;
+    streakSessionRef.current += 1;
+    answerGuardRef.current = { question: null, correct: false, wrong: new Set() };
     setLives(3);
     setQuestionIndex(0);
     setSelected(null);
     setWrongGuesses([]);
     setNewUnlock(null);
+    progressionRewardLockRef.current = null;
     setProgressionReward(null);
     setCanDismissProgressionReward(false);
+    setCoatNotification(null);
     progressionRewardDismissRef.current = null;
+    unlockToastOpacity.stopAnimation();
+    unlockToastTranslateY.stopAnimation();
+    unlockToastScale.stopAnimation();
+    setHeartPulse(null);
+    setHeartPulseColor(null);
+    setWrongAnimatedCardId(null);
+    wrongShakeX.stopAnimation(); wrongShakeX.setValue(0);
+    wrongBorderOpacity.stopAnimation(); wrongBorderOpacity.setValue(0);
+    setNewCoatActuallyUnlocked(false);
+    setXpFeedbackBusy(false);
+    setRewardPresentationBusy(false);
+    rewardAnswerAnchor.current = null;
     unlockToastOpacity.setValue(0);
     unlockToastTranslateY.setValue(24);
     unlockToastScale.setValue(0.95);
@@ -2638,16 +2836,21 @@ export default function QuizScreen() {
     setTimerPaused(false); // Unpause the timer
     setActiveQuestion(buildQuestion({ commitRecent: true }));
     setQuestionIndex((q) => q + 1);
+    } finally { if (!restartCommitted) replayInFlightRef.current = false; }
   }
 
+  if (sessionError) return <View style={{ padding: 32, gap: 16 }}><ThemedText>{sessionError}</ThemedText><Pressable onPress={handlePlayAgain}
+                  disabled={resultSaveState !== 'saved'}
+                  accessibilityState={{ disabled: resultSaveState !== 'saved' }}><ThemedText>Retry starting quiz</ThemedText></Pressable></View>;
+
   // Show loading indicator until authState.checked is true
-  if (!authState.checked) {
-    return <SplashTransition />;
+  if (!authState.checked || (guided && (!guidedReady || guidedAccountRef.current !== authState.user?.uid))) {
+    return <SplashTransition message="Preparing your quiz…" />;
   }
 
   const mobileStatusMessage = isLocalQuizLoading
     ? 'Loading quiz breeds with local images...'
-    : localQuizSyncNotice || localQuizNotice || missingLocalImageNotice || '';
+    : localQuizNotice || missingLocalImageNotice || '';
   const shouldBlurContainerOnTimeout = timer === 0 && !showGameOver;
 
   const isInitialQuestionReady = Boolean(
@@ -2658,18 +2861,12 @@ export default function QuizScreen() {
   // separate state updates. Keep the splash mounted across that handoff so an
   // empty quiz frame cannot flash before the first complete question exists.
   if (isLocalQuizLoading || (!isInitialQuestionReady && !localQuizNotice)) {
-    return <SplashTransition />;
+    return <SplashTransition message="Preparing your quiz…" />;
   }
 
   if (Platform.OS !== 'web') {
     return (
-      <ThemedView style={quizStyles.container}>
-        {wrongToast ? (
-          <View pointerEvents="none" style={quizStyles.wrongToast}>
-            <MaterialIcons name="close" size={15} color="#FFFFFF" />
-            <ThemedText style={quizStyles.wrongToastText}>{wrongToast}</ThemedText>
-          </View>
-        ) : null}
+      <ThemedView style={[quizStyles.container, { paddingTop: quizInsets.top + 4, paddingBottom: Math.max(12, quizInsets.bottom) }]}>
         {showTimesUp && !showGameOver ? (
           <RNAnimated.View
             pointerEvents="none"
@@ -2694,16 +2891,23 @@ export default function QuizScreen() {
           </RNAnimated.View>
         ) : null}
 
+          <ScrollView style={{ flex: 1, width: '100%' }} contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false} bounces={false} removeClippedSubviews={false}>
           <RNAnimated.View
             style={[
               quizStyles.mobileQuizStack,
               {
+                flex: 0,
+                flexGrow: 1,
                 opacity: quizEntranceOpacity,
-                transform: [{ translateY: -32 }, { translateY: quizEntranceTranslateY }],
+                transform: [{ translateY: compactQuizViewport ? 0 : -quizScreenHeight * 0.05 }, { translateY: quizEntranceTranslateY }],
               },
             ]}
           >
           <View style={quizStyles.mobileTopBackWrap}>
+            {coatNotification ? <CoatDiscoveryNotification mascotRef={rewardMascotRef} key={coatNotification.id} reward={coatNotification} question={activeQuestion} obstacles={[hudTourRef, coachmarkAnchorRef, ...Array.from(answerCardRefs.current.values()).map(current => ({ current }))]} onFinished={finishCoatNotification} reduceMotion={gameOverReduceMotion} active={isQuizFocused && appActive && !showGameOver && !showExitConfirm && !trainerFlow.blocked && !tierCelebration && !tutorial.active && !firstQuizTour.active} style={{ left: 56, right: 0 }} /> : null}
+            <View pointerEvents="none" style={quizStyles.quizMascotCenter}>
+              <View ref={rewardMascotRef} collapsable={false} style={{ position: 'relative', overflow: 'visible' }}><QuizMascot celebration={mascotCelebration} reduceMotion={gameOverReduceMotion} />{!guided ? <ConfirmedQuizFeedback key={quizRunId} runId={quizRunId} allowPresentation={!xpFeedbackBusy} onPresentationChange={setRewardPresentationBusy} uid={authState.user?.uid} anchored onStarterBonus={presentStarterBonus} onLevelUp={celebrateMascot} onLevelUpComplete={presentLevelUnlocks} onDiscovery={presentConfirmedDiscovery} allowDiscovery={!selected && !transitioning} enabled={isQuizFocused && appActive && !trainerFlow.blocked && !showGameOver && !showExitConfirm && !tierCelebration && !tutorial.active && !firstQuizTour.active} /> : null}</View>
+            </View>
             <Pressable
               onPress={() => setShowExitConfirm(true)}
               style={({ pressed }) => [
@@ -2715,7 +2919,7 @@ export default function QuizScreen() {
             </Pressable>
           </View>
 
-          <View style={quizStyles.mobileQuizCard}>
+          <View ref={hudFrameRef} collapsable={false} style={quizStyles.mobileQuizCard}>
             {shouldBlurContainerOnTimeout ? (
               <View pointerEvents="none" style={quizStyles.timerBlurOverlay}>
                 <BlurView intensity={72} tint="light" style={quizStyles.timerBlurOverlayNative} />
@@ -2723,8 +2927,9 @@ export default function QuizScreen() {
             ) : null}
 
             <View style={quizStyles.mobileHeaderCard}>
-              <View style={quizStyles.mobileStatsRow}>
+              <View ref={hudTourRef} collapsable={false} style={quizStyles.mobileStatsRow}>
                 <View style={quizStyles.heartsChip}>
+                  {tutorial.active === 'hasSeenLivesTutorial' ? <View pointerEvents="none" style={onboardingStyles.livesHighlight} /> : null}
                   {Array.from({ length: 3 }).map((_, i) => {
                     const isActive = lives > i;
 
@@ -2747,63 +2952,40 @@ export default function QuizScreen() {
                   })}
                 </View>
                 <View style={quizStyles.mobileScoreWrap}>
+                  <View style={{ alignItems: 'center', flexShrink: 1 }}>
                   <ThemedText style={quizStyles.mobileScoreLabel}>Score</ThemedText>
-                  <RNAnimated.View style={{ position: 'relative', transform: [{ scale: scorePulseAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 1.15] }) }] }}>
+                  <RNAnimated.View style={{ position: 'relative', transform: [{ scale: scorePulseAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) }] }}>
                     <RNAnimated.View pointerEvents="none" style={[quizStyles.mobileScoreGlow, { opacity: scorePulseAnim }]} />
                     <RNAnimated.Text style={[quizStyles.mobileScoreValue, { color: scoreFlashAnim.interpolate({ inputRange: [0, 1], outputRange: [DoggyDexTheme.colors.text, DOGGYDEX_ORANGE] }) }]}>{score}</RNAnimated.Text>
                   </RNAnimated.View>
-                  {showPlusOne ? (
-                    <RNAnimated.View
-                      pointerEvents="none"
-                      style={[
-                        quizStyles.mobilePlusOneBubble,
-                        {
-                          position: 'absolute',
-                          top: -2,
-                          opacity: plusOneMobileOpacity,
-                          transform: [
-                            { translateX: plusOneMobileTranslateX },
-                            { translateY: plusOneMobileTranslateY },
-                            { scale: plusOneMobileScale },
-                          ],
-                        },
-                      ]}
-                    >
-                      <ThemedText style={quizStyles.mobilePlusOneText}>+10 XP</ThemedText>
-                    </RNAnimated.View>
-                  ) : null}
+                  </View>
                 </View>
-                <View
+                <RNAnimated.View
                   style={[
                     quizStyles.mobileTimerChip,
-                    timer <= 9 && quizStyles.mobileTimerChipCritical,
-                    timer <= 9 && pulse && { transform: [{ scale: 1.08 }, { rotate: '-2deg' }] },
+                    timer <= 10 && quizStyles.mobileTimerChipCritical,
+                    { transform: [{ scale: countdownScale }] },
                   ]}
                 >
-                  <MaterialIcons name="timer" size={timer <= 9 ? 28 : 23} color={timer <= 9 ? '#FFFFFF' : '#FFA51F'} />
+                  <MaterialIcons name="timer" size={timer <= 10 ? 24 : 23} color={timer <= 10 ? '#FFFFFF' : '#FFA51F'} />
                   <ThemedText
                     style={[
                       quizStyles.mobileTimerValue,
-                      timer <= 9 && quizStyles.mobileTimerCritical,
-                      timer <= 9 && pulse && { transform: [{ scale: 1.16 }] },
+                      timer <= 10 && quizStyles.mobileTimerCritical,
                     ]}
                   >
-                    {timer}
+                    {guided ? '∞' : timer}
                   </ThemedText>
-                </View>
+                </RNAnimated.View>
               </View>
-              <View style={[quizStyles.mobilePromptWrap, { minHeight: 84 }]}> 
-                <ThemedText
-                  type="subtitle"
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.85}
-                  style={[quizStyles.promptLarge, { opacity: targetDog ? 1 : 0 }]}
-                >
-                  {targetDog ? targetDog.breed : ' '}
-                </ThemedText>
+              <View ref={coachmarkAnchorRef} collapsable={false} onLayout={measureCoachmarkAnchor} style={quizStyles.mobilePromptWrap}>
+                <QuizBreedPrompt key={targetDog?.breedId || 'loading'} name={targetDog?.breed} breedId={targetDog?.breedId} questionKey={questionIndex}
+                  onboarding={guided}
+                  active={isQuizFocused && appActive && !transitioning && !showGameOver && !showExitConfirm}
+                  textStyle={quizStyles.promptLarge}
+                  style={[quizStyles.breedPromptRow, { height: (Platform.OS === 'web' ? 62 : 78) * quizFontScale + (Platform.OS === 'web' ? 8 : 4) }]} />
                 <ThemedText style={[quizStyles.promptSmall, { opacity: targetDog ? 1 : 0 }]}>
-                  Tap the matching photo
+                  {guided ? questionIndex === 0 ? 'Tap the matching photo · 1 / 3' : `PRACTICE · ${Math.min(3, questionIndex + 1)} / 3` : 'Tap the matching photo'}
                 </ThemedText>
               </View>
             </View>
@@ -2815,26 +2997,38 @@ export default function QuizScreen() {
             </View>
 
             <View style={quizStyles.mobileGridCard}>
+              <QuestionPhotoRetry onRetry={photoRetry} />
+              {answerSaveRetry ? <Pressable accessibilityRole="button" onPress={() => { const retry = answerSaveRetry; setAnswerSaveRetry(null); void retry(); }} style={{ padding: 12 }}><ThemedText>Could not save on this device. Tap to retry.</ThemedText></Pressable> : null}
               <UnlockRewardFeedback
                 reward={progressionReward}
                 opacity={unlockToastOpacity}
                 translateY={unlockToastTranslateY}
                 scale={unlockToastScale}
+                reduceMotion={gameOverReduceMotion}
                 canDismiss={canDismissProgressionReward}
                 onDismiss={() => progressionRewardDismissRef.current?.()}
               />
               {targetDog ? (
-                <Animated.View style={[quizStyles.grid, dogGridStyle]}>
+                <Animated.View ref={answerTourRef} collapsable={false}
+                  pointerEvents={progressionReward ? 'none' : 'auto'}
+                  accessibilityElementsHidden={Boolean(progressionReward)}
+                  importantForAccessibility={progressionReward ? 'no-hide-descendants' : 'auto'}
+                  style={[quizStyles.grid, dogGridStyle]}>
                   {choices.map((c, idx) => {
                     const imageRetryCount = imageRetryCounts[c.id] || 0;
                     const isCorrect = selected && c.id === targetDog.id;
                     const isWrong = wrongGuesses.includes(c.id);
                     const isWrongAnimating = wrongAnimatedCardId === c.id;
                     const isDimmed = selected && c.id !== targetDog.id;
-                    const isDisabled = !!selected;
+                    const isDisabled = Boolean(selected || isWrong || transitioning || timer === 0 || timerPaused || trainerFlow.blocked || progressionReward || tierCelebration);
                     return (
                       <RNAnimated.View
-                        key={c.id || `${c.breed}-${idx}`}
+                        key={c.id}
+                        collapsable={false}
+                        ref={(card) => {
+                          if (card) answerCardRefs.current.set(c.id, card);
+                          else answerCardRefs.current.delete(c.id);
+                        }}
                         style={[
                           quizStyles.cardSlot,
                           {
@@ -2853,34 +3047,11 @@ export default function QuizScreen() {
                           isCorrect && quizStyles.correctReveal,
                           isWrong && quizStyles.wrongBlur,
                           isDimmed && quizStyles.dimmedCard,
-                          isDisabled && !isCorrect && !isWrong && { opacity: 0.7 },
                         ]}
                         onPress={() => handlePick(c)}
                         disabled={isDisabled}
                       >
-                        <Image
-                          key={`${questionIndex}-${c.id}-${imageRetryCount}`}
-                          source={getQuizImageSourceForAttempt(c, imageRetryCount)}
-                          style={quizStyles.image}
-                          contentFit="cover"
-                          blurRadius={isWrong ? 7 : 0}
-                          onError={(event) => {
-                            if (imageRetryCount < 2) {
-                              setImageRetryCounts((prev) => ({
-                                ...prev,
-                                [c.id]: imageRetryCount + 1,
-                              }));
-                              return;
-                            }
-                            console.warn('Quiz image failed after retries', {
-                              breed: c.breed,
-                              coat: c.coat,
-                              filename: c.imgFilename,
-                              error: event?.error || event?.nativeEvent?.error,
-                            });
-                            setFailedImageIds((prev) => ({ ...prev, [c.id]: true }));
-                          }}
-                        />
+                        <QuizAnswerImage choice={c} attempt={imageRetryCount} wrong={isWrong} onError={handleQuizImageError} />
                         {failedImageIds[c.id] ? (
                           <View style={quizStyles.imageFallback}>
                             <MaterialIcons name="pets" size={28} color={DoggyDexTheme.colors.textMuted} />
@@ -2909,6 +3080,7 @@ export default function QuizScreen() {
             </View>
           </View>
           </RNAnimated.View>
+          </ScrollView>
 
         {showExitConfirm ? (
           <View style={{
@@ -3026,6 +3198,7 @@ export default function QuizScreen() {
               opacity: modalOpacity,
               transform: [{ translateY: modalTranslateY }, { scale: modalScale }],
             }}>
+              <ScrollView style={quizStyles.gameOverResultsScroll} contentContainerStyle={quizStyles.gameOverResultsContent}>
               <View style={{
                 width: 54,
                 height: 54,
@@ -3048,7 +3221,7 @@ export default function QuizScreen() {
                   Final Score
                 </ThemedText>
               </RNAnimated.View>
-              {isNewHighScore ? (
+              {recordsEligible && isNewHighScore ? (
                 <RNAnimated.View style={{
                   opacity: highScoreOpacity,
                   transform: [{ scale: highScoreScale }],
@@ -3086,19 +3259,19 @@ export default function QuizScreen() {
                       <MaterialIcons name="star" size={19} color={DoggyDexTheme.colors.gold} />
                       <ThemedText style={{ fontSize: 16, color: DoggyDexTheme.colors.textSecondary, fontWeight: '800' }}>Score</ThemedText>
                     </View>
-                    <ThemedText style={{ fontSize: 22, color: DoggyDexTheme.colors.primary, fontWeight: '900' }}>{score}</ThemedText>
+                                      <ThemedText style={{ fontSize: 22, color: DoggyDexTheme.colors.primary, fontWeight: '900' }}>{score}</ThemedText>
                   </View>
                 </RNAnimated.View>
                 <RNAnimated.View style={{ opacity: bestStreakOpacity }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                       <MaterialIcons name="whatshot" size={19} color={DoggyDexTheme.colors.primary} />
-                      <ThemedText style={{ fontSize: 15, color: DoggyDexTheme.colors.textSecondary, fontWeight: '800' }}>Best streak</ThemedText>
+                      <ThemedText style={{ fontSize: 15, color: DoggyDexTheme.colors.textSecondary, fontWeight: '800' }}>Run streak</ThemedText>
                     </View>
                     <ThemedText style={{ fontSize: 20, color: DoggyDexTheme.colors.text, fontWeight: '800' }}>{bestStreak}</ThemedText>
                   </View>
                 </RNAnimated.View>
-                <RNAnimated.View style={{ opacity: highScoreOpacity }}>
+                {recordsEligible ? <RNAnimated.View style={{ opacity: highScoreOpacity }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                       <MaterialIcons name="emoji-events" size={19} color={DoggyDexTheme.colors.gold} />
@@ -3108,10 +3281,14 @@ export default function QuizScreen() {
                       {highScore ?? 0}
                     </ThemedText>
                   </View>
-                </RNAnimated.View>
+                </RNAnimated.View> : null}
               </View>
-              <GameOverRewardFlow
-                visible={gameOverRewardVisible}
+              <View accessibilityLiveRegion="polite">
+                  {resultSaveState === 'saving' ? <ThemedText>Syncing answers before confirming results...</ThemedText> : null}
+                  {resultSaveState === 'error' ? <Pressable accessibilityRole="button" onPress={() => setResultSaveAttempt(n => n + 1)}><ThemedText>Progress is saved on this device. Tap to retry sync.</ThemedText></Pressable> : null}
+                </View>
+                <GameOverRewardFlow
+                visible={gameOverRewardVisible && ['confirmed', 'saved'].includes(resultSaveState)}
                 score={score}
                 totalXp={sessionXpEarned}
                 xpStartTotal={sessionXpRange.startTotalXP}
@@ -3120,12 +3297,15 @@ export default function QuizScreen() {
                 skipSignal={gameOverSkipSignal}
                 onFinished={finishGameOverRewardFlow}
               />
+              </ScrollView>
               <RNAnimated.View
-                style={{ width: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: 10, opacity: buttonsOpacity }}
+                style={{ width: '100%', flexShrink: 0, flexDirection: 'row', flexWrap: 'wrap', gap: 10, opacity: buttonsOpacity }}
                 pointerEvents={gameOverActionsReady ? 'auto' : 'none'}
               >
                 <Pressable
                   onPress={handlePlayAgain}
+                  disabled={resultSaveState !== 'saved'}
+                  accessibilityState={{ disabled: resultSaveState !== 'saved' }}
                   style={({ pressed }) => [{
                     flexGrow: 1,
                     minWidth: 136,
@@ -3137,9 +3317,9 @@ export default function QuizScreen() {
                     borderColor: DoggyDexTheme.colors.gold,
                   }, pressed && { transform: [{ scale: 0.98 }] }]}
                 >
-                  <ThemedText style={{ color: '#fff', fontWeight: '900', fontSize: 16 }}>Play Again</ThemedText>
+                  <ThemedText style={{ color: '#fff', fontWeight: '900', fontSize: 16 }}>{resultSaveState === 'saved' ? 'Play Again' : resultSaveState === 'confirmed' ? 'Rewards...' : 'Syncing...'}</ThemedText>
                 </Pressable>
-                {sessionRewardEvents.some((event) => ['breed', 'coat', 'combined', 'complete'].includes(event.type)) ? (
+
                   <Pressable
                     onPress={viewDoggyDexRewards}
                     style={({ pressed }) => [{
@@ -3159,41 +3339,32 @@ export default function QuizScreen() {
                     <MaterialIcons name="menu-book" size={18} color={DoggyDexTheme.colors.primary} />
                     <ThemedText style={{ color: DoggyDexTheme.colors.text, fontWeight: '800', fontSize: 15 }}>DoggyDex</ThemedText>
                   </Pressable>
-                ) : null}
-                <Pressable
-                  onPress={goHomeWithSpinner}
-                  style={({ pressed }) => [{
-                    flexGrow: 1,
-                    minWidth: 104,
-                    backgroundColor: 'transparent',
-                    borderRadius: 12,
-                    paddingVertical: 12,
-                    alignItems: 'center',
-                    borderWidth: 0,
-                  }, pressed && { transform: [{ scale: 0.98 }] }]}
-                >
-                  <ThemedText style={{ color: DoggyDexTheme.colors.textSecondary, fontWeight: '800', fontSize: 16 }}>Home</ThemedText>
-                </Pressable>
               </RNAnimated.View>
             </RNAnimated.View>
           </View>
         ) : null}
 
         {isLeavingToHome ? (
-          <SplashTransition overlay />
+          <SplashTransition overlay message="Returning home…" />
         ) : null}
+        
+        <QuizXpReward ref={xpRewardRef} questionKey={quizRunId} reduceMotion={gameOverReduceMotion} showPoints={!guided && !rewardPresentationBusy && isQuizFocused && appActive && !showGameOver && !showExitConfirm && !trainerFlow.blocked && !tierCelebration} onActivityChange={setXpFeedbackBusy} />
+        <FeatureTutorial quiz tour={firstQuizTour} ready={!isLocalQuizLoading && choices.length === 4 && sessionReady && !trainerFlow.blocked} steps={[
+          { title: 'Match the Breed', body: 'Find the dog that matches this breed name.', target: coachmarkAnchorRef },
+          { title: `Find the ${choices[targetIndex]?.breed || 'matching dog'}!`, body: 'Tap the photo that matches the breed above.', target: answerTourRef, interactive: true },
+          { title: 'Lives & Timer', body: 'You have 3 lives and 30 seconds per question.\nWrong answers or running out of time cost a life.', target: hudTourRef, frame: hudFrameRef, highlightRadius: DoggyDexTheme.radii.large, placement: 'below', icons: ['favorite', 'timer'] },
+        ]} />
+        <TierUnlockCelebration tier={tierCelebration} onContinue={continueTierUnlock} reduceMotion={gameOverReduceMotion} />
+        <QuizCoachmarkBackdrop visible={showCoachmarkBackdrop} reduceMotion={gameOverReduceMotion} />
+        {showCoachmarkBackdrop && !guided ? <QuizTutorialHint anchorBottom={coachmarkAnchorBottom} flag={tutorial.active} onDismiss={dismissTutorial} /> : null}
+        {guided && showCoachmarkBackdrop ? <QuizTutorialHint anchorBottom={coachmarkAnchorBottom} message={guidedMessage} onDismiss={continueGuidedTutorial} busy={savingGuided} /> : null}
+        {guidedComplete && isQuizFocused ? <GuidedTutorialComplete onStart={() => router.replace('/quiz')} /> : null}
       </ThemedView>
     );
   }
 
   return (
     <ThemedView style={quizStyles.container}>
-      {wrongToast ? (
-        <View pointerEvents="none" style={quizStyles.wrongToast}>
-          <MaterialIcons name="close" size={15} color="#FFFFFF" />
-          <ThemedText style={quizStyles.wrongToastText}>{wrongToast}</ThemedText>
-        </View>
-      ) : null}
       {showTimesUp && !showGameOver ? (
         <RNAnimated.View
           pointerEvents="none"
@@ -3256,7 +3427,7 @@ export default function QuizScreen() {
                   backgroundColor: 'rgba(0,0,0,0.08)',
                   alignSelf: 'center',
                   marginVertical: 3,
-                  ...(typeof window !== 'undefined' ? { filter: 'blur(1.5px)', WebkitFilter: 'blur(1.5px)' } : {})
+                  ...(Platform.OS === 'web' ? { filter: 'blur(1.5px)', WebkitFilter: 'blur(1.5px)' } : {})
                 }} />
                 <Animated.View style={{
                   backgroundColor: 'rgba(255,246,232,0.97)',
@@ -3264,7 +3435,7 @@ export default function QuizScreen() {
                   padding: 18,
                   maxWidth: 340,
                   width: '96%',
-                  maxHeight: '94vh',
+                  maxHeight: '94%',
                   alignItems: 'center',
                   boxShadow: '0 6px 16px rgba(0,0,0,0.15)',
                   elevation: 10,
@@ -3274,6 +3445,7 @@ export default function QuizScreen() {
                   opacity: modalOpacity,
                   transform: [{ translateY: modalTranslateY }, { scale: modalScale }],
                 }}>
+                  <ScrollView style={quizStyles.gameOverResultsScroll} contentContainerStyle={[quizStyles.gameOverResultsContent, { gap: 8 }]}>
                   <ThemedText style={{ fontSize: 22, fontWeight: '800', color: DoggyDexTheme.colors.text, marginBottom: 4, textAlign: 'center', display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     <MaterialIcons
                       name="heart-broken"
@@ -3297,7 +3469,7 @@ export default function QuizScreen() {
                       Final Score
                     </ThemedText>
                   </RNAnimated.View>
-                  {isNewHighScore ? (
+                  {recordsEligible && isNewHighScore ? (
                     <RNAnimated.View style={{
                       opacity: highScoreOpacity,
                       transform: [{ scale: highScoreScale }],
@@ -3339,7 +3511,7 @@ export default function QuizScreen() {
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                           <MaterialIcons name="whatshot" size={20} color={DoggyDexTheme.colors.primary} />
                           <ThemedText style={{ fontSize: 16, color: DoggyDexTheme.colors.textSecondary, fontWeight: '800' }}>
-                            Best streak
+                            Run streak
                           </ThemedText>
                         </View>
                         <ThemedText style={{ fontWeight: '800', color: DoggyDexTheme.colors.text, fontSize: 21, textAlign: 'center', letterSpacing: 1.1 }}>
@@ -3347,7 +3519,7 @@ export default function QuizScreen() {
                         </ThemedText>
                       </View>
                     </RNAnimated.View>
-                    <RNAnimated.View style={{ opacity: highScoreOpacity, width: '100%', marginBottom: 0 }}>
+                    {recordsEligible ? <RNAnimated.View style={{ opacity: highScoreOpacity, width: '100%', marginBottom: 0 }}>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                           <MaterialIcons name="emoji-events" size={20} color={DoggyDexTheme.colors.gold} />
@@ -3359,10 +3531,14 @@ export default function QuizScreen() {
                           {highScore}
                         </ThemedText>
                       </View>
-                    </RNAnimated.View>
+                    </RNAnimated.View> : null}
                   </View>
-                  <GameOverRewardFlow
-                    visible={gameOverRewardVisible}
+                  <View accessibilityLiveRegion="polite">
+                  {resultSaveState === 'saving' ? <ThemedText>Syncing answers before confirming results...</ThemedText> : null}
+                  {resultSaveState === 'error' ? <Pressable accessibilityRole="button" onPress={() => setResultSaveAttempt(n => n + 1)}><ThemedText>Progress is saved on this device. Tap to retry sync.</ThemedText></Pressable> : null}
+                </View>
+                <GameOverRewardFlow
+                    visible={gameOverRewardVisible && ['confirmed', 'saved'].includes(resultSaveState)}
                     score={score}
                     totalXp={sessionXpEarned}
                     xpStartTotal={sessionXpRange.startTotalXP}
@@ -3371,8 +3547,9 @@ export default function QuizScreen() {
                     skipSignal={gameOverSkipSignal}
                     onFinished={finishGameOverRewardFlow}
                   />
+              </ScrollView>
                   {/* Flash animation keyframes for web */}
-                  {typeof window !== 'undefined' && (
+                  {Platform.OS === 'web' && (
                     <style>{`
                       @keyframes flashHighScore {
                         0%, 100% { opacity: 1; }
@@ -3387,11 +3564,14 @@ export default function QuizScreen() {
                     justifyContent: 'center',
                     width: '100%',
                     opacity: buttonsOpacity,
+                    flexShrink: 0,
                   }}
                   pointerEvents={gameOverActionsReady ? 'auto' : 'none'}
                   >
                     <Pressable
                       onPress={handlePlayAgain}
+                  disabled={resultSaveState !== 'saved'}
+                  accessibilityState={{ disabled: resultSaveState !== 'saved' }}
                       style={({ hovered, pressed }) => ([
                         {
                           backgroundColor: '#FF9F1C',
@@ -3411,9 +3591,9 @@ export default function QuizScreen() {
                         },
                       ])}
                     >
-                      <ThemedText style={{ color: '#fff', fontWeight: '900', fontSize: 16, letterSpacing: 0.5 }}>Play Again</ThemedText>
+                      <ThemedText style={{ color: '#fff', fontWeight: '900', fontSize: 16, letterSpacing: 0.5 }}>{resultSaveState === 'saved' ? 'Play Again' : resultSaveState === 'confirmed' ? 'Rewards...' : 'Syncing...'}</ThemedText>
                     </Pressable>
-                    {sessionRewardEvents.some((event) => ['breed', 'coat', 'combined', 'complete'].includes(event.type)) ? (
+
                       <Pressable
                         onPress={viewDoggyDexRewards}
                         style={({ hovered, pressed }) => ([
@@ -3437,32 +3617,6 @@ export default function QuizScreen() {
                         <MaterialIcons name="menu-book" size={18} color={DoggyDexTheme.colors.primary} />
                         <ThemedText style={{ color: DoggyDexTheme.colors.text, fontWeight: '800', fontSize: 15, letterSpacing: 0.4 }}>DoggyDex</ThemedText>
                       </Pressable>
-                    ) : null}
-                    <Pressable
-                      onPress={goHomeWithSpinner}
-                      style={({ hovered }) => ([
-                        {
-                          backgroundColor: hovered ? '#FFF6E8' : DoggyDexTheme.colors.surface,
-                          borderRadius: 12,
-                          paddingVertical: 12,
-                          paddingHorizontal: 22,
-                          minWidth: 120,
-                          alignItems: 'center',
-                          border: '1px solid transparent',
-                          boxShadow: 'none',
-                          transition: 'background 0.2s, box-shadow 0.2s',
-                          position: 'relative',
-                          zIndex: 1,
-                          marginTop: 0,
-                        },
-                      ])}
-                    >
-                      <ThemedText
-                        style={{ color: '#444', fontWeight: '700', fontSize: 16, letterSpacing: 1, transition: 'color 0.2s' }}
-                      >
-                        Home
-                      </ThemedText>
-                    </Pressable>
                   </Animated.View>
                 </Animated.View>
               </View>
@@ -3484,7 +3638,7 @@ export default function QuizScreen() {
         }}
       />
       {/* Back button removed from top right */}
-      <View style={[quizStyles.scoreHeartsContainer, {
+      <View ref={hudFrameRef} collapsable={false} style={[quizStyles.scoreHeartsContainer, {
         alignItems: 'center',
         display: 'flex',
         flexDirection: 'column',
@@ -3495,10 +3649,13 @@ export default function QuizScreen() {
         position: 'relative',
         overflow: 'visible',
         transform: [{ translateY: -24 }],
-      }]}> 
+      }]}>
+        <View ref={rewardMascotRef} collapsable={false} style={{ position: 'relative', overflow: 'visible' }}><QuizMascot celebration={mascotCelebration} reduceMotion={gameOverReduceMotion} />{!guided ? <ConfirmedQuizFeedback key={quizRunId} runId={quizRunId} allowPresentation={!xpFeedbackBusy} onPresentationChange={setRewardPresentationBusy} uid={authState.user?.uid} anchored onStarterBonus={presentStarterBonus} onLevelUp={celebrateMascot} onLevelUpComplete={presentLevelUnlocks} onDiscovery={presentConfirmedDiscovery} allowDiscovery={!selected && !transitioning} enabled={isQuizFocused && appActive && !trainerFlow.blocked && !showGameOver && !showExitConfirm && !tierCelebration && !tutorial.active && !firstQuizTour.active} /> : null}</View>
+        {coatNotification ? <CoatDiscoveryNotification mascotRef={rewardMascotRef} key={coatNotification.id} reward={coatNotification} question={activeQuestion} obstacles={[hudTourRef, coachmarkAnchorRef, ...Array.from(answerCardRefs.current.values()).map(current => ({ current }))]} onFinished={finishCoatNotification} reduceMotion={gameOverReduceMotion} active={isQuizFocused && appActive && !showGameOver && !showExitConfirm && !trainerFlow.blocked && !tierCelebration && !tutorial.active && !firstQuizTour.active} /> : null}
         {/* Remove global +1 animation */}
-        <View style={quizStyles.scoreHeartsRow}>
+        <View ref={hudTourRef} collapsable={false} style={quizStyles.scoreHeartsRow}>
           <View style={quizStyles.heartsRow}>
+            {tutorial.active === 'hasSeenLivesTutorial' ? <View pointerEvents="none" style={onboardingStyles.livesHighlight} /> : null}
             {Array.from({ length: 3 }).map((_, i) => {
               // Shake animation for the heart being lost
               const shake = heartPulse === i;
@@ -3524,10 +3681,10 @@ export default function QuizScreen() {
               );
             })}
           </View>
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', display: 'flex', position: 'relative' }}>
+          <View style={{ flex: 1, flexDirection: 'row', gap: 4, alignItems: 'center', justifyContent: 'center', display: 'flex', position: 'relative' }}>
             <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 0 }}>
               <span style={{ fontSize: 21, color: 'black', fontWeight: 600, fontFamily: 'inherit', verticalAlign: 'middle', marginBottom: 0 }}>{'Score'}</span>
-              <RNAnimated.View style={{ position: 'relative', transform: [{ scale: scorePulseAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 1.15] }) }] }}>
+              <RNAnimated.View style={{ position: 'relative', transform: [{ scale: scorePulseAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) }] }}>
                 <RNAnimated.View pointerEvents="none" style={[quizStyles.webScoreGlow, { opacity: scorePulseAnim }]} />
                 <RNAnimated.Text style={{
                   fontSize: 36,
@@ -3540,34 +3697,6 @@ export default function QuizScreen() {
                   backgroundColor: 'transparent',
                 }}>{score}</RNAnimated.Text>
               </RNAnimated.View>
-              {/* Flying +1 animation */}
-              {showPlusOne && (
-                <span
-                  style={{
-                    position: 'absolute',
-                    left: plusOneStyle.left || '50%',
-                    top: plusOneStyle.top || 40,
-                    opacity: plusOneStyle.opacity,
-                    transform: plusOneStyle.transform,
-                    color: plusOneStyle.color,
-                    fontWeight: plusOneStyle.fontWeight,
-                    fontSize: plusOneStyle.fontSize,
-                    letterSpacing: plusOneStyle.letterSpacing,
-                    pointerEvents: 'none',
-                    zIndex: plusOneStyle.zIndex || 1000,
-                    border: plusOneStyle.border,
-                    borderRadius: plusOneStyle.borderRadius,
-                    background: plusOneStyle.background,
-                    padding: plusOneStyle.padding,
-                    boxShadow: plusOneStyle.boxShadow,
-                    transition: plusOneStyle.transition,
-                    textShadow: plusOneStyle.textShadow,
-                    ...plusOneStyle,
-                  }}
-                >
-                  +10 XP
-                </span>
-              )}
             </span>
           </View>
           <div
@@ -3578,91 +3707,72 @@ export default function QuizScreen() {
               justifyContent: 'flex-end',
               gap: 4,
               minWidth: 88,
-              padding: timer <= 9 ? '5px 8px' : 0,
+              padding: timer <= 10 ? '5px 8px' : 0,
               borderRadius: 12,
-              background: timer <= 9 ? '#2B0710' : 'transparent',
-              border: timer <= 9 ? `2px solid ${DOGGYDEX_CORAL_RED}` : '2px solid transparent',
-              boxShadow: timer <= 9
+              background: timer <= 10 ? '#2B0710' : 'transparent',
+              border: timer <= 10 ? `2px solid ${DOGGYDEX_CORAL_RED}` : '2px solid transparent',
+              boxShadow: timer <= 10
                 ? '0 0 22px rgba(215,38,61,0.75), inset 0 0 8px rgba(255,255,255,0.22)'
                 : 'none',
-              animation: timer <= 9 ? 'timer-chip-panic 0.32s linear infinite alternate' : undefined,
+
             }}
           >
             <span
               style={{
-                fontSize: timer <= 9 ? 35 : 22,
-                lineHeight: timer <= 9 ? '38px' : '24px',
+                fontSize: timer <= 10 ? 24 : 22,
+                lineHeight: timer <= 10 ? '28px' : '24px',
                 verticalAlign: 'middle',
                 transition: 'font-size 0.2s, line-height 0.2s',
                 marginRight: 2,
                 display: 'inline-block',
               }}
             >
-              <MaterialIcons name="timer" size={timer <= 9 ? 31 : 25} color={timer <= 9 ? '#FFFFFF' : '#FFA51F'} />
+              <MaterialIcons name="timer" size={timer <= 10 ? 26 : 25} color={timer <= 10 ? '#FFFFFF' : '#FFA51F'} />
             </span>
-            <span
+            <RNAnimated.Text
               style={{
-                color: timer <= 9 ? '#FFFFFF' : DOGGYDEX_ORANGE,
-                fontWeight: timer <= 9 ? 950 : 300,
-                fontSize: timer <= 9 ? 40 : 19,
-                letterSpacing: timer <= 9 ? 1.8 : 1,
+                color: timer <= 10 ? '#FFFFFF' : DOGGYDEX_ORANGE,
+                fontWeight: timer <= 10 ? 950 : 300,
+                fontSize: timer <= 10 ? 24 : 19,
+                letterSpacing: 1,
                 transition: 'transform 0.3s, color 0.2s, font-size 0.2s, font-weight 0.2s',
-                transform: pulse ? (timer <= 9 ? 'scale(1.24) rotate(-3deg)' : 'scale(1.08)') : 'scale(1)',
-                textShadow: timer <= 9
+
+                textShadow: timer <= 10
                   ? `0 0 20px ${DOGGYDEX_CORAL_RED}, 0 0 8px #fff, 0 2px 0 #000`
                   : `0 0 8px ${DOGGYDEX_ORANGE}, 0 0 2px #fff`,
                 fontFamily: 'inherit',
                 verticalAlign: 'middle',
                 display: 'inline-block',
-                WebkitTextStroke: timer <= 9 ? '1px #000' : '0.5px black',
-                textStroke: timer <= 9 ? '1px #000' : '0.5px black',
-                animation: timer <= 9 ? 'shake-timer 0.14s linear infinite alternate' : undefined,
+                WebkitTextStroke: timer <= 10 ? '1px #000' : '0.5px black',
+                textStroke: timer <= 10 ? '1px #000' : '0.5px black',
+                transform: [{ scale: countdownScale }],
               }}
             >
-              {timer}
-            </span>
-            {/* Add shake animation for alarming effect */}
-            <style>{`
-              @keyframes shake-timer {
-                0% { transform: scale(1.22) rotate(-3deg); }
-                100% { transform: scale(1.22) rotate(3deg); }
-              }
-              @keyframes timer-chip-panic {
-                0% { transform: translateX(-1px); }
-                100% { transform: translateX(1px); }
-              }
-            `}</style>
+              {guided ? '∞' : timer}
+            </RNAnimated.Text>
+
           </div>
         </View>
         {targetDog ? (
-          <View style={{
+          <View ref={coachmarkAnchorRef} collapsable={false} onLayout={measureCoachmarkAnchor} style={{
             alignItems: 'center',
             width: '100%',
             position: 'relative',
             opacity: showGameOver ? 1 : (timer === 0 ? 0.45 : 1),
             transition: 'opacity 0.3s'
           }}>
-            <ThemedText type="subtitle" style={quizStyles.promptLarge}>
-              <span style={{
-                color: 'black',
-                fontWeight: 700,
-                fontSize: 24,
-                textShadow: `0 1px 2x ${DOGGYDEX_ORANGE}, 0 0 1px #fff`,
-                fontFamily: 'inherit',
-                verticalAlign: 'middle',
-                display: 'inline-block',
-                marginTop: '0px',
-              }}>
-                {targetDog.breed}
-              </span>
-            </ThemedText>
+            <QuizBreedPrompt key={targetDog.breedId} name={targetDog.breed} breedId={targetDog.breedId} questionKey={questionIndex}
+              onboarding={guided}
+              active={isQuizFocused && appActive && !transitioning && !showGameOver && !showExitConfirm}
+              textStyle={[quizStyles.promptLarge, { color: 'black', fontWeight: '700', fontSize: 24, marginTop: 0 }]}
+              style={[quizStyles.breedPromptRow, { height: 62 * quizFontScale + 8 }]} />
+            {guided ? <ThemedText style={quizStyles.hint}>{questionIndex === 0 ? 'Tap the matching photo · 1 / 3' : `PRACTICE · ${Math.min(3, questionIndex + 1)} / 3`}</ThemedText> : null}
           </View>
         ) : null}
       </View>
       {isLocalQuizLoading ? (
         <ThemedText style={quizStyles.hint}>Loading quiz breeds with local images...</ThemedText>
       ) : null}
-      {localQuizSyncNotice ? <ThemedText style={quizStyles.hint}>{localQuizSyncNotice}</ThemedText> : null}
       {!isLocalQuizLoading && localQuizNotice ? <ThemedText style={quizStyles.hint}>{localQuizNotice}</ThemedText> : null}
       {!isLocalQuizLoading && missingLocalImageNotice ? <ThemedText style={quizStyles.hint}>{missingLocalImageNotice}</ThemedText> : null}
 
@@ -3678,13 +3788,16 @@ export default function QuizScreen() {
           backgroundColor: quizStyles.scoreHeartsContainer.backgroundColor,
           overflow: 'hidden',
           transform: [{ translateY: -24 }],
-        }]}> 
+        }]}>
+          <QuestionPhotoRetry onRetry={photoRetry} />
+              {answerSaveRetry ? <Pressable accessibilityRole="button" onPress={() => { const retry = answerSaveRetry; setAnswerSaveRetry(null); void retry(); }} style={{ padding: 12 }}><ThemedText>Could not save on this device. Tap to retry.</ThemedText></Pressable> : null}
           <UnlockRewardFeedback
             reward={progressionReward}
             opacity={unlockToastOpacity}
             translateY={unlockToastTranslateY}
             scale={unlockToastScale}
-            canDismiss={canDismissProgressionReward}
+            reduceMotion={gameOverReduceMotion}
+                canDismiss={canDismissProgressionReward}
             onDismiss={() => progressionRewardDismissRef.current?.()}
           />
           {shouldBlurContainerOnTimeout ? (
@@ -3701,7 +3814,11 @@ export default function QuizScreen() {
               alignItems: 'center',
             }}
           >
-          <Animated.View style={[quizStyles.grid, dogGridStyle, { opacity: showGameOver ? 1 : (timer === 0 ? 0.45 : 1), transition: 'opacity 0.3s' }]}> 
+          <Animated.View ref={answerTourRef} collapsable={false}
+                  pointerEvents={progressionReward ? 'none' : 'auto'}
+                  accessibilityElementsHidden={Boolean(progressionReward)}
+                  importantForAccessibility={progressionReward ? 'no-hide-descendants' : 'auto'}
+                  style={[quizStyles.grid, dogGridStyle]}>
             {choices.map((c, idx) => {
               const imageRetryCount = imageRetryCounts[c.id] || 0;
               // Only show correct styling/label if the selected card is the correct one
@@ -3711,12 +3828,17 @@ export default function QuizScreen() {
               // Only dim other cards if the correct card was picked
               const isDimmed = selected && !isSelected && selected.id === targetDog.id;
               // Remove blur logic for timer
-              const isDisabled = isCorrect || isWrong || timer === 0;
+              const isDisabled = Boolean(selected || isWrong || transitioning || timer === 0 || timerPaused || trainerFlow.blocked || progressionReward || tierCelebration);
               // Show '+1' if this card is the correct one and just unlocked AND is_unlocked is true
               const showPlusOneOnCard = newUnlock === c.id && isCorrect && newCoatActuallyUnlocked;
               return (
                 <RNAnimated.View
                   key={c.id}
+                  collapsable={false}
+                  ref={(card) => {
+                    if (card) answerCardRefs.current.set(c.id, card);
+                    else answerCardRefs.current.delete(c.id);
+                  }}
                   style={[
                     quizStyles.cardSlot,
                     {
@@ -3734,35 +3856,11 @@ export default function QuizScreen() {
                     isCorrect && quizStyles.correctReveal,
                     isWrong && quizStyles.wrongBlur,
                     isDimmed && quizStyles.dimmedCard,
-                    // Only apply opacity fade to disabled cards that are NOT the correct one
-                    isDisabled && !isCorrect && !isWrong && { opacity: 0.7 },
                   ]}
                   onPress={() => handlePick(c)}
                   disabled={isDisabled}
                 >
-                  <Image
-                    key={`${questionIndex}-${c.id}-${imageRetryCount}`}
-                    source={getQuizImageSourceForAttempt(c, imageRetryCount)}
-                    style={quizStyles.image}
-                    contentFit="cover"
-                    blurRadius={isWrong ? 7 : 0}
-                    onError={(event) => {
-                      if (imageRetryCount < 2) {
-                        setImageRetryCounts((prev) => ({
-                          ...prev,
-                          [c.id]: imageRetryCount + 1,
-                        }));
-                        return;
-                      }
-                      console.warn('Quiz image failed after retries', {
-                        breed: c.breed,
-                        coat: c.coat,
-                        filename: c.imgFilename,
-                        error: event?.error || event?.nativeEvent?.error,
-                      });
-                      setFailedImageIds((prev) => ({ ...prev, [c.id]: true }));
-                    }}
-                  />
+                  <QuizAnswerImage choice={c} attempt={imageRetryCount} wrong={isWrong} onError={handleQuizImageError} />
                   {failedImageIds[c.id] ? (
                     <View style={quizStyles.imageFallback}>
                       <MaterialIcons name="pets" size={28} color={DoggyDexTheme.colors.textMuted} />
@@ -3805,7 +3903,7 @@ export default function QuizScreen() {
                       }}
                     >
                       +1 coat unlocked
-                      {typeof window !== 'undefined' && (
+                      {Platform.OS === 'web' && (
                         <style>{`
                           @keyframes rainbowFlash {
                             0% { filter: hue-rotate(0deg); }
@@ -3934,9 +4032,21 @@ export default function QuizScreen() {
       ) : null}
 
       {isLeavingToHome ? (
-        <SplashTransition overlay />
+        <SplashTransition overlay message="Returning home…" />
       ) : null}
 
+      
+        <QuizXpReward ref={xpRewardRef} questionKey={quizRunId} reduceMotion={gameOverReduceMotion} showPoints={!guided && !rewardPresentationBusy && isQuizFocused && appActive && !showGameOver && !showExitConfirm && !trainerFlow.blocked && !tierCelebration} onActivityChange={setXpFeedbackBusy} />
+        <FeatureTutorial quiz tour={firstQuizTour} ready={!isLocalQuizLoading && choices.length === 4 && sessionReady && !trainerFlow.blocked} steps={[
+          { title: 'Match the Breed', body: 'Find the dog that matches this breed name.', target: coachmarkAnchorRef },
+          { title: `Find the ${choices[targetIndex]?.breed || 'matching dog'}!`, body: 'Tap the photo that matches the breed above.', target: answerTourRef, interactive: true },
+          { title: 'Lives & Timer', body: 'You have 3 lives and 30 seconds per question.\nWrong answers or running out of time cost a life.', target: hudTourRef, frame: hudFrameRef, highlightRadius: DoggyDexTheme.radii.large, placement: 'below', icons: ['favorite', 'timer'] },
+        ]} />
+      <TierUnlockCelebration tier={tierCelebration} onContinue={continueTierUnlock} reduceMotion={gameOverReduceMotion} />
+        <QuizCoachmarkBackdrop visible={showCoachmarkBackdrop} reduceMotion={gameOverReduceMotion} />
+      {showCoachmarkBackdrop && !guided ? <QuizTutorialHint anchorBottom={coachmarkAnchorBottom} flag={tutorial.active} onDismiss={dismissTutorial} /> : null}
+      {guided && showCoachmarkBackdrop ? <QuizTutorialHint anchorBottom={coachmarkAnchorBottom} message={guidedMessage} onDismiss={continueGuidedTutorial} busy={savingGuided} /> : null}
+      {guidedComplete && isQuizFocused ? <GuidedTutorialComplete onStart={() => router.replace('/quiz')} /> : null}
       {/* Exit Quiz button moved inside dog images container above */}
     </ThemedView>
   );

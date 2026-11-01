@@ -1,0 +1,8 @@
+{
+  "name": "decode-uri-component",
+  "version": "0.5.1",
+  "description": "Upstream 0.5.1 security fixes with a CommonJS export for Expo SDK 54 consumers",
+  "main": "index.js",
+  "license": "MIT",
+  "private": true
+}

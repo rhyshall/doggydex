@@ -1,0 +1,51 @@
+{
+  "verified": true,
+  "coatCount": 7,
+  "imageCount": 9,
+  "coats": [
+    {
+      "id": "kai_ken__black_brindle",
+      "images": [
+        "kai_ken_black_brindle.jpg",
+        "kai_ken_black_brindle_two.jpg"
+      ]
+    },
+    {
+      "id": "kai_ken__red_brindle",
+      "images": [
+        "kai_ken_red_brindle.jpg"
+      ]
+    },
+    {
+      "id": "hokkaido__black_tan",
+      "images": [
+        "hokkaido_black_tan.jpg"
+      ]
+    },
+    {
+      "id": "hokkaido__brindle",
+      "images": [
+        "hokkaido_brindle.jpg"
+      ]
+    },
+    {
+      "id": "hokkaido__red",
+      "images": [
+        "hokkaido_red.jpg"
+      ]
+    },
+    {
+      "id": "hokkaido__sesame",
+      "images": [
+        "hokkaido_sesame.jpg"
+      ]
+    },
+    {
+      "id": "hokkaido__white",
+      "images": [
+        "hokkaido_white.jpg",
+        "hokkaido_white_two.jpg"
+      ]
+    }
+  ]
+}

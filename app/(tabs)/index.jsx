@@ -1,5 +1,9 @@
-import { GameIcon } from '@/components/game-icon';
-import { SplashTransition } from '@/components/splash-transition';
+import { prepareQuizCatalog } from '@/lib/catalog-snapshots';
+import { PlayerWelcome } from '@/components/player-onboarding';
+import { useUserOnboarding } from '@/hooks/use-user-onboarding';
+import { requiresEmailVerification } from '@/lib/email-verification';
+import { canShowHomeWelcome, shouldOfferGuidedTutorial } from '@/lib/onboarding-rules';
+import { SplashHandoff, SplashTransition } from '@/components/splash-transition';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { DoggyDexTheme } from '@/constants/theme';
@@ -9,15 +13,16 @@ import { finishSignInTransition } from '@/lib/auth-transition';
 import { getLocalImgAsset } from '@/lib/local-image-assets';
 import { playTouchSound } from '@/lib/audio-manager';
 import { getLevelProgress, getNextTrainerRank, loadBreedProgress } from '@/lib/progression-store';
+import { TrainerRankImage } from '@/components/trainer-rank-image';
 import { resolveProfilePhotoURL } from '@/lib/profile-photo';
-import { getUserProfileUsername, hasUsername, upsertUserProfile } from '@/lib/user-store';
+import { claimUserTutorial, getUserProfileUsername, hasUsername, upsertUserProfile } from '@/lib/user-store';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { Redirect, useFocusEffect, useRouter } from 'expo-router';
 import { onAuthStateChanged } from 'firebase/auth';
-import { collection as firestoreCollection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, onSnapshot, setDoc } from 'firebase/firestore';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import dogBreedsData from '../../data/dog-breeds.json';
@@ -51,31 +56,6 @@ const BREED_COMPLETION_CATALOG = dogBreedsData.breeds.map((breed) => {
     }),
   };
 });
-
-function countCompletedBreeds(breedProgress = [], completionCatalog = BREED_COMPLETION_CATALOG) {
-  const progressByBreed = new Map();
-
-  breedProgress.forEach((record) => {
-    [record?.id, record?.breedId, record?.breedName, toSafeKey(record?.breedName)]
-      .filter(Boolean)
-      .forEach((key) => progressByBreed.set(String(key), record));
-  });
-
-  return completionCatalog.filter((breed) => {
-    if (breed.coatAliases.length === 0) return false;
-
-    const record = progressByBreed.get(breed.breedId)
-      || progressByBreed.get(breed.breedName)
-      || progressByBreed.get(toSafeKey(breed.breedName));
-    if (record?.completed === true) return true;
-
-    const unlockedCoatIds = new Set(
-      (Array.isArray(record?.unlockedCoats) ? record.unlockedCoats : []).map(String)
-    );
-
-    return breed.coatAliases.every((aliases) => aliases.some((alias) => unlockedCoatIds.has(String(alias))));
-  }).length;
-}
 
 function buildFirestoreCompletionCatalog(breedsSnapshot, coatsSnapshot) {
   const coatsByBreed = new Map();
@@ -158,6 +138,10 @@ function resolveRecentDiscoveries(userData, breedProgress, coatCatalog) {
 function getBalancedRankLabel(rank = '') {
   const words = String(rank).trim().toUpperCase().split(/\s+/).filter(Boolean);
 
+  if (words.join(' ') === 'SENIOR SNOOPERVISOR') {
+    return 'SENIOR\nSNOOPER-\nVISOR';
+  }
+
   if (words.length <= 1) {
     return words[0] || '';
   }
@@ -192,7 +176,7 @@ function getRankBadgeLabelStyle(rank = '') {
   const words = String(rank).trim().split(/\s+/).filter(Boolean);
   const longestWordLength = words.reduce((longest, word) => Math.max(longest, word.length), 0);
 
-  if (longestWordLength >= 11) {
+  if (longestWordLength >= 10) {
     return styles.levelBadgeLabelLong;
   }
 
@@ -203,7 +187,7 @@ function getRankBadgeLabelStyle(rank = '') {
   return null;
 }
 
-function CollectionRing({ percentage }) {
+function CollectionRing({ percentage, loading = false }) {
   const radius = 43;
   const circumference = 2 * Math.PI * radius;
 
@@ -225,8 +209,8 @@ function CollectionRing({ percentage }) {
           origin="54, 54"
         />
       </Svg>
-      <ThemedText style={styles.collectionPercent}>{percentage}%</ThemedText>
-      <ThemedText style={styles.collectionComplete}>COMPLETE</ThemedText>
+      <ThemedText style={styles.collectionPercent}>{loading ? '…' : `${percentage}%`}</ThemedText>
+      <ThemedText style={styles.collectionComplete}>DISCOVERED</ThemedText>
     </View>
   );
 }
@@ -236,8 +220,16 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
   const [user, setUser] = useState(null);
+  const onboarding = useUserOnboarding(user);
+  const showFirstQuizCta = shouldOfferGuidedTutorial(onboarding);
+  const [welcomeUid, setWelcomeUid] = useState(null);
+  const [verifiedUsernameUid, setVerifiedUsernameUid] = useState(null);
+  const [isHomeFocused, setIsHomeFocused] = useState(false);
+  const homeFocusedRef = useRef(false);
+  const welcomeClaimRef = useRef(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [breedProgress, setBreedProgress] = useState([]);
+  const [collectionReadyUid, setCollectionReadyUid] = useState(null);
   const [recentDiscoveries, setRecentDiscoveries] = useState([]);
   const [completionCatalog, setCompletionCatalog] = useState(BREED_COMPLETION_CATALOG);
   const [totalXP, setTotalXP] = useState(0);
@@ -250,8 +242,43 @@ export default function HomeScreen() {
   const [isHomeLoading, setIsHomeLoading] = useState(true);
   const authCheckIdRef = useRef(0);
   const playPulse = useRef(new Animated.Value(0)).current;
+  const profileAvatarScale = useRef(new Animated.Value(1)).current;
+
+  useFocusEffect(useCallback(() => {
+    homeFocusedRef.current = true;
+    setIsHomeFocused(true);
+    setIsLaunchingQuiz(false);
+    welcomeClaimRef.current = null;
+    return () => { homeFocusedRef.current = false; setIsHomeFocused(false); };
+  }, []));
 
   useEffect(() => {
+    if (!canShowHomeWelcome({ uid: user?.uid, verifiedUsernameUid, isFocused: isHomeFocused, isLoading: isHomeLoading, isLaunchingQuiz, onboarding })) return;
+    if (welcomeClaimRef.current === user.uid) return;
+    welcomeClaimRef.current = user.uid;
+    const uid = user.uid;
+    claimUserTutorial(uid, 'hasSeenWelcome').then((claimed) => {
+      if (claimed && homeFocusedRef.current && auth.currentUser?.uid === uid) setWelcomeUid(uid);
+    }).catch((error) => {
+      welcomeClaimRef.current = null;
+      console.warn('Could not save welcome tutorial', error);
+    });
+  }, [isHomeFocused, isHomeLoading, isLaunchingQuiz, onboarding, user?.uid, verifiedUsernameUid]);
+
+  useEffect(() => {
+    const animation = Animated.timing(profileAvatarScale, {
+      toValue: isProfileMenuOpen ? 1.12 : 1,
+      duration: 180,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    });
+
+    animation.start();
+    return () => animation.stop();
+  }, [isProfileMenuOpen, profileAvatarScale]);
+
+  useEffect(() => {
+    if (!isHomeFocused) return undefined;
     const animation = Animated.loop(
       Animated.sequence([
         Animated.timing(playPulse, {
@@ -269,7 +296,7 @@ export default function HomeScreen() {
 
     animation.start();
     return () => animation.stop();
-  }, [playPulse]);
+  }, [isHomeFocused, playPulse]);
 
   useEffect(() => {
     let isActive = true;
@@ -285,6 +312,7 @@ export default function HomeScreen() {
       if (!isActive) return;
 
       setIsHomeLoading(true);
+      setVerifiedUsernameUid(null);
       setUser(firebaseUser ?? null);
       setProfilePhotoURL(firebaseUser?.photoURL ?? null);
       setAuthChecked(true);
@@ -295,6 +323,11 @@ export default function HomeScreen() {
           setRecentDiscoveries([]);
           setTotalXP(0);
           setUsername('Trainer');
+          return;
+        }
+
+        if (requiresEmailVerification(firebaseUser)) {
+          router.replace('/verify-email');
           return;
         }
 
@@ -316,6 +349,7 @@ export default function HomeScreen() {
             return;
           }
           setUsername(storedUsername);
+          setVerifiedUsernameUid(firebaseUser.uid);
         } catch (usernameCheckError) {
           console.warn('Failed to check username requirement', usernameCheckError);
           if (isCurrentAuthCheck()) {
@@ -330,10 +364,7 @@ export default function HomeScreen() {
           const [storedBreedProgress, userSnap, liveCatalogSnapshots] = await Promise.all([
             loadBreedProgress(firebaseUser.uid),
             getDoc(doc(db, 'users', firebaseUser.uid)),
-            Promise.all([
-              getDocs(firestoreCollection(db, 'breeds')),
-              getDocs(firestoreCollection(db, 'coats')),
-            ]).catch((catalogError) => {
+            prepareQuizCatalog().then(([coats, breeds]) => [breeds, coats]).catch((catalogError) => {
               console.warn('[HOME] Failed to load live breed catalog; using bundled fallback', catalogError);
               return null;
             }),
@@ -346,7 +377,7 @@ export default function HomeScreen() {
           const storedTotalXP = Math.max(0, Number(userData.totalXP) || 0);
           const recalculatedProgress = getLevelProgress(storedTotalXP);
 
-          setBreedProgress(storedBreedProgress);
+          // The focused collection listener owns discovery counts.
           if (liveCatalogSnapshots) {
             setCompletionCatalog(buildFirestoreCompletionCatalog(...liveCatalogSnapshots));
             const coatCatalog = buildRecentDiscoveryCatalog(...liveCatalogSnapshots);
@@ -368,7 +399,6 @@ export default function HomeScreen() {
         } catch (progressError) {
           if (!isCurrentAuthCheck()) return;
 
-          setBreedProgress([]);
           setRecentDiscoveries([]);
           setTotalXP(0);
           console.warn('[HOME] Failed to load player progress', progressError);
@@ -399,33 +429,70 @@ export default function HomeScreen() {
       getUserProfileUsername(currentUser.uid),
       getDoc(doc(db, 'users', currentUser.uid)).catch(() => null),
       currentUser.reload().catch(() => null),
+      loadBreedProgress(currentUser.uid),
+      prepareQuizCatalog().catch(() => null),
     ])
-      .then(([storedUsername, profileSnapshot]) => {
-        if (!active) return;
-        if (hasUsername(storedUsername)) setUsername(storedUsername);
+      .then(([storedUsername, profileSnapshot, , refreshedBreedProgress, catalogSnapshots]) => {
+        if (!active || auth.currentUser?.uid !== currentUser.uid) return;
+        // Do not overwrite a newer collection snapshot with this one-time read.
+        if (profileSnapshot?.exists()) {
+          const profile = profileSnapshot.data();
+          setTotalXP(Math.max(0, Number(profile.totalXP) || 0));
+          if (catalogSnapshots) {
+            const [coats, breeds] = catalogSnapshots;
+            setCompletionCatalog(buildFirestoreCompletionCatalog(breeds, coats));
+            setRecentDiscoveries(resolveRecentDiscoveries(profile, refreshedBreedProgress, buildRecentDiscoveryCatalog(breeds, coats)));
+          }
+        }
+        if (hasUsername(storedUsername) && auth.currentUser?.uid === currentUser.uid) {
+          setUsername(storedUsername);
+          setVerifiedUsernameUid(currentUser.uid);
+        }
         setProfilePhotoURL(resolveProfilePhotoURL(profileSnapshot?.data(), auth.currentUser?.photoURL || null));
       })
-      .catch((error) => console.warn('Failed to refresh profile username', error));
+      .catch((error) => console.warn('Failed to refresh home profile and collection', error));
 
     return () => {
       active = false;
     };
   }, []));
 
+  // Home can remain mounted throughout onboarding. Only this live subscription
+  // publishes collection counts, so delayed sign-in reads cannot restore zero.
+  useFocusEffect(useCallback(() => {
+    const uid = user?.uid;
+    if (!uid || auth.currentUser?.uid !== uid) return undefined;
+    let active = true;
+    setCollectionReadyUid(null);
+    const unsubscribe = onSnapshot(collection(db, 'users', uid, 'breedProgress'),
+      { includeMetadataChanges: true }, snapshot => {
+        if (!active || auth.currentUser?.uid !== uid) return;
+        // An empty local cache is not evidence of an empty saved collection.
+        if (snapshot.metadata.fromCache && snapshot.empty) return;
+        setBreedProgress(snapshot.docs.map(record => ({ id: record.id, ...record.data() })));
+        setCollectionReadyUid(uid);
+      }, error => console.warn('[HOME] Could not watch collection progress', error));
+    return () => { active = false; unsubscribe(); };
+  }, [user?.uid]));
+
   function handleOpenQuiz() {
     if (isLaunchingQuiz) return;
     playTouchSound();
     setIsProfileMenuOpen(false);
     setIsLaunchingQuiz(true);
-    setTimeout(() => {
-      router.push('/quiz');
-    }, 120);
+    router.push(showFirstQuizCta ? '/quiz?mode=tutorial' : '/quiz');
   }
 
   function handleOpenLeaderboards() {
     playTouchSound();
     setIsProfileMenuOpen(false);
     router.push('/leaderboards');
+  }
+
+  function handleOpenHelp() {
+    playTouchSound();
+    setIsProfileMenuOpen(false);
+    router.push('/help');
   }
 
   function handleOpenAbout() {
@@ -473,18 +540,32 @@ export default function HomeScreen() {
   if (!authChecked) return <SplashTransition />;
   if (!user) return <Redirect href="/doggydex" />;
 
-  const completedBreeds = countCompletedBreeds(breedProgress, completionCatalog);
+  const discoveredBreeds = completionCatalog.filter(breed => breedProgress.some(record =>
+    [record.id, record.breedId, toSafeKey(record.breedName)].includes(breed.breedId)
+    && (record.discovered === true || record.completed === true || record.unlockedCoats?.length > 0)
+  )).length;
   const totalCatalogBreeds = completionCatalog.length || TOTAL_CATALOG_BREEDS;
   const levelProgress = getLevelProgress(totalXP);
   const nextRank = getNextTrainerRank(levelProgress.level);
   const collectionPercentage = Math.min(
     100,
-    Math.round((completedBreeds / totalCatalogBreeds) * 100)
+    Math.round((discoveredBreeds / totalCatalogBreeds) * 100)
   );
   const avatarLetter = username.charAt(0).toUpperCase();
   const visibleRecentDiscoveries = recentDiscoveries.slice(0, 5);
   const collectionCardWidth = Math.min(Math.max(0, windowWidth - 28), 620);
-  const recentThumbnailSize = Math.min(80, Math.max(48, (collectionCardWidth - 74) / 5 - 4));
+  const compactTrainer = windowWidth < 360;
+  const trainerTextWidth = collectionCardWidth - 32 - (compactTrainer ? 16 + 80 + 84 : 26 + 102 + 94);
+  // Keep the three existing columns readable on narrow phones (including web,
+  // where Text's native font-fitting behavior is unavailable).
+  const trainerLevelFontSize = Math.min(28, trainerTextWidth / (`Level ${levelProgress.level}`.length * 0.72));
+  const trainerXpFontSize = Math.min(16, trainerTextWidth / (`${levelProgress.currentLevelXP} / ${levelProgress.xpForNextLevel} XP`.length * 0.64));
+  const badgeLongestWord = Math.max(...levelProgress.rank.split(/\s+/).map((word) => word.length));
+  const isSnoopervisorRank = levelProgress.rank.trim().toLowerCase() === 'senior snoopervisor';
+  const badgeFontSize = isSnoopervisorRank
+    ? (compactTrainer ? 10 : 12)
+    : Math.min(15, ((compactTrainer ? 80 : 102) - 22) / (badgeLongestWord * 0.75));
+  const recentThumbnailSize = Math.min(80, Math.max(40, (collectionCardWidth - 74) / 5 - 4));
 
   return (
     <ThemedView style={styles.screen}>
@@ -512,16 +593,18 @@ export default function HomeScreen() {
                 }}
                 style={({ pressed }) => [styles.profileGroup, pressed && styles.profilePressed]}
               >
-                {profilePhotoURL ? (
-                  <Image source={{ uri: profilePhotoURL }} style={styles.avatar} contentFit="cover" />
-                ) : (
-                  <View style={[styles.avatar, styles.avatarFallback]}>
-                    <ThemedText style={styles.avatarLetter}>{avatarLetter}</ThemedText>
+                <Animated.View style={{ transform: [{ scale: profileAvatarScale }] }}>
+                  {profilePhotoURL ? (
+                    <Image source={{ uri: profilePhotoURL }} style={styles.avatar} contentFit="cover" />
+                  ) : (
+                    <View style={[styles.avatar, styles.avatarFallback]}>
+                      <ThemedText style={styles.avatarLetter}>{avatarLetter}</ThemedText>
+                    </View>
+                  )}
+                  <View style={styles.avatarMenuBadge}>
+                    <MaterialIcons name="keyboard-arrow-down" size={15} color="#6B4F36" />
                   </View>
-                )}
-                <View style={styles.avatarMenuBadge}>
-                  <MaterialIcons name="keyboard-arrow-down" size={15} color="#6B4F36" />
-                </View>
+                </Animated.View>
               </Pressable>
             </View>
           </View>
@@ -540,11 +623,12 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          <View style={[styles.infoCard, styles.trainerCard]}>
-            <View style={styles.levelBadge}>
-              <MaterialIcons name="pets" size={23} color="#FFD260" />
+          <Pressable accessibilityRole="button" accessibilityLabel="View your trainer profile and progress" onPress={() => { playTouchSound(); router.push(user ? '/profile' : '/login'); }} style={[styles.infoCard, styles.trainerCard, compactTrainer && styles.trainerCardCompact]}>
+            <View style={[styles.levelBadge, compactTrainer && styles.levelBadgeCompact, isSnoopervisorRank && { paddingHorizontal: 3 }]}>
+              <TrainerRankImage rank={levelProgress.rank} size={compactTrainer ? 48 : 60} />
               <ThemedText
-                style={[styles.levelBadgeLabel, getRankBadgeLabelStyle(levelProgress.rank)]}
+                style={[styles.levelBadgeLabel, getRankBadgeLabelStyle(levelProgress.rank), { fontSize: badgeFontSize }, isSnoopervisorRank && { lineHeight: compactTrainer ? 14 : 16 }]}
+                accessibilityLabel={levelProgress.rank}
                 numberOfLines={3}
                 adjustsFontSizeToFit
                 minimumFontScale={0.76}
@@ -555,38 +639,37 @@ export default function HomeScreen() {
             </View>
 
             <View style={styles.progressDetails}>
-              <ThemedText style={styles.eyebrow}>TRAINER PROGRESS</ThemedText>
-              <ThemedText style={styles.levelTitle}>
-                Level <ThemedText style={[styles.orange, styles.levelValue]}>{levelProgress.level}</ThemedText>
+              <ThemedText style={[styles.eyebrow, { fontSize: Math.min(13, trainerTextWidth / 9) }]} numberOfLines={2} adjustsFontSizeToFit>TRAINER PROGRESS</ThemedText>
+              <ThemedText style={[styles.levelTitle, { fontSize: trainerLevelFontSize }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+                Level <ThemedText style={[styles.orange, styles.levelValue, { fontSize: trainerLevelFontSize + 3 }]}>{levelProgress.level}</ThemedText>
               </ThemedText>
-              <ThemedText style={styles.xpText}>
-                <ThemedText style={styles.orange}>{levelProgress.currentLevelXP}</ThemedText> / {levelProgress.xpForNextLevel} XP
+              <ThemedText style={[styles.xpText, { fontSize: trainerXpFontSize }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+                <ThemedText style={[styles.orange, { fontSize: trainerXpFontSize }]}>{levelProgress.currentLevelXP}</ThemedText> / {levelProgress.xpForNextLevel} XP
               </ThemedText>
               <View style={styles.progressTrack}>
                 <View style={[styles.progressFill, { width: `${levelProgress.percentage}%` }]} />
               </View>
-              <ThemedText style={styles.helperText}>
+              <ThemedText style={[styles.helperText, styles.xpHelperText]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85}>
                 {levelProgress.xpRemaining} XP until Level {levelProgress.level + 1}
               </ThemedText>
             </View>
 
-            <View style={styles.rewardWrap}>
+            <View style={[styles.rewardWrap, compactTrainer && styles.rewardWrapCompact]}>
               <View style={styles.rewardIcon}>
-                <GameIcon name="workspace-premium" size={31} />
+                <TrainerRankImage rank={nextRank?.name || levelProgress.rank} size={48} />
               </View>
               <ThemedText style={styles.rewardLabel}>{nextRank ? 'NEXT RANK' : 'TOP RANK'}</ThemedText>
               <ThemedText
-                style={styles.rewardRank}
+                style={[styles.rewardRank, getRankBadgeLabelStyle(nextRank?.name || 'Champion') === styles.levelBadgeLabelLong && styles.rewardRankLong]}
                 numberOfLines={3}
                 adjustsFontSizeToFit
                 minimumFontScale={0.76}
-                ellipsizeMode="clip"
               >
                 {nextRank ? nextRank.name : 'Champion'}
               </ThemedText>
               {nextRank ? <ThemedText style={styles.rewardLevel}>Level {nextRank.minLevel}</ThemedText> : null}
             </View>
-          </View>
+          </Pressable>
 
           <Pressable
             onPress={() => {
@@ -596,13 +679,13 @@ export default function HomeScreen() {
             style={({ pressed }) => [styles.infoCard, styles.collectionCard, pressed && styles.pressed]}
           >
             <View style={styles.collectionSummary}>
-              <CollectionRing percentage={collectionPercentage} />
+              <CollectionRing percentage={collectionPercentage} loading={collectionReadyUid !== user?.uid} />
               <View style={styles.collectionDetails}>
                 <ThemedText style={styles.eyebrow}>DOGGYDEX COLLECTION</ThemedText>
                 <ThemedText style={styles.collectionCount}>
-                  <ThemedText style={styles.orange}>{completedBreeds}</ThemedText> / {totalCatalogBreeds}
+                  <ThemedText style={styles.orange}>{collectionReadyUid === user?.uid ? discoveredBreeds : '…'}</ThemedText> / {totalCatalogBreeds}
                 </ThemedText>
-                <ThemedText style={styles.helperText}>Breeds complete</ThemedText>
+                <ThemedText style={styles.helperText}>Breeds discovered</ThemedText>
               </View>
               <View style={styles.collectionLink}>
                 <MaterialIcons name="chevron-right" size={26} color="#3D332B" />
@@ -623,7 +706,7 @@ export default function HomeScreen() {
                         contentFit="cover"
                       />
                       <View style={styles.previewLabelArea}>
-                        <ThemedText style={styles.previewBreedName} numberOfLines={2} ellipsizeMode="tail">
+                        <ThemedText style={styles.previewBreedName} numberOfLines={3} ellipsizeMode="tail">
                           {discovery.breedName}
                         </ThemedText>
                         <ThemedText style={styles.previewCoatName} numberOfLines={1} ellipsizeMode="tail">
@@ -669,8 +752,12 @@ export default function HomeScreen() {
               <MaterialIcons name="play-arrow" size={32} color={DoggyDexTheme.colors.primary} />
             </View>
             <View style={styles.actionCopy}>
-              <ThemedText style={styles.primaryActionTitle}>Play Quiz</ThemedText>
-              <ThemedText style={styles.primaryActionBody}>Guess correct breeds to unlock new coats</ThemedText>
+              <ThemedText style={[styles.primaryActionTitle, showFirstQuizCta && styles.firstQuizTitle]}>
+                {showFirstQuizCta ? (onboarding.guidedTutorialCorrectAnswers > 0 ? 'RESUME TUTORIAL' : 'START TUTORIAL') : 'Play Quiz'}
+              </ThemedText>
+              <ThemedText style={styles.primaryActionBody}>
+                {showFirstQuizCta ? 'Learn to play in 3 guided questions' : 'Guess correct breeds to unlock new coats'}
+              </ThemedText>
             </View>
           </Pressable>
 
@@ -727,11 +814,19 @@ export default function HomeScreen() {
             </Pressable>
             <Pressable
               accessibilityRole="button"
+              onPress={handleOpenHelp}
+              style={({ pressed }) => [styles.profileMenuItem, styles.profileMenuItemFollowing, pressed && styles.profilePressed]}
+            >
+              <MaterialIcons name="help-outline" size={21} color="#C88727" />
+              <ThemedText style={styles.profileMenuItemText}>Help</ThemedText>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
               onPress={handleOpenAbout}
               style={({ pressed }) => [styles.profileMenuItem, styles.profileMenuItemFollowing, pressed && styles.profilePressed]}
             >
               <MaterialIcons name="info-outline" size={21} color="#C88727" />
-              <ThemedText style={styles.profileMenuItemText}>Help &amp; About</ThemedText>
+              <ThemedText style={styles.profileMenuItemText}>About</ThemedText>
             </Pressable>
             <View style={styles.profileMenuDivider} />
             <Pressable
@@ -749,12 +844,19 @@ export default function HomeScreen() {
         </>
       ) : null}
 
-      {isLaunchingQuiz || isHomeLoading ? <SplashTransition overlay /> : null}
+      <SplashHandoff visible={isLaunchingQuiz || isHomeLoading} message={isLaunchingQuiz ? 'Preparing your quiz…' : 'Loading your collection…'} />
+      <PlayerWelcome
+        visible={welcomeUid === user?.uid && isHomeFocused && !isHomeLoading && !isLaunchingQuiz}
+        username={username}
+        onStart={() => { setWelcomeUid(null); handleOpenQuiz(); }}
+        onExplore={() => { playTouchSound(); setWelcomeUid(null); }}
+      />
     </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
+  firstQuizTitle: { fontSize: 19, lineHeight: 25 },
   screen: { flex: 1, backgroundColor: 'transparent' },
   scroll: { flex: 1 },
   scrollContent: { flexGrow: 1, paddingHorizontal: 14 },
@@ -864,12 +966,14 @@ const styles = StyleSheet.create({
   trainerCard: {
     paddingVertical: 12,
   },
+  trainerCardCompact: { gap: 8 },
+  levelBadgeCompact: { width: 80, paddingHorizontal: 5 },
   levelBadge: {
     width: 102,
     minHeight: 110,
     borderRadius: 20,
     paddingVertical: 9,
-    paddingHorizontal: 2,
+    paddingHorizontal: 7,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#342541',
@@ -914,7 +1018,9 @@ const styles = StyleSheet.create({
   },
   progressFill: { height: '100%', minWidth: 3, borderRadius: 6, backgroundColor: DoggyDexTheme.colors.primary },
   helperText: { color: DoggyDexTheme.colors.textSecondary, fontSize: 13, lineHeight: 17, fontWeight: '600' },
-  rewardWrap: { width: 86, alignItems: 'center', paddingVertical: 8, paddingHorizontal: 6 },
+  xpHelperText: { fontSize: 12, lineHeight: 16, fontWeight: '500' },
+  rewardWrap: { width: 94, flexShrink: 0, alignItems: 'center', paddingVertical: 8, paddingHorizontal: 0 },
+  rewardWrapCompact: { width: 84 },
   rewardIcon: { alignItems: 'center', justifyContent: 'center' },
   rewardLabel: {
     marginTop: 10,
@@ -936,6 +1042,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     includeFontPadding: false,
   },
+  rewardRankLong: { fontSize: 10.5, lineHeight: 14 },
   rewardLevel: {
     marginTop: 1,
     color: DoggyDexTheme.colors.textSecondary,
@@ -961,10 +1068,11 @@ const styles = StyleSheet.create({
   recentDiscoveries: { width: '100%', marginTop: -4, paddingBottom: 6 },
   recentDiscoveriesLabel: {
     color: DoggyDexTheme.colors.textSecondary,
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: '700',
+    fontSize: 14,
+    lineHeight: 18,
+    fontWeight: '800',
     marginLeft: 14,
+    marginBottom: 3,
   },
   previewRow: {
     marginHorizontal: 8,
@@ -980,26 +1088,24 @@ const styles = StyleSheet.create({
   },
   previewLabelArea: {
     width: '100%',
-    height: 36,
     marginTop: 4,
     alignItems: 'center',
   },
   previewBreedName: {
     width: '100%',
-    color: DoggyDexTheme.colors.textSecondary,
-    fontSize: 9,
-    lineHeight: 10,
-    fontWeight: '700',
+    color: '#503D2E',
+    fontSize: 12,
+    lineHeight: 15,
+    fontWeight: '600',
     textAlign: 'center',
-    minHeight: 20,
   },
   previewCoatName: {
     width: '100%',
-    marginTop: 2,
-    color: DoggyDexTheme.colors.textMuted,
-    fontSize: 8,
-    lineHeight: 10,
-    fontWeight: '500',
+    marginTop: 4,
+    color: DoggyDexTheme.colors.textSecondary,
+    fontSize: 11,
+    lineHeight: 14,
+    fontWeight: '400',
     textAlign: 'center',
   },
   collectionLink: { marginLeft: 'auto', alignItems: 'center', justifyContent: 'center' },

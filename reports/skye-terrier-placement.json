@@ -1,0 +1,13 @@
+{
+  "applied": true,
+  "tier": 15,
+  "level": 70,
+  "paths": [
+    "companion",
+    "sleuth",
+    "adventurer"
+  ],
+  "slotsPerTier": 8,
+  "playerWrites": 0,
+  "verified": true
+}

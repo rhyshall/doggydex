@@ -1,0 +1,128 @@
+{
+  "applied": true,
+  "breed": {
+    "breed_id": "mudi",
+    "breed_name": "Mudi",
+    "class": "sleuth",
+    "id": 138,
+    "size_category": "Medium",
+    "weight_min_lbs": 18,
+    "weight_max_lbs": 29,
+    "height_min_inches": 15,
+    "height_max_inches": 18.5,
+    "energy_level": "High",
+    "trainability": 5,
+    "origin_country": "Hungary",
+    "category_tags": [
+      "Herding"
+    ],
+    "historical_purpose": "Developed in Hungary as a versatile farm dog for herding livestock and guarding the farm.",
+    "fun_fact": "The Mudi joined the American Kennel Club Herding Group in 2022.",
+    "coat_count": 5,
+    "popularity_rank": null,
+    "progress_rank": 52,
+    "thumbnail": "mudi_thumb.jpg",
+    "default_unlock_coat": 600,
+    "default_unlock_coat_name": "Blue Merle",
+    "trainer_path_version": 3,
+    "trainer_path_excluded": false
+  },
+  "coats": [
+    {
+      "coat_id": 600,
+      "coat_name": "mudi__blue_merle",
+      "breed_id": "mudi",
+      "color_name": "Blue Merle",
+      "image_exists": false,
+      "img_filename": "mudi_blue_merle.jpg",
+      "image_two_exists": false,
+      "img_two_filename": "mudi_blue_merle_two.jpg",
+      "image_three_exists": false,
+      "img_three_filename": "mudi_blue_merle_three.jpg",
+      "image_four_exists": false,
+      "img_four_filename": "mudi_blue_merle_four.jpg",
+      "image_five_exists": false,
+      "img_five_filename": "mudi_blue_merle_five.jpg"
+    },
+    {
+      "coat_id": 601,
+      "coat_name": "mudi__red_merle",
+      "breed_id": "mudi",
+      "color_name": "Red Merle",
+      "image_exists": false,
+      "img_filename": "mudi_red_merle.jpg",
+      "image_two_exists": false,
+      "img_two_filename": "mudi_red_merle_two.jpg",
+      "image_three_exists": false,
+      "img_three_filename": "mudi_red_merle_three.jpg",
+      "image_four_exists": false,
+      "img_four_filename": "mudi_red_merle_four.jpg",
+      "image_five_exists": false,
+      "img_five_filename": "mudi_red_merle_five.jpg"
+    },
+    {
+      "coat_id": 602,
+      "coat_name": "mudi__white",
+      "breed_id": "mudi",
+      "color_name": "White",
+      "image_exists": false,
+      "img_filename": "mudi_white.jpg",
+      "image_two_exists": false,
+      "img_two_filename": "mudi_white_two.jpg",
+      "image_three_exists": false,
+      "img_three_filename": "mudi_white_three.jpg",
+      "image_four_exists": false,
+      "img_four_filename": "mudi_white_four.jpg",
+      "image_five_exists": false,
+      "img_five_filename": "mudi_white_five.jpg"
+    },
+    {
+      "coat_id": 603,
+      "coat_name": "mudi__black",
+      "breed_id": "mudi",
+      "color_name": "Black",
+      "image_exists": false,
+      "img_filename": "mudi_black.jpg",
+      "image_two_exists": false,
+      "img_two_filename": "mudi_black_two.jpg",
+      "image_three_exists": false,
+      "img_three_filename": "mudi_black_three.jpg",
+      "image_four_exists": false,
+      "img_four_filename": "mudi_black_four.jpg",
+      "image_five_exists": false,
+      "img_five_filename": "mudi_black_five.jpg"
+    },
+    {
+      "coat_id": 604,
+      "coat_name": "mudi__fawn",
+      "breed_id": "mudi",
+      "color_name": "Fawn",
+      "image_exists": false,
+      "img_filename": "mudi_fawn.jpg",
+      "image_two_exists": false,
+      "img_two_filename": "mudi_fawn_two.jpg",
+      "image_three_exists": false,
+      "img_three_filename": "mudi_fawn_three.jpg",
+      "image_four_exists": false,
+      "img_four_filename": "mudi_fawn_four.jpg",
+      "image_five_exists": false,
+      "img_five_filename": "mudi_fawn_five.jpg"
+    }
+  ],
+  "slots": [
+    {
+      "path": "companion",
+      "tier": 14
+    },
+    {
+      "path": "sleuth",
+      "tier": 12
+    },
+    {
+      "path": "adventurer",
+      "tier": 14
+    }
+  ],
+  "source": "https://www.akc.org/dog-breeds/mudi/",
+  "verified": true
+}

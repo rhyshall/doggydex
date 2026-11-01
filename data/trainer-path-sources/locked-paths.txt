@@ -1,0 +1,524 @@
+```
+DOGGYDEX — ALL THREE LOCKED TRAINER PATHS
+Updated 2026-10-07 (latest swaps)
+Legend: ❤️ Companion | 🔎 Sleuth | 🧭 Adventurer
+Wildcard = starter dog unlock. Tier 10 unlocks Leaderboards.
+
+COMPANION — LOCKED
+Protected starters: Golden Retriever, Labrador Retriever, French Bulldog, Chihuahua
+
+Tier 1 — 8
+1. Wildcard
+2. Pomeranian ❤️
+3. Pug ❤️
+4. American Cocker Spaniel ❤️
+5. Yorkshire Terrier ❤️
+6. Saint Bernard ❤️
+7. Shih Tzu ❤️
+8. Boston Terrier ❤️
+
+Tier 2 — 6
+1. Cavalier King Charles Spaniel ❤️
+2. English Bulldog ❤️
+3. Great Dane ❤️
+4. Boxer ❤️
+5. Maltese ❤️
+6. Irish Terrier 🔎
+
+Tier 3 — 6
+1. Havanese ❤️
+2. Staffordshire Bull Terrier ❤️
+3. Bernese Mountain Dog ❤️
+4. English Cocker Spaniel ❤️
+5. Italian Greyhound ❤️
+6. Great Swiss Mountain Dog ❤️
+
+Tier 4 — 8
+1. American Eskimo Dog ❤️
+2. Newfoundland ❤️
+3. Papillon ❤️
+4. English Mastiff ❤️
+5. West Highland White Terrier ❤️
+6. Whippet ❤️
+7. Bichon Frise ❤️
+8. Pekingese ❤️
+
+Tier 5 — 7
+1. Wildcard
+2. Poodle 🔎
+3. Pembroke Welsh Corgi 🔎
+4. Soft Coated Wheaten Terrier ❤️
+5. Dachshund 🧭
+6. Dalmatian 🧭
+7. Portuguese Water Dog ❤️
+
+Tier 6 — 9
+1. Wildcard
+2. Doberman Pinscher 🔎
+3. Lhasa Apso ❤️
+4. Bull Terrier 🔎
+5. Basset Hound 🧭
+6. Great Pyrenees 🧭
+7. English Springer Spaniel 🧭
+8. Shetland Sheepdog 🔎
+9. Shiba Inu 🧭
+
+Tier 7 — 9
+1. Wildcard
+2. Cane Corso 🔎
+3. Bloodhound 🧭
+4. Schnauzer 🔎
+5. Chinese Crested ❤️
+6. Weimaraner 🧭
+7. Alaskan Malamute 🧭
+8. Japanese Spitz ❤️
+9. Rough Collie 🔎
+
+Tier 8 — 12
+1. Wildcard
+2. American Staffordshire Terrier 🔎
+3. Old English Sheepdog 🔎
+4. Japanese Chin ❤️
+5. German Shorthaired Pointer 🧭
+6. Rhodesian Ridgeback 🧭
+7. Irish Setter 🧭
+8. English Setter 🧭
+9. Akita 🔎
+10. Coton de Tulear ❤️
+11. Australian Cattle Dog 🔎
+12. Basenji 🧭
+
+Tier 9 — 13
+1. Wildcard
+2. German Pinscher 🔎
+3. Bullmastiff 🔎
+4. Scottish Terrier 🔎
+5. Airedale Terrier 🔎
+6. Brittany 🧭
+7. Irish Wolfhound 🧭
+8. Vizsla 🧭
+9. Dogo Argentino 🧭
+10. Belgian Malinois 🔎
+11. Keeshond ❤️
+12. Samoyed 🧭
+13. Brussels Griffon ❤️
+
+Tier 10 — 15 (LEADERBOARDS UNLOCK)
+1. Wildcard
+2. Cardigan Welsh Corgi 🔎
+3. Anatolian Shepherd Dog 🔎
+4. Chow Chow 🔎
+5. Neapolitan Mastiff 🔎
+6. American Akita 🔎
+7. Puli 🔎
+8. Saluki 🧭
+9. Chesapeake Bay Retriever 🧭
+10. Borzoi 🧭
+11. Finnish Spitz 🧭
+12. German Wirehaired Pointer 🧭
+13. Tibetan Spaniel ❤️
+14. Flat-Coated Retriever ❤️
+15. Afghan Hound 🧭
+
+Tier 11 — 13
+1. Wildcard
+2. Rat Terrier 🔎
+3. Cairn Terrier 🔎
+4. Border Terrier 🔎
+5. Bearded Collie 🔎
+6. Belgian Tervuren 🔎
+7. Barbet 🧭
+8. Nova Scotia Duck Tolling Retriever 🧭
+9. Norwegian Elkhound 🧭
+10. Clumber Spaniel ❤️
+11. Spanish Water Dog 🧭
+12. Spinone Italiano 🧭
+13. Norfolk Terrier ❤️
+
+Tier 12 — 10
+1. Wildcard
+2. Chinese Shar-Pei 🔎
+3. Scottish Deerhound 🧭
+4. Briard 🔎
+5. Wire Fox Terrier 🔎
+6. Bluetick Coonhound 🧭
+7. Lowchen ❤️
+8. Bolognese ❤️
+9. Dogue de Bordeaux 🔎
+10. Kooikerhondje 🧭
+
+Tier 13 — 8
+1. Wildcard
+2. Irish Water Spaniel 🧭
+3. Australian Terrier 🔎
+4. Dandie Dinmont Terrier ❤️
+5. Bouvier des Flandres 🔎
+6. Mudi 🔎
+7. Canadian Eskimo 🧭
+8. Blue Picardy Spaniel 🧭
+
+Tier 14 — 7
+1. Wildcard
+2. Wirehaired Dachshund 🧭
+3. Kerry Blue Terrier 🔎
+4. Norwich Terrier 🔎
+5. Groenendael (Belgian Sheepdog) 🔎
+6. Sussex Spaniel 🧭
+7. American Water Spaniel 🧭
+
+Tier 15 — 7
+1. Wildcard
+2. Glen of Imaal Terrier 🔎
+3. Schapendoes (Dutch Sheepdog) 🔎
+4. Otterhound 🧭
+5. Basset Fauve de Bretagne 🧭
+6. Griffon Nivernais 🧭
+7. Sealyham Terrier 🔎
+
+
+SLEUTH — LOCKED
+Protected starters: German Shepherd, Border Collie, Australian Shepherd, Rottweiler
+
+Tier 1 — 8
+1. Wildcard
+2. Poodle 🔎
+3. Doberman Pinscher 🔎
+4. Pembroke Welsh Corgi 🔎
+5. Rough Collie 🔎
+6. Shetland Sheepdog 🔎
+7. Bull Terrier 🔎
+8. Cane Corso 🔎
+
+Tier 2 — 6
+1. Schnauzer 🔎
+2. Akita 🔎
+3. American Staffordshire Terrier 🔎
+4. Australian Cattle Dog 🔎
+5. Old English Sheepdog 🔎
+6. Pekingese ❤️
+
+Tier 3 — 6
+1. Belgian Malinois 🔎
+2. German Pinscher 🔎
+3. Bullmastiff 🔎
+4. Scottish Terrier 🔎
+5. Airedale Terrier 🔎
+6. Basenji 🧭
+
+Tier 4 — 8
+1. Cardigan Welsh Corgi 🔎
+2. Cairn Terrier 🔎
+3. Chow Chow 🔎
+4. Rat Terrier 🔎
+5. American Akita 🔎
+6. Puli 🔎
+7. Neapolitan Mastiff 🔎
+8. Irish Terrier 🔎
+
+Tier 5 — 7
+1. Wildcard
+2. Pomeranian ❤️
+3. Dachshund 🧭
+4. Dalmatian 🧭
+5. Pug ❤️
+6. Chinese Shar-Pei 🔎
+7. Border Terrier 🔎
+
+Tier 6 — 9
+1. Wildcard
+2. Boxer ❤️
+3. Yorkshire Terrier ❤️
+4. Dogue de Bordeaux 🔎
+5. American Cocker Spaniel ❤️
+6. Weimaraner 🧭
+7. Bouvier des Flandres 🔎
+8. Basset Hound 🧭
+9. Shiba Inu 🧭
+
+Tier 7 — 9
+1. Wildcard
+2. Shih Tzu ❤️
+3. Great Pyrenees 🧭
+4. Great Dane ❤️
+5. Alaskan Malamute 🧭
+6. Bloodhound 🧭
+7. English Bulldog ❤️
+8. Belgian Tervuren 🔎
+9. Bearded Collie 🔎
+
+Tier 8 — 12
+1. Wildcard
+2. Cavalier King Charles Spaniel ❤️
+3. Irish Setter 🧭
+4. Rhodesian Ridgeback 🧭
+5. Anatolian Shepherd Dog 🔎
+6. Saint Bernard ❤️
+7. Wire Fox Terrier 🔎
+8. Bernese Mountain Dog ❤️
+9. Samoyed 🧭
+10. English Springer Spaniel 🧭
+11. Maltese ❤️
+12. Great Swiss Mountain Dog ❤️
+
+Tier 9 — 13
+1. Wildcard
+2. Havanese ❤️
+3. Staffordshire Bull Terrier ❤️
+4. Brittany 🧭
+5. German Shorthaired Pointer 🧭
+6. Vizsla 🧭
+7. Dogo Argentino 🧭
+8. Italian Greyhound ❤️
+9. English Mastiff ❤️
+10. Mudi 🔎
+11. Irish Wolfhound 🧭
+12. Briard 🔎
+13. Boston Terrier ❤️
+
+Tier 10 — 15 (LEADERBOARDS UNLOCK)
+1. Wildcard
+2. English Cocker Spaniel ❤️
+3. Bichon Frise ❤️
+4. West Highland White Terrier ❤️
+5. Portuguese Water Dog ❤️
+6. Papillon ❤️
+7. Chesapeake Bay Retriever 🧭
+8. Soft Coated Wheaten Terrier ❤️
+9. Finnish Spitz 🧭
+10. German Wirehaired Pointer 🧭
+11. Afghan Hound 🧭
+12. Australian Terrier 🔎
+13. Kerry Blue Terrier 🔎
+14. English Setter 🧭
+15. Saluki 🧭
+
+Tier 11 — 13
+1. Wildcard
+2. Newfoundland ❤️
+3. Lhasa Apso ❤️
+4. Borzoi 🧭
+5. Spinone Italiano 🧭
+6. Whippet ❤️
+7. Norwich Terrier 🔎
+8. Nova Scotia Duck Tolling Retriever 🧭
+9. Bluetick Coonhound 🧭
+10. Brussels Griffon ❤️
+11. Groenendael (Belgian Sheepdog) 🔎
+12. Norwegian Elkhound 🧭
+13. Keeshond ❤️
+
+Tier 12 — 10
+1. Wildcard
+2. Glen of Imaal Terrier 🔎
+3. Japanese Chin ❤️
+4. Sealyham Terrier 🔎
+5. Coton de Tulear ❤️
+6. Kooikerhondje 🧭
+7. Irish Water Spaniel 🧭
+8. Chinese Crested ❤️
+9. Barbet 🧭
+10. Spanish Water Dog 🧭
+
+Tier 13 — 8
+1. Wildcard
+2. Blue Picardy Spaniel 🧭
+3. Scottish Deerhound 🧭
+4. Flat-Coated Retriever ❤️
+5. Norfolk Terrier ❤️
+6. Japanese Spitz ❤️
+7. Canadian Eskimo 🧭
+8. Schapendoes (Dutch Sheepdog) 🔎
+
+Tier 14 — 7
+1. Wildcard
+2. American Water Spaniel 🧭
+3. Sussex Spaniel 🧭
+4. Clumber Spaniel ❤️
+5. Tibetan Spaniel ❤️
+6. American Eskimo Dog ❤️
+7. Wirehaired Dachshund 🧭
+
+Tier 15 — 7
+1. Wildcard
+2. Griffon Nivernais 🧭
+3. Bolognese ❤️
+4. Basset Fauve de Bretagne 🧭
+5. Dandie Dinmont Terrier ❤️
+6. Otterhound 🧭
+7. Lowchen ❤️
+
+ADVENTURER — LOCKED
+Protected starters: Siberian Husky, Beagle, Greyhound, Jack Russell Terrier
+
+Tier 1 — 8
+1. Wildcard
+2. Dachshund 🧭
+3. Dalmatian 🧭
+4. Weimaraner 🧭
+5. Basset Hound 🧭
+6. Great Pyrenees 🧭
+7. English Springer Spaniel 🧭
+8. Irish Setter 🧭
+
+Tier 2 — 6
+1. Alaskan Malamute 🧭
+2. German Shorthaired Pointer 🧭
+3. Rhodesian Ridgeback 🧭
+4. Bloodhound 🧭
+5. Samoyed 🧭
+6. Shiba Inu 🧭
+
+Tier 3 — 6
+1. English Setter 🧭
+2. Brittany 🧭
+3. Irish Wolfhound 🧭
+4. Vizsla 🧭
+5. Dogo Argentino 🧭
+6. Basenji 🧭
+
+Tier 4 — 8
+1. Afghan Hound 🧭
+2. Saluki 🧭
+3. Chesapeake Bay Retriever 🧭
+4. Nova Scotia Duck Tolling Retriever 🧭
+5. Finnish Spitz 🧭
+6. German Wirehaired Pointer 🧭
+7. Canadian Eskimo 🧭
+8. Pekingese ❤️
+
+Tier 5 — 7
+1. Wildcard
+2. Pomeranian ❤️
+3. Pug ❤️
+4. Poodle 🔎
+5. Doberman Pinscher 🔎
+6. Spanish Water Dog 🧭
+7. Bluetick Coonhound 🧭
+
+Tier 6 — 9
+1. Wildcard
+2. American Cocker Spaniel ❤️
+3. Yorkshire Terrier ❤️
+4. Saint Bernard ❤️
+5. Pembroke Welsh Corgi 🔎
+6. Shetland Sheepdog 🔎
+7. Bull Terrier 🔎
+8. Borzoi 🧭
+9. Irish Terrier 🔎
+
+Tier 7 — 9
+1. Wildcard
+2. English Bulldog ❤️
+3. Shih Tzu ❤️
+4. Great Dane ❤️
+5. Cane Corso 🔎
+6. Schnauzer 🔎
+7. Rough Collie 🔎
+8. Barbet 🧭
+9. Spinone Italiano 🧭
+
+Tier 8 — 12
+1. Wildcard
+2. Boston Terrier ❤️
+3. Cavalier King Charles Spaniel ❤️
+4. Akita 🔎
+5. American Staffordshire Terrier 🔎
+6. Boxer ❤️
+7. Maltese ❤️
+8. Old English Sheepdog 🔎
+9. German Pinscher 🔎
+10. Norwegian Elkhound 🧭
+11. Irish Water Spaniel 🧭
+12. Great Swiss Mountain Dog ❤️
+
+Tier 9 — 13
+1. Wildcard
+2. Belgian Malinois 🔎
+3. Australian Cattle Dog 🔎
+4. Havanese ❤️
+5. Staffordshire Bull Terrier ❤️
+6. Bernese Mountain Dog ❤️
+7. Bullmastiff 🔎
+8. Scottish Terrier 🔎
+9. Airedale Terrier 🔎
+10. West Highland White Terrier ❤️
+11. Portuguese Water Dog ❤️
+12. Scottish Deerhound 🧭
+13. Kooikerhondje 🧭
+
+Tier 10 — 15 (LEADERBOARDS UNLOCK)
+1. Wildcard
+2. English Cocker Spaniel ❤️
+3. Italian Greyhound ❤️
+4. Chow Chow 🔎
+5. Bichon Frise ❤️
+6. Papillon ❤️
+7. Cardigan Welsh Corgi 🔎
+8. English Mastiff ❤️
+9. Rat Terrier 🔎
+10. American Akita 🔎
+11. Puli 🔎
+12. Neapolitan Mastiff 🔎
+13. Soft Coated Wheaten Terrier ❤️
+14. Sussex Spaniel 🧭
+15. Blue Picardy Spaniel 🧭
+
+Tier 11 — 13
+1. Wildcard
+2. Japanese Spitz ❤️
+3. Whippet ❤️
+4. Newfoundland ❤️
+5. American Water Spaniel 🧭
+6. Belgian Tervuren 🔎
+7. Lhasa Apso ❤️
+8. Border Terrier 🔎
+9. Bearded Collie 🔎
+10. Briard 🔎
+11. Anatolian Shepherd Dog 🔎
+12. Wirehaired Dachshund 🧭
+13. Coton de Tulear ❤️
+
+Tier 12 — 10
+1. Wildcard
+2. Chinese Crested ❤️
+3. Brussels Griffon ❤️
+4. Keeshond ❤️
+5. Otterhound 🧭
+6. Cairn Terrier 🔎
+7. Dogue de Bordeaux 🔎
+8. Basset Fauve de Bretagne 🧭
+9. Bouvier des Flandres 🔎
+10. Chinese Shar-Pei 🔎
+
+Tier 13 — 8
+1. Wildcard
+2. Griffon Nivernais 🧭
+3. Japanese Chin ❤️
+4. Flat-Coated Retriever ❤️
+5. Australian Terrier 🔎
+6. Mudi 🔎
+7. Wire Fox Terrier 🔎
+8. Norfolk Terrier ❤️
+
+Tier 14 — 7
+1. Wildcard
+2. American Eskimo Dog ❤️
+3. Groenendael (Belgian Sheepdog) 🔎
+4. Clumber Spaniel ❤️
+5. Kerry Blue Terrier 🔎
+6. Norwich Terrier 🔎
+7. Tibetan Spaniel ❤️
+
+Tier 15 — 7
+1. Wildcard
+2. Lowchen ❤️
+3. Bolognese ❤️
+4. Schapendoes (Dutch Sheepdog) 🔎
+5. Sealyham Terrier 🔎
+6. Glen of Imaal Terrier 🔎
+
+
+```
+7. Dandie Dinmont Terrier ❤️
+
+

@@ -1,0 +1,20 @@
+{
+  "breeds": 152,
+  "firestoreCoats": 594,
+  "localCoats": 594,
+  "errors": [
+    "Coat count: canadian_eskimo stored 7 actual 6",
+    "Coat count: chihuahua stored 8 actual 9"
+  ],
+  "nonCoatArtwork": [
+    "background.jpg",
+    "background_legacy.png",
+    "doggydex.png",
+    "doggydex_splash.png",
+    "doggydex_splash_artwork.png",
+    "dogtag_icon.png",
+    "me.jpg",
+    "padlock_icon.png",
+    "paw-shield.jpg"
+  ]
+}

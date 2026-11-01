@@ -1,0 +1,72 @@
+{
+  "recordedAt": "2026-10-22T02:25:04.455Z",
+  "project": "doggydex-f83a1",
+  "functions": [
+    "trainerPathAction",
+    "startTrainerQuiz",
+    "trainerCorrectAnswer",
+    "finishTrainerQuiz"
+  ],
+  "runtime": "nodejs22",
+  "functionsDeployment": "successful",
+  "configurationPublication": {
+    "applied": true,
+    "progressionRevision": 2,
+    "unlockLevels": [
+      1,
+      3,
+      5,
+      7,
+      10,
+      13,
+      17,
+      22,
+      27,
+      33,
+      40,
+      47,
+      54,
+      62,
+      70,
+      80
+    ],
+    "classChanges": [
+      {
+        "id": "english_pointer",
+        "from": "sleuth",
+        "to": "adventurer"
+      },
+      {
+        "id": "gordon_setter",
+        "from": "sleuth",
+        "to": "adventurer"
+      },
+      {
+        "id": "miniature_pinscher",
+        "from": "adventurer",
+        "to": "companion"
+      },
+      {
+        "id": "swedish_vallhund",
+        "from": "adventurer",
+        "to": "sleuth"
+      }
+    ],
+    "userRecordsWritten": 0,
+    "backup": "trainerPathConfigBackups/before-16-tiers"
+  },
+  "liveVerification": {
+    "breedsChecked": 151,
+    "coatsRead": 588,
+    "pathDocumentsChecked": 4,
+    "pathsAndFallbackMatch": true,
+    "classesAndDefaultsMatch": true
+  },
+  "previewBuildId": "515383d7-7655-4594-8c13-04aac504d939",
+  "previewBuildUrl": "https://expo.dev/accounts/rhys_hall/projects/dog-quiz/builds/515383d7-7655-4594-8c13-04aac504d939",
+  "previewStatus": "FINISHED",
+  "previewCompletedAt": "2026-10-22T02:49:48.686Z",
+  "apkUrl": "https://expo.dev/artifacts/eas/iZZQk-jiqcfp0TAnLceWlaiwUXJjiAPUJQIEEB8r4Ao.apk",
+  "appVersion": "1.0.0",
+  "androidVersionCode": "4"
+}

@@ -1,0 +1,153 @@
+breed,breed_class,default_unlock_coat,default_unlock_coat_id,is_protected_starter,review_required
+Afghan Hound,Adventurer,Cream,6,False,False
+Airedale Terrier,Sleuth,Tan & Black,9,False,False
+Akita,Sleuth,Red,13,False,False
+American Akita,Sleuth,Pinto,18,False,False
+Alaskan Malamute,Adventurer,Gray & White,22,False,False
+American Cocker Spaniel,Companion,Buff,190,False,False
+American Eskimo Dog,Companion,White,25,False,False
+American Staffordshire Terrier,Sleuth,Blue,29,False,False
+American Water Spaniel,Adventurer,Brown,34,False,False
+Australian Cattle Dog,Sleuth,Blue Speckled,39,False,False
+Australian Shepherd,Sleuth,Blue Merle Tri,43,True,False
+Australian Terrier,Sleuth,Blue & Tan,47,False,False
+Barbet,Adventurer,Black,50,False,False
+Basenji,Adventurer,Red & White,57,False,False
+Basset Fauve de Bretagne,Adventurer,Fawn,59,False,False
+Basset Hound,Adventurer,"Black, Tan & White",62,False,False
+Beagle,Adventurer,"Black, Tan & White",67,True,False
+Bearded Collie,Sleuth,Black,71,False,False
+Belgian Malinois,Sleuth,Fawn,76,False,False
+Belgian Tervuren,Sleuth,Mahogany,79,False,False
+Bernese Mountain Dog,Companion,Tricolor,80,False,False
+Bichon Frise,Companion,White,83,False,False
+Bloodhound,Adventurer,Black & Tan,84,False,False
+Blue Picardy Spaniel,Adventurer,Blue Roan & Black,88,False,False
+Bluetick Coonhound,Adventurer,"Blue Ticked, Black & Tan",566,False,False
+Bolognese,Companion,White,90,False,False
+Border Collie,Sleuth,Black & White,91,True,False
+Border Terrier,Sleuth,Grizzle & Tan,99,False,False
+Borzoi,Adventurer,White,106,False,False
+Boston Terrier,Companion,Tuxedo,110,False,False
+Bouvier des Flandres,Sleuth,Black,545,False,False
+Boxer,Companion,Fawn,112,False,False
+Briard,Sleuth,Black,115,False,False
+Brittany,Adventurer,Orange & White,122,False,False
+Brussels Griffon,Companion,Red,125,False,False
+Bull Terrier,Sleuth,White,132,False,False
+Bullmastiff,Sleuth,Fawn,134,False,False
+Cairn Terrier,Sleuth,Wheaten,140,False,False
+Canadian Eskimo,Adventurer,White,567,False,False
+Cane Corso,Sleuth,Black,141,False,False
+Cardigan Welsh Corgi,Sleuth,Brindle,148,False,False
+Cavalier King Charles Spaniel,Companion,Blenheim,152,False,False
+Chesapeake Bay Retriever,Adventurer,Brown,155,False,False
+Chihuahua,Companion,Fawn,161,True,False
+Chinese Crested,Companion,Hairless Black,164,False,False
+Chinese Shar-Pei,Sleuth,Fawn,173,False,False
+Chow Chow,Sleuth,Red,179,False,False
+Clumber Spaniel,Companion,White & Lemon,181,False,False
+Coton de Tulear,Companion,White,198,False,False
+Dachshund,Adventurer,Black & Tan,201,False,False
+Dalmatian,Adventurer,White & Black,206,False,False
+Dandie Dinmont Terrier,Companion,Pepper,209,False,False
+Doberman Pinscher,Sleuth,Black & Rust,210,False,False
+Dogo Argentino,Adventurer,White,214,False,False
+Dogue de Bordeaux,Sleuth,Fawn,216,False,False
+English Bulldog,Companion,Red Pied,222,False,False
+English Cocker Spaniel,Companion,Golden,184,False,False
+English Mastiff,Companion,Fawn,346,False,False
+English Setter,Adventurer,Blue Belton,230,False,False
+English Springer Spaniel,Adventurer,Liver & White,237,False,False
+Finnish Spitz,Adventurer,Red-Gold,241,False,False
+Flat-Coated Retriever,Companion,Black,242,False,False
+French Bulldog,Companion,Brindle,245,True,False
+German Pinscher,Sleuth,Black & Tan,248,False,False
+German Shepherd,Sleuth,Black & Tan,252,True,False
+German Shorthaired Pointer,Adventurer,Liver & White,257,False,False
+German Wirehaired Pointer,Adventurer,Liver Roan,261,False,False
+Glen of Imaal Terrier,Sleuth,Wheaten,265,False,False
+Golden Retriever,Companion,Golden,267,True,False
+Great Dane,Companion,Fawn,273,False,False
+Great Pyrenees,Adventurer,White,276,False,False
+Great Swiss Mountain Dog,Companion,Tricolor,558,False,False
+Greyhound,Adventurer,Brindle,284,True,False
+Griffon Nivernais,Adventurer,Wolf Gray,575,False,False
+Groenendael (Belgian Sheepdog),Sleuth,Black,535,False,False
+Havanese,Companion,Gold,291,False,False
+Irish Setter,Adventurer,Red,299,False,False
+Irish Terrier,Sleuth,Red,300,False,False
+Irish Water Spaniel,Adventurer,Liver,301,False,False
+Irish Wolfhound,Adventurer,Gray,305,False,False
+Italian Greyhound,Companion,Blue,309,False,False
+Jack Russell Terrier,Adventurer,White & Tan,316,True,False
+Japanese Chin,Companion,Black & White,317,False,False
+Japanese Spitz,Companion,White,321,False,False
+Keeshond,Companion,Wolf Gray,322,False,False
+Kerry Blue Terrier,Sleuth,Blue,325,False,False
+Kooikerhondje,Adventurer,Red & White,327,False,False
+Labrador Retriever,Companion,Black,328,True,False
+Lhasa Apso,Companion,Gold,334,False,False
+Lowchen,Companion,Black & White,338,False,False
+Maltese,Companion,White,343,False,False
+Neapolitan Mastiff,Sleuth,Blue,553,False,False
+Newfoundland,Companion,Black,359,False,False
+Norfolk Terrier,Companion,Red,365,False,False
+Norwegian Elkhound,Adventurer,Gray,368,False,False
+Norwich Terrier,Sleuth,Red,372,False,False
+Nova Scotia Duck Tolling Retriever,Adventurer,Red & White,551,False,False
+Old English Sheepdog,Sleuth,Gray & White,375,False,False
+Otterhound,Adventurer,Grizzle & Tan,377,False,False
+Papillon,Companion,White & Sable,382,False,False
+Pekingese,Companion,Red,387,False,False
+Pembroke Welsh Corgi,Sleuth,Red,392,False,False
+Pomeranian,Companion,Orange,399,False,False
+Poodle,Sleuth,White,407,False,False
+Portuguese Water Dog,Companion,Black,408,False,False
+Pug,Companion,Fawn,415,False,False
+Puli,Sleuth,Black,417,False,False
+Rat Terrier,Sleuth,Tricolor,559,False,False
+Rhodesian Ridgeback,Adventurer,Red Wheaten,422,False,False
+Rottweiler,Sleuth,Black & Tan,425,True,False
+Rough Collie,Sleuth,Sable & White,195,False,False
+Saint Bernard,Companion,Red & White,487,False,False
+Saluki,Adventurer,Cream,431,False,False
+Samoyed,Adventurer,White,439,False,False
+Schapendoes (Dutch Sheepdog),Sleuth,Black & White,440,False,False
+Schnauzer,Sleuth,Salt & Pepper,541,False,False
+Scottish Deerhound,Adventurer,Gray,446,False,False
+Scottish Terrier,Sleuth,Black,448,False,False
+Sealyham Terrier,Sleuth,White,451,False,False
+Shetland Sheepdog,Sleuth,Sable & White,456,False,False
+Shiba Inu,Adventurer,Red,460,False,False
+Shih Tzu,Companion,Gold & White,466,False,False
+Siberian Husky,Adventurer,Gray & White,470,True,False
+Soft Coated Wheaten Terrier,Companion,Wheaten,474,False,False
+Spanish Water Dog,Adventurer,Brown,476,False,False
+Spinone Italiano,Adventurer,Orange Roan,483,False,False
+Staffordshire Bull Terrier,Companion,Brindle,490,False,False
+Sussex Spaniel,Adventurer,Golden Liver,495,False,False
+Tibetan Spaniel,Companion,Gold,499,False,False
+Vizsla,Adventurer,Golden Rust,509,False,False
+Weimaraner,Adventurer,Silver Gray,512,False,False
+West Highland White Terrier,Companion,White,513,False,False
+Whippet,Companion,Brindle,516,False,False
+Wire Fox Terrier,Sleuth,White & Tan,522,False,False
+Wirehaired Dachshund,Adventurer,Wild Boar,536,False,False
+Yorkshire Terrier,Companion,Blue & Tan,524,False,False
+Anatolian Shepherd Dog,Sleuth,Fawn,583,False,False
+Mudi,Sleuth,Blue Merle,600,False,False
+Azawakh,Companion,Black & White,584,False,False
+Catahoula Leopard Dog,Adventurer,Chocolate Leopard,594,False,False
+Xoloitzcuintli,Sleuth,Piebald,589,False,False
+Kai Ken,All,Black Brindle,605,False,False
+Hokkaido,All,Red,608,False,False
+Australian Kelpie,adventurer,Black,614,False,False
+Boykin Spaniel,companion,Liver,621,False,False
+English Pointer,adventurer,Black & White Ticked,623,False,False
+Gordon Setter,adventurer,Black & Tan,628,False,False
+Leonberger,companion,Lion Gold,629,False,False
+Miniature Pinscher,companion,Red,633,False,False
+Schipperke,sleuth,Black,637,False,False
+Swedish Vallhund,sleuth,Wolf Sable,640,False,False
+Skye Terrier,sleuth,Black,642,False,False

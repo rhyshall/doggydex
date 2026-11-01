@@ -1,0 +1,12 @@
+/* Generated from constants/theme.ts; run node scripts/build-email-action.cjs. */
+:root {
+  --primary: #FF6A00;
+  --gold: #FFA51F;
+  --card: #FFF6E8;
+  --surface: #FFFDF7;
+  --text: #2F251F;
+  --text-secondary: #6B5747;
+  --border: #E7CDA8;
+  --radius-large: 28px;
+  --radius-medium: 20px;
+}

@@ -1,0 +1,14 @@
+{
+  "applied": true,
+  "writes": 5,
+  "plannedWrites": 5,
+  "totalBreeds": 152,
+  "coats": [
+    "Black",
+    "Gray",
+    "Cream",
+    "Fawn"
+  ],
+  "tier": null,
+  "verified": true
+}

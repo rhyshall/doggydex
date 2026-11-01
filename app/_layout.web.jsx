@@ -1,4 +1,11 @@
+import { TrainerPathProvider } from '@/components/trainer-path-provider';
+import { QuizSyncRecovery } from '@/components/quiz-sync-feedback';
+import { SplashProvider } from '@/components/splash-transition';
+import { AccountDeletionGate } from '@/components/account-deletion-gate';
+import { useEmailVerificationRequired } from '@/hooks/use-email-verification-required';
 import { AppBackground } from '@/components/app-background';
+import { FirstDiscoveryResume } from '@/components/first-discovery-resume';
+import { EndgameResume } from '@/components/endgame-resume';
 import { AudioProvider } from '@/components/audio-provider';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
@@ -18,6 +25,7 @@ export const unstable_settings = {
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const verificationRequired = useEmailVerificationRequired();
 
   useEffect(() => {
     initializeFirebaseAnalytics().catch(() => {});
@@ -41,18 +49,25 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? darkTheme : lightTheme}>
-      <AppBackground style={styles.container}>
-        <Stack screenOptions={{ contentStyle: { backgroundColor: 'transparent' } }}>
+      <SplashProvider><AccountDeletionGate><TrainerPathProvider><AppBackground style={styles.container}>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}>
+          <Stack.Protected guard={!verificationRequired}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: 'none' }} />
           <Stack.Screen name="doggydex" options={{ headerShown: false }} />
           <Stack.Screen name="quiz" options={{ headerShown: false, animation: 'fade' }} />
+          <Stack.Screen name="endgame" options={{ headerShown: false, animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="leaderboards" options={{ headerShown: false, animation: 'fade' }} />
+          <Stack.Screen name="profile" options={{ headerShown: false, animation: 'fade' }} />
           <Stack.Screen name="account" options={{ headerShown: false, animation: 'fade' }} />
           <Stack.Screen name="settings" options={{ headerShown: false, animation: 'fade' }} />
           <Stack.Screen name="about" options={{ headerShown: false, animation: 'fade' }} />
+          <Stack.Screen name="privacy-policy" options={{ headerShown: false, animation: 'fade' }} />
+          <Stack.Screen name="help" options={{ headerShown: false, animation: 'fade' }} />
           <Stack.Screen name="login" options={{ headerShown: false, animation: 'none' }} />
           <Stack.Screen name="signup" options={{ headerShown: false, animation: 'none' }} />
-          <Stack.Screen name="username-setup" options={{ headerShown: false }} />
+          <Stack.Screen name="oauthredirect" options={{ headerShown: false, animation: 'none' }} />
+          <Stack.Screen name="first-discovery" options={{ headerShown: false, animation: 'fade', gestureEnabled: false }} />
+          <Stack.Screen name="username-setup" options={{ headerShown: false, animation: 'none' }} />
           <Stack.Screen
             name="modal"
             options={{
@@ -61,8 +76,13 @@ export default function RootLayout() {
               contentStyle: { backgroundColor: 'transparent' },
             }}
           />
+        </Stack.Protected>
+          <Stack.Screen name="verify-email" options={{ headerShown: false, animation: 'none', gestureEnabled: false }} />
         </Stack>
-      </AppBackground>
+        <FirstDiscoveryResume verificationRequired={verificationRequired} />
+        <EndgameResume verificationRequired={verificationRequired} />
+        <QuizSyncRecovery />
+      </AppBackground></TrainerPathProvider></AccountDeletionGate></SplashProvider>
       <StatusBar style="auto" />
       <AudioProvider />
     </ThemeProvider>

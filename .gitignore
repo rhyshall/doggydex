@@ -36,6 +36,7 @@ yarn-error.*
 
 # local Firebase admin keys
 temp/*.json
+temp/migration-backups/
 *firebase-adminsdk*.json
 serviceAccount*.json
 
@@ -47,3 +48,27 @@ app-example
 # generated native folders
 /ios
 /android
+
+# Local exports, browser profiles, emulator caches and agent state.
+# Keep application source, Functions, docs and all breed assets versioned.
+/temp/
+/.expo-stale-backup-*/
+/.firebase/
+/.agents/
+/.codex/
+/.aws/
+/firebase-debug*.log
+/firestore-debug*.log
+/ui-debug*.log
+/database-debug*.log
+
+# Administrative backups can contain player data. Keep reviewed validation
+# reports available for version control instead of ignoring reports wholesale.
+/reports/*backup*.json
+/reports/*migration*.json
+
+# Local build/signing artifacts; never ignore source images or audio.
+*.aab
+*.apk
+*.keystore
+credentials.json

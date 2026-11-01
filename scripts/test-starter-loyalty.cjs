@@ -1,0 +1,10 @@
+const assert = require('node:assert/strict');
+const { getOriginalStarterBreedId, getStarterBonusXP } = require('../lib/progression-rules');
+const profile = { firstDiscovery: { breedId: 'beagle', isFirstDog: true }, ownedBreedIds: ['beagle', 'golden_retriever'], trainerPathState: { selectedBreedId: 'golden_retriever' } };
+assert.equal(getOriginalStarterBreedId(profile), 'beagle');
+assert.equal(getStarterBonusXP(profile, 'beagle'), 10);
+assert.equal(getStarterBonusXP(profile, 'golden_retriever'), 0, 'Later Wildcards are not the original starter');
+assert.equal(getStarterBonusXP(profile, 'Beagle'), 0, 'Compare IDs, not display names');
+for (const missing of [null, {}, { firstDiscovery: { breedId: 'beagle' } }, { firstDiscovery: { isFirstDog: true } }]) assert.equal(getStarterBonusXP(missing, 'beagle'), 0);
+assert.equal(getStarterBonusXP({ onboarding: { firstDiscoveryVersion: 1 }, firstDiscovery: { breedId: 'beagle', chosenAt: 123 } }, 'beagle'), 10, 'Recorded legacy onboarding choice qualifies');
+console.log('PASS: original starter identity, Wildcard exclusion, ID comparison, legacy choice and missing-data fallback.');

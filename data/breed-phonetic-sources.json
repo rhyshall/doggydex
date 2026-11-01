@@ -1,0 +1,34 @@
+{
+  "conventions": "Manually authored English respellings, with stressed syllables capitalized and syllables separated by hyphens. Standard English compounds use their ordinary English pronunciation. Use one accepted English version for borrowed names; these are learning aids, not IPA or a replacement for existing audio.",
+  "maintenance": "Edit phoneticPronunciation in dog-breeds.json, then run node scripts/build-breed-phonetics.cjs. The compact index avoids loading coat data in quiz and notification text components. No automatic pronunciation fallback is permitted.",
+  "reviewed": "2026-10-26",
+  "references": [
+    "https://www.akc.org/expert-advice/dog-breeds/how-to-pronounce-breed-names/",
+    "https://www.akc.org/wp-content/uploads/2025/12/FSS-Breed-Pronunciation-12.25.pdf",
+    "https://www.samoyedclubofamerica.org/the-samoyed/",
+    "https://www.usactc.org/coton/coton-f-a-q/",
+    "https://www.kooiker.ca/",
+    "https://images.akc.org/pdf/breeds/standards/Keeshond.pdf",
+    "https://www.royalkennelclub.com/search/breeds-a-to-z/breeds/toy/lowchen-little-lion-dog/",
+    "https://www.akc.org/dog-breeds/xoloitzcuintli/",
+    "https://www.akc.org/dog-breeds/azawakh/",
+    "https://www.ukcdogs.com/mudi",
+    "https://www.akc.org/dog-breeds/Basset-Fauve-de-Bretagne/",
+    "https://dictionary.cambridge.org/us/dictionary/english/weimaraner",
+    "https://dictionary.cambridge.org/us/pronunciation/english/bouvier-des-flandres",
+    "https://dictionary.cambridge.org/us/pronunciation/english/schapendoes",
+    "https://dictionary.cambridge.org/us/pronunciation/english/basenji",
+    "https://dictionary.cambridge.org/us/pronunciation/english/borzoi",
+    "https://dictionary.cambridge.org/us/pronunciation/english/schipperke",
+    "https://dictionary.cambridge.org/dictionary/english/vizsla",
+    "https://dictionary.cambridge.org/pronunciation/english/leonberger"
+  ],
+  "variantChoices": {
+    "samoyed": "Breed-club final-syllable stress.",
+    "weimaraner": "Cambridge US first-syllable stress and initial W.",
+    "bolognese": "AKC breed-specific NAYZ ending.",
+    "lowchen": "Royal Kennel Club English approximation.",
+    "schapendoes": "Cambridge US pronunciation. Parenthetical English name retained.",
+    "bouvier_des_flandres": "Cambridge US pronunciation."
+  }
+}

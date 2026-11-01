@@ -1,7 +1,6 @@
 import { DoggyDexTheme } from '@/constants/theme';
 import { BlurView } from 'expo-blur';
 import { ImageBackground, Platform, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Optionally import LinearGradient if you want to keep the gradient overlay
 // import { LinearGradient } from 'expo-linear-gradient';
@@ -11,7 +10,7 @@ const BACKGROUND_IMAGE = require('../img/background.jpg');
 
 export function AppBackground({ children, style }) {
   return (
-    <SafeAreaView style={[styles.safeArea, style]} edges={['top', 'bottom', 'left', 'right']}>
+    <View style={[styles.safeArea, style]}>
       <ImageBackground
         source={BACKGROUND_IMAGE}
         style={styles.background}
@@ -26,7 +25,7 @@ export function AppBackground({ children, style }) {
           <View style={StyleSheet.absoluteFillObject}>{children}</View>
         </View>
       </ImageBackground>
-    </SafeAreaView>
+    </View>
   );
 }
 

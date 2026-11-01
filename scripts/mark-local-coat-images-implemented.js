@@ -18,6 +18,7 @@ const imageSlots = [
   { filenameField: 'img_three_filename', existsField: 'image_three_exists' },
   { filenameField: 'img_four_filename', existsField: 'image_four_exists' },
   { filenameField: 'img_five_filename', existsField: 'image_five_exists' },
+  { filenameField: 'img_six_filename', existsField: 'image_six_exists' },
 ];
 
 async function run() {

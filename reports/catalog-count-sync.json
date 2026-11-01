@@ -1,0 +1,16 @@
+{
+  "before": {
+    "breeds": 138,
+    "coats": 535
+  },
+  "after": {
+    "breeds": 141,
+    "coats": 553
+  },
+  "addedBreeds": [
+    "azawakh",
+    "catahoula_leopard_dog",
+    "xoloitzcuintli"
+  ],
+  "tiersUnchanged": true
+}

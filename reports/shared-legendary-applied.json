@@ -1,0 +1,58 @@
+{
+  "applied": true,
+  "breedIds": [
+    "kai_ken",
+    "hokkaido"
+  ],
+  "patch": {
+    "class": "all",
+    "classes": [
+      "companion",
+      "sleuth",
+      "adventurer"
+    ],
+    "trainer_path_excluded": false,
+    "trainer_path_version": 3
+  },
+  "legendaryTier": {
+    "name": "Legendary",
+    "size": 5,
+    "unlock": {
+      "type": "class_discovery",
+      "chosenClassFirst": true
+    },
+    "slots": [
+      {
+        "class": "companion",
+        "breedId": "azawakh"
+      },
+      {
+        "class": "sleuth",
+        "breedId": "xoloitzcuintli"
+      },
+      {
+        "class": "adventurer",
+        "breedId": "catahoula_leopard_dog"
+      },
+      {
+        "class": "all",
+        "breedId": "kai_ken",
+        "requiredClasses": [
+          "companion",
+          "sleuth",
+          "adventurer"
+        ]
+      },
+      {
+        "class": "all",
+        "breedId": "hokkaido",
+        "requiredClasses": [
+          "companion",
+          "sleuth",
+          "adventurer"
+        ]
+      }
+    ]
+  },
+  "verified": true
+}

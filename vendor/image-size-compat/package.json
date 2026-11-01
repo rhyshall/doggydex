@@ -1,0 +1,11 @@
+{
+  "name": "@doggydex/image-size-compat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Metro-compatible CommonJS/file API over the patched image-size parser",
+  "main": "index.cjs",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "image-size-parser": "npm:image-size@2.0.4"
+  }
+}

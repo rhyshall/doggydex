@@ -1,8 +1,9 @@
 Afghan Hound
 Airedale Terrier
 Akita
-Akita (American)
+American Akita
 Alaskan Malamute
+American Cocker Spaniel
 American Eskimo Dog
 American Staffordshire Terrier
 American Water Spaniel
@@ -42,7 +43,6 @@ Chinese Crested
 Chinese Shar-Pei
 Chow Chow
 Clumber Spaniel
-American Cocker Spaniel
 Collie
 Coton de Tulear
 Dachshund
@@ -104,6 +104,7 @@ Puli
 Rhodesian Ridgeback
 Rottweiler
 Saint Bernard
+Saint Bernard
 Saluki
 Samoyed
 Schapendoes
@@ -114,10 +115,10 @@ Shetland Sheepdog
 Shiba Inu
 Shih Tzu
 Siberian Husky
+Skye Terrier
 Soft Coated Wheaten Terrier
 Spanish Water Dog
 Spinone Italiano
-Saint Bernard
 Staffordshire Bull Terrier
 Sussex Spaniel
 Tibetan Spaniel

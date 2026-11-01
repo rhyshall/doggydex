@@ -1,13 +1,17 @@
 import { DoggyDexHeader } from '@/components/doggydex-header';
 import { FrostedGlassCard } from '@/components/frosted-glass-card';
+import { PASSWORD_RESET_MESSAGE, requestPasswordReset } from '@/lib/password-reset';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { auth } from '@/lib/firebase-services';
-import { beginSignInTransition, finishSignInTransition } from '@/lib/auth-transition';
+import { requiresEmailVerification } from '@/lib/email-verification';
+import { getSignupPasswordError, SIGNUP_PASSWORD_GUIDANCE } from '@/lib/signup-password';
+import { beginGoogleSignInNavigation, beginSignInTransition, finishSignInTransition } from '@/lib/auth-transition';
 import { getUserProfileUsername, hasUsername, upsertUserProfile } from '@/lib/user-store';
 import { SplashTransition } from '@/components/splash-transition';
 import { DoggyDexTheme } from '@/constants/theme';
 import { commonStyles } from '@/styles/common';
+import { MaterialIcons } from '@expo/vector-icons';
 import * as AuthSession from 'expo-auth-session';
 import * as Google from 'expo-auth-session/providers/google';
 import Constants from 'expo-constants';
@@ -22,8 +26,44 @@ import {
     signInWithPopup,
 } from 'firebase/auth';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import GoogleIcon from './google-icon';
+
+function SignupField({ label, value, onChangeText, password = false, ...inputProps }) {
+  const [focused, setFocused] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const showLabel = focused || value.length > 0;
+  return (
+    <View style={[styles.input, styles.signupField, focused && styles.inputFocused]}>
+      {showLabel ? <ThemedText pointerEvents="none" style={styles.fieldLabel}>{label}</ThemedText> : null}
+      <TextInput
+        {...inputProps}
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={showLabel ? '' : label}
+        accessibilityLabel={label}
+        placeholderTextColor={AUTH_INPUT_PLACEHOLDER_COLOR}
+        autoCapitalize="none"
+        autoCorrect={false}
+        secureTextEntry={password && !visible}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        style={[styles.signupInput, showLabel && styles.signupInputLabeled, password && styles.passwordInput]}
+      />
+      {password ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
+          onPress={() => setVisible((previous) => !previous)}
+          style={({ pressed }) => [styles.passwordToggle, pressed && { opacity: 0.6 }]}
+        >
+          <MaterialIcons name={visible ? 'visibility-off' : 'visibility'} size={21} color={DoggyDexTheme.colors.textSecondary} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
 
 const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_WEB_CLIENT_ID || process.env.WEB_CLIENT_ID;
 const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_IOS_CLIENT_ID || process.env.IOS_CLIENT_ID;
@@ -74,17 +114,56 @@ export default function AuthGateScreen({ mode }) {
   const router = useRouter();
   const localSearchParams = useLocalSearchParams();
   const isSignInMode = mode === 'signin';
+  const insets = useSafeAreaInsets();
 
   const [checkedAuth, setCheckedAuth] = useState(false);
   const [isRoutingAuthenticatedUser, setIsRoutingAuthenticatedUser] = useState(false);
   const [isAuthPending, setIsAuthPending] = useState(false);
   const [isProcessingOAuthReturn, setIsProcessingOAuthReturn] = useState(false);
   const [signInError, setSignInError] = useState(null);
+  const [emailValidation, setEmailValidation] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [isResetPending, setIsResetPending] = useState(false);
+  const [resetMessage, setResetMessage] = useState('');
+  const [resetCooldown, setResetCooldown] = useState(0);
+  const resetPendingRef = useRef(false);
+  const resetRetryAtRef = useRef(0);
   const [focusedField, setFocusedField] = useState(null);
   const routingUserUidRef = useRef(null);
   const routeAttemptIdRef = useRef(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setResetCooldown(Math.max(0, Math.ceil((resetRetryAtRef.current - Date.now()) / 1000)));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  async function handlePasswordReset() {
+    if (resetPendingRef.current || Date.now() < resetRetryAtRef.current) return;
+    setSignInError(null);
+    setResetMessage('');
+    setEmailValidation('');
+    if (!email.trim()) {
+      setEmailValidation('Please enter your email first.');
+      return;
+    }
+    resetPendingRef.current = true;
+    setIsResetPending(true);
+    try {
+      await requestPasswordReset(auth, email);
+      setResetMessage(PASSWORD_RESET_MESSAGE);
+      resetRetryAtRef.current = Date.now() + 60000;
+      setResetCooldown(60);
+    } catch (error) {
+      setSignInError(error.message);
+    } finally {
+      resetPendingRef.current = false;
+      setIsResetPending(false);
+    }
+  }
 
   const [request, response, promptAsync] = Google.useAuthRequest({
     webClientId: GOOGLE_WEB_CLIENT_ID,
@@ -127,6 +206,12 @@ export default function AuthGateScreen({ mode }) {
   const routeSignedInUser = useCallback(async (firebaseUser = auth.currentUser) => {
     if (!firebaseUser) {
       setIsRoutingAuthenticatedUser(false);
+      return;
+    }
+
+    if (requiresEmailVerification(firebaseUser)) {
+      finishSignInTransition();
+      router.replace('/verify-email');
       return;
     }
 
@@ -260,7 +345,7 @@ export default function AuthGateScreen({ mode }) {
     if (code === 'auth/user-disabled') return 'This account has been disabled. Contact support.';
 
     if (context === 'create') {
-      if (code === 'auth/weak-password') return 'Password must be at least 6 characters.';
+      if (code === 'auth/weak-password') return SIGNUP_PASSWORD_GUIDANCE;
       if (code === 'auth/email-already-in-use') return 'Account already exists. Sign in with your password.';
       if (code === 'auth/operation-not-allowed') return 'Email/password sign-in is not enabled in Firebase Auth.';
       return 'Could not create account right now. Please try again.';
@@ -298,11 +383,17 @@ export default function AuthGateScreen({ mode }) {
         return;
       }
 
-      await promptAsync();
+      const releaseNavigation = beginGoogleSignInNavigation(request?.redirectUri, request?.state);
+      try {
+        await promptAsync();
+      } finally {
+        releaseNavigation();
+      }
     } catch (error) {
       finishSignInTransition();
       console.warn('Failed to sign in with Google', error);
       setSignInError('Could not sign in with Google. Please try again.');
+      setIsAuthPending(false);
     } finally {
       if (Platform.OS === 'web') {
         setIsAuthPending(false);
@@ -315,6 +406,21 @@ export default function AuthGateScreen({ mode }) {
 
     if (!normalizedEmail || !password) {
       setSignInError('Enter both email and password');
+      return null;
+    }
+
+    const passwordError = getSignupPasswordError(password);
+    if (passwordError) {
+      setSignInError(passwordError);
+      return null;
+    }
+
+    if (!confirmPassword) {
+      setSignInError('Please re-type your password');
+      return null;
+    }
+    if (password !== confirmPassword) {
+      setSignInError('Passwords do not match');
       return null;
     }
 
@@ -398,21 +504,33 @@ export default function AuthGateScreen({ mode }) {
   }
 
   if (!checkedAuth || isRoutingAuthenticatedUser || isAuthPending || isProcessingOAuthReturn) {
-    return <SplashTransition />;
+    return <SplashTransition message={isRoutingAuthenticatedUser ? 'Preparing your trainer profile…' : isAuthPending || isProcessingOAuthReturn ? 'Signing you in…' : 'Checking your account…'} />;
   }
 
   function handleEmailChange(value) {
     setEmail(value);
+    setEmailValidation('');
+    setResetMessage('');
+    setSignInError(null);
   }
 
   return (
-    <ThemedView style={{ flex: 1, backgroundColor: 'transparent', justifyContent: 'center', alignItems: 'center' }}>
+    <ThemedView style={{ flex: 1, backgroundColor: 'transparent' }}>
+      <View style={[styles.backBar, { paddingTop: insets.top + 8, paddingLeft: Math.max(insets.left + 16, 20) }]}>
+        <Link href="/doggydex" replace asChild>
+          <Pressable accessibilityRole="button" accessibilityLabel="Go back" hitSlop={2} style={({ pressed }) => [styles.backButton, pressed && styles.buttonPressed]}>
+            <MaterialIcons name="arrow-back" size={27} color={DoggyDexTheme.colors.text} />
+          </Pressable>
+        </Link>
+      </View>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingTop: 16, paddingBottom: Math.max(insets.bottom, 16) }}>
       <FrostedGlassCard style={[
         styles.authCard,
       ]}>
 
         <View style={{ width: '100%' }}>
-          <DoggyDexHeader style={styles.authLogo} />
+          <DoggyDexHeader style={[styles.authLogo, !isSignInMode && styles.signupLogo]} />
         </View>
         <View style={require('@/styles/homeStyles').homeStyles.chooserSubtitleWrap}>
           <ThemedText style={[
@@ -424,11 +542,19 @@ export default function AuthGateScreen({ mode }) {
         </View>
 
           <View style={{ width: '100%', alignItems: 'center', justifyContent: 'center', display: 'flex' }}>
+            {!isSignInMode ? <>
+              <SignupField label="Email" value={email} onChangeText={handleEmailChange} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
+              <SignupField label="Password" value={password} onChangeText={(value) => { setPassword(value); setSignInError(null); }} password autoComplete="new-password" textContentType="newPassword" />
+              <ThemedText style={styles.passwordGuidance}>{SIGNUP_PASSWORD_GUIDANCE}</ThemedText>
+              <SignupField label="Confirm password" value={confirmPassword} onChangeText={(value) => { setConfirmPassword(value); setSignInError(null); }} password autoComplete="new-password" textContentType="newPassword" />
+            </> : <>
             <TextInput
               value={email}
               onChangeText={handleEmailChange}
               placeholder="Email"
-              placeholderTextColor={AUTH_INPUT_PLACEHOLDER_COLOR}
+              accessibilityLabel="Email"
+              editable={!isResetPending}
+              placeholderTextColor={DoggyDexTheme.colors.textSecondary}
               autoCapitalize="none"
               keyboardType="email-address"
               onFocus={() => setFocusedField('email')}
@@ -436,25 +562,39 @@ export default function AuthGateScreen({ mode }) {
               style={[
                 styles.input,
                 focusedField === 'email' && styles.inputFocused,
-                { textAlign: 'center', marginBottom: 4 }
+                { textAlign: 'center', marginBottom: 0 }
               ]}
             />
+            <View style={styles.emailValidationSlot}>
+              <ThemedText accessibilityLiveRegion="polite" style={styles.emailValidation}>{emailValidation || ' '}</ThemedText>
+            </View>
       <TextInput
         value={password}
-        onChangeText={setPassword}
+        onChangeText={(value) => { setPassword(value); setSignInError(null); }}
         placeholder="Password"
-        placeholderTextColor={AUTH_INPUT_PLACEHOLDER_COLOR}
+        accessibilityLabel="Password"
+        autoCapitalize="none"
+        autoCorrect={false}
+        placeholderTextColor={DoggyDexTheme.colors.textSecondary}
         secureTextEntry
         onFocus={() => setFocusedField('password')}
         onBlur={() => setFocusedField((prev) => (prev === 'password' ? null : prev))}
               style={[
                 styles.input,
                 focusedField === 'password' && styles.inputFocused,
-                { textAlign: 'center', marginBottom: 12 }
+                { textAlign: 'center', marginTop: 0, marginBottom: 0 }
               ]}
       />
 
+            <View style={styles.forgotPasswordRow}>
+              <Pressable accessibilityRole="button" accessibilityState={{ disabled: isResetPending || resetCooldown > 0, busy: isResetPending }} disabled={isResetPending || resetCooldown > 0} onPress={handlePasswordReset} style={styles.forgotPasswordButton}>
+                <ThemedText style={{ fontSize: 14, color: DoggyDexTheme.colors.textSecondary, textDecorationLine: 'underline' }}>{isResetPending ? 'Sending reset link…' : resetCooldown > 0 ? `Resend reset link in ${resetCooldown}s` : 'Forgot password?'}</ThemedText>
+              </Pressable>
+            </View>
+            </>}
+
             {signInError ? <ThemedText style={styles.signInError}>{signInError}</ThemedText> : null}
+            {resetMessage ? <ThemedText accessibilityLiveRegion="polite" style={styles.resetMessage}>{resetMessage}</ThemedText> : null}
 
             <View style={[styles.authControls, { alignItems: 'center', width: '100%' }]}> 
         <Pressable
@@ -466,7 +606,7 @@ export default function AuthGateScreen({ mode }) {
           pressed && styles.buttonPressed,
           { marginBottom: 14 }
         ]}
-        disabled={isAuthPending}
+        disabled={isAuthPending || isResetPending}
         onPress={handleEmailAction}>
         <ThemedText type="subtitle" style={[styles.buttonLabel, styles.authPrimaryLabel]}>
           {isSignInMode ? 'Sign In' : 'Create Account'}
@@ -488,7 +628,7 @@ export default function AuthGateScreen({ mode }) {
           pressed && styles.buttonPressed,
           { marginTop: 14 }
         ]}
-        disabled={isAuthPending || (Platform.OS !== 'web' && !request)}
+        disabled={isAuthPending || isResetPending || (Platform.OS !== 'web' && !request)}
         onPress={handleGoogleSignIn}>
         <View style={styles.googleButtonContent}>
                   <GoogleIcon size={28} style={styles.googleLogo} />
@@ -496,23 +636,23 @@ export default function AuthGateScreen({ mode }) {
         </View>
         </Pressable>
 
-              <View style={{ width: '100%', marginTop: 32 }}>
-                <Link href="/doggydex" replace asChild>
-                  <Pressable style={({ hovered, pressed }) => [styles.switchLink, hovered && styles.switchLinkHover, pressed && styles.switchLinkPressed]}>
-                    {({ hovered, pressed }) => (
-                      <ThemedText style={[styles.switchLinkText, hovered && styles.switchLinkTextHover, pressed && styles.switchLinkTextPressed]}>← Back</ThemedText>
-                    )}
-                  </Pressable>
-                </Link>
-              </View>
             </View>
           </View>
         </FrostedGlassCard>
+      </ScrollView>
+      </KeyboardAvoidingView>
     </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
+  emailValidationSlot: { width: '100%', maxWidth: 340, minHeight: 31, paddingHorizontal: 4, paddingBottom: 5, justifyContent: 'center' },
+  emailValidation: { fontSize: 14, lineHeight: 20, fontWeight: '500', color: '#B42318' },
+  forgotPasswordRow: { width: '100%', maxWidth: 340, alignItems: 'flex-end' },
+  forgotPasswordButton: { minHeight: 44, justifyContent: 'center', paddingLeft: 12, paddingRight: 12 },
+  resetMessage: { width: '100%', maxWidth: 340, marginTop: 12, padding: 12, borderRadius: 12, backgroundColor: DoggyDexTheme.colors.surface, color: DoggyDexTheme.colors.textSecondary, fontSize: 14, lineHeight: 21, textAlign: 'center' },
+  backBar: { paddingBottom: 8, alignItems: 'flex-start' },
+  backButton: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
   authCard: {
     width: 440,
     maxWidth: '94%',
@@ -521,9 +661,10 @@ const styles = StyleSheet.create({
     paddingVertical: 32,
   },
   authLogo: {
-    marginBottom: 28,
+    marginBottom: 2,
     transform: [{ scale: 1.18 }],
   },
+  signupLogo: { marginBottom: 8 },
   container: {
     flex: 1,
     backgroundColor: 'transparent',
@@ -616,6 +757,10 @@ const styles = StyleSheet.create({
     backgroundColor: DoggyDexTheme.colors.surface,
     borderWidth: 1,
     borderColor: DoggyDexTheme.colors.border,
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 3,
   },
   googleButtonHover: {
     backgroundColor: DoggyDexTheme.colors.card,
@@ -700,6 +845,26 @@ const styles = StyleSheet.create({
     letterSpacing: 0.75,
     fontWeight: '600',
   },
+  passwordGuidance: {
+    width: '100%',
+    maxWidth: 340,
+    paddingHorizontal: 4,
+    marginTop: 5,
+    fontSize: 11,
+    lineHeight: 15,
+    fontWeight: '400',
+    color: DoggyDexTheme.colors.textMuted,
+  },
+  signupField: { paddingHorizontal: 0, paddingVertical: 0, minHeight: 60, justifyContent: 'center' },
+  fieldLabel: { position: 'absolute', left: 12, top: 5, right: 46, fontSize: 11, lineHeight: 15, color: DoggyDexTheme.colors.textSecondary, fontWeight: '600' },
+  signupInput: {
+    width: '100%', minHeight: 58, fontFamily: APP_FONT_FAMILY, fontSize: 14, lineHeight: 20,
+    color: AUTH_INPUT_TEXT_COLOR, paddingHorizontal: 12, paddingVertical: 16,
+    ...(Platform.OS === 'web' ? { outlineStyle: 'none' } : null),
+  },
+  signupInputLabeled: { paddingTop: 24, paddingBottom: 8 },
+  passwordInput: { paddingRight: 48 },
+  passwordToggle: { position: 'absolute', right: 2, top: 5, width: 44, height: 48, justifyContent: 'center', alignItems: 'center' },
   signInError: {
     fontSize: 13,
     lineHeight: 18,

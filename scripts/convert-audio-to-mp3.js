@@ -53,4 +53,19 @@ function visit(directory) {
   }
 }
 
-visit(audioRoot);
+if (process.argv.includes('--timer-warning-only')) {
+  convertWav(path.join(audioRoot, 'sfx', 'timer_warning.wav'));
+  convertWav(path.join(audioRoot, 'sfx', 'countdown_tick.wav'));
+}
+else if (process.argv.includes('--high-score-voice-only')) convertWav(path.join(audioRoot, 'sfx', 'high_score_voice.wav'));
+else if (process.argv.includes('--streak-only')) convertWav(path.join(audioRoot, 'sfx', 'streak.wav'));
+else if (process.argv.includes('--touch-only')) convertWav(path.join(audioRoot, 'sfx', 'touch.wav'));
+else if (process.argv.includes('--music-only')) convertWav(path.join(audioRoot, 'music', 'quiz_adventure.wav'));
+else if (process.argv.includes('--page-turn-only')) convertWav(path.join(audioRoot, 'sfx', 'page_turn.wav'));
+else if (process.argv.includes('--breed-complete-only')) convertWav(path.join(audioRoot, 'sfx', 'breed_complete.wav'));
+else if (process.argv.includes('--correct-only')) convertWav(path.join(audioRoot, 'sfx', 'correct.wav'));
+else if (process.argv.includes('--discovery-only')) convertWav(path.join(audioRoot, 'sfx', 'discovery.wav'));
+else if (process.argv.includes('--game-over-only')) convertWav(path.join(audioRoot, 'sfx', 'game_over.wav'));
+else if (process.argv.includes('--level-up-only')) convertWav(path.join(audioRoot, 'sfx', 'level_up.wav'));
+else if (process.argv.includes('--tier-unlock-only')) convertWav(path.join(audioRoot, 'sfx', 'tier_unlock.wav'));
+else visit(audioRoot);

@@ -1,3 +1,5 @@
+import { TrainerPathUpgrade } from '@/components/trainer-path-upgrade';
+import { useBreedPhonetics } from '@/hooks/use-breed-phonetics';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { DoggyDexTheme } from '@/constants/theme';
@@ -13,12 +15,10 @@ import {
   subscribeToAudioPreferences,
 } from '@/lib/audio-manager';
 import { MaterialIcons } from '@expo/vector-icons';
-import { useAssets } from 'expo-asset';
-import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useRouter } from 'expo-router';
 import { onAuthStateChanged } from 'firebase/auth';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 function SettingRow({ description, icon, label, onChange, value }) {
@@ -56,26 +56,7 @@ export default function SettingsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [audioPreferences, setAudioPreferences] = useState(getAudioPreferences());
-  const [audioTestAssets, audioTestAssetError] = useAssets([
-    require('../assets/audio/sfx/correct.mp3'),
-  ]);
-  const audioTestUri = audioTestAssets?.[0]?.localUri || audioTestAssets?.[0]?.uri || null;
-  const audioTestPlayer = useAudioPlayer(null, {
-    downloadFirst: false,
-    keepAudioSessionActive: true,
-    updateInterval: 100,
-  });
-  const audioTestStatus = useAudioPlayerStatus(audioTestPlayer);
-
-  useEffect(() => {
-    audioTestPlayer.volume = 1;
-    audioTestPlayer.loop = false;
-  }, [audioTestPlayer]);
-
-  useEffect(() => {
-    if (audioTestUri) audioTestPlayer.replace({ uri: audioTestUri });
-  }, [audioTestPlayer, audioTestUri]);
-
+  const [showPhonetics, setShowPhonetics] = useBreedPhonetics();
   useEffect(() => onAuthStateChanged(auth, (user) => {
     if (!user) router.replace('/doggydex');
   }), [router]);
@@ -140,6 +121,7 @@ export default function SettingsScreen() {
         </View>
 
         <View>
+          <TrainerPathUpgrade />
           <ThemedText style={styles.sectionLabel}>AUDIO &amp; FEEDBACK</ThemedText>
           <View style={styles.card}>
             <SettingRow
@@ -151,7 +133,7 @@ export default function SettingsScreen() {
             />
             <View style={styles.divider} />
             <SettingRow
-              description="Answers, achievements & celebrations"
+              description="Quiz feedback, discoveries & rewards"
               icon="volume-up"
               label="Sound Effects"
               value={audioPreferences.soundEffectsEnabled}
@@ -176,38 +158,16 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        {__DEV__ ? (
-          <View style={styles.audioTestCard}>
-            <ThemedText style={styles.audioTestTitle}>Audio self-test</ThemedText>
-            <ThemedText style={styles.audioTestStatus}>
-              {`Loaded: ${audioTestStatus.isLoaded ? 'yes' : 'no'}  •  Playing: ${audioTestStatus.playing ? 'yes' : 'no'}  •  Muted: ${audioTestStatus.mute ? 'yes' : 'no'}`}
-            </ThemedText>
-            <ThemedText style={styles.audioTestStatus}>
-              {`State: ${audioTestStatus.playbackState || 'unknown'}  •  Waiting: ${audioTestStatus.reasonForWaitingToPlay || 'no'}`}
-            </ThemedText>
-            <ThemedText style={styles.audioTestStatus} numberOfLines={3}>
-              {audioTestAssetError
-                ? `Asset error: ${audioTestAssetError.message || String(audioTestAssetError)}`
-                : `Asset URI: ${audioTestUri || 'not resolved'}`}
-            </ThemedText>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                try {
-                  if (audioTestStatus.playing) void audioTestPlayer.seekTo(0);
-                  audioTestPlayer.setPlaybackRate(0.65);
-                  audioTestPlayer.play();
-                } catch (error) {
-                  console.warn('[AUDIO] Self-test playback failed', error);
-                }
-              }}
-              style={({ pressed }) => [styles.audioTestButton, pressed && styles.pressed]}
-            >
-              <ThemedText style={styles.audioTestButtonText}>Play test sound</ThemedText>
-            </Pressable>
+        <View>
+          <ThemedText style={styles.sectionLabel}>QUIZ DISPLAY</ThemedText>
+          <View style={styles.card}>
+            <SettingRow icon="record-voice-over" label="Show Breed Pronunciations"
+              description="Display phonetic pronunciations beneath breed names during quizzes."
+              value={showPhonetics} onChange={enabled => {
+                void setShowPhonetics(enabled).catch(() => Alert.alert('Could not save preference', 'Please try again.'));
+              }} />
           </View>
-        ) : null}
-
+        </View>
       </ScrollView>
     </ThemedView>
   );
@@ -226,24 +186,19 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,246,232,0.96)',
     ...DoggyDexTheme.shadow,
   },
-  title: { flex: 1, color: '#FFFFFF', fontSize: 28, lineHeight: 34, fontWeight: '900', textAlign: 'center' },
+  title: { flex: 1, minWidth: 0, color: '#FFFFFF', fontSize: 33, lineHeight: 40, fontWeight: '800', textAlign: 'center', textShadowColor: 'rgba(65,39,23,0.35)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
   headerSpacer: { width: 44 },
-  sectionLabel: { color: '#6C5745', fontSize: 12, lineHeight: 17, fontWeight: '900', letterSpacing: 1.1, marginLeft: 6, marginBottom: 9 },
+  sectionLabel: { color: '#503323', fontSize: 15, lineHeight: 21, fontWeight: '800', letterSpacing: 1.3, marginLeft: 6, marginBottom: 9 },
   card: { paddingHorizontal: 14, paddingVertical: 5, borderRadius: DoggyDexTheme.radii.large, backgroundColor: 'rgba(255,246,232,0.96)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.8)', ...DoggyDexTheme.shadow },
   settingRow: { minHeight: 78, borderRadius: 14, flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 4 },
-  settingRowButton: { flex: 1, minHeight: 78, borderRadius: 14, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 4, paddingVertical: 12 },
+  settingRowButton: { flex: 1, minWidth: 0, minHeight: 78, borderRadius: 14, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 4, paddingVertical: 12 },
   settingRowPressed: { backgroundColor: 'rgba(247,181,111,0.13)' },
-  settingIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF0D4' },
+  settingIcon: { width: 40, height: 40, flexShrink: 0, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF0D4' },
   settingCopy: { flex: 1, minWidth: 0 },
-  settingTitle: { color: DoggyDexTheme.colors.text, fontSize: 15, lineHeight: 20, fontWeight: '900' },
-  settingDescription: { color: DoggyDexTheme.colors.textSecondary, fontSize: 12, lineHeight: 17, marginTop: 2 },
+  settingTitle: { color: '#492D20', fontSize: 15, lineHeight: 21, fontWeight: '800' },
+  settingDescription: { color: '#796653', fontSize: 12, lineHeight: 17, fontWeight: '400', marginTop: 2 },
   settingStatus: { width: 28, color: DoggyDexTheme.colors.textSecondary, fontSize: 10, lineHeight: 14, fontWeight: '900', textAlign: 'right' },
   settingStatusEnabled: { color: DoggyDexTheme.colors.primary },
   divider: { height: 1, backgroundColor: '#E6D8C8', marginLeft: 56, marginRight: 4 },
-  audioTestCard: { gap: 7, padding: 16, borderRadius: 16, backgroundColor: 'rgba(255,246,232,0.96)', ...DoggyDexTheme.shadow },
-  audioTestTitle: { color: DoggyDexTheme.colors.text, fontSize: 15, lineHeight: 20, fontWeight: '900' },
-  audioTestStatus: { color: DoggyDexTheme.colors.textSecondary, fontSize: 11, lineHeight: 16 },
-  audioTestButton: { alignSelf: 'flex-start', marginTop: 4, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 10, backgroundColor: DoggyDexTheme.colors.primary },
-  audioTestButtonText: { color: '#FFFFFF', fontSize: 13, lineHeight: 17, fontWeight: '900' },
   pressed: { opacity: 0.72 },
 });

@@ -1,0 +1,81 @@
+{
+  "checkedAt": "2026-11-01T00:38:39.247Z",
+  "paths": {
+    "companion": {
+      "regularBreeds": 135,
+      "starterWildcardPool": 12,
+      "legendaryBreeds": 5,
+      "totalUniqueBreeds": 152,
+      "tierSlots": [
+        8,
+        6,
+        6,
+        8,
+        7,
+        9,
+        10,
+        12,
+        13,
+        15,
+        13,
+        10,
+        8,
+        8,
+        8,
+        6
+      ],
+      "wildcardSlots": 12
+    },
+    "sleuth": {
+      "regularBreeds": 135,
+      "starterWildcardPool": 12,
+      "legendaryBreeds": 5,
+      "totalUniqueBreeds": 152,
+      "tierSlots": [
+        8,
+        6,
+        6,
+        8,
+        7,
+        9,
+        9,
+        12,
+        13,
+        15,
+        13,
+        10,
+        9,
+        8,
+        8,
+        6
+      ],
+      "wildcardSlots": 12
+    },
+    "adventurer": {
+      "regularBreeds": 135,
+      "starterWildcardPool": 12,
+      "legendaryBreeds": 5,
+      "totalUniqueBreeds": 152,
+      "tierSlots": [
+        8,
+        6,
+        6,
+        8,
+        7,
+        9,
+        9,
+        12,
+        13,
+        15,
+        13,
+        10,
+        9,
+        8,
+        8,
+        6
+      ],
+      "wildcardSlots": 12
+    }
+  },
+  "errors": []
+}

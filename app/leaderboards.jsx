@@ -1,14 +1,18 @@
+import { useTrainerProfile } from '@/hooks/use-trainer-profile';
+import { LeaderboardsLocked } from '@/components/leaderboards-locked';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { DoggyDexTheme } from '@/constants/theme';
-import { auth } from '@/lib/firebase-services';
+import { resolveProfilePhotoURL } from '@/lib/profile-photo';
+import { doc, getDoc } from 'firebase/firestore';
+import { auth, db } from '@/lib/firebase-services';
 import { LEADERBOARD_CATEGORIES, loadLeaderboard } from '@/lib/leaderboard-store';
 import { getLevelProgress } from '@/lib/progression-store';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { onAuthStateChanged } from 'firebase/auth';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -22,9 +26,23 @@ function formatValue(categoryKey, value) {
   return normalized;
 }
 
+const photoCache = new Map();
 function Avatar({ entry }) {
-  if (entry.photoURL) {
-    return <Image source={{ uri: entry.photoURL }} style={styles.avatar} contentFit="cover" />;
+  const [photo, setPhoto] = useState(entry.photoURL);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    setFailed(false); setPhoto(entry.photoURL);
+    if (!entry.photoURL && entry.uid && auth.currentUser) {
+      const key = auth.currentUser.uid + ':' + entry.uid;
+      if (photoCache.size > 200) photoCache.clear();
+      if (!photoCache.has(key)) photoCache.set(key, getDoc(doc(db, 'users', entry.uid)).then(snapshot => resolveProfilePhotoURL(snapshot.data())).catch(() => { photoCache.delete(key); return null; }));
+      photoCache.get(key).then(url => { if (active) setPhoto(url); });
+    }
+    return () => { active = false; };
+  }, [entry.uid, entry.photoURL]);
+  if (photo && !failed) {
+    return <Image source={{ uri: photo }} style={styles.avatar} contentFit="cover" onError={() => setFailed(true)} />;
   }
 
   return (
@@ -35,14 +53,15 @@ function Avatar({ entry }) {
 }
 
 function LeaderboardRow({ entry, categoryKey, isCurrentUser = false, showYourRank = false }) {
+  const router = useRouter();
   const progress = getLevelProgress(entry.totalXP);
   const medal = entry.rank && entry.rank <= 3 ? MEDALS[entry.rank - 1] : null;
 
   return (
-    <View style={[
+    <Pressable accessibilityRole="button" accessibilityLabel={`View ${entry.username}'s trainer profile`} onPress={() => router.push({ pathname: '/profile', params: { uid: entry.uid } })} style={[
       styles.rankCard,
-      isCurrentUser && styles.currentUserCard,
       entry.rank && entry.rank <= 3 && styles.topThreeCard,
+      isCurrentUser && styles.currentUserCard,
     ]}>
       {showYourRank ? <ThemedText style={styles.yourRankLabel}>YOUR RANK</ThemedText> : null}
       <View style={styles.rankRow}>
@@ -51,7 +70,7 @@ function LeaderboardRow({ entry, categoryKey, isCurrentUser = false, showYourRan
         </View>
         <Avatar entry={entry} />
         <View style={styles.trainerCopy}>
-          <ThemedText style={styles.username} numberOfLines={1}>{entry.username}</ThemedText>
+          <View style={styles.nameRow}><ThemedText style={styles.username} numberOfLines={1}>{entry.username}</ThemedText>{isCurrentUser ? <View style={styles.youBadge}><ThemedText style={styles.youText}>YOU</ThemedText></View> : null}</View>
           <ThemedText style={styles.trainerMeta} numberOfLines={1}>
             Level {progress.level} · {progress.rank}
           </ThemedText>
@@ -60,11 +79,17 @@ function LeaderboardRow({ entry, categoryKey, isCurrentUser = false, showYourRan
           {formatValue(categoryKey, entry.value)}
         </ThemedText>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
-export default function LeaderboardsScreen() {
+export default function LeaderboardsRoute() {
+  const { profile, loading, error, retry } = useTrainerProfile();
+  const router = useRouter();
+  if (loading || error || !profile?.leaderboardEligible) return <LeaderboardsLocked profile={profile} loading={loading} error={error} onRetry={retry} onBack={() => router.replace('/doggydex')} />;
+  return <LeaderboardsScreen />;
+}
+function LeaderboardsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [user, setUser] = useState(auth.currentUser);
@@ -74,6 +99,9 @@ export default function LeaderboardsScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [retryToken, setRetryToken] = useState(0);
+  const [visibleUids, setVisibleUids] = useState([]);
+  const viewability = useRef({ itemVisiblePercentThreshold: 10 }).current;
+  const onViewableItemsChanged = useRef(({ viewableItems }) => setVisibleUids(viewableItems.map(item => item.item.uid))).current;
 
   useEffect(() => onAuthStateChanged(auth, (nextUser) => {
     setUser(nextUser);
@@ -89,6 +117,8 @@ export default function LeaderboardsScreen() {
 
     let active = true;
     setLoading(true);
+    setLeaderboard(null);
+    setVisibleUids([]);
     setError(null);
     loadLeaderboard(categoryKey, user.uid)
       .then((result) => {
@@ -117,6 +147,10 @@ export default function LeaderboardsScreen() {
   return (
     <ThemedView style={styles.screen}>
       <FlatList
+        key={categoryKey}
+        style={{ flex: 1 }}
+        onViewableItemsChanged={onViewableItemsChanged}
+        viewabilityConfig={viewability}
         data={loading || error ? [] : entries}
         keyExtractor={(entry) => entry.uid}
         contentContainerStyle={[styles.content, {
@@ -148,7 +182,7 @@ export default function LeaderboardsScreen() {
                     key={key}
                     accessibilityRole="tab"
                     accessibilityState={{ selected }}
-                    onPress={() => setCategoryKey(key)}
+                    onPress={() => { if (key !== categoryKey) { setLoading(true); setLeaderboard(null); setVisibleUids([]); setCategoryKey(key); } }}
                     style={[styles.tab, selected && styles.selectedTab]}
                   >
                     <ThemedText style={[styles.tabText, selected && styles.selectedTabText]}>
@@ -159,16 +193,7 @@ export default function LeaderboardsScreen() {
               })}
             </View>
 
-            {!loading && !error && leaderboard?.currentUser && !leaderboard.currentUserIsVisible ? (
-              <View style={styles.yourRankSection}>
-                <LeaderboardRow
-                  entry={leaderboard.currentUser}
-                  categoryKey={categoryKey}
-                  isCurrentUser
-                  showYourRank
-                />
-              </View>
-            ) : null}
+
 
             {loading ? (
               <View style={styles.stateWrap}>
@@ -203,6 +228,9 @@ export default function LeaderboardsScreen() {
         ItemSeparatorComponent={() => <View style={styles.rowGap} />}
         showsVerticalScrollIndicator={false}
       />
+      {!loading && !error && leaderboard?.currentUser?.uid === user?.uid ? <View style={[styles.pinnedRank, { minHeight: 112 + Math.max(12, insets.bottom), paddingBottom: Math.max(12, insets.bottom) }]}>
+        {!visibleUids.includes(user.uid) ? <LeaderboardRow entry={leaderboard.currentUser} categoryKey={categoryKey} isCurrentUser showYourRank /> : null}
+      </View> : null}
     </ThemedView>
   );
 }
@@ -236,7 +264,10 @@ const styles = StyleSheet.create({
   selectedTab: { backgroundColor: DoggyDexTheme.colors.primary },
   tabText: { color: DoggyDexTheme.colors.textSecondary, fontSize: 12, fontWeight: '800' },
   selectedTabText: { color: '#FFFFFF' },
-  yourRankSection: { marginBottom: 16 },
+  pinnedRank: { minHeight: 112, width: '100%', maxWidth: 620, alignSelf: 'center', paddingHorizontal: 14, paddingTop: 8 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  youBadge: { backgroundColor: '#FFD9AD', borderRadius: 5, paddingHorizontal: 5, paddingVertical: 1 },
+  youText: { fontSize: 10, lineHeight: 14, fontWeight: '800', color: '#793D0B' },
   rankCard: {
     paddingHorizontal: 12,
     paddingVertical: 11,
@@ -247,7 +278,7 @@ const styles = StyleSheet.create({
     ...DoggyDexTheme.shadow,
   },
   topThreeCard: { borderColor: '#E6B653' },
-  currentUserCard: { borderColor: DoggyDexTheme.colors.primary, borderWidth: 2, backgroundColor: '#FFF4E5' },
+  currentUserCard: { borderColor: DoggyDexTheme.colors.primary, borderWidth: 2, backgroundColor: '#FFEBCD' },
   yourRankLabel: { color: DoggyDexTheme.colors.primary, fontSize: 9, letterSpacing: 0.8, fontWeight: '900', marginBottom: 6 },
   rankRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   rankNumberWrap: { width: 38, alignItems: 'center' },
@@ -256,9 +287,9 @@ const styles = StyleSheet.create({
   avatarFallback: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#6B4F36' },
   avatarLetter: { color: '#FFFFFF', fontSize: 18, fontWeight: '900' },
   trainerCopy: { flex: 1, minWidth: 0 },
-  username: { color: DoggyDexTheme.colors.text, fontSize: 15, lineHeight: 19, fontWeight: '900' },
+  username: { flexShrink: 1, color: DoggyDexTheme.colors.text, fontSize: 15, lineHeight: 19, fontWeight: '900' },
   trainerMeta: { color: DoggyDexTheme.colors.textSecondary, fontSize: 10, lineHeight: 14, fontWeight: '600', marginTop: 1 },
-  metric: { color: DoggyDexTheme.colors.primary, fontSize: 15, fontWeight: '900', textAlign: 'right' },
+  metric: { maxWidth: '30%', flexShrink: 1, color: DoggyDexTheme.colors.primary, fontSize: 15, fontWeight: '900', textAlign: 'right' },
   streakMetric: { color: '#B44D2A' },
   rowGap: { height: 9 },
   stateWrap: { alignItems: 'center', paddingVertical: 54, paddingHorizontal: 24 },

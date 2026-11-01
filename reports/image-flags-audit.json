@@ -1,0 +1,345 @@
+{
+  "images": 794,
+  "changes": [
+    {
+      "id": "beagle__black_red_white",
+      "flag": "image_two_exists",
+      "file": "beagle_black_red_white_two.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "beagle__black_tan_white",
+      "flag": "image_four_exists",
+      "file": "beagle_black_tan_white_four.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "beagle__chocolate_white",
+      "flag": "image_two_exists",
+      "file": "beagle_chocolate_white_two.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "beagle__lemon_white",
+      "flag": "image_two_exists",
+      "file": "beagle_lemon_white_two.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "beagle__red_white",
+      "flag": "image_two_exists",
+      "file": "beagle_red_white_two.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "beagle__tan_white",
+      "flag": "image_exists",
+      "file": "beagle_tan_white.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "boston_terrier__brindle",
+      "flag": "image_two_exists",
+      "file": "boston_terrier_brindle_two.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "boston_terrier__fawn_white",
+      "flag": "image_three_exists",
+      "file": "boston_terrier_fawn_white_three.jpg",
+      "before": true,
+      "after": false
+    },
+    {
+      "id": "boston_terrier__tuxedo",
+      "flag": "image_two_exists",
+      "file": "boston_terrier_tuxedo_two.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "german_shepherd__black",
+      "flag": "image_two_exists",
+      "file": "german_shepherd_black_two.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "german_shepherd__sable",
+      "flag": "image_two_exists",
+      "file": "german_shepherd_sable_two.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "golden_retriever__dark_golden",
+      "flag": "image_two_exists",
+      "file": "golden_retriever_dark_golden_two.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "golden_retriever__golden",
+      "flag": "image_two_exists",
+      "file": "golden_retriever_golden_two.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "golden_retriever__golden",
+      "flag": "image_three_exists",
+      "file": "golden_retriever_golden_three.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "golden_retriever__light_golden",
+      "flag": "image_two_exists",
+      "file": "golden_retriever_light_golden_two.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "golden_retriever__light_golden",
+      "flag": "image_three_exists",
+      "file": "golden_retriever_light_golden_three.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "labrador_retriever__black",
+      "flag": "image_four_exists",
+      "file": "labrador_retriever_black_four.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "labrador_retriever__black",
+      "flag": "image_five_exists",
+      "file": "labrador_retriever_black_five.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "labrador_retriever__chocolate",
+      "flag": "image_two_exists",
+      "file": "labrador_retriever_chocolate_two.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "labrador_retriever__chocolate",
+      "flag": "image_three_exists",
+      "file": "labrador_retriever_chocolate_three.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "labrador_retriever__silver",
+      "flag": "image_two_exists",
+      "file": "labrador_retriever_silver_two.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "labrador_retriever__yellow",
+      "flag": "image_three_exists",
+      "file": "labrador_retriever_yellow_three.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "labrador_retriever__yellow",
+      "flag": "image_four_exists",
+      "file": "labrador_retriever_yellow_four.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "poodle__black",
+      "flag": "image_two_exists",
+      "file": "poodle_black_two.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "poodle__brown",
+      "flag": "image_two_exists",
+      "file": "poodle_brown_two.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "poodle__silver",
+      "flag": "image_two_exists",
+      "file": "poodle_silver_two.jpg",
+      "before": true,
+      "after": false
+    },
+    {
+      "id": "poodle__white",
+      "flag": "image_two_exists",
+      "file": "poodle_white_two.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "pug__apricot",
+      "flag": "image_two_exists",
+      "file": "pug_apricot_two.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "pug__black",
+      "flag": "image_two_exists",
+      "file": "pug_black_two.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "pug__fawn",
+      "flag": "image_two_exists",
+      "file": "pug_fawn_two.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "pug__silver",
+      "flag": "image_two_exists",
+      "file": "pug_silver_two.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "siberian_husky__black_white",
+      "flag": "image_three_exists",
+      "file": "siberian_husky_black_white_three.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "siberian_husky__gray_white",
+      "flag": "image_two_exists",
+      "file": "siberian_husky_gray_white_two.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "siberian_husky__white",
+      "flag": "image_two_exists",
+      "file": "siberian_husky_white_two.jpg",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "weimaraner__silver_gray",
+      "flag": "image_two_exists",
+      "file": "weimaraner_silver_gray_two.jpg",
+      "before": false,
+      "after": true
+    }
+  ],
+  "missingCoats": [],
+  "unreferencedFiles": [
+    "background.jpg",
+    "background_legacy.png",
+    "decoy1.jpg",
+    "decoy10.jpg",
+    "decoy11.jpg",
+    "decoy12.jpg",
+    "decoy13.jpg",
+    "decoy14.jpg",
+    "decoy15.jpg",
+    "decoy16.jpg",
+    "decoy17.jpg",
+    "decoy18.jpg",
+    "decoy19.jpg",
+    "decoy2.jpg",
+    "decoy20.jpg",
+    "decoy21.jpg",
+    "decoy22.jpg",
+    "decoy23.jpg",
+    "decoy24.jpg",
+    "decoy25.jpg",
+    "decoy26.jpg",
+    "decoy27.jpg",
+    "decoy28.jpg",
+    "decoy29.jpg",
+    "decoy3.jpg",
+    "decoy30.jpg",
+    "decoy31.jpg",
+    "decoy32.jpg",
+    "decoy33.jpg",
+    "decoy34.jpg",
+    "decoy35.jpg",
+    "decoy36.jpg",
+    "decoy37.jpg",
+    "decoy38.jpg",
+    "decoy39.jpg",
+    "decoy4.jpg",
+    "decoy40.jpg",
+    "decoy41.jpg",
+    "decoy42.jpg",
+    "decoy43.jpg",
+    "decoy44.jpg",
+    "decoy45.jpg",
+    "decoy46.jpg",
+    "decoy47.jpg",
+    "decoy48.jpg",
+    "decoy49.jpg",
+    "decoy5.jpg",
+    "decoy50.jpg",
+    "decoy51.jpg",
+    "decoy52.jpg",
+    "decoy53.jpg",
+    "decoy54.jpg",
+    "decoy55.jpg",
+    "decoy56.jpg",
+    "decoy57.jpg",
+    "decoy58.jpg",
+    "decoy59.jpg",
+    "decoy6.jpg",
+    "decoy60.jpg",
+    "decoy61.jpg",
+    "decoy62.jpg",
+    "decoy63.jpg",
+    "decoy64.jpg",
+    "decoy65.jpg",
+    "decoy66.jpg",
+    "decoy67.jpg",
+    "decoy68.jpg",
+    "decoy69.jpg",
+    "decoy7.jpg",
+    "decoy70.jpg",
+    "decoy71.jpg",
+    "decoy72.jpg",
+    "decoy73.jpg",
+    "decoy74.jpg",
+    "decoy75.jpg",
+    "decoy76.jpg",
+    "decoy77.jpg",
+    "decoy78.jpg",
+    "decoy79.jpg",
+    "decoy8.jpg",
+    "decoy80.jpg",
+    "decoy9.jpg",
+    "doggydex.png",
+    "doggydex_splash.png",
+    "doggydex_splash_artwork.png",
+    "dogtag_icon.png",
+    "haikkodo_brindle.jpg",
+    "me.jpg",
+    "padlock_icon.png",
+    "paw-shield.jpg",
+    "vallhund_red_sable.jpg",
+    "vallhund_wolf_sable.jpg"
+  ]
+}

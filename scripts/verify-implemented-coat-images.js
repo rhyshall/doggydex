@@ -43,6 +43,9 @@ async function verify() {
     ['image_exists', 'img_filename'],
     ['image_two_exists', 'img_two_filename'],
     ['image_three_exists', 'img_three_filename'],
+    ['image_four_exists', 'img_four_filename'],
+    ['image_five_exists', 'img_five_filename'],
+    ['image_six_exists', 'img_six_filename'],
   ];
 
   snapshot.forEach((doc) => {

@@ -1,0 +1,68 @@
+Trainer Graduation
+
+Current behavior (verified against source and dedicated tests, 2026-10-31)
+Graduation requires completed onboarding and a processed tier of 5 or higher.
+It does not require discovering all Tier 1-4 breeds. Tier 4 acknowledges leaderboard
+access and finishes without graduation. At Tier 5, acknowledging the tier queues
+graduation before the Wildcard selection. The graduation event preserves the
+Wildcard as resumePending; acknowledgment restores that exact pending selection.
+Already celebrated graduations do not replay. App and Functions shared rules match.
+
+Historical implementation notes below describe the superseded discovery-based
+trigger and must not be used as the current graduation requirement.
+
+Completion is checked by graduationClass in lib/trainer-path-rules.js using the
+original path's Tier 1-4 entries (27 breeds). Protected starters, placeholders,
+and Legendary breeds are excluded. Existing discovery semantics apply: either
+discovered=true or an owned coat establishes discovery; coat mastery is not required.
+Original path is stored at starter confirmation. Existing accounts fall back to
+their protected first discovery's class, then their selected path.
+
+The existing server transaction evaluates completion during sync and after reward
+acknowledgments. The quiz's existing discovery reconciliation calls sync after the
+discovery presentation; it does not interrupt answer feedback or results.
+Graduation waits behind any active tier or Wildcard event and uses the same modal
+queue. Legendary presentations retain their existing priority.
+
+trainerPathState.graduation stores trainerClass and status (pending/celebrated).
+A standalone pending event with id=graduation survives app closure until Continue
+Adventure acknowledges it. Acknowledgment records completedEvents['graduation']
+and status=celebrated in the existing revision-checked transaction. Retries and
+concurrent acknowledgments cannot duplicate completion. The existing protected
+trainerPathState Firestore field prevents clients from granting the badge directly.
+
+Existing completed collections qualify at their next sync. Prior recorded
+graduations are recognized without replay once discovery completion is confirmed.
+Old pending Tier 5 graduation screens are treated as ordinary Tier 5 reward screens,
+so their Wildcard flow continues without falsely granting discovery completion.
+No account reset, bulk user migration, XP reward, new tier gate or discovery unlock
+is introduced. Tier 5 still requires level 10; selected trainer class never changes.
+
+The centered popup reuses MaterialIcons, CelebrationConfetti, native Animated,
+useReducedMotion, and the existing short LEVEL_UP chime (honoring sound settings).
+Glow/reveal animations finish in 3.15 seconds. Continue is available immediately;
+animation cleanup runs on dismissal. Reduced-motion users receive a static display.
+The profile projection exposes only the acknowledged graduation class, displayed
+as a subtle golden paw beside the existing class label with an accessibility label.
+
+Changed runtime files:
+lib/trainer-path-rules.js; functions/shared/lib/trainer-path-rules.js
+components/trainer-path-provider.jsx; components/trainer-path-graduation.jsx
+lib/trainer-profile.js; app/profile.jsx
+
+Tests:
+scripts/test-trainer-graduation.cjs; scripts/test-trainer-graduation-ui.cjs (new)
+scripts/test-trainer-paths.cjs; scripts/test-trainer-profile.cjs
+scripts/test-trainer-firestore.cjs
+
+Release the updated app and Functions together. Shared rules were regenerated with
+scripts/prepare-trainer-functions.cjs. This local implementation does not deploy or
+modify production accounts and requires no additional configuration publication.
+
+Release update (October 21, 2026)
+The user approved the preview build and live backend deployment. trainerPathAction,
+startTrainerQuiz, trainerCorrectAnswer and finishTrainerQuiz were deployed to
+doggydex-f83a1 using Firebase CLI 15.10.1 and firebase.trainer-deploy.json.
+The previously prepared 16-tier configuration was published with its backup and
+verified against all 151 breeds and 588 coat records. No bulk user writes occurred.
+See reports/preview-graduation-release.json for the build and verification record.

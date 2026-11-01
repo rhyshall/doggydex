@@ -1,0 +1,96 @@
+{
+  "verified": true,
+  "coatCount": 14,
+  "imageCount": 19,
+  "coats": [
+    {
+      "id": "pembroke_welsh_corgi__fawn",
+      "images": [
+        "pembroke_welsh_corgi_fawn.jpg"
+      ]
+    },
+    {
+      "id": "pembroke_welsh_corgi__red",
+      "images": [
+        "pembroke_welsh_corgi_red.jpg",
+        "pembroke_welsh_corgi_red_two.jpg",
+        "pembroke_welsh_corgi_red_three.jpg"
+      ]
+    },
+    {
+      "id": "pembroke_welsh_corgi__sable",
+      "images": [
+        "pembroke_welsh_corgi_sable.jpg"
+      ]
+    },
+    {
+      "id": "pembroke_welsh_corgi__tricolor",
+      "images": [
+        "pembroke_welsh_corgi_tricolor.jpg"
+      ]
+    },
+    {
+      "id": "shetland_sheepdog__black_white",
+      "images": [
+        "shetland_sheepdog_black_white.jpg"
+      ]
+    },
+    {
+      "id": "shetland_sheepdog__blue_merle",
+      "images": [
+        "shetland_sheepdog_blue_merle.jpg"
+      ]
+    },
+    {
+      "id": "shetland_sheepdog__sable_white",
+      "images": [
+        "shetland_sheepdog_sable_white.jpg",
+        "shetland_sheepdog_sable_white_two.jpg",
+        "shetland_sheepdog_sable_white_three.jpg"
+      ]
+    },
+    {
+      "id": "shetland_sheepdog__shaded_sable_white",
+      "images": [
+        "shetland_sheepdog_shaded_sable_white.jpg"
+      ]
+    },
+    {
+      "id": "shetland_sheepdog__tricolor",
+      "images": [
+        "shetland_sheepdog_tricolor.jpg"
+      ]
+    },
+    {
+      "id": "english_springer_spaniel__black_roan",
+      "images": [
+        "english_springer_spaniel_black_roan.jpg"
+      ]
+    },
+    {
+      "id": "english_springer_spaniel__black_white",
+      "images": [
+        "english_springer_spaniel_black_white.jpg"
+      ]
+    },
+    {
+      "id": "english_springer_spaniel__liver_roan",
+      "images": [
+        "english_springer_spaniel_liver_roan.jpg"
+      ]
+    },
+    {
+      "id": "english_springer_spaniel__liver_white",
+      "images": [
+        "english_springer_spaniel_liver_white.jpg",
+        "english_springer_spaniel_liver_white_two.jpg"
+      ]
+    },
+    {
+      "id": "english_springer_spaniel__tricolor",
+      "images": [
+        "english_springer_spaniel_tricolor.jpg"
+      ]
+    }
+  ]
+}

@@ -24,7 +24,7 @@ async function main() {
     const data = breedDoc.data() || {};
     const breedId = String(data.breed_id || breedDoc.id).trim();
     const rank = normalizeRank(
-      configuredRanks[breedId] ?? data.progress_rank ?? data.tier
+      data.progress_rank ?? configuredRanks[breedId]
     );
 
     if (rank == null) {

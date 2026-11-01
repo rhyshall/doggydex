@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFF6E8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Email verification · DoggyDex</title>
+  <link rel="icon" href="./assets/paw-favicon.png">
+  <link rel="stylesheet" href="./theme.css">
+  <link rel="stylesheet" href="./page.css">
+</head>
+<body>
+  <main class="success-card" aria-labelledby="title">
+    <img class="logo" src="./assets/doggydex.png" alt="DoggyDex" width="324" height="108">
+    <div class="success-badge" aria-hidden="true" data-state="pending">
+      <svg class="paw" viewBox="0 0 64 64" fill="currentColor">
+        <ellipse cx="15" cy="25" rx="7" ry="9" transform="rotate(-25 15 25)"/>
+        <ellipse cx="28" cy="16" rx="7" ry="10" transform="rotate(-8 28 16)"/>
+        <ellipse cx="43" cy="19" rx="7" ry="10" transform="rotate(18 43 19)"/>
+        <ellipse cx="53" cy="32" rx="6" ry="9" transform="rotate(30 53 32)"/>
+        <path d="M15 46c0-8 11-19 18-19s17 12 17 20c0 12-11 5-17 5s-18 7-18-6Z"/>
+      </svg>
+      <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>
+    </div>
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <h1 id="title">Verifying your email…</h1>
+      <p id="message" class="message">Just a moment while we get your DoggyDex ready.</p>
+    </div>
+    <form id="reset-form" hidden novalidate>
+      <label for="new-password">New password</label>
+      <input id="new-password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="password-help reset-error">
+      <p id="password-help" class="password-help">At least 8 characters</p>
+      <label for="confirm-password">Confirm password</label>
+      <input id="confirm-password" type="password" autocomplete="new-password" required aria-describedby="reset-error">
+      <p id="reset-error" class="reset-error" role="alert" aria-live="polite"></p>
+      <button class="primary-button" id="reset-submit" type="submit">Reset password</button>
+    </form>
+    <a class="primary-button" id="return-link" href="dogquiz://verify-email">Return to DoggyDex <span aria-hidden="true">→</span></a>
+    <button class="retry-button" id="retry" type="button" hidden>Try again</button>
+    <p class="secondary">You can close this page and return to the app.</p>
+    <noscript><p>Please enable JavaScript, then reopen the link from your inbox.</p></noscript>
+  </main>
+  <script type="module" src="./page.mjs"></script>
+</body>
+</html>
