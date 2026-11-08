@@ -30,7 +30,7 @@ export function DoggyDexCompleteCelebration({ milestone, onView, reduceMotion })
         setConfetti(true);
         if (!feedbackPlayed.current) {
           feedbackPlayed.current = true;
-          playSoundEffect(SFX.DOGGYDEX_COMPLETE);
+          playSoundEffect(SFX.ALL_BREEDS_UNLOCKED);
           triggerHaptic(HAPTIC.SUCCESS);
         }
       }, reduceMotion ? 0 : 500),

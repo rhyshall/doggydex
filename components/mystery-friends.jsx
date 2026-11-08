@@ -10,23 +10,33 @@ import { getLocalImgAsset } from '@/lib/local-image-assets';
 import { TrainerCardGrid } from './trainer-card-grid';
 import { ThemedText } from './themed-text';
 import { DiscoveryCompletion } from './discovery-completion';
+import { playSoundEffect, triggerHaptic, SFX, HAPTIC } from '@/lib/audio-manager';
 
 
 // Presentation only: callers retain the persisted pick/continue state and lock.
-export function MysteryFriends({ ids, catalog, selectedIds, revealId, busy, onChoose, onContinue, error, allChoices = false, wildcard = false, roundComplete = false }) {
+export function MysteryFriends({ ids, catalog, selectedIds, revealId, pendingRevealId = null, busy, onChoose, onContinue, error, allChoices = false, wildcard = false, roundComplete = false }) {
   const [flippedId, setFlippedId] = useState(null);
+  const [celebratedId, setCelebratedId] = useState(null);
   const reduced = useReducedMotion();
   const photoReveal = useRef(new Animated.Value(1)).current;
   const glow = useRef(new Animated.Value(0)).current;
-  const insets = useSafeAreaInsets();
-  const { height, fontScale } = useWindowDimensions();
   const visible = Boolean(revealId && flippedId === revealId);
   const completedIds = ids.filter(id => selectedIds.includes(id)).slice(0, 3);
-  const showCompleted = roundComplete && completedIds.length === 3 && (visible || !revealId);
+  const showCompleted = roundComplete && completedIds.length === 3 && (!revealId || visible && celebratedId === revealId);
   const accent = '#D69A45';
+  const flippingId = revealId || pendingRevealId;
+  const visibleSelectedIds = pendingRevealId && !selectedIds.includes(pendingRevealId)
+    ? [...selectedIds, pendingRevealId] : selectedIds;
   useEffect(() => {
-    if (!revealId) setFlippedId(null);
-  }, [revealId]);
+    if (!flippingId) setFlippedId(null);
+    setCelebratedId(null);
+  }, [flippingId]);
+  useEffect(() => {
+    if (!roundComplete || !visible) return undefined;
+    // Give the final friend its own reveal before presenting the full trio.
+    const timer = setTimeout(() => setCelebratedId(revealId), 1500);
+    return () => clearTimeout(timer);
+  }, [roundComplete, visible, revealId]);
   useEffect(() => {
     glow.setValue(0);
     photoReveal.setValue(1);
@@ -42,33 +52,65 @@ export function MysteryFriends({ ids, catalog, selectedIds, revealId, busy, onCh
     return () => { animation.stop(); entrance.stop(); };
   }, [visible, reduced, glow, photoReveal]);
   const breed = revealId && catalog[revealId];
-  const presentation = discoveryPresentation(breed);
   return <View style={styles.container}>
     {busy ? <ThemedText accessibilityLiveRegion="polite" style={styles.saving}>Saving your discovery...</ThemedText> : null}
     {showCompleted ? <Animated.View style={{ opacity: photoReveal.interpolate({ inputRange: [0, 1], outputRange: [.6, 1] }) }}>
-      <View style={styles.completedCards}>
-        {completedIds.map(id => <View key={id} style={styles.completedCard}>
-          <Image accessibilityLabel={catalog[id].name} source={getLocalImgAsset(catalog[id].coats[0].filename)} contentFit="cover" style={styles.completedPhoto} transition={0} />
-          <MaterialIcons name="check-circle" size={22} color={accent} style={styles.completedCheck} />
-          <ThemedText style={[styles.completedName, { minHeight: 36 * fontScale + 6 }]}>{catalog[id].name}</ThemedText>
-        </View>)}
-      </View>
+      <CompletedDiscoveryCards ids={completedIds} catalog={catalog} />
       <DiscoveryCompletion busy={busy} onContinue={onContinue} />
       {error ? <ThemedText accessibilityLiveRegion="polite" style={styles.error}>{error}</ThemedText> : null}
-    </Animated.View> : <TrainerCardGrid allChoices={allChoices} ids={ids} catalog={catalog} selectedIds={selectedIds} accent={accent} revealId={revealId}
-      disabled={busy || Boolean(revealId) || roundComplete} onChoose={onChoose}
-      onRevealComplete={id => { if (id === revealId) setFlippedId(id); }} />
+    </Animated.View> : <TrainerCardGrid allChoices={allChoices} ids={ids} catalog={catalog} selectedIds={visibleSelectedIds} accent={accent} revealId={flippingId}
+      disabled={busy || Boolean(flippingId) || roundComplete} onChoose={onChoose}
+      onRevealComplete={id => { if (id === flippingId) setFlippedId(id); }} />
     }
-    <Modal visible={visible && !roundComplete} transparent statusBarTranslucent navigationBarTranslucent animationType={reduced === false ? 'fade' : 'none'} onRequestClose={() => {}}>
+    <DiscoveryPopup breed={breed} visible={visible && !showCompleted} busy={busy} error={error} wildcard={wildcard}
+      onContinue={roundComplete ? () => setCelebratedId(revealId) : onContinue} />
+  </View>;
+}
+
+
+// Shared presentation for both onboarding discovery rounds. Dismissal policy
+// belongs to the caller; the bonus round does not wait for its background save.
+export function DiscoveryPopup({ breed, visible, onContinue, busy = false, error, wildcard = false, imageSource }) {
+  const feedbackBreed = useRef(null);
+  const breedKey = breed?.id || breed?.name;
+  useEffect(() => {
+    if (!visible || !breedKey) { feedbackBreed.current = null; return; }
+    if (feedbackBreed.current === breedKey) return;
+    feedbackBreed.current = breedKey;
+    void playSoundEffect(SFX.DISCOVERY);
+    void triggerHaptic(HAPTIC.SUCCESS);
+  }, [visible, breedKey]);
+  const reduced = useReducedMotion();
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const photoReveal = useRef(new Animated.Value(1)).current;
+  const glow = useRef(new Animated.Value(0)).current;
+  const presentation = discoveryPresentation(breed);
+  const accent = '#D69A45';
+  useEffect(() => {
+    photoReveal.setValue(1); glow.setValue(0);
+    if (!visible || reduced !== false) return undefined;
+    photoReveal.setValue(0);
+    const animation = Animated.parallel([
+      Animated.timing(photoReveal, { toValue: 1, duration: 280, useNativeDriver: true }),
+      Animated.sequence([
+        Animated.timing(glow, { toValue: 1, duration: 180, useNativeDriver: true }),
+        Animated.timing(glow, { toValue: 0, duration: 420, useNativeDriver: true }),
+      ]),
+    ]);
+    animation.start();
+    return () => animation.stop();
+  }, [visible, breed?.id, breed?.name, reduced, photoReveal, glow]);
+  return (    <Modal visible={visible && Boolean(breed)} transparent statusBarTranslucent navigationBarTranslucent animationType={reduced === false ? 'fade' : 'none'} onRequestClose={() => { if (!busy) onContinue(); }}>
       <View accessibilityViewIsModal style={[styles.backdrop, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }]}>
-        <ScrollView style={styles.dialog} contentContainerStyle={styles.content}>
+        <ScrollView key={breed?.id || breed?.name} style={styles.dialog} contentContainerStyle={styles.content}>
           <View style={styles.sparkle}>
             <Animated.View pointerEvents="none" style={[styles.glow, { opacity: glow, backgroundColor: presentation.glow }]} />
             <MaterialIcons name="auto-awesome" size={presentation.sparkleSize} color={presentation.accent} />
           </View>
           <ThemedText accessibilityRole="header" style={styles.title}>{wildcard ? 'New Wildcard Friend!' : presentation.title}</ThemedText>
           {breed ? <>
-            <Animated.View style={[styles.photoWrap, { maxWidth: Math.min(230, height * .32), opacity: photoReveal.interpolate({ inputRange: [0, 1], outputRange: [.6, 1] }), transform: [{ scale: photoReveal.interpolate({ inputRange: [0, 1], outputRange: [.94, 1] }) }] }]}><Image source={getLocalImgAsset(breed.coats[0].filename)} contentFit="cover" style={[styles.photo, { maxWidth: Math.min(230, height * .32), borderColor: accent }]} transition={0} /><Animated.View pointerEvents="none" style={[styles.photoSparkle, { opacity: glow }]}><MaterialIcons name="auto-awesome" size={24} color={presentation.accent} /></Animated.View></Animated.View>
+            <Animated.View style={[styles.photoWrap, { maxWidth: Math.min(230, height * .32), opacity: photoReveal.interpolate({ inputRange: [0, 1], outputRange: [.6, 1] }), transform: [{ scale: photoReveal.interpolate({ inputRange: [0, 1], outputRange: [.94, 1] }) }] }]}><Image source={imageSource || getLocalImgAsset(breed.coats[0].filename)} contentFit="cover" style={[styles.photo, { maxWidth: Math.min(230, height * .32), borderColor: accent }]} transition={0} /><Animated.View pointerEvents="none" style={[styles.photoSparkle, { opacity: glow }]}><MaterialIcons name="auto-awesome" size={24} color={presentation.accent} /></Animated.View></Animated.View>
             <ThemedText style={styles.name}>{breed.name}</ThemedText>
           </> : null}
           {error ? <ThemedText accessibilityLiveRegion="polite" style={styles.error}>{error}</ThemedText> : null}
@@ -77,7 +119,17 @@ export function MysteryFriends({ ids, catalog, selectedIds, revealId, busy, onCh
           </Pressable>
         </ScrollView>
       </View>
-    </Modal>
+    </Modal>);
+}
+
+export function CompletedDiscoveryCards({ ids, catalog, imageSources }) {
+  const { fontScale } = useWindowDimensions();
+  return <View style={styles.completedCards}>
+    {ids.map(id => <View key={id} style={styles.completedCard}>
+      <Image accessibilityLabel={catalog[id].name} source={imageSources?.get(id) || getLocalImgAsset(catalog[id].coats[0].filename)} contentFit="cover" style={styles.completedPhoto} transition={0} />
+      <MaterialIcons name="check-circle" size={22} color="#D69A45" style={styles.completedCheck} />
+      <ThemedText style={[styles.completedName, { minHeight: 36 * fontScale + 6 }]}>{catalog[id].name}</ThemedText>
+    </View>)}
   </View>;
 }
 

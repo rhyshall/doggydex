@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { config, transition, eligibleTier, levelForXP } = require('../lib/trainer-path-rules');
 const { getPersonalizedUnlockLevel } = require('../lib/personalized-progression');
-const xpAt = level => (level - 1) * 250 + (level - 1) * (level - 2) * 5;
+const xpAt = level => (level - 1) * 225 + (level - 1) * (level - 2) * 4.5;
 for (const path of Object.keys(config.paths)) {
   for (const level of [1, 9, 10, 54, 70, 78, 80]) {
     const starter = config.paths[path].starters[0];

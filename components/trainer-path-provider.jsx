@@ -54,6 +54,7 @@ export function TrainerPathProvider({ children }) {
   const legendaryPhoto = legendaryEvent && bundledCatalog.breeds.find(b => b.breed_id === legendaryEvent.id)?.coats.find(c => c.coat_id === legendaryBreed.defaultCoatId);
   const [catalog, setCatalog] = useState(null), [saved, setSaved] = useState(null), [error, setError] = useState(null), [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [localWildcard, setLocalWildcard] = useState(null);
   const lock = useRef(false), waiters = useRef([]), latest = useRef(null);
   const reconciledUser = useRef(null);
   const confirmedProfile = useRef(null);
@@ -70,6 +71,11 @@ export function TrainerPathProvider({ children }) {
     const uid = account.user.uid;
     const action = retry && failedAction.current?.uid === uid ? failedAction.current.action : { type, revision: latest.current?.trainerPathState?.revision, ...extra };
     lock.current = true; setBusy(true); setError(null);
+    if (action.type === 'wildcard-pick') {
+      const offer = latest.current?.trainerPathState?.pending;
+      const breedId = offer?.breedIds?.[action.slot];
+      if (breedId) setLocalWildcard({ uid, offerId: offer.id, breedId });
+    }
     try {
       const result = await advanceTrainerPath(uid, action, ids => { celebrateLegendary(ids, uid); });
       if (currentUid.current !== uid) return;
@@ -121,6 +127,8 @@ export function TrainerPathProvider({ children }) {
   }, [act, account.user?.uid]);
   const getProfile = useCallback(uid => currentUid.current === uid && confirmedProfile.current?.uid === uid ? confirmedProfile.current.profile : null, []);
   const blocked = Boolean(legendaryEvent || enabled && (pathname !== '/quiz' || quizPresentation) && (pending || (pathname !== '/quiz' && (hasMore || busy)) || error));
+  const pendingRevealId = localWildcard && localWildcard.uid === account.user?.uid && localWildcard.offerId === pending?.id
+    ? localWildcard.breedId : null;
   // Synchronizing progression can block play without having anything to present.
   // Mount only meaningful content, and unmount the entire modal when it clears:
   // iOS retains a Modal's children during dismissal after visible becomes false.
@@ -140,6 +148,7 @@ export function TrainerPathProvider({ children }) {
           {pending?.phase === 'leaderboard' ? <LeaderboardUnlockCelebration key={pending.id} busy={busy} onContinue={() => act('ack-leaderboard')} /> : pending?.phase === 'graduation' ? <TrainerPathGraduation trainerClass={pending.trainerClass || profile.selectedTrainerPath} busy={busy} onContinue={() => act('ack-graduation')} /> : !pending || (['wildcard', 'wildcard-reveal'].includes(pending.phase) && !catalog) ? null : <>
             {pending.phase === 'tier' ? <TrainerTierUnlockCard key={pending.id} pending={pending} trainerClass={profile.selectedTrainerPath} /> : <ThemedText accessibilityRole="header" style={{ fontSize: 28, lineHeight: 34, fontWeight: '800', textAlign: 'center' }}>Choose your Wildcard</ThemedText>}
             {['wildcard', 'wildcard-reveal'].includes(pending.phase) ? <><ThemedText>Pick a mystery card to discover a new dog!</ThemedText><MysteryFriends wildcard allChoices key={pending.id} ids={pending.breedIds} catalog={catalog}
+              pendingRevealId={pendingRevealId}
               selectedIds={pending.selectedBreedId ? [pending.selectedBreedId] : []} revealId={pending.phase === 'wildcard-reveal' ? pending.selectedBreedId : null}
               trainerClass={profile.selectedTrainerPath} busy={busy} error={error} onChoose={slot => act('wildcard-pick', { slot })} onContinue={() => act('ack-wildcard')} /></> : null}
             {!['tier', 'wildcard', 'wildcard-reveal'].includes(pending.phase) ? <Pressable accessibilityRole="button" disabled={busy} onPress={() => act(({ tier: 'ack-tier', 'wildcard-reveal': 'ack-wildcard', leaderboard: 'ack-leaderboard' })[pending.phase])} style={{ padding: 16, backgroundColor: DoggyDexTheme.colors.primary, borderRadius: 16 }}><ThemedText style={{ color: 'white', textAlign: 'center' }}>{busy ? 'Saving…' : 'Continue'}</ThemedText></Pressable> : null}

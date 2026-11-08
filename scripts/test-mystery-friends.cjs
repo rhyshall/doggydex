@@ -19,7 +19,9 @@ const catalog = Object.fromEntries('abcdefghij'.split('').map(id => [id, { id, n
 for (const id of Object.values(rules.STARTER_POOL).flat()) catalog[id] = { id, name: id, coats: [{ id: `${id}-coat`, filename: `${id}.jpg` }] };
 let reduced = false;
 const preloads = [];
+const sounds = [];
 const common = {
+  playSoundEffect: name => sounds.push(name), triggerHaptic: () => {}, SFX: { DISCOVERY: 'discovery' }, HAPTIC: { SUCCESS: 'success' },
   React, ...React, ...rn, setTimeout, clearTimeout,
   BreedPhonetic: () => null, ThemedText: rn.Text, MaterialIcons: ({ name }) => React.createElement('span', { 'data-icon': name }),
   Image: Object.assign(({ source, style, contentFit }) => React.createElement('img', { src: source, style: rn.StyleSheet.flatten(style), 'data-fit': contentFit }), { loadAsync: async source => { preloads.push(source); return `decoded-${source}`; } }),
@@ -52,8 +54,8 @@ const root = createRoot(document.getElementById('root'));
 const pause = ms => React.act(() => new Promise(resolve => setTimeout(resolve, ms)));
 const ids = 'abcdefg'.split('');
 let picks = [], continues = 0;
-async function render(selectedIds, revealId, key = 'tier1', pool = ids, allChoices = false, roundComplete = false) {
-  await React.act(async () => root.render(React.createElement(MysteryFriends, { key, allChoices, roundComplete, ids: pool, catalog, selectedIds, revealId, trainerClass: 'sleuth', busy: false,
+async function render(selectedIds, revealId, key = 'tier1', pool = ids, allChoices = false, roundComplete = false, extra = {}) {
+  await React.act(async () => root.render(React.createElement(MysteryFriends, { key, allChoices, roundComplete, ids: pool, catalog, selectedIds, revealId, trainerClass: 'sleuth', busy: false, ...extra,
     onChoose: slot => picks.push(slot), onContinue: () => continues++,
   })));
 }
@@ -73,6 +75,10 @@ async function run() {
     await render(['c'], 'c', String(motion));
     if (!motion) { assert(!document.querySelector('[data-celebration]')); await pause(850); }
     assert(document.querySelector('[data-celebration]'), 'Celebration follows flip');
+    assert.equal(sounds.at(-1), 'discovery', 'Discovery popup plays its sound');
+    const soundCount = sounds.length;
+    await render(['c'], 'c', String(motion));
+    assert.equal(sounds.length, soundCount, 'Rerenders do not repeat discovery audio');
     assert.equal(document.querySelector('[aria-label="Dog c"]'), original, 'Chosen card keeps its node and slot');
     assert.equal(document.querySelectorAll('[aria-label^="Mystery dog"][aria-disabled="true"]').length, 6, 'Selection locked during celebration');
     assert.equal(document.querySelectorAll('img').length, 2, 'Only chosen identity appears in grid and celebration');
@@ -83,10 +89,23 @@ async function run() {
     assert.equal(document.querySelectorAll('[aria-label^="Mystery dog"]:not([aria-disabled="true"])').length, 6);
   }
   reduced = true;
+  await render([], null, 'pending-pick', ids, true, false, { pendingRevealId: 'b', busy: true });
+  assert.equal(document.querySelectorAll('img').length, 1, 'Later wildcard flips while save is still pending');
+  assert(!document.querySelector('[data-celebration]'), 'Progression waits for confirmation');
+  await render([], null, 'pending-pick', ids, true, false, { pendingRevealId: 'b', error: 'Retry save' });
+  assert.equal(document.querySelectorAll('img').length, 1, 'Failed save preserves the chosen card for retry');
+  assert.equal(document.querySelectorAll('[aria-label^="Mystery dog"]:not([aria-disabled="true"])').length, 0, 'Pending pick locks other cards');
+  await render(['b'], 'b', 'pending-pick', ids, true, false, { pendingRevealId: 'b' });
+  assert(document.querySelector('[data-celebration]'), 'Confirmation celebrates the already flipped card');
   await render(['j'], 'j', 'resume', 'abcdefghij'.split(''));
   assert(document.querySelector('[data-celebration]'), 'Reload resumes a reveal on later pages');
   assert.equal(continues, 2);
   await render(['a', 'b', 'c'], 'c', 'round-complete', ids, false, true);
+  assert(document.querySelector('[data-celebration]').textContent.includes(catalog.c.name), 'Third pick gets its own breed reveal');
+  assert(!document.body.textContent.includes('3 New Breeds Discovered!'), 'Trio waits for the final individual reveal');
+  await pause(700);
+  assert(document.querySelector('[data-celebration]'), 'Third reveal remains visible briefly');
+  await pause(850);
   assert(!document.querySelector('[data-celebration]'), 'Round completion stays beneath the cards');
   assert.equal(document.body.textContent.split('3 New Breeds Discovered!').length - 1, 1);
   const continueButton = [...document.querySelectorAll('[role="button"]')].find(el => el.textContent === 'Continue');

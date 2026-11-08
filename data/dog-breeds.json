@@ -7,7 +7,7 @@
       "energyLevel": "High",
       "trainability": 5,
       "funFact": "Labradors are often used as service dogs due to their intelligence and temperament.",
-      "historicalPurpose": "Retrieving for hunting",
+      "historicalPurpose": "Developed from fishermen's working dogs into hunting retrievers. Their main job was to recover game birds from land and water and return them to the hunter.",
       "originCountry": "Canada/UK",
       "popularityRank": 1,
       "categoryTags": [
@@ -69,10 +69,10 @@
           "coat_name": "labrador_retriever__silver",
           "color_name": "Silver",
           "breed_id": "labrador_retriever",
-          "img_filename": "labrador_retriever_silver.jpg",
-          "img_two_filename": "labrador_retriever_silver_two.jpg",
+          "img_filename": "labrador_retriever_silver_two.jpg",
+          "img_two_filename": "labrador_retriever_silver.jpg",
           "image_exists": true,
-          "image_two_exists": true,
+          "image_two_exists": false,
           "img_three_filename": "labrador_retriever_silver_three.jpg",
           "image_three_exists": false,
           "image_four_exists": false,
@@ -112,8 +112,8 @@
     {
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Blue Picardy Spaniels are known for their unique blue-gray roan coat and excellent hunting abilities in wet terrain.",
-      "historicalPurpose": "Hunting and retrieving game birds",
+      "funFact": "Blue Picardy puppies are mostly white-grey at birth; their blue-grey roan colouring fills in as they mature.",
+      "historicalPurpose": "Developed to find and retrieve game birds, working through cover and wet ground. They helped hunters locate birds and recover them after the shot.",
       "originCountry": "France",
       "popularityRank": 120,
       "categoryTags": [
@@ -207,7 +207,7 @@
       "energyLevel": "Medium",
       "trainability": 3,
       "funFact": "French Bulldogs are known for their distinctive bat-like ears.",
-      "historicalPurpose": "Companion dog",
+      "historicalPurpose": "Developed mainly as companion dogs, living closely with people in homes and towns. Their compact size suited an affectionate role in everyday household life.",
       "originCountry": "France",
       "popularityRank": 2,
       "categoryTags": [
@@ -315,8 +315,8 @@
       "heightRange": "10-15 inches",
       "energyLevel": "Very High",
       "trainability": 4,
-      "funFact": "Jack Russell Terriers were bred to hunt foxes and can jump up to 5 times their height.",
-      "historicalPurpose": "Fox hunting",
+      "funFact": "Jack Russell Terriers have smooth, rough, or broken coats; a broken coat combines shorter hair with rougher furnishings.",
+      "historicalPurpose": "Bred for fox hunting, following foxes into underground dens and driving them out. They needed to be small, agile, and persistent underground.",
       "originCountry": "England",
       "popularityRank": 45,
       "categoryTags": [
@@ -417,7 +417,7 @@
       "energyLevel": "Medium",
       "trainability": 3,
       "funFact": "Greyhounds are the fastest dog breed and can reach speeds up to 45 mph.",
-      "historicalPurpose": "Hunting and coursing game",
+      "historicalPurpose": "Bred to spot and chase game across open ground, relying mainly on sight and speed. Their streamlined build suited short, fast pursuits.",
       "originCountry": "Egypt",
       "popularityRank": 72,
       "categoryTags": [
@@ -613,7 +613,7 @@
       "energyLevel": "High",
       "trainability": 5,
       "funFact": "Golden Retrievers have a water-repellent double coat.",
-      "historicalPurpose": "Retriever for hunting",
+      "historicalPurpose": "Bred to retrieve game birds for hunters from land and water. They needed to work closely with handlers and carry birds back with a gentle grip.",
       "originCountry": "Scotland",
       "popularityRank": 3,
       "categoryTags": [
@@ -703,8 +703,8 @@
       "heightRange": "22-26 inches",
       "energyLevel": "High",
       "trainability": 5,
-      "funFact": "German Shepherds are often used in police and military work.",
-      "historicalPurpose": "Herding and protection",
+      "funFact": "German Shepherds Rin Tin Tin and Strongheart became famous film stars, helping introduce the breed to audiences around the world.",
+      "historicalPurpose": "Developed to herd and protect sheep, working closely with shepherds. Their trainability and versatility later led to many protection and service roles.",
       "originCountry": "Germany",
       "popularityRank": 4,
       "categoryTags": [
@@ -794,8 +794,8 @@
       "heightRange": "15-22 inches",
       "energyLevel": "High",
       "trainability": 5,
-      "funFact": "Poodles are excellent swimmers and were originally water retrievers.",
-      "historicalPurpose": "Water retrieving",
+      "funFact": "The American Kennel Club recognizes three Poodle sizes: Standard, Miniature, and Toy, all with the same basic proportions.",
+      "historicalPurpose": "Originally developed as water retrievers, especially for recovering ducks. Their swimming ability and dense, curly coat suited repeated trips into the water.",
       "originCountry": "Germany/France",
       "popularityRank": 5,
       "categoryTags": [
@@ -942,8 +942,8 @@
       "heightRange": "12-16 inches",
       "energyLevel": "Low",
       "trainability": 3,
-      "funFact": "After bull-baiting (a blood sport in which dogs were made to attack a bull tied to a post) was banned in England in 1835, breeders focused on gentler temperaments, helping transform the Bulldog from a fighting dog into the affectionate companion we know today.",
-      "historicalPurpose": "Bull-baiting and companion",
+      "funFact": "A Bulldog's small ears fold back in a shape called a rose ear, unlike the upright bat ears of a French Bulldog.",
+      "historicalPurpose": "Originally bred for bull-baiting, where dogs were made to attack a bull tied to a post. After the practice was outlawed, they were developed as companions.",
       "originCountry": "England",
       "popularityRank": 6,
       "categoryTags": [
@@ -1089,8 +1089,8 @@
       "heightRange": "13-16 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Beagles have one of the best noses of any dog breed.",
-      "historicalPurpose": "Hunting small game (rabbits, hare)",
+      "funFact": "The American Kennel Club recognizes two Beagle size varieties: up to 13 inches tall, and over 13 up to 15 inches.",
+      "historicalPurpose": "Developed to track rabbits and hares, often working in packs. Their strong noses and stamina helped hunters follow scent trails over long distances.",
       "originCountry": "England",
       "popularityRank": 7,
       "categoryTags": [
@@ -1236,8 +1236,8 @@
       "heightRange": "22-27 inches",
       "energyLevel": "Medium/High",
       "trainability": 5,
-      "funFact": "Rottweilers were originally used to drive cattle and guard property.",
-      "historicalPurpose": "Herding and guarding",
+      "funFact": "The Rottweiler takes its name from the German town of Rottweil, where the breed became well established.",
+      "historicalPurpose": "Used to drive cattle and guard livestock and property. Their strength also suited pulling small carts as part of everyday working life.",
       "originCountry": "Germany",
       "popularityRank": 8,
       "categoryTags": [
@@ -1280,13 +1280,13 @@
           "coat_name": "rottweiler__black_tan",
           "color_name": "Black & Tan",
           "breed_id": "rottweiler",
-          "img_filename": "rottweiler_black_tan.jpg",
-          "img_two_filename": "rottweiler_black_tan_two.jpg",
+          "img_filename": "rottweiler_black_tan_two.jpg",
+          "img_two_filename": "rottweiler_black_tan.jpg",
           "image_exists": true,
-          "image_two_exists": true,
+          "image_two_exists": false,
           "img_three_filename": "rottweiler_black_tan_three.jpg",
-          "image_three_exists": false,
-          "image_four_exists": false,
+          "image_three_exists": true,
+          "image_four_exists": true,
           "img_four_filename": "rottweiler_black_tan_four.jpg",
           "img_five_filename": "rottweiler_black_tan_five.jpg",
           "image_five_exists": false,
@@ -1308,8 +1308,8 @@
       "heightRange": "7-8 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Yorkies were originally bred to catch rats in clothing mills.",
-      "historicalPurpose": "Rat-catching and companion",
+      "funFact": "Yorkie puppies are born black and tan; their coat colouring changes as they mature.",
+      "historicalPurpose": "Originally used to catch rats in workplaces such as mills, then became popular companions. Their small size helped them reach tight spaces where rodents hid.",
       "originCountry": "England",
       "popularityRank": 9,
       "categoryTags": [
@@ -1374,7 +1374,7 @@
           "img_filename": "yorkshire_terrier_blue_gold.jpg",
           "img_two_filename": "yorkshire_terrier_blue_gold_two.jpg",
           "image_exists": true,
-          "image_two_exists": false,
+          "image_two_exists": true,
           "img_three_filename": "yorkshire_terrier_blue_gold_three.jpg",
           "image_three_exists": false,
           "image_four_exists": false,
@@ -1399,8 +1399,8 @@
       "heightRange": "21-25 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Boxers are playful and strong, often considered gentle giants with kids.",
-      "historicalPurpose": "Guarding, hunting, and working dog",
+      "funFact": "Some brindle Boxers have such dense dark striping that they appear almost black, a pattern often called reverse brindle.",
+      "historicalPurpose": "Developed from hunting dogs used to hold large game, then employed in guarding and other working roles. Strength and agility were central to their early jobs.",
       "originCountry": "Germany",
       "popularityRank": 10,
       "categoryTags": [
@@ -1509,8 +1509,8 @@
       "heightRange": "8-9 inches",
       "energyLevel": "Medium",
       "trainability": 3,
-      "funFact": "Dachshunds were bred to hunt badgers, their long body helps them dig into tunnels.",
-      "historicalPurpose": "Hunting small game (badgers)",
+      "funFact": "Dachshunds come in three coat types: smooth, longhaired, and wirehaired.",
+      "historicalPurpose": "Bred to track badgers and follow them into underground burrows. Their long bodies, short legs, and strong digging paws suited this demanding work.",
       "originCountry": "Germany",
       "popularityRank": 11,
       "categoryTags": [
@@ -1638,7 +1638,7 @@
       "energyLevel": "High",
       "trainability": 5,
       "funFact": "Pembroke Welsh Corgis are known as the favorite breed of Queen Elizabeth II.",
-      "historicalPurpose": "Herding cattle",
+      "historicalPurpose": "Used to drive cattle by nipping at their heels and keeping the herd moving. Their low stature helped them dodge kicks from the animals they guided.",
       "originCountry": "Wales",
       "popularityRank": 12,
       "categoryTags": [
@@ -1747,8 +1747,8 @@
       "heightRange": "20-23.5 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Huskies are famous for their endurance and ability to pull sleds long distances.",
-      "historicalPurpose": "Sled pulling",
+      "funFact": "Siberian Huskies can have blue eyes, brown eyes, one of each, or even two colours within the same eye.",
+      "historicalPurpose": "Bred to pull light sled loads over long distances, often working in teams. Efficient movement and endurance were essential for travel in cold northern conditions.",
       "originCountry": "Siberia, Russia",
       "popularityRank": 13,
       "categoryTags": [
@@ -1895,8 +1895,8 @@
       "heightRange": "18-23 inches",
       "energyLevel": "High",
       "trainability": 5,
-      "funFact": "Australian Shepherds are known for their herding instincts and high energy.",
-      "historicalPurpose": "Herding livestock",
+      "funFact": "Despite its name, the Australian Shepherd was developed in the western United States.",
+      "historicalPurpose": "Bred to gather and move livestock, working closely with ranchers. Their agility and responsiveness helped them manage animals across varied terrain.",
       "originCountry": "United States",
       "popularityRank": 14,
       "categoryTags": [
@@ -2043,8 +2043,8 @@
       "heightRange": "12-13 inches",
       "energyLevel": "Medium",
       "trainability": 4,
-      "funFact": "Cavaliers are known for their expressive eyes and loving temperament.",
-      "historicalPurpose": "Companion dog",
+      "funFact": "The chestnut-and-white Blenheim coat pattern is named after Blenheim Palace, where spaniels with those colours were bred.",
+      "historicalPurpose": "Developed as affectionate companions in the tradition of small court spaniels. Their main role was to provide company and stay close to their owners.",
       "originCountry": "United Kingdom",
       "popularityRank": 15,
       "categoryTags": [
@@ -2153,8 +2153,8 @@
       "heightRange": "9-10.5 inches",
       "energyLevel": "Medium",
       "trainability": 3,
-      "funFact": "Shih Tzus were bred as companion dogs for Chinese royalty.",
-      "historicalPurpose": "Companion dog",
+      "funFact": "Shih Tzu means little lion, while its face-framing hair also earned it the nickname chrysanthemum-faced dog.",
+      "historicalPurpose": "Developed as palace companion dogs, living closely with people in Chinese court households. Their main purpose was affectionate company rather than outdoor working duties.",
       "originCountry": "China",
       "popularityRank": 16,
       "categoryTags": [
@@ -2339,7 +2339,7 @@
       "energyLevel": "Medium",
       "trainability": 4,
       "funFact": "Boston Terriers are known as the 'American Gentleman' because of their tuxedo-like coat.",
-      "historicalPurpose": "Companion and watchdog",
+      "historicalPurpose": "Developed from bulldog-and-terrier crosses with a fighting background, then bred in Boston into smaller companion dogs.",
       "originCountry": "United States",
       "popularityRank": 17,
       "categoryTags": [
@@ -2447,8 +2447,8 @@
       "heightRange": "8.5-11.5 inches",
       "energyLevel": "Medium",
       "trainability": 5,
-      "funFact": "Havanese are the national dog of Cuba and were bred as companion dogs.",
-      "historicalPurpose": "Companion dog",
+      "funFact": "The Havanese is Cuba's national dog and has also been known as the Havana Silk Dog.",
+      "historicalPurpose": "Developed as household companions in Cuba, prized for their sociable, affectionate company. Their role focused on living closely with families.",
       "originCountry": "Cuba",
       "popularityRank": 18,
       "categoryTags": [
@@ -2651,8 +2651,8 @@
       "heightRange": "13-16 inches",
       "energyLevel": "High",
       "trainability": 5,
-      "funFact": "Shetland Sheepdogs are excellent herding dogs despite their small size.",
-      "historicalPurpose": "Herding sheep",
+      "funFact": "Despite the resemblance, the Shetland Sheepdog is a distinct breed, not a miniature Rough Collie.",
+      "historicalPurpose": "Used to herd sheep and help manage livestock on small farms. Their agility and responsiveness allowed them to guide animals while working closely with their owners.",
       "originCountry": "Scotland",
       "popularityRank": 19,
       "categoryTags": [
@@ -2780,8 +2780,8 @@
       "heightRange": "17.5-20.5 inches",
       "energyLevel": "High",
       "trainability": 5,
-      "funFact": "Brittanys are excellent hunting dogs, particularly for bird flushing and retrieving.",
-      "historicalPurpose": "Hunting",
+      "funFact": "The American Kennel Club shortened the breed's official name from Brittany Spaniel to Brittany in 1982.",
+      "historicalPurpose": "Bred to locate game birds and point out their position to hunters. They also retrieved birds, making them versatile partners in the field.",
       "originCountry": "France",
       "popularityRank": 20,
       "categoryTags": [
@@ -2889,8 +2889,8 @@
       "heightRange": "19-20 inches",
       "energyLevel": "High",
       "trainability": 5,
-      "funFact": "Springer Spaniels are known for their excellent scenting abilities in hunting.",
-      "historicalPurpose": "Flushing and retrieving game",
+      "funFact": "Springers and Cockers once came from the same spaniel litters, with the larger puppies classified as Springers.",
+      "historicalPurpose": "Bred to 'spring' game birds from cover so hunters could see them. They also retrieved birds, combining searching, flushing, and retrieving in one role.",
       "originCountry": "United Kingdom",
       "popularityRank": 21,
       "categoryTags": [
@@ -3019,7 +3019,7 @@
       "energyLevel": "Medium",
       "trainability": 4,
       "funFact": "Maltese are one of the oldest toy breeds, dating back over 2,000 years.",
-      "historicalPurpose": "Companion dog",
+      "historicalPurpose": "Kept for centuries as small companion and lapdogs. Their role was to provide close company, with their portable size suiting life beside their owners.",
       "originCountry": "Malta",
       "popularityRank": 23,
       "categoryTags": [
@@ -3090,7 +3090,7 @@
       "energyLevel": "High",
       "trainability": 5,
       "funFact": "Weimaraners are called the 'Gray Ghost' for their silver coat and stealth in hunting.",
-      "historicalPurpose": "Hunting large game",
+      "historicalPurpose": "Originally developed to hunt large game, then adapted to pointing and retrieving birds. Their stamina and strong noses suited a range of hunting tasks.",
       "originCountry": "Germany",
       "popularityRank": 24,
       "categoryTags": [
@@ -3161,8 +3161,8 @@
       "heightRange": "22-26 inches",
       "energyLevel": "High",
       "trainability": 5,
-      "funFact": "Belgian Malinois are often used in police and military work due to their high trainability.",
-      "historicalPurpose": "Herding and protection",
+      "funFact": "The Malinois takes its name from Malines, the French name for the Belgian city of Mechelen.",
+      "historicalPurpose": "Originally used to herd livestock and guard farms. Their quick responses and close cooperation with handlers later suited many kinds of protection work.",
       "originCountry": "Belgium",
       "popularityRank": 25,
       "categoryTags": [
@@ -3253,7 +3253,7 @@
       "energyLevel": "High",
       "trainability": 4,
       "funFact": "Pomeranians are descendants of large sled-pulling dogs from the Arctic.",
-      "historicalPurpose": "Companion dog",
+      "historicalPurpose": "Developed into small companion dogs from larger spitz ancestors. Their later role focused on household company, with an alert bark that also announced visitors.",
       "originCountry": "Germany/Poland",
       "popularityRank": 26,
       "categoryTags": [
@@ -3418,8 +3418,8 @@
       "heightRange": "15-17 inches",
       "energyLevel": "High",
       "trainability": 5,
-      "funFact": "English Cocker Spaniels are known for their long, silky ears and excellent hunting skills.",
-      "historicalPurpose": "Hunting and retrieving game",
+      "funFact": "English Cocker Spaniels can have roan coats, where white and coloured hairs mingle to create a softly speckled appearance.",
+      "historicalPurpose": "Bred to find and flush game birds from cover, then retrieve them for the hunter. They worked closely with people in fields and woodland.",
       "originCountry": "United Kingdom",
       "popularityRank": 27,
       "categoryTags": [
@@ -3548,7 +3548,7 @@
       "energyLevel": "High",
       "trainability": 5,
       "funFact": "Vizslas are known as 'Velcro dogs' because they bond very closely to their owners.",
-      "historicalPurpose": "Pointer and retriever for hunting",
+      "historicalPurpose": "Bred as versatile hunting companions that located, pointed, and retrieved game. They worked closely with hunters, combining a strong nose with speed and endurance.",
       "originCountry": "Hungary",
       "popularityRank": 28,
       "categoryTags": [
@@ -3620,7 +3620,7 @@
       "energyLevel": "Medium",
       "trainability": 3,
       "funFact": "Chihuahuas are one of the smallest dog breeds in the world but have a big personality.",
-      "historicalPurpose": "Companion dog",
+      "historicalPurpose": "Kept primarily as small companion dogs, sharing everyday life closely with people. Their portable size suited their role as household companions.",
       "originCountry": "Mexico",
       "popularityRank": 29,
       "categoryTags": [
@@ -3825,8 +3825,8 @@
       "heightRange": "18-22 inches",
       "energyLevel": "Very High",
       "trainability": 5,
-      "funFact": "Border Collies are widely regarded as the most intelligent dog breed.",
-      "historicalPurpose": "Herding livestock",
+      "funFact": "A Border Collie named Chaser learned the names of more than 1,000 objects.",
+      "historicalPurpose": "Developed to gather and control sheep, using intense eye contact, precise movement, and a close working partnership with the shepherd.",
       "originCountry": "United Kingdom",
       "popularityRank": 30,
       "categoryTags": [
@@ -3992,8 +3992,8 @@
       "heightRange": "13-15 inches",
       "energyLevel": "Medium",
       "trainability": 3,
-      "funFact": "Italian Greyhounds are elegant, slender dogs originally kept by nobility as companions.",
-      "historicalPurpose": "Companion and small game hunter",
+      "funFact": "The Italian Greyhound is the smallest sighthound, usually standing just 13 to 15 inches at the shoulder.",
+      "historicalPurpose": "Kept mainly as elegant companions, with a background that also included hunting small game. Their light build and speed reflect their sighthound ancestry.",
       "originCountry": "Italy",
       "popularityRank": 32,
       "categoryTags": [
@@ -4121,7 +4121,7 @@
       "energyLevel": "High",
       "trainability": 4,
       "funFact": "Whippets are extremely fast and are often called the 'poor man's racehorse'.",
-      "historicalPurpose": "Hunting small game",
+      "historicalPurpose": "Developed to chase rabbits and other small game by sight. Their light, streamlined bodies and quick acceleration suited fast pursuits across open ground.",
       "originCountry": "United Kingdom",
       "popularityRank": 33,
       "categoryTags": [
@@ -4267,8 +4267,8 @@
       "heightRange": "14-16 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Staffordshire Bull Terriers are known as 'nanny dogs' in the UK due to their love of children.",
-      "historicalPurpose": "Bull-baiting and companion",
+      "funFact": "A Staffordshire Bull Terrier's ears may fold back in a rose shape or stand partly upright with folded tips.",
+      "historicalPurpose": "Developed from bull-and-terrier dogs used in animal-baiting and dog fighting. As those practices declined, their role shifted toward companionship.",
       "originCountry": "United Kingdom",
       "popularityRank": 34,
       "categoryTags": [
@@ -4434,8 +4434,8 @@
       "heightRange": "10-11 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Border Terriers were bred for hunting foxes along the English-Scottish border.",
-      "historicalPurpose": "Hunting foxes and vermin",
+      "funFact": "The breed standard compares the Border Terrier's distinctive head shape to an otter's.",
+      "historicalPurpose": "Bred to accompany fox hunts and follow foxes into underground dens. They also helped control rats and other vermin around farms.",
       "originCountry": "United Kingdom",
       "popularityRank": 35,
       "categoryTags": [
@@ -4543,8 +4543,8 @@
       "heightRange": "9.5-11.5 inches",
       "energyLevel": "Medium",
       "trainability": 4,
-      "funFact": "Bichon Frises are known for their curly, hypoallergenic coat.",
-      "historicalPurpose": "Companion dog",
+      "funFact": "The French name Bichon Frise refers to a curly-haired lapdog, a fitting description of its fluffy coat.",
+      "historicalPurpose": "Kept primarily as companions, valued for their small size, sociable nature, and playful character. Their role centered on living closely with people.",
       "originCountry": "France/Belgium",
       "popularityRank": 36,
       "categoryTags": [
@@ -4634,8 +4634,8 @@
       "heightRange": "24-28 inches",
       "energyLevel": "Medium",
       "trainability": 4,
-      "funFact": "Akitas are known for their strong protective instincts and were originally used for hunting bears.",
-      "historicalPurpose": "Hunting large game and guarding",
+      "funFact": "In Japan, Akitas symbolize good health, happiness, and a long life.",
+      "historicalPurpose": "Used to hunt large game in Japan and guard homes. Their strength, endurance, and alertness suited demanding work in rough country.",
       "originCountry": "Japan",
       "popularityRank": 37,
       "categoryTags": [
@@ -4763,8 +4763,8 @@
       "heightRange": "23-28 inches",
       "energyLevel": "Medium/High",
       "trainability": 5,
-      "funFact": "Cane Corsos are powerful Italian mastiffs used historically for protection and hunting.",
-      "historicalPurpose": "Guarding and hunting",
+      "funFact": "In Italian, the plural of Cane Corso is Cani Corsi.",
+      "historicalPurpose": "Used as versatile working dogs for guarding farms and property and assisting with hunting. Their strength and alertness suited demanding rural work.",
       "originCountry": "Italy",
       "popularityRank": 38,
       "categoryTags": [
@@ -4893,7 +4893,7 @@
       "energyLevel": "High",
       "trainability": 4,
       "funFact": "English Setters are elegant bird dogs with a distinctive speckled coat pattern.",
-      "historicalPurpose": "Bird hunting",
+      "historicalPurpose": "Bred to locate game birds and indicate their position by crouching or 'setting.' This allowed hunters to approach before the birds took flight.",
       "originCountry": "United Kingdom",
       "popularityRank": 39,
       "categoryTags": [
@@ -5002,8 +5002,8 @@
       "heightRange": "26-28 inches",
       "energyLevel": "Medium",
       "trainability": 4,
-      "funFact": "Newfoundlands are excellent swimmers and were bred as water rescue dogs.",
-      "historicalPurpose": "Water rescue and working dog",
+      "funFact": "A Newfoundland named Seaman travelled with Meriwether Lewis on the Lewis and Clark expedition.",
+      "historicalPurpose": "Worked alongside fishermen, helping with hauling and retrieving in the water. Their swimming strength also made them valuable for rescuing people in difficulty.",
       "originCountry": "Canada",
       "popularityRank": 40,
       "categoryTags": [
@@ -5113,7 +5113,7 @@
       "energyLevel": "Medium",
       "trainability": 3,
       "funFact": "Scottish Terriers are known for their distinctive beard and eyebrows.",
-      "historicalPurpose": "Hunting vermin",
+      "historicalPurpose": "Used to hunt rats and other vermin, including animals hiding underground. Their sturdy bodies and strong digging ability helped them work in rough terrain.",
       "originCountry": "Scotland",
       "popularityRank": 41,
       "categoryTags": [
@@ -5204,7 +5204,7 @@
       "energyLevel": "High",
       "trainability": 4,
       "funFact": "Irish Setters are famous for their striking red coat and playful personality.",
-      "historicalPurpose": "Gundog for hunting birds",
+      "historicalPurpose": "Bred to search open ground for game birds and indicate their location to hunters. Their stamina helped them cover large areas during a day's hunt.",
       "originCountry": "Ireland",
       "popularityRank": 42,
       "categoryTags": [
@@ -5276,7 +5276,7 @@
       "energyLevel": "High",
       "trainability": 4,
       "funFact": "Airedales are the largest of the terrier breeds and are called the 'King of Terriers'.",
-      "historicalPurpose": "Hunting and guarding",
+      "historicalPurpose": "Developed as versatile hunting dogs, tracking and catching vermin as well as larger quarry. They also served as watchful guardians of homes and property.",
       "originCountry": "England",
       "popularityRank": 43,
       "categoryTags": [
@@ -5347,7 +5347,7 @@
       "energyLevel": "Medium",
       "trainability": 4,
       "funFact": "Wheaten Terriers are known for their soft, silky coat and friendly nature.",
-      "historicalPurpose": "Farm dog for hunting vermin",
+      "historicalPurpose": "Worked as all-purpose farm dogs, controlling vermin, helping with livestock, and watching over the homestead. They were useful partners in everyday rural life.",
       "originCountry": "Ireland",
       "popularityRank": 44,
       "categoryTags": [
@@ -5418,8 +5418,8 @@
       "heightRange": "9-10 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Norfolk Terriers are fearless hunters despite their tiny size.",
-      "historicalPurpose": "Ratting and hunting vermin",
+      "funFact": "Norfolk Terriers have folded ears; their close relatives, Norwich Terriers, have upright ears.",
+      "historicalPurpose": "Bred to catch rats and hunt other vermin around farms and stables. Their small size helped them search tight spaces where pests could hide.",
       "originCountry": "United Kingdom",
       "popularityRank": 45,
       "categoryTags": [
@@ -5527,8 +5527,8 @@
       "heightRange": "10 inches",
       "energyLevel": "Medium",
       "trainability": 4,
-      "funFact": "Tibetan Spaniels were bred as companions and watchdogs in monasteries.",
-      "historicalPurpose": "Companion and watchdog",
+      "funFact": "Despite its name, the Tibetan Spaniel is not part of the traditional European spaniel family.",
+      "historicalPurpose": "Kept as companions and watchful sentinels, alerting people to unfamiliar visitors or activity. Their role emphasized noticing and announcing trouble rather than confronting it.",
       "originCountry": "Tibet",
       "popularityRank": 46,
       "categoryTags": [
@@ -5636,8 +5636,8 @@
       "heightRange": "19-23.5 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Samoyeds are famous for their 'Sammy smile' and were used to herd reindeer.",
-      "historicalPurpose": "Herding and sled pulling",
+      "funFact": "The Samoyed's upturned mouth corners create its famous Sammy smile.",
+      "historicalPurpose": "Worked alongside northern herding communities, helping manage reindeer and pull sleds. They also lived closely with people as companions in a harsh climate.",
       "originCountry": "Russia (Siberia)",
       "popularityRank": 47,
       "categoryTags": [
@@ -5727,8 +5727,8 @@
       "heightRange": "23-25 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Alaskan Malamutes are strong sled dogs bred for heavy hauling.",
-      "historicalPurpose": "Sled pulling",
+      "funFact": "The Malamute's thick, plumed tail is carried over its back, one of its most recognizable features.",
+      "historicalPurpose": "Bred to pull heavy sled loads over long Arctic journeys. Strength and endurance mattered more than speed when transporting people and supplies.",
       "originCountry": "United States (Alaska)",
       "popularityRank": 48,
       "categoryTags": [
@@ -5837,8 +5837,8 @@
       "heightRange": "12-15 inches",
       "energyLevel": "Medium",
       "trainability": 3,
-      "funFact": "Basset Hounds have an incredible sense of smell, second only to Bloodhounds.",
-      "historicalPurpose": "Hunting small game",
+      "funFact": "The name Basset comes from the French word bas, meaning low, a nod to the breed's short stature.",
+      "historicalPurpose": "Bred to track small game by scent at a pace hunters could follow on foot. Their low build kept their noses close to the trail.",
       "originCountry": "France",
       "popularityRank": 49,
       "categoryTags": [
@@ -5966,8 +5966,8 @@
       "heightRange": "28-32 inches",
       "energyLevel": "Medium/High",
       "trainability": 3,
-      "funFact": "Scottish Deerhounds were bred for hunting red deer in the Scottish Highlands.",
-      "historicalPurpose": "Hunting deer",
+      "funFact": "Novelist Sir Walter Scott was a devoted Deerhound owner and praised the breed as a perfect creature of heaven.",
+      "historicalPurpose": "Bred to pursue deer by sight across open and rugged ground. Their long stride, speed, and endurance suited chasing large, fast-moving quarry.",
       "originCountry": "Scotland",
       "popularityRank": 50,
       "categoryTags": [
@@ -6076,8 +6076,8 @@
       "heightRange": "21-25 inches",
       "energyLevel": "High",
       "trainability": 5,
-      "funFact": "German Shorthaired Pointers are versatile hunting dogs, excelling in field and water.",
-      "historicalPurpose": "Hunting and pointing game",
+      "funFact": "A German Shorthaired Pointer's coat can be solid, patched, ticked, or roan, with markings in liver-brown or black.",
+      "historicalPurpose": "Bred as versatile hunting dogs that located and pointed game, followed scent trails, and retrieved. They could work both on land and in water.",
       "originCountry": "Germany",
       "popularityRank": 51,
       "categoryTags": [
@@ -6206,7 +6206,7 @@
       "energyLevel": "Medium/High",
       "trainability": 4,
       "funFact": "Rhodesian Ridgebacks have a distinctive ridge of hair along their back that grows in the opposite direction.",
-      "historicalPurpose": "Lion hunting and guard dog",
+      "historicalPurpose": "Used to track large game, including lions, and hold it at bay until hunters arrived. They also guarded homes and farms.",
       "originCountry": "Zimbabwe",
       "popularityRank": 52,
       "categoryTags": [
@@ -6296,8 +6296,8 @@
       "heightRange": "25-30 inches",
       "energyLevel": "Medium",
       "trainability": 4,
-      "funFact": "Saint Bernards were originally bred for mountain rescue in the Swiss Alps.",
-      "historicalPurpose": "Rescue and companion",
+      "funFact": "The familiar image of a Saint Bernard carrying a little brandy barrel came from an 1820 painting, rather than actual rescue equipment.",
+      "historicalPurpose": "Kept at the Great St Bernard Hospice as watchdogs and companions, they became renowned for finding and helping travellers in the Alps.",
       "originCountry": "Switzerland",
       "popularityRank": 53,
       "categoryTags": [
@@ -6406,8 +6406,8 @@
       "heightRange": "17-23 inches",
       "energyLevel": "High",
       "trainability": 5,
-      "funFact": "Portuguese Water Dogs were used by fishermen to herd fish into nets and carry messages between boats.",
-      "historicalPurpose": "Working dog for fishing",
+      "funFact": "Portuguese Water Dogs can have either curly or wavy coats, and are traditionally shown in a lion clip or a retriever clip.",
+      "historicalPurpose": "Worked alongside fishermen, retrieving lost equipment, helping move fish toward nets, and carrying messages between boats or to shore.",
       "originCountry": "Portugal",
       "popularityRank": 54,
       "categoryTags": [
@@ -6536,7 +6536,7 @@
       "energyLevel": "High",
       "trainability": 3,
       "funFact": "Bull Terriers are famous for their unique egg-shaped head.",
-      "historicalPurpose": "Bull-baiting and companion",
+      "historicalPurpose": "Descended from bull-and-terrier dogs used in fighting, then developed as distinctive show dogs and companions. Later breeding emphasized their role in family life.",
       "originCountry": "United Kingdom",
       "popularityRank": 55,
       "categoryTags": [
@@ -6545,11 +6545,12 @@
       "thumbnail": "bull_terrier_thumb.jpg",
       "breed": "Bull Terrier",
       "coatColors": [
-        "Brindle",
-        "Fawn",
-        "Red",
+        "Brindle & White",
+        "Fawn & White",
+        "Red & White",
         "Tricolor",
-        "White"
+        "White",
+        "Black Brindle & White"
       ],
       "temperament": [
         "Playful",
@@ -6557,61 +6558,61 @@
         "Energetic",
         "Stubborn"
       ],
-      "coatCount": 5,
+      "coatCount": 6,
       "coats": [
         {
+          "img_filename": "bull_terrier_brindle_white.jpg",
+          "breed_id": "bull_terrier",
+          "color_name": "Brindle & White",
+          "coat_name": "bull_terrier__brindle_white",
+          "image_two_exists": false,
+          "img_two_filename": "bull_terrier_brindle_white_two.jpg",
           "coat_id": 128,
-          "coat_name": "bull_terrier__brindle",
-          "color_name": "Brindle",
-          "breed_id": "bull_terrier",
-          "img_filename": "bull_terrier_brindle.jpg",
-          "img_two_filename": "bull_terrier_brindle_two.jpg",
           "image_exists": true,
-          "image_two_exists": false,
-          "img_three_filename": "bull_terrier_brindle_three.jpg",
+          "img_three_filename": "bull_terrier_brindle_white_three.jpg",
           "image_three_exists": false,
           "image_four_exists": false,
-          "img_four_filename": "bull_terrier_brindle_four.jpg",
-          "img_five_filename": "bull_terrier_brindle_five.jpg",
+          "img_four_filename": "bull_terrier_brindle_white_four.jpg",
+          "img_five_filename": "bull_terrier_brindle_white_five.jpg",
           "image_five_exists": false,
-          "img_six_filename": "bull_terrier_brindle_six.jpg",
-          "image_six_exists": false
+          "image_six_exists": false,
+          "img_six_filename": "bull_terrier_brindle_white_six.jpg"
         },
         {
+          "img_filename": "bull_terrier_fawn_white.jpg",
+          "breed_id": "bull_terrier",
+          "color_name": "Fawn & White",
+          "coat_name": "bull_terrier__fawn_white",
+          "image_two_exists": false,
+          "img_two_filename": "bull_terrier_fawn_white_two.jpg",
           "coat_id": 129,
-          "coat_name": "bull_terrier__fawn",
-          "color_name": "Fawn",
-          "breed_id": "bull_terrier",
-          "img_filename": "bull_terrier_fawn.jpg",
-          "img_two_filename": "bull_terrier_fawn_two.jpg",
           "image_exists": true,
-          "image_two_exists": false,
-          "img_three_filename": "bull_terrier_fawn_three.jpg",
+          "img_three_filename": "bull_terrier_fawn_white_three.jpg",
           "image_three_exists": false,
           "image_four_exists": false,
-          "img_four_filename": "bull_terrier_fawn_four.jpg",
-          "img_five_filename": "bull_terrier_fawn_five.jpg",
+          "img_four_filename": "bull_terrier_fawn_white_four.jpg",
+          "img_five_filename": "bull_terrier_fawn_white_five.jpg",
           "image_five_exists": false,
-          "img_six_filename": "bull_terrier_fawn_six.jpg",
-          "image_six_exists": false
+          "image_six_exists": false,
+          "img_six_filename": "bull_terrier_fawn_white_six.jpg"
         },
         {
-          "coat_id": 130,
-          "coat_name": "bull_terrier__red",
-          "color_name": "Red",
+          "img_filename": "bull_terrier_red_white.jpg",
           "breed_id": "bull_terrier",
-          "img_filename": "bull_terrier_red.jpg",
-          "img_two_filename": "bull_terrier_red_two.jpg",
-          "image_exists": true,
+          "color_name": "Red & White",
+          "coat_name": "bull_terrier__red_white",
           "image_two_exists": false,
-          "img_three_filename": "bull_terrier_red_three.jpg",
+          "img_two_filename": "bull_terrier_red_white_two.jpg",
+          "coat_id": 130,
+          "image_exists": true,
+          "img_three_filename": "bull_terrier_red_white_three.jpg",
           "image_three_exists": false,
           "image_four_exists": false,
-          "img_four_filename": "bull_terrier_red_four.jpg",
-          "img_five_filename": "bull_terrier_red_five.jpg",
+          "img_four_filename": "bull_terrier_red_white_four.jpg",
+          "img_five_filename": "bull_terrier_red_white_five.jpg",
           "image_five_exists": false,
-          "img_six_filename": "bull_terrier_red_six.jpg",
-          "image_six_exists": false
+          "image_six_exists": false,
+          "img_six_filename": "bull_terrier_red_white_six.jpg"
         },
         {
           "coat_id": 131,
@@ -6648,6 +6649,24 @@
           "image_five_exists": false,
           "img_six_filename": "bull_terrier_white_six.jpg",
           "image_six_exists": false
+        },
+        {
+          "coat_id": 649,
+          "coat_name": "bull_terrier__black_brindle_white",
+          "breed_id": "bull_terrier",
+          "color_name": "Black Brindle & White",
+          "img_filename": "bull_terrier_black_brindle_white.jpg",
+          "image_exists": true,
+          "img_two_filename": "bull_terrier_black_brindle_white_two.jpg",
+          "image_two_exists": false,
+          "img_three_filename": "bull_terrier_black_brindle_white_three.jpg",
+          "image_three_exists": false,
+          "img_four_filename": "bull_terrier_black_brindle_white_four.jpg",
+          "image_four_exists": false,
+          "img_five_filename": "bull_terrier_black_brindle_white_five.jpg",
+          "image_five_exists": false,
+          "img_six_filename": "bull_terrier_black_brindle_white_six.jpg",
+          "image_six_exists": false
         }
       ],
       "breed_id": "bull_terrier",
@@ -6664,8 +6683,8 @@
       "heightRange": "19.5-20.5 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Norwegian Elkhounds were bred to hunt large game like moose in Norway.",
-      "historicalPurpose": "Hunting large game",
+      "funFact": "The Norwegian name elghund means moose dog. The word elk refers to moose in European usage, which explains the English breed name.",
+      "historicalPurpose": "Bred to track large game, particularly moose, and keep it occupied with barking until hunters arrived. Endurance and agility helped them work through forest terrain.",
       "originCountry": "Norway",
       "popularityRank": 56,
       "categoryTags": [
@@ -6736,8 +6755,8 @@
       "heightRange": "15-20 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Finnish Spitz is Finland’s national dog, known for its barking skills while hunting.",
-      "historicalPurpose": "Hunting small game",
+      "funFact": "The Finnish Spitz is Finland's national dog.",
+      "historicalPurpose": "Used to locate game, especially birds in trees, and signal their position by barking. This helped hunters approach while the dog's calls held the bird's attention.",
       "originCountry": "Finland",
       "popularityRank": 57,
       "categoryTags": [
@@ -6827,8 +6846,8 @@
       "heightRange": "22-26 inches",
       "energyLevel": "High",
       "trainability": 5,
-      "funFact": "German Wirehaired Pointers are versatile hunting dogs with a distinctive wiry coat.",
-      "historicalPurpose": "Hunting and pointing game",
+      "funFact": "Bushy eyebrows and a wiry beard give the German Wirehaired Pointer its distinctive, scruffy expression.",
+      "historicalPurpose": "Developed to locate, point, and retrieve game across varied terrain. Their rough, protective coat helped them work through dense cover and wet conditions.",
       "originCountry": "Germany",
       "popularityRank": 59,
       "categoryTags": [
@@ -6937,8 +6956,8 @@
       "heightRange": "30-35 inches",
       "energyLevel": "Medium",
       "trainability": 3,
-      "funFact": "Irish Wolfhounds are the tallest dog breed in the world, originally bred to hunt wolves.",
-      "historicalPurpose": "Hunting large game",
+      "funFact": "The Irish Wolfhound is the tallest breed recognized by the American Kennel Club.",
+      "historicalPurpose": "Bred to hunt large game, including wolves, using sight, speed, and strength. Their great size helped them pursue and confront formidable quarry.",
       "originCountry": "Ireland",
       "popularityRank": 60,
       "categoryTags": [
@@ -7067,7 +7086,7 @@
       "energyLevel": "Medium",
       "trainability": 4,
       "funFact": "Often called the 'gentle giant' of the dog world.",
-      "historicalPurpose": "Boar hunting and guarding",
+      "historicalPurpose": "Developed for hunting wild boar and guarding estates. Their large size and strength suited these demanding jobs before companionship became their main role.",
       "originCountry": "Germany",
       "popularityRank": 61,
       "categoryTags": [
@@ -7234,7 +7253,7 @@
       "energyLevel": "High",
       "trainability": 3,
       "funFact": "Toto from The Wizard of Oz was a Cairn Terrier.",
-      "historicalPurpose": "Hunting vermin",
+      "historicalPurpose": "Bred to hunt rats and other vermin among rocks and underground hiding places. Their small size and determination helped them reach concealed quarry.",
       "originCountry": "Scotland",
       "popularityRank": 62,
       "categoryTags": [
@@ -7362,8 +7381,8 @@
       "heightRange": "21-26 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Bred to retrieve waterfowl in icy waters.",
-      "historicalPurpose": "Waterfowl retrieving",
+      "funFact": "Chesapeake Bay Retrievers have distinctive yellow or amber eyes that complement their earthy coat colours.",
+      "historicalPurpose": "Bred to retrieve waterfowl in cold, rough water. Their strength, endurance, and protective coat helped them recover birds under difficult conditions.",
       "originCountry": "United States",
       "popularityRank": 63,
       "categoryTags": [
@@ -7454,7 +7473,7 @@
       "energyLevel": "High",
       "trainability": 3,
       "funFact": "Known for the famous 'Shiba scream.'",
-      "historicalPurpose": "Hunting small game",
+      "historicalPurpose": "Bred to hunt small game and birds, working through brush and rough terrain. Their agility and keen senses helped them locate and pursue quarry.",
       "originCountry": "Japan",
       "popularityRank": 64,
       "categoryTags": [
@@ -7563,8 +7582,8 @@
       "heightRange": "10-11 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Commonly called the 'Westie.'",
-      "historicalPurpose": "Hunting vermin",
+      "funFact": "The Westie's fluffy appearance hides a hard outer coat over a softer undercoat.",
+      "historicalPurpose": "Bred to hunt rats and other vermin, searching rocky ground and underground hiding places. Their compact size and persistence helped them reach concealed animals.",
       "originCountry": "Scotland",
       "popularityRank": 65,
       "categoryTags": [
@@ -7617,7 +7636,7 @@
       "energyLevel": "Medium",
       "trainability": 3,
       "funFact": "Recognized for its deep wrinkles and blue-black tongue.",
-      "historicalPurpose": "Guarding and hunting",
+      "historicalPurpose": "Used as multipurpose rural dogs for guarding and hunting. Their watchful nature helped them protect homes and property as well as assist their owners outdoors.",
       "originCountry": "China",
       "popularityRank": 66,
       "categoryTags": [
@@ -7765,7 +7784,7 @@
       "energyLevel": "High",
       "trainability": 3,
       "funFact": "Basenjis are known as the 'barkless dog' because they yodel instead of bark.",
-      "historicalPurpose": "Hunting",
+      "historicalPurpose": "Used as hunting partners, relying on keen senses and agility to locate game and help drive it toward hunters or nets.",
       "originCountry": "Central Africa",
       "popularityRank": 67,
       "categoryTags": [
@@ -7875,7 +7894,7 @@
       "energyLevel": "Medium",
       "trainability": 4,
       "funFact": "The Keeshond was once a symbol of Dutch patriotism.",
-      "historicalPurpose": "Barge watchdog",
+      "historicalPurpose": "Served as watchdogs and companions aboard Dutch barges. Their alert bark warned crews of approaching strangers and unusual activity around the vessel.",
       "originCountry": "Netherlands",
       "popularityRank": 69,
       "categoryTags": [
@@ -7966,7 +7985,7 @@
       "energyLevel": "Medium",
       "trainability": 5,
       "funFact": "Papillon means 'butterfly' in French, referring to its ear shape.",
-      "historicalPurpose": "Companion dog",
+      "historicalPurpose": "Developed as small companion spaniels, often kept as lapdogs in European households. Their affectionate company and lively character were central to their role.",
       "originCountry": "France/Belgium",
       "popularityRank": 70,
       "categoryTags": [
@@ -8075,8 +8094,8 @@
       "heightRange": "10-11 inches",
       "energyLevel": "Medium",
       "trainability": 3,
-      "funFact": "Originally bred as indoor watchdogs in Tibetan monasteries.",
-      "historicalPurpose": "Watchdog and companion",
+      "funFact": "The Lhasa Apso's Tibetan name, Apso Seng-kyi, is often translated as bearded lion dog.",
+      "historicalPurpose": "Kept as indoor watchdogs and companions, using their sharp hearing and bark to announce unfamiliar activity. They alerted people rather than physically confronting intruders.",
       "originCountry": "Tibet",
       "popularityRank": 71,
       "categoryTags": [
@@ -8223,8 +8242,8 @@
       "heightRange": "19-24 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Dalmatians were historically used as carriage dogs and firehouse mascots.",
-      "historicalPurpose": "Carriage escort and guard",
+      "funFact": "A Dalmatian's familiar spots develop after birth. Larger coloured patches, unlike spots, can already be present in newborn puppies.",
+      "historicalPurpose": "Used as carriage dogs, running alongside horses and guarding the carriage when it stopped. Endurance and comfort around horses were essential to the job.",
       "originCountry": "Croatia",
       "popularityRank": 72,
       "categoryTags": [
@@ -8296,7 +8315,7 @@
       "energyLevel": "High",
       "trainability": 4,
       "funFact": "AmStaffs are known for their strength and affectionate nature toward family.",
-      "historicalPurpose": "Farm work and companionship",
+      "historicalPurpose": "Descended from bull-and-terrier dogs with a fighting history, then developed in America for farm work, guarding, and companionship.",
       "originCountry": "United States",
       "popularityRank": 73,
       "categoryTags": [
@@ -8443,8 +8462,8 @@
       "heightRange": "13-15 inches",
       "energyLevel": "Medium",
       "trainability": 4,
-      "funFact": "Originally bred to hunt woodcock birds.",
-      "historicalPurpose": "Bird hunting",
+      "funFact": "The American Cocker Spaniel is the smallest breed in the American Kennel Club's Sporting Group.",
+      "historicalPurpose": "Developed as bird-hunting companions, searching cover to flush birds into the open and retrieving them after the shot.",
       "originCountry": "United Kingdom",
       "popularityRank": 74,
       "categoryTags": [
@@ -8572,8 +8591,8 @@
       "heightRange": "23-27.5 inches",
       "energyLevel": "Medium",
       "trainability": 4,
-      "funFact": "Originally used as draft dogs pulling carts in Switzerland.",
-      "historicalPurpose": "Draft and farm work",
+      "funFact": "Of Switzerland's four Sennenhund breeds, the Bernese is the only one with a long coat.",
+      "historicalPurpose": "Worked as multipurpose farm dogs, pulling carts, helping move cattle, and guarding property. Their strength made them useful for transporting farm goods.",
       "originCountry": "Switzerland",
       "popularityRank": 75,
       "categoryTags": [
@@ -8625,8 +8644,8 @@
       "heightRange": "6-9 inches",
       "energyLevel": "Low/Medium",
       "trainability": 3,
-      "funFact": "Pekingese were sacred companions of Chinese emperors.",
-      "historicalPurpose": "Companion dog",
+      "funFact": "The Pekingese has a characteristic rolling walk, with its body swaying gently from side to side.",
+      "historicalPurpose": "Bred as cherished companions in China's imperial court. Their small size suited palace life, where their principal role was companionship.",
       "originCountry": "China",
       "popularityRank": 76,
       "categoryTags": [
@@ -8773,8 +8792,8 @@
       "heightRange": "23-27 inches",
       "energyLevel": "Medium",
       "trainability": 3,
-      "funFact": "Bloodhounds have one of the most powerful scent-tracking abilities of any breed.",
-      "historicalPurpose": "Tracking and hunting",
+      "funFact": "The name Bloodhound refers to its carefully maintained, 'blooded' ancestry, rather than a taste for blood.",
+      "historicalPurpose": "Bred to follow scent trails over long distances while hunting. Their tracking ability later became especially valuable for searching for missing people.",
       "originCountry": "Belgium/France",
       "popularityRank": 77,
       "categoryTags": [
@@ -8948,8 +8967,8 @@
       "heightRange": "17-20 inches",
       "energyLevel": "Medium",
       "trainability": 3,
-      "funFact": "With a lionlike mane and a distinctive blue-black tongue, the Chow Chow is one of China's most recognizable breeds. Independent and dignified, these loyal companions are often reserved around strangers.",
-      "historicalPurpose": "Guarding and hunting",
+      "funFact": "The Chow Chow's lionlike mane and blue-black tongue are two of its most distinctive features.",
+      "historicalPurpose": "Used for several working roles, including hunting and guarding homes and property. Their sturdy build and alert nature suited these varied duties.",
       "originCountry": "China",
       "popularityRank": 79,
       "categoryTags": [
@@ -9077,8 +9096,8 @@
       "heightRange": "24-28 inches",
       "energyLevel": "Very High",
       "trainability": 5,
-      "funFact": "Dobermans were originally bred as personal protection dogs.",
-      "historicalPurpose": "Guarding",
+      "funFact": "The breed is named after Louis Dobermann, a German tax collector who helped develop it.",
+      "historicalPurpose": "Developed as personal protection dogs, accompanying and guarding their owners. Alertness, athleticism, and responsiveness to a handler were important to this role.",
       "originCountry": "Germany",
       "popularityRank": 80,
       "categoryTags": [
@@ -9187,8 +9206,8 @@
       "heightRange": "10-13 inches",
       "energyLevel": "Medium",
       "trainability": 3,
-      "funFact": "Pugs were companions of Chinese emperors over 2,000 years ago.",
-      "historicalPurpose": "Companion dog",
+      "funFact": "The Pug is often described by the Latin phrase multum in parvo, meaning a lot in a little.",
+      "historicalPurpose": "Bred primarily as companion dogs, including in Chinese court households. Their purpose was to provide close company rather than perform hunting or herding work.",
       "originCountry": "China",
       "popularityRank": 81,
       "categoryTags": [
@@ -9297,8 +9316,8 @@
       "heightRange": "25-32 inches",
       "energyLevel": "Medium",
       "trainability": 3,
-      "funFact": "Bred to guard livestock in the Pyrenees Mountains.",
-      "historicalPurpose": "Livestock guardian",
+      "funFact": "Great Pyrenees have double dewclaws on each hind leg: two extra digits above each rear paw.",
+      "historicalPurpose": "Bred to live alongside flocks and guard livestock from predators. Their work required independent judgment and vigilance, often while the shepherd was elsewhere.",
       "originCountry": "France/Spain",
       "popularityRank": 82,
       "categoryTags": [
@@ -9407,8 +9426,8 @@
       "heightRange": "24-27 inches",
       "energyLevel": "Medium",
       "trainability": 4,
-      "funFact": "Originally bred to guard estates from poachers.",
-      "historicalPurpose": "Guarding",
+      "funFact": "The Bullmastiff was developed by crossing Bulldogs with Mastiffs, combining two breeds in both its ancestry and its name.",
+      "historicalPurpose": "Bred to help gamekeepers protect estates from poachers. They were expected to track intruders and hold them until their handler arrived.",
       "originCountry": "England",
       "popularityRank": 85,
       "categoryTags": [
@@ -9498,8 +9517,8 @@
       "heightRange": "17-20 inches",
       "energyLevel": "Very High",
       "trainability": 5,
-      "funFact": "Also known as the Blue Heeler.",
-      "historicalPurpose": "Herding cattle",
+      "funFact": "Blue Heelers and Red Heelers are the same breed: Australian Cattle Dogs with different coat colours.",
+      "historicalPurpose": "Developed to move cattle over long distances, nipping at their heels to keep them moving. Toughness and stamina were essential for demanding ranch work.",
       "originCountry": "Australia",
       "popularityRank": 86,
       "categoryTags": [
@@ -9609,7 +9628,7 @@
       "energyLevel": "Medium/High",
       "trainability": 4,
       "funFact": "Famous for its shaggy coat covering its eyes.",
-      "historicalPurpose": "Herding cattle and sheep",
+      "historicalPurpose": "Used to move cattle and sheep, including driving livestock along roads to market. Stamina and a strong herding instinct helped keep animals moving together.",
       "originCountry": "England",
       "popularityRank": 88,
       "categoryTags": [
@@ -9681,7 +9700,7 @@
       "energyLevel": "High",
       "trainability": 3,
       "funFact": "American Akitas are larger and heavier than Japanese Akitas.",
-      "historicalPurpose": "Guarding and big game hunting",
+      "historicalPurpose": "Developed from Japanese Akitas with a background in large-game hunting and guarding. Their powerful build and watchfulness later made them valued household guardians and companions.",
       "originCountry": "United States",
       "popularityRank": 89,
       "categoryTags": [
@@ -9810,7 +9829,7 @@
       "energyLevel": "Very High",
       "trainability": 5,
       "funFact": "One of four Belgian Shepherd varieties.",
-      "historicalPurpose": "Herding and protection",
+      "historicalPurpose": "Developed to herd and protect livestock, helping farmers move animals and watch over property. They needed both alertness and the stamina to work all day.",
       "originCountry": "Belgium",
       "popularityRank": 90,
       "categoryTags": [
@@ -9863,7 +9882,7 @@
       "energyLevel": "High",
       "trainability": 4,
       "funFact": "Recognizable by its long shaggy coat and beard.",
-      "historicalPurpose": "Herding livestock",
+      "historicalPurpose": "Used to gather and move livestock, especially sheep, across rough countryside. Their agility and endurance helped them work through long days outdoors.",
       "originCountry": "Scotland",
       "popularityRank": 91,
       "categoryTags": [
@@ -9973,7 +9992,7 @@
       "energyLevel": "Medium",
       "trainability": 3,
       "funFact": "Comes in hairless and powderpuff varieties.",
-      "historicalPurpose": "Companion and ratting on ships",
+      "historicalPurpose": "Associated with companionship and catching rats aboard ships. Their small size suited life close to people while helping control pests in confined spaces.",
       "originCountry": "China",
       "popularityRank": 92,
       "categoryTags": [
@@ -10101,8 +10120,8 @@
       "heightRange": "10-13 inches",
       "energyLevel": "Medium/High",
       "trainability": 4,
-      "funFact": "Has a long tail, unlike the Pembroke Welsh Corgi.",
-      "historicalPurpose": "Herding cattle",
+      "funFact": "Cardigan and Pembroke Welsh Corgis are distinct breeds from different parts of Wales, rather than two varieties of one breed.",
+      "historicalPurpose": "Used to drive cattle, nipping at their heels to guide them along. Their low build helped them avoid kicks while working close to the herd.",
       "originCountry": "Wales",
       "popularityRank": 93,
       "categoryTags": [
@@ -10231,7 +10250,7 @@
       "energyLevel": "Medium",
       "trainability": 3,
       "funFact": "Also called the Russian Wolfhound.",
-      "historicalPurpose": "Hunting wolves",
+      "historicalPurpose": "Bred to pursue wolves and other game by sight, often working in groups. Speed and a long stride helped them cover open ground quickly.",
       "originCountry": "Russia",
       "popularityRank": 94,
       "categoryTags": [
@@ -10360,7 +10379,7 @@
       "energyLevel": "High",
       "trainability": 5,
       "funFact": "Nicknamed the 'Peter Pan' of dogs due to its happy personality.",
-      "historicalPurpose": "Retrieving game",
+      "historicalPurpose": "Bred to recover game for hunters on land and in water. Their job was to locate fallen birds and carry them back to the handler.",
       "originCountry": "United Kingdom",
       "popularityRank": 95,
       "categoryTags": [
@@ -10432,7 +10451,7 @@
       "energyLevel": "Medium/High",
       "trainability": 4,
       "funFact": "Despite the name, descended from German Spitz breeds.",
-      "historicalPurpose": "Companion and watchdog",
+      "historicalPurpose": "Kept as companions and watchdogs, using their alert nature and ready bark to announce visitors or unusual activity around the home.",
       "originCountry": "United States",
       "popularityRank": 96,
       "categoryTags": [
@@ -10504,7 +10523,7 @@
       "energyLevel": "High",
       "trainability": 3,
       "funFact": "One of the oldest known dog breeds, revered in ancient Egypt.",
-      "historicalPurpose": "Hunting gazelle",
+      "historicalPurpose": "Bred to pursue fast game, including gazelles, across open country. They relied on keen sight, speed, and stamina to keep quarry in view.",
       "originCountry": "Middle East",
       "popularityRank": 97,
       "categoryTags": [
@@ -10671,7 +10690,7 @@
       "energyLevel": "High",
       "trainability": 4,
       "funFact": "One of the oldest terrier breeds from Ireland.",
-      "historicalPurpose": "Hunting and guarding",
+      "historicalPurpose": "Used as versatile working dogs for hunting, controlling vermin, and guarding homes or farms. They were valued for their alertness and willingness to tackle varied jobs.",
       "originCountry": "Ireland",
       "popularityRank": 98,
       "categoryTags": [
@@ -10723,8 +10742,8 @@
       "heightRange": "17-20 inches",
       "energyLevel": "High",
       "trainability": 5,
-      "funFact": "An ancestor of the Miniature Pinscher.",
-      "historicalPurpose": "Guarding and ratting",
+      "funFact": "The German Pinscher and Standard Schnauzer developed from smooth-coated and wirehaired types of the old German Pinscher.",
+      "historicalPurpose": "Used to catch rats and other vermin around farms and stables. They also served as alert watchdogs, warning owners of visitors or disturbances.",
       "originCountry": "Germany",
       "popularityRank": 99,
       "categoryTags": [
@@ -10814,8 +10833,8 @@
       "heightRange": "9-10 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Bred to hunt rats in the United Kingdom.",
-      "historicalPurpose": "Vermin hunting",
+      "funFact": "Norwich and Norfolk Terriers were once classified together; the American Kennel Club recognized them as separate breeds in 1979.",
+      "historicalPurpose": "Used to control rats and other vermin, searching around farms and buildings. Their compact bodies and determination helped them reach animals in narrow hiding places.",
       "originCountry": "United Kingdom",
       "popularityRank": 101,
       "categoryTags": [
@@ -10924,8 +10943,8 @@
       "heightRange": "8-11 inches",
       "energyLevel": "Medium",
       "trainability": 3,
-      "funFact": "Historically a lapdog of Japanese nobility.",
-      "historicalPurpose": "Companion dog",
+      "funFact": "Japanese Chins often wash their faces with their paws, a grooming habit that looks surprisingly catlike.",
+      "historicalPurpose": "Kept as cherished companion dogs in aristocratic households. Their small size and affectionate nature suited a life spent close to their owners.",
       "originCountry": "Japan",
       "popularityRank": 102,
       "categoryTags": [
@@ -11035,7 +11054,7 @@
       "energyLevel": "Medium",
       "trainability": 4,
       "funFact": "Also called the 'Little Lion Dog.'",
-      "historicalPurpose": "Companion dog",
+      "historicalPurpose": "Kept as small companion dogs, valued for their affectionate company and lively character. Their historical role focused on household life rather than heavy outdoor work.",
       "originCountry": "Germany",
       "popularityRank": 103,
       "categoryTags": [
@@ -11145,7 +11164,7 @@
       "energyLevel": "High",
       "trainability": 3,
       "funFact": "Known for its flowing silky coat and aristocratic appearance.",
-      "historicalPurpose": "Hunting large game",
+      "historicalPurpose": "Bred to hunt by sight, pursuing game across rugged terrain. Their speed and agility helped them work over long distances and uneven ground.",
       "originCountry": "Afghanistan",
       "popularityRank": 104,
       "categoryTags": [
@@ -11332,7 +11351,7 @@
       "energyLevel": "High",
       "trainability": 4,
       "funFact": "One of the oldest terriers from Australia.",
-      "historicalPurpose": "Ratting and farm work",
+      "historicalPurpose": "Developed as small, versatile farm dogs that hunted rats and other vermin. They also acted as alert watchdogs around homes and outbuildings.",
       "originCountry": "Australia",
       "popularityRank": 105,
       "categoryTags": [
@@ -11422,8 +11441,8 @@
       "heightRange": "21-24 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Has a distinctive curly coat and a ‘rat tail.’",
-      "historicalPurpose": "Water retrieving",
+      "funFact": "The Irish Water Spaniel's tapering rat tail has short curls at its base, then smooth hair along the rest of its length.",
+      "historicalPurpose": "Bred to retrieve waterfowl, swimming out to recover birds for hunters. Their dense, curly coat helped protect them during repeated work in water.",
       "originCountry": "Ireland",
       "popularityRank": 106,
       "categoryTags": [
@@ -11475,8 +11494,8 @@
       "heightRange": "10-12 inches",
       "energyLevel": "Medium",
       "trainability": 4,
-      "funFact": "Developed in Wales in the 1800s for hunting foxes and badgers.",
-      "historicalPurpose": "Fox hunting",
+      "funFact": "The Sealyham Terrier takes its name from the Welsh estate where Captain John Edwardes developed the breed.",
+      "historicalPurpose": "Bred to hunt quarry such as foxes, badgers, and otters. Their compact size and determination helped them follow animals into confined hiding places.",
       "originCountry": "Wales",
       "popularityRank": 107,
       "categoryTags": [
@@ -11566,8 +11585,8 @@
       "heightRange": "8-11 inches",
       "energyLevel": "Medium",
       "trainability": 4,
-      "funFact": "Named after a character in Sir Walter Scott’s novel.",
-      "historicalPurpose": "Hunting otters and badgers",
+      "funFact": "The breed is named after Dandie Dinmont, a terrier-owning character in Sir Walter Scott's novel Guy Mannering.",
+      "historicalPurpose": "Bred to hunt otters and badgers, working close to the ground and entering tight hiding places. Their strength and determination suited difficult quarry.",
       "originCountry": "Scotland",
       "popularityRank": 108,
       "categoryTags": [
@@ -11638,8 +11657,8 @@
       "heightRange": "22-27 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "French herding dog known for its long wavy coat.",
-      "historicalPurpose": "Herding sheep",
+      "funFact": "A Briard's long tail ends in a distinctive J-shaped curve.",
+      "historicalPurpose": "Used to herd sheep and protect the flock. They helped shepherds move livestock while remaining alert to threats around grazing animals.",
       "originCountry": "France",
       "popularityRank": 109,
       "categoryTags": [
@@ -11748,8 +11767,8 @@
       "heightRange": "23-27 inches",
       "energyLevel": "Medium/High",
       "trainability": 4,
-      "funFact": "Italian pointing breed for hunting in water and rough terrain.",
-      "historicalPurpose": "Hunting birds and small game",
+      "funFact": "The Spinone's soft eyes, shaggy eyebrows, and beard give it an expression often described as almost human.",
+      "historicalPurpose": "Bred to find, point, and retrieve game for hunters. Their steady approach and rough coat suited working through dense vegetation and difficult ground.",
       "originCountry": "Italy",
       "popularityRank": 110,
       "categoryTags": [
@@ -11859,7 +11878,7 @@
       "energyLevel": "Medium",
       "trainability": 4,
       "funFact": "Small companion breed resembling the Samoyed.",
-      "historicalPurpose": "Companion dog",
+      "historicalPurpose": "Developed primarily as family companions, with an alert nature that also made them useful watchdogs. Their role centered on close participation in household life.",
       "originCountry": "Japan",
       "popularityRank": 111,
       "categoryTags": [
@@ -11911,8 +11930,8 @@
       "heightRange": "10-12 inches",
       "energyLevel": "Low/Medium",
       "trainability": 3,
-      "funFact": "Rare Italian companion dog from Bologna.",
-      "historicalPurpose": "Companion dog",
+      "funFact": "The Bolognese takes its name from Bologna, the Italian city where the breed was developed.",
+      "historicalPurpose": "Bred as close companions and lapdogs, especially in wealthy households. Their small size made them well suited to spending daily life beside their owners.",
       "originCountry": "Italy",
       "popularityRank": 112,
       "categoryTags": [
@@ -11965,7 +11984,7 @@
       "energyLevel": "Medium",
       "trainability": 4,
       "funFact": "Heaviest of the spaniel breeds.",
-      "historicalPurpose": "Flushing game",
+      "historicalPurpose": "Bred to search thick cover and flush game birds for hunters. Their steady pace and strong noses helped them work methodically through dense vegetation.",
       "originCountry": "United Kingdom",
       "popularityRank": 113,
       "categoryTags": [
@@ -12055,8 +12074,8 @@
       "heightRange": "15-18 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Developed in Wisconsin as a versatile hunting dog.",
-      "historicalPurpose": "Hunting and retrieving",
+      "funFact": "The American Water Spaniel is Wisconsin's official state dog.",
+      "historicalPurpose": "Bred to help hunters retrieve birds from water and land. Their manageable size also suited working from small hunting boats.",
       "originCountry": "United States",
       "popularityRank": 114,
       "categoryTags": [
@@ -12146,8 +12165,8 @@
       "heightRange": "12-14 inches",
       "energyLevel": "Medium",
       "trainability": 3,
-      "funFact": "Rare Irish terrier breed known for courage and loyalty.",
-      "historicalPurpose": "Fox hunting and vermin control",
+      "funFact": "This terrier takes its name from the Glen of Imaal, a valley in Ireland's Wicklow Mountains.",
+      "historicalPurpose": "Used to hunt foxes and other vermin, including quarry sheltering underground. Their strong bodies and short legs suited determined work in confined spaces.",
       "originCountry": "Ireland",
       "popularityRank": 115,
       "categoryTags": [
@@ -12237,8 +12256,8 @@
       "heightRange": "15-20 inches",
       "energyLevel": "High",
       "trainability": 5,
-      "funFact": "Curly coat often used for water work and herding.",
-      "historicalPurpose": "Herding, water retrieving, guard dog",
+      "funFact": "A Spanish Water Dog's woolly curls can form cords as the coat grows, giving it a rope-like appearance.",
+      "historicalPurpose": "Used for several working roles, including herding livestock, guarding, and retrieving from water. Their versatility helped them serve both farming and waterside communities.",
       "originCountry": "Spain",
       "popularityRank": 116,
       "categoryTags": [
@@ -12348,8 +12367,8 @@
       "heightRange": "15.5 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Famous for appearances in dog shows, especially Crufts.",
-      "historicalPurpose": "Fox hunting",
+      "funFact": "Wire and Smooth Fox Terriers were once treated as one breed, but are now recognized separately.",
+      "historicalPurpose": "Bred to accompany fox hunts and drive foxes from underground dens. Their small size and tenacity allowed them to follow quarry where larger hounds could not.",
       "originCountry": "United Kingdom",
       "popularityRank": 117,
       "categoryTags": [
@@ -12440,7 +12459,7 @@
       "energyLevel": "Medium",
       "trainability": 4,
       "funFact": "Named for its cotton-like coat, a rare Malagasy breed.",
-      "historicalPurpose": "Companion dog",
+      "historicalPurpose": "Kept primarily as companion dogs, valued for their affectionate, lively company. Their historical role was centered on household life and close bonds with people.",
       "originCountry": "Madagascar",
       "popularityRank": 118,
       "categoryTags": [
@@ -12530,8 +12549,8 @@
       "heightRange": "13-15 inches",
       "energyLevel": "Medium",
       "trainability": 3,
-      "funFact": "Distinct low-set body and rich golden coat.",
-      "historicalPurpose": "Flushing game",
+      "funFact": "The Sussex Spaniel's coat is golden liver: a rich brown with golden highlights, rather than the gold of a Golden Retriever.",
+      "historicalPurpose": "Bred to work through thick cover and flush game birds for hunters. Their deliberate pace helped them search dense vegetation thoroughly.",
       "originCountry": "United Kingdom",
       "popularityRank": 119,
       "categoryTags": [
@@ -12584,7 +12603,7 @@
       "energyLevel": "Medium",
       "trainability": 3,
       "funFact": "French Mastiff known for its powerful build and gentle nature with family.",
-      "historicalPurpose": "Guard dog and war dog",
+      "historicalPurpose": "Used to guard property, including vineyards and butcher shops, and to hunt large game. Their powerful build made them imposing working guardians.",
       "originCountry": "France",
       "popularityRank": 120,
       "categoryTags": [
@@ -12674,8 +12693,8 @@
       "heightRange": "13-15 inches",
       "energyLevel": "Medium",
       "trainability": 4,
-      "funFact": "French scent hound, agile despite its short legs.",
-      "historicalPurpose": "Hunting small game",
+      "funFact": "Fauve refers to the breed's fawn colouring, while Bretagne is the French name for Brittany.",
+      "historicalPurpose": "Bred to follow the scent of small game through dense cover. Their compact size helped them work close to the ground in thick vegetation.",
       "originCountry": "France",
       "popularityRank": 122,
       "categoryTags": [
@@ -12746,8 +12765,8 @@
       "heightRange": "24-27 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Argentinian breed created for big-game hunting, especially boar.",
-      "historicalPurpose": "Big-game hunting",
+      "funFact": "The Dogo Argentino's coat is white, but its breed standard allows a small dark patch near one eye.",
+      "historicalPurpose": "Developed for hunting large game, especially wild boar, often in packs. Strength and endurance helped them work over difficult terrain.",
       "originCountry": "Argentina",
       "popularityRank": 123,
       "categoryTags": [
@@ -12818,8 +12837,8 @@
       "heightRange": "17-19 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Famous for its soft, curly blue coat.",
-      "historicalPurpose": "Hunting, farm work, and ratting",
+      "funFact": "Kerry Blue Terrier puppies are born black; their coats gradually lighten into blue-grey shades as they mature.",
+      "historicalPurpose": "Used as versatile farm dogs, hunting small game, catching rats, and helping with livestock. They combined several useful rural jobs in one sturdy worker.",
       "originCountry": "Ireland",
       "popularityRank": 124,
       "categoryTags": [
@@ -12890,8 +12909,8 @@
       "heightRange": "16-17 inches",
       "energyLevel": "High",
       "trainability": 5,
-      "funFact": "Hungarian herding dog famous for its corded, mop-like coat.",
-      "historicalPurpose": "Herding sheep",
+      "funFact": "Puli puppies are not born with cords. Their soft puppy coats develop the familiar rope-like strands as they mature.",
+      "historicalPurpose": "Bred to gather and move sheep, using quick, agile movements to control the flock. Their distinctive coat offered protection during outdoor work.",
       "originCountry": "Hungary",
       "popularityRank": 125,
       "categoryTags": [
@@ -13000,8 +13019,8 @@
       "heightRange": "24-27 inches",
       "energyLevel": "High",
       "trainability": 3,
-      "funFact": "Rare British scent hound bred to hunt otters.",
-      "historicalPurpose": "Otter hunting",
+      "funFact": "Otterhounds have webbing between their toes, a distinctive feature of their large paws.",
+      "historicalPurpose": "Bred to follow otter scent trails along rivers and through water. Their strong swimming ability and weather-resistant coat suited long hunts in wet conditions.",
       "originCountry": "United Kingdom",
       "popularityRank": 126,
       "categoryTags": [
@@ -13111,7 +13130,7 @@
       "energyLevel": "Medium",
       "trainability": 4,
       "funFact": "Famous for its expressive, almost human-like face.",
-      "historicalPurpose": "Companion dog",
+      "historicalPurpose": "Descended from small stable dogs that caught rats, then developed into affectionate household companions. Their early work helped keep stables free of vermin.",
       "originCountry": "Belgium",
       "popularityRank": 127,
       "categoryTags": [
@@ -13220,8 +13239,8 @@
       "heightRange": "21-25 inches",
       "energyLevel": "Medium/High",
       "trainability": 4,
-      "funFact": "French water dog with a curly coat and webbed feet.",
-      "historicalPurpose": "Water retrieving and hunting",
+      "funFact": "The Barbet gets its name from the French word barbe, meaning beard, after the hair around its muzzle.",
+      "historicalPurpose": "Used as water-hunting dogs, finding and retrieving waterfowl for hunters. Their dense, curly coat helped protect them during work in wet conditions.",
       "originCountry": "France",
       "popularityRank": 128,
       "categoryTags": [
@@ -13330,8 +13349,8 @@
       "heightRange": "14-17 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Dutch duck hunting dog with a distinctive white-tipped tail.",
-      "historicalPurpose": "Duck decoying and hunting",
+      "funFact": "Many Kooikerhondjes have long black hair at their ear tips, affectionately called earrings.",
+      "historicalPurpose": "Used to lure curious ducks along waterways into trapping enclosures. The dog's movement and feathered tail helped guide birds toward the concealed traps.",
       "originCountry": "Netherlands",
       "popularityRank": 130,
       "categoryTags": [
@@ -13383,8 +13402,8 @@
       "heightRange": "17-21 inches",
       "energyLevel": "High",
       "trainability": 4,
-      "funFact": "Dutch sheepdog known for its shaggy coat and agility.",
-      "historicalPurpose": "Herding sheep",
+      "funFact": "A shaggy topknot, moustache, and beard give the Schapendoes its distinctive tousled face.",
+      "historicalPurpose": "Used to herd sheep, gathering and moving flocks across grazing land. Their agility and ability to work closely with shepherds were important to the job.",
       "originCountry": "Netherlands",
       "popularityRank": 131,
       "categoryTags": [
@@ -13475,7 +13494,7 @@
       "energyLevel": "High",
       "trainability": 5,
       "funFact": "The Groenendael (Belgian Sheepdog) is the long-haired, solid-black variety of the Belgian Shepherd Dog.",
-      "historicalPurpose": "Herding and protecting livestock",
+      "historicalPurpose": "Developed to herd livestock and guard farms. Their alertness, agility, and close cooperation with handlers helped them move animals and protect property.",
       "originCountry": "Belgium",
       "popularityRank": null,
       "categoryTags": [
@@ -13521,7 +13540,7 @@
       "energyLevel": "Medium/High",
       "trainability": 4,
       "funFact": "The Bouvier des Flandres has a rugged double coat and a name meaning cattle herder of Flanders.",
-      "historicalPurpose": "Cattle herding, farm work, cart pulling, and guarding",
+      "historicalPurpose": "Worked as versatile farm dogs, driving cattle, pulling carts, and guarding property. Their sturdy build suited a range of demanding daily chores.",
       "originCountry": "Belgium",
       "popularityRank": null,
       "categoryTags": [
@@ -13644,7 +13663,7 @@
       "energyLevel": "Medium/High",
       "trainability": 4,
       "funFact": "The Schnauzer family includes Miniature, Standard, and Giant varieties, all known for their distinctive beards and eyebrows.",
-      "historicalPurpose": "Farm work, guarding, ratting, and companionship",
+      "historicalPurpose": "Developed as versatile farm dogs, catching rats, guarding property, and accompanying their owners. Their alertness made them useful workers as well as household companions.",
       "originCountry": "Germany",
       "popularityRank": null,
       "categoryTags": [
@@ -13747,8 +13766,8 @@
       "heightRange": "8-9 inches",
       "energyLevel": "Medium",
       "trainability": 3,
-      "funFact": "The Wirehaired Dachshund has a coarse double coat and distinctive facial furnishings developed for hunting in rough cover.",
-      "historicalPurpose": "Hunting badgers and other burrowing game",
+      "funFact": "The Wirehaired Dachshund's beard and bushy eyebrows give it a distinctly different face from smooth and longhaired Dachshunds.",
+      "historicalPurpose": "Bred to track badgers and other burrowing game, following them underground. Their wiry coat offered extra protection while working through rough cover.",
       "originCountry": "Germany",
       "popularityRank": null,
       "categoryTags": [
@@ -13870,7 +13889,7 @@
       "energyLevel": "Low",
       "trainability": 3,
       "funFact": "One of the heaviest dog breeds.",
-      "historicalPurpose": "Guarding estates",
+      "historicalPurpose": "Kept as powerful guardians of estates and property. Their imposing size and watchfulness helped deter intruders and protect the people in their care.",
       "originCountry": "England",
       "popularityRank": 83,
       "categoryTags": [
@@ -14420,7 +14439,7 @@
       "heightRange": "17-21 inches",
       "energyLevel": "High",
       "trainability": 5,
-      "funFact": "Tollers use their playful movement along the shoreline to attract curious waterfowl within range.",
+      "funFact": "The Nova Scotia Duck Tolling Retriever is the smallest retriever breed recognized by the American Kennel Club.",
       "historicalPurpose": "Bred to lure curious waterfowl closer by playing along the shoreline, a technique called tolling. They then retrieved birds from the water for the hunter.",
       "originCountry": "Canada",
       "popularityRank": 69,
@@ -14488,7 +14507,7 @@
       "heightRange": "10-18 inches",
       "energyLevel": "High",
       "trainability": 5,
-      "funFact": "Rat Terriers were prized on American farms for controlling vermin and are known for their speed, intelligence, and versatility.",
+      "funFact": "Rat Terriers come in two size divisions: Miniature and Standard.",
       "historicalPurpose": "Developed as practical farm dogs that controlled rats and other vermin and hunted small game. Their speed and agility made them useful around barns and fields.",
       "originCountry": "United States",
       "popularityRank": 84,
@@ -14612,7 +14631,7 @@
       "heightRange": "27-29 inches",
       "energyLevel": "Medium",
       "trainability": 3,
-      "funFact": "An Anatolian Shepherd can curl its tail into a wheel when alert. Adult females stand from 27 inches and males from 29 inches, so some dogs are taller than the typical height figures shown here.",
+      "funFact": "When alert, an Anatolian Shepherd can carry its tail curled over its back like a wheel.",
       "historicalPurpose": "Developed in Turkey to guard livestock against predators. These independent dogs watched over flocks and made their own decisions while working.",
       "originCountry": "Turkey",
       "popularityRank": null,
@@ -14862,7 +14881,8 @@
         }
       ],
       "funFact": "The Mudi joined the American Kennel Club Herding Group in 2022.",
-      "phoneticPronunciation": "MOO-dee"
+      "phoneticPronunciation": "MOO-dee",
+      "historicalPurpose": "Developed in Hungary as a versatile farm dog for herding livestock and guarding the farm."
     },
     {
       "breed_id": "azawakh",
@@ -15005,7 +15025,8 @@
       "default_unlock_coat": 584,
       "default_unlock_coat_name": "Black & White",
       "progress_rank": null,
-      "phoneticPronunciation": "AZ-uh-wahk"
+      "phoneticPronunciation": "AZ-uh-wahk",
+      "historicalPurpose": "A sighthound and companion of nomadic communities in the southern Sahara, traditionally used to pursue game and help guard camps."
     },
     {
       "breed_id": "catahoula_leopard_dog",
@@ -15130,7 +15151,8 @@
       "default_unlock_coat": 594,
       "default_unlock_coat_name": "Chocolate Leopard",
       "progress_rank": null,
-      "phoneticPronunciation": "kat-uh-HOO-luh LEP-erd DOG"
+      "phoneticPronunciation": "kat-uh-HOO-luh LEP-erd DOG",
+      "historicalPurpose": "Developed in Louisiana as a versatile working dog for tracking wild game and gathering or holding feral hogs and cattle."
     },
     {
       "breed_id": "xoloitzcuintli",
@@ -15255,7 +15277,8 @@
       "default_unlock_coat": 589,
       "default_unlock_coat_name": "Piebald",
       "progress_rank": null,
-      "phoneticPronunciation": "shoh-loh-eets-KWEENT-lee"
+      "phoneticPronunciation": "shoh-loh-eets-KWEENT-lee",
+      "historicalPurpose": "An ancient Mexican companion and watchdog with a special place in Aztec culture, where it was associated with the god Xolotl."
     },
     {
       "breed_id": "kai_ken",
@@ -15354,7 +15377,8 @@
           "image_six_exists": false
         }
       ],
-      "phoneticPronunciation": "KY KEN"
+      "phoneticPronunciation": "KY KEN",
+      "historicalPurpose": "Developed in the mountainous Kai region of Honshu, Japan, to track and hunt game over steep, wooded terrain."
     },
     {
       "breed_id": "hokkaido",
@@ -15513,7 +15537,8 @@
           "image_six_exists": false
         }
       ],
-      "phoneticPronunciation": "hok-KY-doh"
+      "phoneticPronunciation": "hok-KY-doh",
+      "historicalPurpose": "Bred by the Ainu people of northern Japan to hunt bears and other game, working in harsh cold and deep snow."
     },
     {
       "breed_id": "australian_kelpie",
@@ -15855,7 +15880,7 @@
         "Pointing"
       ],
       "historicalPurpose": "Developed as a bird dog that searches open ground for game and holds a still pointing stance to show hunters where birds are hiding.",
-      "funFact": "The breed takes its name from its pointing pose: a motionless stance with the nose directed toward hidden game birds.",
+      "funFact": "Viewed from the side, the Pointer has a slightly concave muzzle, a feature described as a dish-shaped face.",
       "popularityRank": null,
       "progressRank": null,
       "coatCount": 5,

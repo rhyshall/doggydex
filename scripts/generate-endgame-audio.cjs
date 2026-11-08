@@ -4,12 +4,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const rate = 22050;
+const masteryStampOnly = process.argv.includes('--mastery-stamp-only');
 const encoderContext = vm.createContext({});
 vm.runInContext(fs.readFileSync(require.resolve('lamejs/lame.all.js'), 'utf8') + '\nthis.encoder = lamejs;', encoderContext);
 const directory = path.resolve(__dirname, '../assets/audio/sfx');
 const frequency = midi => 440 * 2 ** ((midi - 69) / 12);
 
 function cue(name, seconds, notes) {
+  if (masteryStampOnly && name !== 'mastery_stamp') return;
   const samples = new Float64Array(Math.ceil(seconds * rate));
   for (const { at, length, midi, gain = 0.18, voice = 'bell' } of notes) {
     for (let index = Math.floor(at * rate); index < Math.min(samples.length, (at + length) * rate); index++) {
@@ -53,7 +55,13 @@ for (const midi of [48, 60, 64, 67, 72]) complete.push({ at: 1.22, length: 2.5, 
 for (const [index, midi] of [84, 79, 88, 84].entries()) complete.push({ at: 1.4 + index * 0.32, length: 1.6, midi, gain: 0.09 });
 cue('doggydex_complete', 4.5, complete);
 
-cue('mastery_stamp', 0.75, [{ at: 0, length: 0.6, midi: 33, gain: 0.5, voice: 'impact' }, { at: 0.03, length: 0.55, midi: 45, gain: 0.2, voice: 'impact' }]);
+// Retain the low impact, with an audible body and short contact sound for
+// phone speakers that cannot reproduce the original 55–110 Hz bass alone.
+cue('mastery_stamp', 0.75, [
+  { at: 0, length: 0.5, midi: 45, gain: 0.18, voice: 'impact' },
+  { at: 0, length: 0.4, midi: 57, gain: 0.4, voice: 'impact' },
+  { at: 0, length: 0.16, midi: 69, gain: 0.22, voice: 'impact' },
+]);
 const victory = [];
 const chords = [[48, 60, 64, 67], [53, 60, 65, 69], [55, 62, 67, 71], [48, 60, 64, 67, 72]];
 chords.forEach((chord, index) => chord.forEach(midi => victory.push({ at: index * 1.1, length: index === 3 ? 2.8 : 1.05, midi, gain: 0.13, voice: 'brass' })));

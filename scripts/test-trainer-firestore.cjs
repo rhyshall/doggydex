@@ -74,14 +74,14 @@ async function main() {
   await assert.rejects(handlers.trainerCorrectAnswer.run({ ...answer, uid: 'other-account' }, ctx), /Account changed/);
   assert.equal((await user.get()).data().totalXP, 20, 'Starter bonus is committed once on duplicate delivery');
   await denied(setDoc(doc(client, 'users', uid), { firstDiscovery: { breedId: 'beagle' } }, { merge: true }));
-  await user.update({ totalXP: 230 });
+  await user.update({ totalXP: 205 });
   const loyalty = await handlers.trainerCorrectAnswer.run({ ...answer, answerId: 'loyalty-level' }, ctx);
   assert.equal(loyalty.starterBonusXP, 10);
   assert.equal(loyalty.xpAwarded, 20);
   assert.equal(loyalty.level, 2);
   assert.equal(loyalty.didLevelUp, true);
   await Promise.all([1, 2].map(() => handlers.trainerCorrectAnswer.run({ ...answer, answerId: 'loyalty-concurrent' }, ctx)));
-  assert.equal((await user.get()).data().totalXP, 270, 'Concurrent retries award only one starter bonus');
+  assert.equal((await user.get()).data().totalXP, 245, 'Concurrent retries award only one starter bonus');
   const alternateCoat = coats.find(c => c.breed_id === answer.breedId && c.coat_name !== answer.answeredCoatId).coat_name;
   const alternate = await handlers.trainerCorrectAnswer.run({ ...answer, answerId: 'loyalty-coat', answeredCoatId: alternateCoat }, ctx);
   assert.equal(alternate.starterBonusXP, 10);
@@ -101,7 +101,7 @@ async function main() {
   assert.equal(missingStarter.starterBonusXP, 0, 'Missing original starter never inferred from owned breeds');
   console.log('PASS: starter bonus level-ups, all coats, concurrent replay, Wildcard exclusion and missing-starter fallback.');
   // Admin fixture simulates an earned XP jump; client writes were denied above.
-  const xp40 = Array.from({ length: 39 }, (_, i) => 250 + i * 10).reduce((a,b) => a+b,0);
+  const xp40 = Array.from({ length: 39 }, (_, i) => 225 + i * 9).reduce((a,b) => a+b,0);
   assert.equal(levelForXP(xp40), 40); await user.update({ totalXP: xp40 });
   for (let tier = 2; tier <= 10; tier++) {
     await act('sync'); assert.equal(profile.trainerPathState.pending.tier, tier);
@@ -183,7 +183,7 @@ async function main() {
   await seed.commit();
   await handlers.trainerPathAction.run({ type: 'sync', revision: 0 }, legendaryContext);
   const graduate = (await legendaryUser.get()).data();
-  assert.equal(graduate.trainerPathState.pending.id, 'graduation', 'Existing processed Tier 5 state qualifies for graduation');
+  assert.equal(graduate.trainerPathState.pending, null, 'Existing Tier 5 players are reconciled without a retroactive celebration');
   const graduationAction = { type: 'ack-graduation', revision: graduate.trainerPathState.revision };
   await Promise.all([0, 1].map(() => handlers.trainerPathAction.run(graduationAction, legendaryContext)));
   const graduated = (await legendaryUser.get()).data();

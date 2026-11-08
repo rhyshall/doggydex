@@ -10,10 +10,11 @@ import { confirmedQuizMessages } from '@/lib/quiz-sync-presentation';
 import { HAPTIC, playSoundEffect, SFX, triggerHaptic } from '@/lib/audio-manager';
 import { useTrainerPathFlow } from './trainer-path-provider';
 import { ThemedText } from './themed-text';
+import { TrainerRankCelebration } from './trainer-rank-celebration';
 
 // The same durable receipt inbox is consumed by the mascot in a quiz and by a
 // small recovery toast on Home. Mounting a new question never resets this queue.
-export function ConfirmedQuizFeedback({ uid, runId, enabled = true, anchored = false, onDiscovery, allowDiscovery = true, onLevelUp, onStarterBonus, allowPresentation = true, onPresentationChange, onLevelUpComplete }) {
+export function ConfirmedQuizFeedback({ uid, runId, enabled = true, anchored = false, onDiscovery, allowDiscovery = true, onLevelUp, onStarterBonus, allowPresentation = true, onPresentationChange, onLevelUpComplete, onRankPresentationChange }) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const bubbleAnchor = useRef(null);
@@ -41,7 +42,7 @@ export function ConfirmedQuizFeedback({ uid, runId, enabled = true, anchored = f
     const all = JSON.parse(serializedMessages);
     // One celebration for the final level; identical receipt refreshes keep
     // the same message objects, so Firebase updates cannot restart animations.
-    return anchored ? all.filter(message => message.level).slice(-1) : all;
+    return anchored ? [...all.filter(message => message.level).slice(-1), ...all.filter(message => message.rank)] : all;
   }, [serializedMessages, anchored]);
   const receiptRef = useRef(receipt);
   receiptRef.current = receipt;
@@ -60,6 +61,20 @@ export function ConfirmedQuizFeedback({ uid, runId, enabled = true, anchored = f
   const awaitingDiscovery = anchored && hasDiscovery && discoveryFinished !== id;
   const index = position.id === id ? position.index : 0;
   const message = messages[index];
+  const rankVisible = Boolean(presentationReady && enabled && active && !awaitingDiscovery && !awaitingStarter && message?.rank);
+  const playedRanks = useRef(new Set());
+  useEffect(() => {
+    onRankPresentationChange?.(rankVisible);
+    if (rankVisible) {
+      const key = `${id}:${index}`;
+      if (!playedRanks.current.has(key)) {
+        playedRanks.current.add(key);
+        void playSoundEffect(SFX.RANK_UP);
+        void triggerHaptic(HAPTIC.RANK_UNLOCK);
+      }
+    }
+    return () => onRankPresentationChange?.(false);
+  }, [rankVisible, id, index, onRankPresentationChange]);
   useEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; };
@@ -114,6 +129,7 @@ export function ConfirmedQuizFeedback({ uid, runId, enabled = true, anchored = f
       }
       acknowledge(); return undefined;
     }
+    if (message.rank) return undefined;
     progress.setValue(0);
     sparkle.setValue(0);
     if (message.sound && SFX[message.sound]) playSoundEffect(SFX[message.sound]);
@@ -138,6 +154,8 @@ export function ConfirmedQuizFeedback({ uid, runId, enabled = true, anchored = f
     return () => { clearTimeout(timer); animation.stop(); glint.stop(); };
   }, [presentationReady, enabled, active, id, message, messages.length, index, progress, sparkle, acknowledge, reduceMotion, awaitingDiscovery, awaitingStarter, onLevelUp, completedLevelReceipt, messages]);
   if (!presentationReady || !enabled || !active || !message || awaitingDiscovery || awaitingStarter) return null;
+  if (message.rank) return <TrainerRankCelebration key={`${id}:${index}`} rank={message.rank} reduceMotion={reduceMotion}
+    onContinue={() => setPosition({ id, index: index + 1 })} />;
   return <View ref={bubbleAnchor} collapsable={false} onLayout={() => {
     if (!anchored) return;
     bubbleAnchor.current?.measureInWindow((x, y, measuredWidth) => {

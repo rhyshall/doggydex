@@ -27,7 +27,23 @@ export default function HelpScreen() {
             <ThemedText style={styles.sectionTitle}>{section.title}</ThemedText>
             <MaterialIcons name={isExpanded ? 'expand-less' : 'expand-more'} size={24} color={DoggyDexTheme.colors.primary} />
           </Pressable>
-          {isExpanded ? <View style={styles.body}>{section.paragraphs.map(paragraph => <ThemedText key={paragraph} style={styles.paragraph}>{paragraph}</ThemedText>)}</View> : null}
+          {isExpanded ? <View style={styles.body}>{section.topics.map(topic => <View key={topic.heading} style={styles.topic}>
+            <ThemedText accessibilityRole="header" style={styles.subheading}>{topic.heading}</ThemedText>
+            {topic.rewards ? <View style={styles.rewards}>
+              <View style={styles.rewardRow}>
+                <ThemedText style={[styles.paragraph, styles.rewardAction, styles.bold]}>{topic.rewardHeaders?.[0] || 'Action'}</ThemedText>
+                <ThemedText style={[styles.paragraph, styles.rewardValue, styles.bold]}>{topic.rewardHeaders?.[1] || 'Reward'}</ThemedText>
+              </View>
+              {topic.rewards.map(row => <View key={row.action} style={styles.rewardRow}>
+                <ThemedText style={[styles.paragraph, styles.rewardAction]}>{row.action}</ThemedText>
+                <ThemedText style={[styles.paragraph, styles.rewardValue]}>{row.reward}</ThemedText>
+              </View>)}
+            </View> : null}
+            {topic.bullets?.map(bullet => <ThemedText key={bullet.label} style={styles.paragraph}>
+              {'\u2022 '}<ThemedText style={[styles.paragraph, styles.bold]}>{bullet.label}</ThemedText>{' '}{bullet.text}
+            </ThemedText>)}
+            <ThemedText style={styles.paragraph}>{topic.text}</ThemedText>
+          </View>)}</View> : null}
         </View>;
       })}
     </ScrollView>
@@ -43,7 +59,14 @@ const styles = StyleSheet.create({
   card: { borderRadius: DoggyDexTheme.radii.medium, backgroundColor: 'rgba(255,246,232,0.97)', borderWidth: 1, borderColor: DoggyDexTheme.colors.border, ...DoggyDexTheme.shadow },
   sectionHeader: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 },
   sectionTitle: { flex: 1, fontSize: 17, lineHeight: 23, fontWeight: '800', color: DoggyDexTheme.colors.primary },
-  body: { marginHorizontal: 16, paddingTop: 14, paddingBottom: 18, borderTopWidth: 1, borderTopColor: '#E6D8C8', gap: 12 },
+  body: { marginHorizontal: 16, paddingTop: 12, paddingBottom: 14, borderTopWidth: 1, borderTopColor: '#E6D8C8', gap: 12 },
+  topic: { gap: 4 },
+  subheading: { fontSize: 14, lineHeight: 22, fontWeight: '700', color: DoggyDexTheme.colors.text },
+  bold: { fontWeight: '700' },
+  rewards: { gap: 2 },
+  rewardRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  rewardAction: { flex: 1, minWidth: 0 },
+  rewardValue: { textAlign: 'right', flexShrink: 0, fontVariant: ['tabular-nums'] },
   paragraph: { fontSize: 14, lineHeight: 22, color: DoggyDexTheme.colors.textSecondary },
   pressed: { opacity: 0.72 },
 });

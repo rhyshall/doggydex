@@ -1,0 +1,51 @@
+{
+  "method": "EBU R128 integrated loudness measurement; constant-gain MP3 normalization to unchanged quiz master",
+  "targetIntegratedLUFS": -15.89,
+  "lobbyPlaybackTrim": 0.82,
+  "lobbyPlaybackOffsetDB": -1.72,
+  "gainDB": {
+    "lobby_melody_one": -1.63,
+    "lobby_melody_two": -6.71
+  },
+  "before": {
+    "lobby_melody_one": {
+      "integratedLUFS": -14.26,
+      "truePeakDBTP": -0.4,
+      "loudnessRangeLU": 3.3,
+      "sha256": "e379d703885a2c0f1eb018f0eb52d0a45fbc8bdcade4e353a949430ce3542c29"
+    },
+    "lobby_melody_two": {
+      "integratedLUFS": -9.18,
+      "truePeakDBTP": 1.12,
+      "loudnessRangeLU": 5,
+      "sha256": "a64692dd958de50313c198dc63c1020d1fbca7d9d7f9b824fcc1dae39692195f"
+    },
+    "quiz_adventure": {
+      "integratedLUFS": -15.89,
+      "truePeakDBTP": 0.03,
+      "loudnessRangeLU": 1.9,
+      "sha256": "57843f8655722889e61a1872448d247b529d7478c1a1aa96b39fda36abe09eab"
+    }
+  },
+  "after": {
+    "quiz_adventure": {
+      "integratedLUFS": -15.89,
+      "truePeakDBTP": 0.03,
+      "loudnessRangeLU": 1.9,
+      "sha256": "57843f8655722889e61a1872448d247b529d7478c1a1aa96b39fda36abe09eab"
+    },
+    "lobby_melody_one": {
+      "integratedLUFS": -15.89,
+      "truePeakDBTP": -2.04,
+      "loudnessRangeLU": 3.4,
+      "sha256": "91b40fa9b42c2bb2cf2c63ef3d95ce71c1169fb10077cfe90aa548211f514060"
+    },
+    "lobby_melody_two": {
+      "integratedLUFS": -15.89,
+      "truePeakDBTP": -5.36,
+      "loudnessRangeLU": 5,
+      "sha256": "a6ed42677e2b602a1ac57ac52f54a38dd75f28d5c4f415056114bf1e3c365075"
+    }
+  },
+  "listeningReview": "Not performed: requires device/headphone playback review"
+}

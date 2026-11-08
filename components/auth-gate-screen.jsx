@@ -211,7 +211,7 @@ export default function AuthGateScreen({ mode }) {
 
     if (requiresEmailVerification(firebaseUser)) {
       finishSignInTransition();
-      router.replace('/verify-email');
+      // The root Stack.Protected guard owns verification navigation.
       return;
     }
 

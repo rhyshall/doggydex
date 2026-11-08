@@ -22,7 +22,7 @@ function harness(reward = {}, networkDelay = 0) {
     trainerFlow: { blocked: false, celebrateLegendary: async () => true },
     guided: false, guidedMountedRef: { current: true }, targetDog: dog, activeQuestion: {},
     selected: null, lives: 3, wrongGuesses: [], transitioning: false, timer: 30,
-    progressionReward: null, tierCelebration: null, feedbackLevel: null, showExitConfirm: false, showGameOver: false, showTimesUp: false,
+    progressionReward: null, rankPopupActive: false, tierCelebration: null, feedbackLevel: null, showExitConfirm: false, showGameOver: false, showTimesUp: false,
     answerSaveAttemptRef: { current: false }, progressionRewardLockRef: { current: null }, answerBusyRef: { current: false }, answerGuardRef: { current: {} }, streakRef: { current: 0 }, streakSessionRef: { current: 0 },
     score: 0, bestStreak: 0, questionIndex: 0, timerPaused: false, pendingNext: false,
     pendingConsumedRef: { current: false }, preparedNextQuestionRef: { current: null }, skipNextCardEntranceRef: { current: false },
@@ -123,8 +123,24 @@ function harness(reward = {}, networkDelay = 0) {
   assert.equal(failed.ctx.score, 1);
   assert.equal(failed.counts().advances, 1);
 
+  const wrongDisk = harness(), wrongRetries = [];
+  wrongDisk.ctx.quizSync.enqueue = async op => { wrongRetries.push(op); throw Error('disk full'); };
+  await wrongDisk.ctx.handlePick({ id: 'b' }); await wrongDisk.tick(1000);
+  assert.equal(wrongDisk.ctx.lives, 3, 'Failed wrong-answer persistence does not allow finalization to overtake it');
+  assert.equal(wrongDisk.ctx.timerPaused, true);
+  assert.equal(typeof wrongDisk.ctx.answerSaveRetry, 'function');
+  wrongDisk.ctx.quizSync.enqueue = async op => wrongRetries.push(op);
+  await wrongDisk.ctx.answerSaveRetry(); await wrongDisk.tick(160);
+  assert.equal(wrongDisk.ctx.lives, 2);
+  assert.equal(wrongDisk.ctx.timerPaused, false);
+  assert.equal(wrongRetries[0].id, wrongRetries[1].id, 'Wrong-answer local retry retains its permanent ID');
+
+  const wrongAttempts = [];
   const wrong = harness(); wrong.ctx.streakRef.current = 4;
+  wrong.ctx.quizSync.enqueue = async op => wrongAttempts.push(op);
   await wrong.ctx.handlePick({ id: 'b' }); await wrong.ctx.handlePick({ id: 'c' });
+  assert.equal(wrongAttempts.length, 1, 'Repeated taps record one wrong attempt');
+  assert.equal(wrongAttempts[0].kind, 'attempt');
   assert.equal(wrong.ctx.lives, 2); assert.equal(wrong.ctx.streakRef.current, 0); assert.equal(wrong.ctx.timer, 30);
   await wrong.tick(160); await wrong.ctx.handlePick({ id: 'b' }); assert.equal(wrong.ctx.lives, 2);
   const saved = [];
@@ -162,8 +178,20 @@ function harness(reward = {}, networkDelay = 0) {
   }
   assert.equal(queued.length, 20);
   assert.equal(new Set(queued.map(op => op.id)).size, 20);
-  assert(queued.every(op => op.trainerSession.id === 'server-run'));
+  assert(queued.every(op => op.trainerSession.id === 'server-run' && op.trackStats));
   assert.deepEqual(queued.map(op => op.answer.correctStreak), Array.from({ length: 20 }, (_, i) => i + 1));
+
+  const tour = harness(); let tutorialSteps = 0;
+  tour.ctx.firstQuizTour = { active: true, step: 1, next: () => { tutorialSteps++; } };
+  for (const blocker of ['showExitConfirm', 'showGameOver', 'progressionReward', 'tierCelebration', 'rankPopupActive']) {
+    tour.ctx[blocker] = true;
+    await tour.ctx.handlePick(tour.dog);
+    assert.equal(tutorialSteps, 0, 'Modal blocks tutorial interaction: ' + blocker);
+    tour.ctx[blocker] = false;
+  }
+  await tour.ctx.handlePick(tour.dog);
+  assert.equal(tutorialSteps, 1, 'Answer-grid tutorial remains interactive when unobstructed');
+  assert.equal(tour.counts().writes, 0, 'Tutorial does not award quiz progress');
 
   const photos = harness(); photos.ctx.prepareNextQuestion = async () => null;
   await photos.ctx.handlePick(photos.dog); await photos.tick(650);

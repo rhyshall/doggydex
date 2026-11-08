@@ -16,6 +16,17 @@ function load(file, bindings = {}) {
   return context;
 }
 const progression = load('lib/progression-store.js', { ...require('../lib/progression-rules'), breedProgressRanks: require('../data/breed-progress-ranks.json') });
+// Check every boundary through the highest unlocks and well beyond them.
+let levelStartXP = 0;
+for (let level = 1; level <= 200; level++) {
+  const cost = require('../lib/progression-rules').xpRequiredForLevel(level);
+  assert.equal(cost * 10, (250 + (level - 1) * 10) * 9, 'Every level costs exactly 10% less');
+  for (const [xp, expected] of [[levelStartXP, level], [levelStartXP + cost - 1, level], [levelStartXP + cost, level + 1]]) {
+    assert.equal(progression.getLevelProgress(xp).level, expected);
+    assert.equal(require('../lib/trainer-path-rules').levelForXP(xp), expected, 'Server and UI agree at each boundary');
+  }
+  levelStartXP += cost;
+}
 const leaderboard = load('lib/leaderboard-store.js');
 const photo = load('lib/profile-photo.js');
 const discovery = load('lib/first-discovery-rules.js');
@@ -28,6 +39,17 @@ const summary = load('lib/trainer-profile.js', {
   TRAINER_STYLES: vm.runInContext('TRAINER_STYLES', discovery),
 });
 const date = new Date('2026-09-26T12:00:00Z');
+assert.equal(summary.getTrainerProfile({}).quizAccuracy, null, 'Missing history is unavailable, not fabricated');
+assert.equal(summary.getTrainerProfile({ quizStats: { correctAnswers: 0, trackedCorrectAnswers: 0, totalAnswers: 0 } }).quizAccuracy, 0);
+assert.equal(summary.getTrainerProfile({ quizStats: { correctAnswers: 2, totalAnswers: 3 } }).quizAccuracy, 67, 'Reliable complete totals use correct / total');
+assert.equal(summary.getTrainerProfile({ quizStats: { correctAnswers: null, totalAnswers: null } }).quizAccuracy, null);
+assert.equal(summary.getTrainerProfile({ quizStats: {} }).correctAnswers, null, 'Missing values are not fabricated zeros');
+assert.equal(summary.getTrainerProfile({ quizStats: { correctAnswers: 100, totalAnswers: 3, historicalAccuracyUnavailable: true } }).quizAccuracy, null, 'Correct-only history cannot establish accuracy');
+const counted = summary.getTrainerProfile({ quizStats: { correctAnswers: 103, trackedCorrectAnswers: 2, totalAnswers: 3, historicalAccuracyUnavailable: true } });
+assert.equal(counted.correctAnswers, 103, 'Lifetime correct count retains historical answers');
+assert.equal(counted.quizAccuracy, 67, 'Accuracy uses matching tracked numerator and denominator');
+assert.equal(counted.historicalAccuracyUnavailable, true);
+
 const data = {
   username: 'Scout', totalXP: 275, highScore: 999, bestStreak: 999, leaderboardEligible: true,
   competitiveRecords: { highScore: 40, bestStreak: 12, weeklyHighScore: 20, weeklyScoreWeek: leaderboard.getUtcWeekKey(date) },
@@ -41,8 +63,8 @@ assert.equal(model.graduatedTrainerClass, null);
 assert.equal(summary.getTrainerProfile({ ...data, trainerPathState: { graduation: { trainerClass: 'sleuth', status: 'celebrated' } } }).graduatedTrainerClass, 'Sleuth');
 assert.equal(summary.getTrainerProfile({ ...data, trainerPathState: { graduation: { trainerClass: 'sleuth', status: 'pending' } } }).graduatedTrainerClass, null);
 assert.equal(model.progress.level, 2);
-assert.equal(model.progress.currentLevelXP, 25);
-assert.equal(model.progress.xpRemaining, 235);
+assert.equal(model.progress.currentLevelXP, 50);
+assert.equal(model.progress.xpRemaining, 184);
 assert(model.rankPercentage > 0 && model.rankPercentage < 100);
 assert(model.rankXPRemaining > model.progress.xpRemaining);
 const xpAt = level => Array.from({ length: level - 1 }, (_, i) => require('../lib/progression-rules').xpRequiredForLevel(i + 1)).reduce((a, b) => a + b, 0);
@@ -113,11 +135,20 @@ for (const uid of [undefined, 'other']) {
   h.receive(data);
   const tree = h.render();
   const xpBar = nodes(tree).find(n => n.props.accessibilityLabel === 'Current level XP');
-  assert.equal(xpBar.props.accessibilityValue.now, 25);
-  assert.equal(xpBar.props.accessibilityValue.max, 260);
+  assert.equal(xpBar.props.accessibilityValue.now, 50);
+  assert.equal(xpBar.props.accessibilityValue.max, 234);
   const collectionCard = nodes(tree).find(n => n.type === 'CollectionCard');
   assert.equal(collectionCard.props.userId, uid || 'self');
   assert.equal(collectionCard.props.readOnly, Boolean(uid));
+  assert.deepEqual(nodes(tree).filter(n => typeof n.type === 'function' && n.type.name === 'Stat').map(n => n.props.label), ['Total XP', 'Levels Gained', 'High Score', 'Best Streak', 'Correct Answers', 'Quiz Accuracy']);
+  const statValues = () => Object.fromEntries(nodes(h.render()).filter(n => typeof n.type === 'function' && n.type.name === 'Stat').map(n => [n.props.label, n.props.value]));
+  h.receive({ ...data, quizStats: { correctAnswers: 2, trackedCorrectAnswers: 2, totalAnswers: 3 } });
+  assert.equal(statValues()['Correct Answers'], 2);
+  assert.equal(statValues()['Quiz Accuracy'], '67%', 'A live snapshot updates accuracy without restarting');
+  h.receive({ ...data, quizStats: { correctAnswers: 3, trackedCorrectAnswers: 3, totalAnswers: 4 } });
+  assert.equal(statValues()['Correct Answers'], 3);
+  assert.equal(statValues()['Quiz Accuracy'], '75%');
+  h.receive(data);
   assert(nodes(tree).some(n => n.type === 'RankImage' && n.props.rank === summary.getTrainerProfile(data, date).progress.rank));
   assert(nodes(tree).some(n => n.props.children.includes(uid ? 'JOURNEY' : 'YOUR JOURNEY')));
   assert(nodes(tree).some(n => n.props.children.includes('Bold, curious, and ready to explore.')));

@@ -41,10 +41,11 @@ Object.assign(common, load('lib/trainer-class-presentation.js', {}, 'TRAINER_CLA
 const cards = load('components/discovery-cards.jsx', {}, 'DiscoveryCards, RARITY_LABELS, RARITY_COLORS');
 const hook = load('hooks/use-wild-discovery-reveal.js', {}, 'useWildDiscoveryReveal, getDiscoveryPacing');
 const saves = [];
+const navigation = [];
 let saveHandler = async () => ({});
 const { OpeningDiscoveryScreen, enterWildCards } = load('components/opening-discovery-screen.jsx', {
   DoggyDexTheme: { colors: { primary: '#FF6A00' } }, ...cards, ...hook, ...rules, baseTiers: { breeds: {} }, dogBreedsData: { breeds: Array(136) },
-  useRouter: () => ({}), useSafeAreaInsets: () => ({ top: 0, bottom: 0 }),
+  useRouter: () => ({ replace: route => navigation.push(route) }), useSafeAreaInsets: () => ({ top: 0, bottom: 0 }),
   loadFirstDiscoveryCatalog: async () => catalog, advanceOpeningDiscovery: async (...args) => { saves.push(args); return saveHandler(...args); },
   playTouchSound: () => {}, CelebrationConfetti: () => null,
   FirstDiscoveryCelebration: ({ breed, imageSource }) => React.createElement('div', { 'data-reward': breed.id, 'data-image': imageSource }),
@@ -128,6 +129,33 @@ async function run() {
   const starter = 'german_shepherd';
   const starterProfile = { ...choose, firstDiscoverySetup: { ...choose.firstDiscoverySetup, round: 0, selectedBreedId: starter } };
   const renderStarter = key => React.act(async () => root.render(React.createElement(OpeningDiscoveryScreen, { key, user: { uid: 'test' }, profile: starterProfile })));
+  await renderStarter('select-preview');
+  let resolveSelection, rejectSelection;
+  saveHandler = async () => new Promise((resolve, reject) => { resolveSelection = resolve; rejectSelection = reject; });
+  saves.length = 0;
+  const alternate = [...document.querySelectorAll('[role="button"]')].find(button => {
+    const id = button.getAttribute('aria-label'); return id && id !== starter && catalog[id];
+  });
+  const alternateId = alternate.getAttribute('aria-label');
+  await React.act(async () => { alternate.click(); alternate.click(); });
+  assert.equal(saves.length, 1, 'Preview still prevents duplicate saves');
+  assert.equal(alternate.getAttribute('aria-selected'), 'true', 'Tapped starter highlights before the server responds');
+  assert(alternate.querySelector('[data-icon="check"]'));
+  assert(!document.body.textContent.includes('Saving selection'), 'Selection saving does not flash a temporary button label');
+  assert(![...document.querySelectorAll('[role="button"]')].some(button => button.textContent.includes('Begin Your Journey')), 'Journey button waits until the selection is saved');
+  await React.act(async () => resolveSelection({ ...starterProfile, firstDiscoverySetup: { ...starterProfile.firstDiscoverySetup, selectedBreedId: alternateId } }));
+  assert.equal(alternate.getAttribute('aria-selected'), 'true', 'Confirmed selection remains while the live profile is stale');
+  assert([...document.querySelectorAll('[role="button"]')].some(button => button.textContent.includes('Begin Your Journey')), 'Journey button appears when the selection is ready');
+  await React.act(async () => alternate.click());
+  assert.equal(saves.length, 1, 'Retapping the selected starter does not save again');
+  const original = document.querySelector('[aria-label="german_shepherd"]');
+  await React.act(async () => original.click());
+  assert.equal(original.getAttribute('aria-selected'), 'true');
+  await React.act(async () => rejectSelection(Error('offline')));
+  assert.equal(original.getAttribute('aria-selected'), 'false', 'Failed preview rolls back');
+  assert.equal(alternate.getAttribute('aria-selected'), 'true', 'Last confirmed choice survives failure');
+  assert(document.body.textContent.includes('offline'));
+  saveHandler = async () => ({});
   await renderStarter('confirm-success');
   assert(preloads.includes(`${starter}.jpg`), 'Reveal image is decoded before confirmation');
   let resolveSave;
@@ -161,7 +189,14 @@ async function run() {
   assert(!document.querySelector('[data-reward]'), 'Failed commits never grant a local reveal');
   assert.notEqual(retryConfirm.getAttribute('aria-disabled'), 'true');
   assert.equal(retryConfirm.textContent, 'Begin Your Journey \u2192', 'A failed confirmation can be retried');
+  saveHandler = async () => ({});
+  await renderStarter('late-navigation');
+  saveHandler = async () => new Promise(resolve => { resolveSave = resolve; });
+  const lateConfirm = [...document.querySelectorAll('[role="button"]')].find(button => button.textContent.startsWith('Begin Your Journey'));
+  await React.act(async () => lateConfirm.click());
   await React.act(async () => root.unmount());
+  await React.act(async () => resolveSave({ firstDiscoverySetup: { stage: 'complete' } }));
+  assert.equal(navigation.length, 0, 'A late save cannot navigate after leaving onboarding');
   dom.window.close();
   console.log('Mounted discovery screen: all nine rounds, reveals, reduced motion, immediate confirmation loading, duplicate prevention, image preload, committed handoff and failed-save retry passed.');
 }

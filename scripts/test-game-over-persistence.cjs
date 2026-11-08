@@ -2,10 +2,33 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('app/quiz.js', 'utf8');
+assert(source.includes('useState({ startTotalXP: null, endTotalXP: null })'), 'Unknown progress must not become Level 1 / zero XP');
+assert(source.includes('startTotalXP: savedUserData.totalXP, endTotalXP: savedUserData.totalXP'), 'Loaded trainer XP seeds pending results');
+assert(source.includes('score > 0 && Number.isFinite(xpEndTotal)'), 'Unknown trainer XP is not rendered as zero');
+assert.equal((source.match(/resultSaveState === 'error' \? 'Retry Sync'/g) || []).length, 2, 'Both modal layouts expose retry after failure');
+assert.equal((source.match(/disabled=\{!\['saved', 'error'\].includes\(resultSaveState\)\}/g) || []).length, 2, 'Retry is enabled in both layouts');
 const confirmation = source.slice(source.indexOf('  const finalizedRunRef ='), source.indexOf('  const finishGameOverRewardFlow ='));
 const effect = source.slice(source.indexOf('  // Show game over modal when lives reach zero'), source.indexOf('  // Animate high score fade-in'));
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; };
 const settle = async () => { for (let i = 0; i < 15; i++) await Promise.resolve(); };
+// Pending summaries may reveal confirmed rewards, but must never acknowledge
+// an unfinished run (which could still receive XP and discoveries).
+const pendingPreview = source.slice(source.indexOf('    if (pending) {'), source.indexOf('    let isCancelled = false;', source.indexOf('    if (pending) {')));
+const preview = {};
+vm.runInNewContext(`(() => { ${pendingPreview} })()`, {
+  pending: true, endTotal: 140,
+  setDisplayedTotalXp: value => { preview.xp = value; },
+  setShowUnlocks: value => { preview.unlocks = value; },
+  getLevelProgress: () => ({ percentage: 40 }),
+  xpFill: { setValue: value => { preview.fill = value; } },
+  rewardOpacity: { setValue: value => { preview.opacity = value; } },
+  rewardTranslateY: { setValue() {} }, rewardScale: { setValue() {} },
+  chipAnims: [], unlockAnims: [],
+  onFinishedRef: { current: () => assert.fail('Pending rewards must not acknowledge the run') },
+});
+assert.deepEqual(preview, { xp: 140, fill: 40, unlocks: true, opacity: 1 });
+assert.equal((source.match(/visible=\{gameOverRewardVisible\}/g) || []).length, 2, 'Both layouts reveal the summary independently of final sync');
+assert.equal((source.match(/pending=\{!\['confirmed', 'saved'\].includes\(resultSaveState\)\}/g) || []).length, 2);
 class Value { setValue() {} addListener() { return 1; } removeListener() {} }
 function harness() {
   const daily = deferred(), timers = [], states = {}, bindings = {};

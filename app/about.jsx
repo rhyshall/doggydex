@@ -68,15 +68,12 @@ export default function AboutScreen() {
             <ThemedText style={styles.tagline}>Every Dog Has a Story.</ThemedText>
             <ThemedText style={[styles.tagline, styles.taglineAccent]}>Can You Name Them All?</ThemedText>
           </View>
-          <ThemedText style={[styles.description, styles.welcome]}>
-            Test your breed knowledge, discover unique coats, and rise through the trainer ranks!
-          </ThemedText>
           <ThemedText style={styles.description}>
-            With hundreds of coats to collect, mystery breeds to uncover, and legendary dogs waiting to be discovered, there&apos;s always a new challenge ahead!
+            Test your breed knowledge, discover hundreds of unique coats, and rise through the trainer ranks. Uncover mystery breeds and legendary dogs along the way!
           </ThemedText>
         </View>
 
-        <View style={[styles.card, styles.sectionCard]}>
+        <View style={[styles.card, styles.sectionCard, styles.compactSection]}>
           <SectionHeading icon="code">Meet the Creator</SectionHeading>
           <View style={styles.personRow}>
             <Image source={CREATOR_PHOTO} accessibilityLabel="Rhys Hall" style={styles.creatorIcon} contentFit="cover" contentPosition="center" />
@@ -90,27 +87,31 @@ export default function AboutScreen() {
           <View style={styles.detailRow}>
             <MaterialIcons name="school" size={18} color={DoggyDexTheme.colors.primary} />
             <View style={styles.educationCopy}>
-              <ThemedText style={styles.educationText}>Bachelor of Computing ? University of Guelph</ThemedText>
+              <ThemedText style={styles.educationText}>Bachelor of Computing · University of Guelph</ThemedText>
             </View>
           </View>
-          <View style={styles.creatorDivider} />
           <ThemedText style={styles.creatorDescription}>An independently developed passion project combining a love for dogs, learning, and game design.</ThemedText>
         </View>
 
-        <View style={[styles.card, styles.sectionCard]}>
+        <View style={[styles.card, styles.sectionCard, styles.thanksSection]}>
           <SectionHeading icon="star">Special Thanks</SectionHeading>
-          <View style={styles.personRow}>
+          <View style={styles.contributorRow}>
             <View style={styles.contributorIcon}><MaterialIcons name="bug-report" size={21} color={DoggyDexTheme.colors.primary} /></View>
-            <View style={styles.personCopy}><ThemedText style={styles.contributorName}>Melanie Hall</ThemedText><ThemedText style={styles.contributorRole}>Software Testing &amp; Quality Assurance</ThemedText></View>
+            <View style={styles.personCopy}>
+              <ThemedText style={styles.contributorName}>Melanie Hall</ThemedText>
+              <ThemedText style={styles.contributorRole}>Software Testing &amp; Quality Assurance</ThemedText>
+              <ThemedText style={styles.contributorBody}>Testing, bug identification, and player feedback.</ThemedText>
+            </View>
           </View>
-          <ThemedText style={styles.contributorBody}>Special thanks for helping test DoggyDex and providing feedback to improve the player experience.</ThemedText>
           <View style={[styles.divider, styles.contributorDivider]} />
-          <View style={styles.personRow}>
+          <View style={styles.contributorRow}>
             <View style={styles.contributorIcon}><MaterialIcons name="photo-camera" size={21} color={DoggyDexTheme.colors.primary} /></View>
-            <View style={styles.personCopy}><ThemedText style={styles.contributorName}>Victoria Jordan</ThemedText><ThemedText style={styles.contributorRole}>Photography Contributions</ThemedText></View>
+            <View style={styles.personCopy}>
+              <ThemedText style={styles.contributorName}>Victoria Jordan</ThemedText>
+              <ThemedText style={styles.contributorRole}>Photography Contributions</ThemedText>
+              <ThemedText style={styles.contributorBody}>Kennel Assistant at Pinetree Pet Resort, Guelph. Contributed dog photography to DoggyDex.</ThemedText>
+            </View>
           </View>
-          <ThemedText style={styles.contributorBody}>Kennel Assistant at Pinetree Pet Resort in Guelph, Ontario.</ThemedText>
-          <ThemedText style={styles.contributorBody}>Special thanks for contributing dog photography to DoggyDex.</ThemedText>
         </View>
 
         <View style={[styles.card, styles.sectionCard]}>
@@ -182,9 +183,9 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 3,
   },
-  introCard: { paddingTop: 6, paddingBottom: 16 },
-  logo: { width: '72%', maxWidth: 230, aspectRatio: 1.5 },
-  taglineGroup: { width: '100%', maxWidth: 440, gap: 2 },
+  introCard: { paddingTop: 0, paddingBottom: 12 },
+  logo: { width: '61.2%', maxWidth: 195.5, aspectRatio: 1.5 },
+  taglineGroup: { width: '100%', maxWidth: 440, gap: 2, marginTop: -12 },
   taglineAccent: { color: '#B64B00' },
   tagline: { color: DoggyDexTheme.colors.text, fontSize: 18, lineHeight: 25, fontWeight: '800', textAlign: 'center' },
   description: {
@@ -196,27 +197,29 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     textAlign: 'center',
   },
-  welcome: { width: '100%', marginTop: 10, fontSize: 15, lineHeight: 22, fontWeight: '500', color: DoggyDexTheme.colors.text },
   divider: { width: '100%', height: 1, marginVertical: 12, backgroundColor: '#E6D8C8' },
   sectionCard: { marginTop: 12, alignItems: 'stretch' },
+  compactSection: { paddingVertical: 12 },
+  thanksSection: { paddingVertical: 16 },
   sectionHeading: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 10 },
   sectionTitle: { flex: 1, fontSize: 17, lineHeight: 23, fontWeight: '800', color: DoggyDexTheme.colors.text },
   personRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  contributorRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   personCopy: { flex: 1, minWidth: 0 },
   creatorIcon: { width: 72, height: 72, flexShrink: 0, borderRadius: 18, borderWidth: 2, borderColor: DoggyDexTheme.colors.primary, backgroundColor: '#FFE8CA' },
   contributorIcon: { width: 36, height: 36, flexShrink: 0, borderRadius: 12, backgroundColor: '#FFF0DB', alignItems: 'center', justifyContent: 'center' },
   educationCopy: { flex: 1, minWidth: 0, gap: 2 },
   educationText: { fontSize: 13, lineHeight: 19, color: DoggyDexTheme.colors.textSecondary },
-  creatorDivider: { height: 1, backgroundColor: '#ECD8BF', marginVertical: 10 },
-  detailRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingVertical: 4 },
+  creatorDivider: { height: 1, backgroundColor: '#ECD8BF', marginVertical: 8 },
+  detailRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingVertical: 2 },
   detailText: { flex: 1, fontSize: 13, lineHeight: 19, color: DoggyDexTheme.colors.textSecondary },
-  creatorDescription: { marginTop: 0, fontSize: 13, lineHeight: 20, color: DoggyDexTheme.colors.textSecondary },
+  creatorDescription: { marginTop: 6, fontSize: 13, lineHeight: 20, color: DoggyDexTheme.colors.textSecondary },
   creatorName: { fontSize: 20, lineHeight: 26, fontWeight: '800', color: DoggyDexTheme.colors.text },
   creatorRole: { fontSize: 14, lineHeight: 20, fontWeight: '600', marginTop: 2, color: DoggyDexTheme.colors.text },
   contributorName: { fontSize: 16, lineHeight: 22, fontWeight: '800', color: DoggyDexTheme.colors.text },
-  contributorRole: { fontSize: 13, lineHeight: 19, fontWeight: '600', marginTop: 2, color: '#8C4A1D' },
-  contributorBody: { fontSize: 13, lineHeight: 20, marginTop: 6, color: DoggyDexTheme.colors.textSecondary },
-  contributorDivider: { marginVertical: 12 },
+  contributorRole: { fontSize: 13, lineHeight: 19, fontWeight: '600', marginTop: 4, color: '#8C4A1D' },
+  contributorBody: { fontSize: 13, lineHeight: 19, marginTop: 6, color: DoggyDexTheme.colors.textSecondary },
+  contributorDivider: { marginVertical: 14 },
   body: { fontSize: 14, lineHeight: 21, marginTop: 0, marginBottom: 10, color: DoggyDexTheme.colors.textSecondary },
   linkRow: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 2, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#E6D8C8' },
   linkCopy: { flex: 1, minWidth: 0 },

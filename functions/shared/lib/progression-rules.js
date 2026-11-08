@@ -22,7 +22,7 @@ function isBreedEligibleForLevel(progressRank, playerLevel) {
 }
 
 function xpRequiredForLevel(level) {
-  return 250 + (Math.max(1, Number(level) || 1) - 1) * 10;
+  return 225 + (Math.max(1, Number(level) || 1) - 1) * 9;
 }
 
 function getStreakBonusXP(streak) {

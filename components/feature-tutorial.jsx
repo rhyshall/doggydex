@@ -155,13 +155,13 @@ export function FeatureTutorial({ tour, steps, ready = true, scrollRef, scrollOf
         <View accessible accessibilityLabel={`Tutorial step ${tour.step + 1} of ${steps.length}`} style={styles.paws}>
           {step.icons ? step.icons.map(name => <MaterialIcons key={name} name={name} size={23} color="#B66A27" accessible={false} />) : steps.map((_, index) => <MaterialIcons key={index} name="pets" size={17} color={index <= tour.step ? '#B66A27' : '#D9C9B5'} accessible={false} />)}
         </View>
-        <Pressable accessibilityRole="button" disabled={tour.busy} onPress={tour.finish} style={styles.skip}><ThemedText style={styles.skipText}>Skip tutorial</ThemedText></Pressable>
+        {tour.step === 0 ? <Pressable accessibilityRole="button" disabled={tour.busy} onPress={tour.finish} style={styles.skip}><ThemedText style={styles.skipText}>Skip tutorial</ThemedText></Pressable> : null}
       </View> : null}
       {!completion ? <ThemedText accessibilityRole="header" style={[styles.title, quiz && styles.quizTitle]}>{step.title}</ThemedText> : null}
       <ThemedText accessibilityLiveRegion={completion ? "polite" : undefined} style={[styles.copy, completion && styles.completionCopy, quiz && styles.quizCopy]}>{step.body}</ThemedText>
       {tour.error ? <ThemedText accessibilityLiveRegion="polite" style={styles.copy}>{tour.error}</ThemedText> : null}
       {!completion && !quiz ? <View style={styles.actions}>
-        <Pressable accessibilityRole="button" disabled={tour.busy} onPress={tour.finish} style={styles.action}><ThemedText>Skip</ThemedText></Pressable>
+        {tour.step === 0 ? <Pressable accessibilityRole="button" disabled={tour.busy} onPress={tour.finish} style={styles.action}><ThemedText>Skip</ThemedText></Pressable> : null}
         <ThemedText style={styles.count}>{tour.step + 1} / {steps.length}</ThemedText>
         <Pressable accessibilityRole="button" disabled={tour.busy || step.interactive} onPress={tour.step === steps.length - 1 ? tour.finish : tour.next} style={[styles.action, styles.next, step.interactive && { opacity: .6 }]}>
           <ThemedText style={styles.nextText}>{tour.busy ? 'Saving…' : step.interactive ? 'Tap a photo' : tour.step === steps.length - 1 ? 'Let’s go' : 'Next'}</ThemedText>

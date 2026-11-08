@@ -116,6 +116,15 @@ exports.processAccountDeletion = functions.runWith({ timeoutSeconds: 540, failur
   .firestore.document('accountDeletionJobs/{uid}').onCreate((_, context) => accountDeletion.process(context.params.uid));
 exports.retryAccountDeletions = functions.runWith({ timeoutSeconds: 540 })
   .pubsub.schedule('every 15 minutes').onRun(() => accountDeletion.recover());
+const recordQuizAttempt = require('./quiz-answer-stats').createQuizAnswerStats({ db, stamp, assertActiveAccount });
+exports.recordQuizAttempt = functions.https.onCall(async (action, context) => {
+  const uid = uidFor(context);
+  if (action?.uid !== uid) fail('Account changed while syncing quiz statistics.');
+  const { answerId, runId, correct, sessionId } = action;
+  const validId = value => typeof value === 'string' && value.length > 0 && value.length < 200 && !value.includes('/');
+  if (!validId(answerId) || !validId(runId) || typeof correct !== 'boolean' || (sessionId != null && !validId(sessionId))) fail('Invalid quiz attempt.');
+  return recordQuizAttempt({ uid, answerId, runId, correct, sessionId });
+});
 exports.startTrainerQuiz = functions.https.onCall(async (action, context) => {
   const uid = uidFor(context), id = crypto.randomUUID(), ref = db.doc(`users/${uid}`);
   if (action?.uid && action.uid !== uid) fail('Account changed while starting this quiz.');

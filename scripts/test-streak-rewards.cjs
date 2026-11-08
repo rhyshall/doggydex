@@ -24,7 +24,7 @@ const { code } = babel.transformSync(source, {
   } })],
 });
 const documents = new Map([
-  ['users/player', { totalXP: 230 }],
+  ['users/player', { totalXP: 205 }],
   ['users/player/breedProgress/beagle', { discovered: true, unlockedCoats: ['coat'], completed: true, timesCorrect: 2 }],
 ]);
 const context = vm.createContext({
@@ -56,11 +56,11 @@ vm.runInContext(code, context);
   const reward = await context.recordCorrectAnswer(answer);
   assert.equal(reward.streakBonusXP, 10);
   assert.equal(reward.xpAwarded, 20);
-  assert.equal(reward.totalXP, 250);
+  assert.equal(reward.totalXP, 225);
   assert.equal(reward.didLevelUp, true);
   assert.equal(reward.level, 2);
   assert.equal((await context.recordCorrectAnswer(answer)).duplicate, true);
-  assert.equal(documents.get('users/player').totalXP, 250);
+  assert.equal(documents.get('users/player').totalXP, 225);
   assert.equal(documents.get('users/player/breedProgress/beagle').timesCorrect, 3);
   const ordinary = await context.recordCorrectAnswer({ ...answer, correctStreak: 6, answerId: 'second' });
   assert.equal(ordinary.streakBonusXP, 0);
@@ -68,7 +68,7 @@ vm.runInContext(code, context);
   const restarted = await context.recordCorrectAnswer({ ...answer, correctStreak: 3, answerId: 'new-streak' });
   assert.equal(restarted.streakBonusXP, 0, 'Three correct answers no longer earn a streak bonus');
   assert.equal(restarted.xpAwarded, 10);
-  assert.equal(restarted.totalXP, 270);
+  assert.equal(restarted.totalXP, 245);
   // Cross the existing trainer-title boundary at level five using streak XP.
   const rankFiveXP = [1, 2, 3, 4].reduce((sum, level) => sum + rules.xpRequiredForLevel(level), 0);
   documents.set('users/player', { totalXP: rankFiveXP - 20 });
@@ -112,15 +112,15 @@ vm.runInContext(code, context);
   const singleCoatRetry = await context.recordCorrectAnswer({ ...retryAnswer, breedId: 'single-coat', availableCoatIds: ['a'], answerId: 'single-retry' });
   assert.equal(singleCoatRetry.didCompleteBreed, false);
   assert.equal(singleCoatRetry.isComplete, false);
-  documents.set('users/player', { totalXP: 230, firstDiscovery: { breedId: 'beagle', isFirstDog: true } });
+  documents.set('users/player', { totalXP: 205, firstDiscovery: { breedId: 'beagle', isFirstDog: true } });
   const starterAnswer = { ...answer, correctStreak: 1, answerId: 'starter-loyalty' };
   const starter = await context.recordCorrectAnswer(starterAnswer);
   assert.equal(starter.starterBonusXP, 10);
   assert.equal(starter.xpAwarded, 20);
-  assert.equal(starter.totalXP, 250);
+  assert.equal(starter.totalXP, 225);
   assert.equal(starter.didLevelUp, true);
   assert.equal((await context.recordCorrectAnswer(starterAnswer)).duplicate, true);
-  assert.equal(documents.get('users/player').totalXP, 250);
+  assert.equal(documents.get('users/player').totalXP, 225);
   const stacked = await context.recordCorrectAnswer({ ...starterAnswer, answerId: 'starter-streak-coat', correctStreak: 5, availableCoatIds: ['coat', 'new-coat'], answeredCoatId: 'new-coat' });
   assert.equal(stacked.xpAwarded, 45, 'Base 10 + starter 10 + streak 10 + coat 15');
   assert.equal(stacked.starterBonusXP, 10, 'Every coat and consecutive correct answers qualify');

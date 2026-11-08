@@ -8,7 +8,7 @@ import {
   getAudioPreferences,
   initializeAudio,
   playTouchSound,
-  setGameMusicEnabled,
+  setLobbyMusicEnabled,
   setHapticsEnabled,
   setSoundEffectsEnabled,
   setTouchSoundsEnabled,
@@ -125,11 +125,11 @@ export default function SettingsScreen() {
           <ThemedText style={styles.sectionLabel}>AUDIO &amp; FEEDBACK</ThemedText>
           <View style={styles.card}>
             <SettingRow
-              description="Background music"
+              description="Onboarding, home & menus"
               icon="music-note"
-              label="Music"
-              value={audioPreferences.gameMusicEnabled}
-              onChange={changeWithTouch('gameMusicEnabled', setGameMusicEnabled)}
+              label="Lobby Music"
+              value={audioPreferences.lobbyMusicEnabled}
+              onChange={changeWithTouch('lobbyMusicEnabled', setLobbyMusicEnabled)}
             />
             <View style={styles.divider} />
             <SettingRow

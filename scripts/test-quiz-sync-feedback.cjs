@@ -27,6 +27,7 @@ const { code } = require('@babel/core').transformSync(fs.readFileSync('component
   } })],
 });
 const context = vm.createContext({ React, ...React, useQuizSync: () => snapshot,
+  TrainerRankCelebration: ({ rank, onContinue }) => h('button', { onClick: onContinue }, rank.name),
   View: view, ThemedText: view, StyleSheet: { create: value => value },
   MaterialIcons: () => null, useWindowDimensions: () => ({ width: 320 }), useSafeAreaInsets: () => ({ top: 24, bottom: 24, left: 0, right: 0 }),
   Easing: { out: value => value, back: () => ({}) },
@@ -35,7 +36,7 @@ const context = vm.createContext({ React, ...React, useQuizSync: () => snapshot,
   AppState: { currentState: 'active', addEventListener: () => ({ remove() {} }) },
   AccessibilityInfo: { isReduceMotionEnabled: async () => false, addEventListener: () => ({ remove() {} }) },
   setTimeout: (fn, ms) => { timers.set(++timerId, { fn, ms }); return timerId; }, clearTimeout: id => timers.delete(id),
-  SFX: { DISCOVERY: 'discovery', LEVEL_UP: 'level' }, HAPTIC: {}, triggerHaptic() {}, playSoundEffect: sound => sounds.push(sound),
+  SFX: { DISCOVERY: 'discovery', LEVEL_UP: 'level', RANK_UP: 'rank' }, HAPTIC: {}, triggerHaptic() {}, playSoundEffect: sound => sounds.push(sound),
   quizSync: { acknowledge: async (_, id) => {
     acks.push(id);
     snapshot = { receipts: snapshot.receipts.map(item => item.operation.id === id ? { ...item, presented: true } : item) };
@@ -100,6 +101,27 @@ const advance = async () => React.act(async () => {
   assert.equal(document.body.textContent, '');
   assert.deepEqual(sounds, ['level']);
   assert.equal(mascotBounces, 1, 'One mascot bounce for the final level; question rerenders never replay it');
+  snapshot = { receipts: [{ operation: { id: 'promotion', answer: {} }, reward: {
+    didLevelUp: true, previousLevel: 33, level: 40,
+    rankUps: [{ name: 'Senior Snoopervisor', minLevel: 34 }, { name: 'Canine Connoisseur', minLevel: 40 }],
+  } }] };
+  await React.act(async () => render());
+  await advance();
+  assert.equal(document.body.textContent, 'Senior Snoopervisor');
+  assert.equal(timers.size, 0, 'Rank waits for Continue instead of auto-dismissing');
+  assert.deepEqual(tierPresentations, ['first'], 'Tier unlocks wait for rank popups');
+  await React.act(async () => render());
+  enabled = false; await React.act(async () => render());
+  enabled = true; await React.act(async () => render());
+  assert.equal(sounds.filter(s => s === 'rank').length, 1, 'Rerenders and foreground resume do not replay rank audio');
+  await React.act(async () => document.querySelector('button').click());
+  assert.equal(document.body.textContent, 'Canine Connoisseur');
+  assert.equal(sounds.filter(s => s === 'rank').length, 2);
+  assert(!acks.includes('promotion'), 'Receipt stays pending until all promotions are dismissed');
+  await React.act(async () => document.querySelector('button').click());
+  assert.deepEqual(tierPresentations, ['first', 'promotion']);
+  await React.act(async () => finishTier(true));
+  assert.equal(acks.filter(id => id === 'promotion').length, 1);
   await React.act(async () => root.unmount());
   console.log('PASS: ordered discovery callbacks, level-only mascot bubbles, no duplicate presentations, hidden queue retention and acknowledgement after rewards.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

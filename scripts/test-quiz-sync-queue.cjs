@@ -25,6 +25,7 @@ async function run() {
   assert.deepEqual(calls, ['1'], 'Only the head may be sent');
   assert.equal(JSON.parse(disk.values().next().value).pending.length, 3, 'All operations are durable before confirmation');
   await assert.rejects(queue.enqueue(operation('too-late')), /ended/);
+  await assert.rejects(queue.enqueue(operation('wrong-too-late', 'a', 'attempt')), /ended/);
   requests[0].reject(Error('offline')); await settle();
   assert.equal(queue.snapshot('a').pending.length, 3);
   assert.equal([...timers.values()][0].delay, 1000);
@@ -40,6 +41,23 @@ async function run() {
   assert.deepEqual(Array.from(queue.snapshot('a').receipts, item => item.operation.id), ['1', '2', 'finish']);
   await queue.enqueue(operation('1')); await settle();
   assert.equal(calls.length, 4, 'Duplicate append never resends an acknowledged answer');
+
+  // An unresolved network promise must release the worker after its deadline.
+  const timeoutTimers = new Map(), logs = []; let timerId = 0, stalled = true;
+  const timed = create({ storage, getUid: () => 'timeout',
+    send: async () => { if (stalled) return new Promise(() => {}); return { xpAwarded: 10 }; },
+    setTimer: (fn, delay) => { timeoutTimers.set(++timerId, { fn, delay }); return timerId; },
+    clearTimer: id => timeoutTimers.delete(id), onDiagnostic: event => logs.push(event),
+  });
+  await timed.enqueue(operation('slow', 'timeout')); await settle();
+  [...timeoutTimers.values()].find(timer => timer.delay === 30000).fn(); await settle();
+  assert.match(timed.snapshot('timeout').error, /timed out/);
+  assert.equal(timed.snapshot('timeout').pending.length, 1);
+  assert.equal(logs[0].code, 'sync/deadline-exceeded');
+  assert.equal(JSON.stringify(logs).includes('slow'), false);
+  stalled = false; timed.wake(); await settle();
+  assert.equal(timed.snapshot('timeout').pending.length, 0);
+  assert.equal(timed.snapshot('timeout').error, null);
 
   // Simulate a process death after a server commit but before local acknowledgement.
   const crashDisk = new Map(); let failAck = false, awards = 0;

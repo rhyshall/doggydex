@@ -6,7 +6,7 @@ import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { ThemedText } from './themed-text';
 
 // Feedback never delays or disables Continue; only the caller's save lock does.
-export function DiscoveryCompletion({ busy, onContinue }) {
+export function DiscoveryCompletion({ busy, onContinue, showLabel = true }) {
   const reduced = useReducedMotion();
   const entrance = useRef(new Animated.Value(1)).current;
   const sparkle = useRef(new Animated.Value(0)).current;
@@ -25,12 +25,12 @@ export function DiscoveryCompletion({ busy, onContinue }) {
     return () => { animation.stop(); entrance.setValue(1); sparkle.setValue(0); };
   }, [reduced, entrance, sparkle]);
   return <View style={styles.container}>
-    <View style={styles.reward}>
+    {showLabel ? <View style={styles.reward}>
       <Animated.View pointerEvents="none" accessible={false} style={{ opacity: sparkle, transform: [{ scale: sparkle.interpolate({ inputRange: [0, 1], outputRange: [.8, 1.15] }) }] }}>
         <MaterialIcons name="auto-awesome" size={22} color="#D69A45" />
       </Animated.View>
       <ThemedText accessibilityLiveRegion="polite" style={styles.label}>3 New Breeds Discovered!</ThemedText>
-    </View>
+    </View> : null}
     <Animated.View style={{ opacity: entrance, transform: [{ translateY: entrance.interpolate({ inputRange: [0, 1], outputRange: [4, 0] }) }] }}>
       <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy, busy }} disabled={busy} onPress={onContinue} style={({ pressed }) => [styles.button, pressed && { opacity: .85 }, busy && { opacity: .65 }]}>
         <ThemedText style={styles.buttonText}>{busy ? 'Saving…' : 'Continue'}</ThemedText>
@@ -39,7 +39,7 @@ export function DiscoveryCompletion({ busy, onContinue }) {
   </View>;
 }
 const styles = StyleSheet.create({
-  container: { width: '100%' },
+  container: { width: '100%', marginTop: 14 },
   reward: { minHeight: 32, paddingVertical: 6, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center' },
   label: { flexShrink: 1, color: '#925B17', fontSize: 18, lineHeight: 24, fontWeight: '700', textAlign: 'center' },
   button: { minHeight: 48, backgroundColor: DoggyDexTheme.colors.primary, padding: 12, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -9,7 +9,7 @@ import { getLocalImgAsset } from '@/lib/local-image-assets';
 export const RARITY_LABELS = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', 'ultra-rare': 'Ultra Rare' };
 export const RARITY_COLORS = { common: '#77634E', uncommon: '#227B69', rare: '#8657C5', 'ultra-rare': '#B87812' };
 
-function DiscoveryCard({ slot, breed, revealed, selected, clue, disabled, onChoose, flipDuration, spotlight, compact, accent, onRevealComplete, cardHeight, squarePhoto }) {
+function DiscoveryCard({ slot, breed, revealed, selected, clue, disabled, onChoose, flipDuration, spotlight, compact, accent, onRevealComplete, cardHeight, squarePhoto, measuredLabelHeight = 0, onLabelLayout, imageSource }) {
   const flip = useRef(new Animated.Value(1)).current;
   const entrance = useRef(new Animated.Value(1)).current;
   const sparkle = useRef(new Animated.Value(0)).current;
@@ -18,15 +18,14 @@ function DiscoveryCard({ slot, breed, revealed, selected, clue, disabled, onChoo
   const [cardWidth, setCardWidth] = useState(0);
   const { fontScale } = useWindowDimensions();
   const photoSize = Math.max(28, (cardWidth || 70) - 14);
-  const labelLines = fontScale > 1 ? Math.max(2, Math.ceil(2 * fontScale)) : 2;
-  const labelHeight = labelLines * 18 * fontScale + 6;
+  const labelHeight = Math.max(36 * fontScale + 6, measuredLabelHeight);
   const reduced = useReducedMotion();
   const revealCallback = useRef(onRevealComplete);
   revealCallback.current = onRevealComplete;
   useEffect(() => {
     if (!compact || reduced !== false) { entrance.setValue(1); return undefined; }
     entrance.setValue(0);
-    const animation = Animated.timing(entrance, { toValue: 1, duration: 220, delay: slot * 35, useNativeDriver: false });
+    const animation = Animated.timing(entrance, { toValue: 1, duration: 220, delay: slot * 35, useNativeDriver: true });
     animation.start();
     return () => animation.stop();
   }, [entrance, compact, reduced, slot]);
@@ -42,7 +41,7 @@ function DiscoveryCard({ slot, breed, revealed, selected, clue, disabled, onChoo
   }, [faceUp, revealed, selected, reduced, sparkle]);
   const hiddenIdentity = spotlight && !selected;
   useEffect(() => {
-    const animation = Animated.timing(lift, { toValue: selected && (spotlight || compact) ? 1 : 0, duration: reduced !== false ? 0 : 120, useNativeDriver: false });
+    const animation = Animated.timing(lift, { toValue: selected && (spotlight || compact) ? 1 : 0, duration: reduced !== false ? 0 : 120, useNativeDriver: true });
     animation.start();
     return () => animation.stop();
   }, [lift, selected, spotlight, compact, reduced]);
@@ -55,30 +54,32 @@ function DiscoveryCard({ slot, breed, revealed, selected, clue, disabled, onChoo
     if (reduced === null) return undefined;
     if (reduced) {
       setFaceUp(true);
-      revealCallback.current?.();
+      revealCallback.current?.(slot);
       return undefined;
     }
     // One visible face avoids Android's overlapping 3D/backface compositing.
     // Swap its contents only at the narrow midpoint, then settle face-up.
-    const close = Animated.timing(flip, { toValue: 0.02, duration: flipDuration / 2, easing: Easing.in(Easing.cubic), useNativeDriver: false });
-    const open = Animated.timing(flip, { toValue: 1, duration: flipDuration / 2, easing: Easing.out(Easing.cubic), useNativeDriver: false });
+    const close = Animated.timing(flip, { toValue: 0.02, duration: flipDuration / 2, easing: Easing.in(Easing.cubic), useNativeDriver: true });
+    const open = Animated.timing(flip, { toValue: 1, duration: flipDuration / 2, easing: Easing.out(Easing.cubic), useNativeDriver: true });
     close.start(({ finished }) => {
       if (!finished || cancelled) return;
       setFaceUp(true);
-      open.start(({ finished: opened }) => { if (opened && !cancelled) revealCallback.current?.(); });
+      open.start(({ finished: opened }) => { if (opened && !cancelled) revealCallback.current?.(slot); });
     });
     return () => { cancelled = true; close.stop(); open.stop(); };
-  }, [flip, revealed, reduced, flipDuration]);
+  }, [flip, revealed, reduced, flipDuration, slot, breed.id]);
   // Mount the selected photo before the flip compresses the native view.
   // Android gets stable image bounds; opacity only controls its reveal.
   const revealContents = revealed ? <>
-        {squarePhoto ? <View collapsable={false} style={[styles.squarePhotoFrame, { width: photoSize, height: photoSize }]}><Image source={getLocalImgAsset(breed.coats[0].filename)} style={{ width: photoSize, height: photoSize, flexShrink: 0 }} contentFit="cover" contentPosition="center" transition={0} priority="high" /></View> : <Image source={getLocalImgAsset(breed.coats[0].filename)} style={[styles.image, compact && styles.compactImage, cardHeight && { height: Math.max(28, cardHeight - 46), aspectRatio: undefined }, hiddenIdentity && styles.glimpse]} contentFit="cover" contentPosition="center" transition={0} priority="high" />}
+        {squarePhoto ? <View collapsable={false} style={[styles.squarePhotoFrame, { width: photoSize, height: photoSize }]}><Image source={imageSource || getLocalImgAsset(breed.coats[0].filename)} style={{ width: photoSize, height: photoSize, flexShrink: 0 }} contentFit="cover" contentPosition="center" transition={0} priority="high" /></View> : <Image source={imageSource || getLocalImgAsset(breed.coats[0].filename)} style={[styles.image, compact && styles.compactImage, cardHeight && { height: Math.max(28, cardHeight - 46), aspectRatio: undefined }, hiddenIdentity && styles.glimpse]} contentFit="cover" contentPosition="center" transition={0} priority="high" />}
         {selected && reduced === false ? <Animated.View pointerEvents="none" style={[styles.revealSparkle, { opacity: sparkle, transform: [{ scale: sparkle.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1.1] }) }] }]}><MaterialIcons name="auto-awesome" size={compact ? 18 : 24} color="#D69A45" /></Animated.View> : null}
-        <ThemedText android_hyphenationFrequency="normal" textBreakStrategy="highQuality" numberOfLines={squarePhoto ? labelLines : compact ? 3 : undefined} adjustsFontSizeToFit={squarePhoto} minimumFontScale={12 / 14} style={[styles.name, compact && styles.compactName, squarePhoto && styles.squarePhotoName, squarePhoto && { height: labelHeight }]}>{hiddenIdentity ? '???' : breed.name}</ThemedText>
+        <ThemedText android_hyphenationFrequency="normal" textBreakStrategy="highQuality" onTextLayout={squarePhoto ? onLabelLayout : undefined} numberOfLines={squarePhoto ? undefined : compact ? 3 : undefined} style={[styles.name, compact && styles.compactName, squarePhoto && styles.squarePhotoName, squarePhoto && { minHeight: labelHeight }]}>{hiddenIdentity ? '???' : breed.name}</ThemedText>
         {selected ? <View style={styles.checkBadge}><MaterialIcons name="check-circle" size={compact ? 20 : 22} color="#D69A45" /></View> : <MaterialIcons name="lock" size={20} color="#846D5C" />}
 
   </> : null;
-  return <Animated.View onLayout={squarePhoto ? event => setCardWidth(event.nativeEvent.layout.width) : undefined} style={[styles.card, compact && styles.compactCard, cardHeight && { height: cardHeight, aspectRatio: undefined }, squarePhoto && { height: photoSize + labelHeight + 18, aspectRatio: undefined }, selected && styles.selected, selected && styles.selectedGlow, { opacity: entrance.interpolate({ inputRange: [0, 1], outputRange: [.75, 1] }), transform: [{ scale: entrance.interpolate({ inputRange: [0, 1], outputRange: [.97, 1] }) }, { translateY: lift.interpolate({ inputRange: [0, 1], outputRange: [0, squarePhoto ? 0 : -6] }) }] }]}><Pressable accessibilityRole="button" accessibilityLabel={revealed ? (hiddenIdentity ? 'Undiscovered dog, locked' : breed.name) : `Mystery dog ${slot + 1}${clue ? `, ${RARITY_LABELS[clue]}` : ''}`}
+  return <Animated.View onLayout={squarePhoto ? event => setCardWidth(event.nativeEvent.layout.width) : undefined} style={[styles.card, compact && styles.compactCard, cardHeight && { height: cardHeight, aspectRatio: undefined }, squarePhoto && { height: photoSize + labelHeight + 18, aspectRatio: undefined }, selected && styles.selected, selected && styles.selectedGlow, { opacity: entrance.interpolate({ inputRange: [0, 1], outputRange: [.75, 1] }), transform: [{ scale: entrance.interpolate({ inputRange: [0, 1], outputRange: [.97, 1] }) }, { translateY: lift.interpolate({ inputRange: [0, 1], outputRange: [0, squarePhoto ? 0 : -6] }) }] }]}>
+    {squarePhoto ? <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden style={{ position: 'absolute', left: 5, right: 5, top: 0, opacity: 0 }}><ThemedText onTextLayout={onLabelLayout} android_hyphenationFrequency="normal" textBreakStrategy="highQuality" style={styles.squarePhotoName}>{breed.name}</ThemedText></View> : null}
+    <Pressable accessibilityRole="button" accessibilityLabel={revealed ? (hiddenIdentity ? 'Undiscovered dog, locked' : breed.name) : `Mystery dog ${slot + 1}${clue ? `, ${RARITY_LABELS[clue]}` : ''}`}
     accessibilityState={{ disabled, selected }} disabled={disabled} onPress={() => onChoose(slot)}
     style={({ pressed }) => [styles.touchTarget, pressed && styles.pressed]}>
     <Animated.View style={[styles.face, faceUp && revealed ? styles.front : styles.back,
@@ -101,11 +102,22 @@ function DiscoveryCard({ slot, breed, revealed, selected, clue, disabled, onChoo
   </Pressable></Animated.View>;
 }
 
-// Hidden identities are never rendered in text or accessibility labels.
-export function DiscoveryCards({ breeds, revealedSlots = [], selectedSlots = revealedSlots, clueSlot = null, clueRarity = null, disabled = false, onChoose, flipDuration = 620, spotlight = false, compact = false, accent = "#587C60", onRevealComplete, cardHeight, squarePhoto = false }) {
-  return <View style={[styles.row, compact && styles.compactRow]}>{breeds.map((breed, slot) => <DiscoveryCard key={slot} slot={slot} breed={breed}
+const MemoizedDiscoveryCard = memo(DiscoveryCard);
+
+// Hidden label measurement reserves space before flips; it is excluded from accessibility.
+export function DiscoveryCards({ breeds, revealedSlots = [], selectedSlots = revealedSlots, clueSlot = null, clueRarity = null, disabled = false, onChoose, flipDuration = 620, spotlight = false, compact = false, accent = "#587C60", onRevealComplete, cardHeight, squarePhoto = false, imageSources }) {
+  const [measuredLabelHeight, setMeasuredLabelHeight] = useState(0);
+  const handlers = useRef({ onChoose, onRevealComplete });
+  handlers.current = { onChoose, onRevealComplete };
+  const choose = useCallback(slot => handlers.current.onChoose(slot), []);
+  const reveal = useCallback(slot => handlers.current.onRevealComplete?.(slot), []);
+  const onLabelLayout = useCallback(event => {
+    const height = Math.ceil(event.nativeEvent.lines.reduce((sum, line) => sum + line.height, 0)) + 6;
+    if (Number.isFinite(height)) setMeasuredLabelHeight(previous => Math.max(previous, height));
+  }, []);
+  return <View style={[styles.row, compact && styles.compactRow]}>{breeds.map((breed, slot) => <MemoizedDiscoveryCard key={slot} slot={slot} breed={breed} imageSource={revealedSlots.includes(slot) ? imageSources?.get(breed.id) : undefined}
     revealed={revealedSlots.includes(slot)} selected={selectedSlots.includes(slot)} clue={clueSlot === slot ? clueRarity : null}
-    disabled={disabled || revealedSlots.includes(slot)} onChoose={onChoose} flipDuration={flipDuration} spotlight={spotlight} compact={compact} cardHeight={cardHeight} squarePhoto={squarePhoto} accent={accent} onRevealComplete={() => onRevealComplete?.(slot)} />)}</View>;
+    disabled={disabled || revealedSlots.includes(slot)} onChoose={choose} flipDuration={flipDuration} spotlight={spotlight} compact={compact} cardHeight={cardHeight} squarePhoto={squarePhoto} measuredLabelHeight={measuredLabelHeight} onLabelLayout={onLabelLayout} accent={accent} onRevealComplete={reveal} />)}</View>;
 }
 
 const styles = StyleSheet.create({

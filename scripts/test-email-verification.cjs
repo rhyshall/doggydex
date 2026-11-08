@@ -92,7 +92,8 @@ function testVerificationListeners() {
   const user = { ...passwordUser, getIdToken: async force => { assert.equal(force, true); tokenRefreshes++; } };
   const context = vm.createContext({
     auth: { currentUser: user }, requiresEmailVerification,
-    mounted: { current: true }, checkingRef: { current: false },
+    mounted: { current: true }, checkingRef: { current: false }, navigatingRef: { current: false },
+    setDestination: destination => { context.destination = destination; },
     routingUserUidRef: { current: null }, routeAttemptIdRef: { current: 0 },
     router: { replace: path => routes.push(path) },
     upsertUserProfile: async () => { profiles++; }, getUserProfileUsername: async () => '', hasUsername: value => Boolean(value),
@@ -102,7 +103,7 @@ function testVerificationListeners() {
   });
   vm.runInContext(`routeSignedInUser = ${callback('components/auth-gate-screen.jsx', 'routeSignedInUser')}`, context);
   await context.routeSignedInUser(user);
-  assert.deepEqual(routes, ['/verify-email']);
+  assert.deepEqual(routes, [], 'Root auth protection owns verification entry; no stale replace is queued');
   assert.equal(profiles, 0, 'signup cannot create a gameplay profile before verification');
   routes.length = 0;
   vm.runInContext(`continueAfterVerification = ${callback('app/verify-email.jsx', 'continueAfterVerification')}`, context);
@@ -115,7 +116,8 @@ function testVerificationListeners() {
   await context.check(true);
   assert.equal(tokenRefreshes, 1);
   assert.equal(profiles, 1);
-  assert.deepEqual(routes, ['/username-setup']);
+  assert.deepEqual(routes, [], 'Do not replace before the destination is registered');
+  assert.equal(context.destination.href, '/username-setup');
   context.auth.currentUser = { uid: 'another-account' };
   routes.length = 0;
   await context.continueAfterVerification(user);

@@ -56,11 +56,11 @@ async function run() {
   assert(players.at(-1).released, 'Shutdown releases the native music decoder');
   await context.initializeAudio();
   assert(players.at(-1).playing, 'Provider remount restores requested quiz music');
-  await context.setGameMusicEnabled(false);
+  await context.setQuizMusicEnabled(false);
   context.shutdownAudio({ preserveMusicRequest: true });
   await context.initializeAudio();
   assert(!players.at(-1).playing, 'Remount respects music disabled');
-  await context.setGameMusicEnabled(true);
+  await context.setQuizMusicEnabled(true);
   assert(players.at(-1).playing);
   await context.setAudioAppActive(false);
   assert(!players.at(-1).playing);
@@ -85,8 +85,17 @@ async function run() {
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(players.length, beforeEffect, 'Effects wait for pending foreground activation');
   blockActivation = false;
+  context.Asset = { fromModule: uri => ({ uri, downloadAsync: () => new Promise(resolve => { finishDownload = resolve; }) }) };
   releaseActivation();
-  await activation; await effect;
+  await activation;
+  await new Promise(resolve => setImmediate(resolve));
+  const coldEffect = players.at(-1);
+  assert.equal(coldEffect.source, undefined);
+  assert(!coldEffect.playing, 'First correct answer waits for its audio asset');
+  finishDownload();
+  await effect;
+  assert(coldEffect.source, 'First correct cue has a source before playback');
+  context.Asset = originalAsset;
   assert.equal(players.length, beforeEffect + 1);
   assert(players.at(-1).playing, 'Effect plays after activation');
   const previousEffect = players.at(-1);
@@ -121,6 +130,34 @@ async function run() {
   context.shutdownAudio({ preserveMusicRequest: true });
   await context.initializeAudio();
   assert(!players.at(-1).playing, 'Leaving quiz keeps music stopped after remount');
+  let touchStatus;
+  const coldTouch = {
+    isLoaded: false, plays: 0, seeks: 0,
+    addListener(_event, listener) { touchStatus = listener; return { remove() { touchStatus = null; } }; },
+    pause() {}, async seekTo() { assert(this.isLoaded); this.seeks++; },
+    play() { assert(this.isLoaded); this.plays++; },
+  };
+  const unregisterTouch = context.registerTouchSoundPlayer(coldTouch);
+  const firstTap = context.playTouchSound();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(coldTouch.plays, 0, 'First tap waits for native loading');
+  assert.equal(coldTouch.seeks, 0, 'Never seek a source-less hook player');
+  coldTouch.isLoaded = true;
+  touchStatus({ isLoaded: true });
+  await firstTap;
+  assert.equal(coldTouch.plays, 1, 'First tap plays once the native player loads');
+  assert.equal(touchStatus, null, 'Readiness listener is cleaned up');
+  // Expo Android reports isLoaded=false after STATE_ENDED, while its full
+  // status still identifies a loaded clip. No new event arrives until seek.
+  coldTouch.isLoaded = false;
+  coldTouch.currentStatus = { isLoaded: true, playbackState: 'ended' };
+  coldTouch.seekTo = async function () { this.isLoaded = true; this.seeks++; };
+  vm.runInContext('lastTouchSoundAt = 0', context);
+  await context.playTouchSound();
+  assert.equal(coldTouch.plays, 2, 'Completed Android touch sound rewinds without waiting for a load event');
+  assert.equal(touchStatus, null, 'Replay does not install a loading listener');
+  unregisterTouch();
+  vm.runInContext('lastTouchSoundAt = 0', context);
   await context.playTouchSound();
   const fallbackTouch = players.at(-1);
   context.shutdownAudio();

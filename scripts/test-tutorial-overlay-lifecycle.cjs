@@ -115,17 +115,23 @@ async function run() {
   for (const index of [0, 1, 2]) {
     stepIndex = index; await render(); await tick();
     assert.equal(document.querySelectorAll('[data-icon="pets"]').length, 3, 'Every quiz step has three paw indicators');
-    assert(document.body.textContent.includes('Skip tutorial'));
+    assert.equal(document.body.textContent.includes('Skip tutorial'), stepIndex === 0, 'Skip appears only on the first step');
     assert(!document.body.textContent.includes('Tap a photo'));
     assert.equal(document.querySelector('[data-testid="tutorial-spotlight"]').getAttribute('data-pointer-events'), 'none', 'Spotlight never intercepts quiz touches');
     if (index === 1) {
       assert(document.body.textContent.includes('Find the Basset Hound!'));
-      assert.equal(document.querySelectorAll('[role="button"]').length, 1, 'Answer step only has Skip; the grid advances the guide');
+      assert.equal(document.querySelectorAll('[role="button"]').length, 0, 'Answer step advances through the grid without a Skip button');
     }
     const bottom = tooltipStyle.top + Math.min(tooltipHeight, tooltipStyle.maxHeight);
     assert(bottom <= 126 || tooltipStyle.top >= 344, 'Floating card stays clear of answer grid');
   }
-  quiz = false; stepIndex = 1;
+  quiz = false;
+  for (const index of [0, 1, 2]) {
+    stepIndex = index; await render(); await tick();
+    assert.equal(document.body.textContent.includes('Skip'), index === 0, 'DoggyDex also offers Skip only on step one');
+    assert(document.body.textContent.includes(String(index + 1) + ' / 3'));
+  }
+  stepIndex = 1;
   viewportHeight = 568; tooltipHeight = 100;
   steps[1] = { title: 'Start', body: "You're all set! Tap Play to begin your adventure!", target: nextTarget, interactive: true, completionPrompt: true };
   nextTarget.current = { measureInWindow: fn => fn(330, 30, 44, 44) };
@@ -188,7 +194,7 @@ async function run() {
     assert.equal(document.querySelectorAll('[data-icon="pets"]').length, 0);
     assert(document.querySelector('[data-icon="favorite"]'));
     assert(document.querySelector('[data-icon="timer"]'));
-    assert(document.body.textContent.includes('Skip tutorial'));
+    assert(!document.body.textContent.includes('Skip tutorial'), 'Lives & Timer does not offer Skip');
     assert(document.body.textContent.includes('Lives & Timer'));
     assert.equal(document.querySelector('[data-testid="tutorial-instructions"]').getAttribute('data-opacity'), null);
   }

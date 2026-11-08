@@ -4,6 +4,7 @@ import { PlayerWelcome } from '@/components/player-onboarding';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { auth } from '@/lib/firebase-services';
+import { loadTrainerPathCatalog } from '@/lib/trainer-path-store';
 import { requiresEmailVerification } from '@/lib/email-verification';
 import {
   getUserProfileUsername,
@@ -16,7 +17,7 @@ import {
   claimUserTutorial,
 } from '@/lib/user-store';
 import { shouldOfferGuidedTutorial } from '@/lib/onboarding-rules';
-import { playTouchSound } from '@/lib/audio-manager';
+import { startLobbyMusic, playTouchSound } from '@/lib/audio-manager';
 import { DoggyDexTheme } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
 import * as Font from 'expo-font';
@@ -174,7 +175,7 @@ export default function UsernameSetupScreen({ preparedUserId = null, interactive
 
       if (requiresEmailVerification(firebaseUser)) {
         setCheckedUserId(null);
-        router.replace('/verify-email');
+        // The root Stack.Protected guard owns verification navigation.
         return;
       }
 
@@ -330,6 +331,13 @@ export default function UsernameSetupScreen({ preparedUserId = null, interactive
     };
   }, [checkedAuth, isValidUsername, normalizedUsername]);
 
+  useEffect(() => {
+    if (checkedUserId && checkedUserId === auth.currentUser?.uid) {
+      // Public breed data only: warm the next screen while the player types.
+      void loadTrainerPathCatalog().catch(() => {});
+    }
+  }, [checkedUserId]);
+
   async function handleSaveUsername() {
     setErrorMessage(null);
 
@@ -365,16 +373,11 @@ export default function UsernameSetupScreen({ preparedUserId = null, interactive
         normalizedUsername,
       );
 
-      try {
-        await updateProfile(currentUser, {
-          displayName: savedUsername,
-        });
-      } catch (profileUpdateError) {
-        console.warn(
-          'Failed to update Firebase auth display name',
-          profileUpdateError,
-        );
-      }
+      // The unique Trainer Name is already committed in Firestore. Auth's
+      // display-name mirror is best-effort and must not hold up onboarding.
+      void updateProfile(currentUser, { displayName: savedUsername }).catch(profileUpdateError => {
+        console.warn('Failed to update Firebase auth display name', profileUpdateError);
+      });
 
       // Keep the shared loading screen visible until onboarding is ready.
       const onboarding = await initializeUserOnboarding(currentUser).catch(() => null);
@@ -398,6 +401,10 @@ export default function UsernameSetupScreen({ preparedUserId = null, interactive
 
   const canContinue =
     !isSaving && isValidUsername && usernameAvailability === 'available';
+
+  useEffect(() => {
+    if (checkedAuth && presentationReady && interactive) void startLobbyMusic();
+  }, [checkedAuth, presentationReady, interactive]);
 
   if (isSaving || isNavigating) return <SplashTransition />;
 

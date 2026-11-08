@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { config, graduationClass, transition } = require('../lib/trainer-path-rules');
-const xpAt = level => (level - 1) * 250 + (level - 1) * (level - 2) * 5;
+const xpAt = level => (level - 1) * 225 + (level - 1) * (level - 2) * 4.5;
 function fixture(path, level = 7) {
   const ids = config.paths[path].tiers.slice(0, 4).flatMap(t => t.entries).filter(id => config.breeds[id]);
   return {
@@ -49,6 +49,14 @@ for (const path of Object.keys(config.paths)) {
   assert.equal(act(f, 'sync'), null, 'Graduation never replays');
   assert.deepEqual(f.profile.achievements, ['retained']);
   assert.equal(f.profile.totalXP, xpAt(10));
+  const pastUnlock = fixture(path, 10);
+  pastUnlock.profile.trainerPathState.processedTiers.push(5);
+  pastUnlock.profile.trainerPathState.completedEvents.push('tier:5', 'wildcard:5');
+  act(pastUnlock, 'sync');
+  assert.equal(pastUnlock.profile.trainerPathState.pending, null, 'Existing Tier 5 players receive no retroactive popup');
+  assert.equal(pastUnlock.profile.trainerPathState.graduation.status, 'celebrated');
+  pastUnlock.profile = JSON.parse(JSON.stringify(pastUnlock.profile));
+  assert.equal(act(pastUnlock, 'sync'), null, 'Silent reconciliation persists across restarts');
   const existing = fixture(path, 10);
   existing.profile.trainerPathState.completedEvents.push('graduation');
   act(existing, 'sync'); act(existing, 'ack-tier');

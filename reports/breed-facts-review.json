@@ -1,0 +1,2306 @@
+{
+  "reviewedAt": "2026-11-02T04:44:31.644Z",
+  "scope": "All live breed purpose/trivia pairs reviewed for redundancy and meaningful editorial improvements. Sources document revisions; retained facts were not all independently re-researched.",
+  "reviewedBreeds": 152,
+  "revisedBreeds": 84,
+  "firestoreAndBundleVerified": true,
+  "breeds": [
+    {
+      "breed_id": "afghan_hound",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Bred to hunt by sight, pursuing game across rugged terrain. Their speed and agility helped them work over long distances and uneven ground.",
+        "fun_fact": "Known for its flowing silky coat and aristocratic appearance."
+      },
+      "after": {
+        "historical_purpose": "Bred to hunt by sight, pursuing game across rugged terrain. Their speed and agility helped them work over long distances and uneven ground.",
+        "fun_fact": "Known for its flowing silky coat and aristocratic appearance."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "airedale_terrier",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed as versatile hunting dogs, tracking and catching vermin as well as larger quarry. They also served as watchful guardians of homes and property.",
+        "fun_fact": "Airedales are the largest of the terrier breeds and are called the 'King of Terriers'."
+      },
+      "after": {
+        "historical_purpose": "Developed as versatile hunting dogs, tracking and catching vermin as well as larger quarry. They also served as watchful guardians of homes and property.",
+        "fun_fact": "Airedales are the largest of the terrier breeds and are called the 'King of Terriers'."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "akita",
+      "status": "revised",
+      "reason": "Trivia repeated hunting and guarding.",
+      "before": {
+        "historical_purpose": "Used to hunt large game in Japan and guard homes. Their strength, endurance, and alertness suited demanding work in rough country.",
+        "fun_fact": "Akitas are known for their strong protective instincts and were originally used for hunting bears."
+      },
+      "after": {
+        "historical_purpose": "Used to hunt large game in Japan and guard homes. Their strength, endurance, and alertness suited demanding work in rough country.",
+        "fun_fact": "In Japan, Akitas symbolize good health, happiness, and a long life."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/akita/"
+      ]
+    },
+    {
+      "breed_id": "akita_american",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed from Japanese Akitas with a background in large-game hunting and guarding. Their powerful build and watchfulness later made them valued household guardians and companions.",
+        "fun_fact": "American Akitas are larger and heavier than Japanese Akitas."
+      },
+      "after": {
+        "historical_purpose": "Developed from Japanese Akitas with a background in large-game hunting and guarding. Their powerful build and watchfulness later made them valued household guardians and companions.",
+        "fun_fact": "American Akitas are larger and heavier than Japanese Akitas."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "alaskan_malamute",
+      "status": "revised",
+      "reason": "Trivia repeated heavy sled hauling.",
+      "before": {
+        "historical_purpose": "Bred to pull heavy sled loads over long Arctic journeys. Strength and endurance mattered more than speed when transporting people and supplies.",
+        "fun_fact": "Alaskan Malamutes are strong sled dogs bred for heavy hauling."
+      },
+      "after": {
+        "historical_purpose": "Bred to pull heavy sled loads over long Arctic journeys. Strength and endurance mattered more than speed when transporting people and supplies.",
+        "fun_fact": "The Malamute's thick, plumed tail is carried over its back, one of its most recognizable features."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/alaskan-malamute/"
+      ]
+    },
+    {
+      "breed_id": "american_cocker_spaniel",
+      "status": "revised",
+      "reason": "Trivia repeated bird hunting.",
+      "before": {
+        "historical_purpose": "Developed as bird-hunting companions, searching cover to flush birds into the open and retrieving them after the shot.",
+        "fun_fact": "Originally bred to hunt woodcock birds."
+      },
+      "after": {
+        "historical_purpose": "Developed as bird-hunting companions, searching cover to flush birds into the open and retrieving them after the shot.",
+        "fun_fact": "The American Cocker Spaniel is the smallest breed in the American Kennel Club's Sporting Group."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/cocker-spaniel/"
+      ]
+    },
+    {
+      "breed_id": "american_eskimo_dog",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Kept as companions and watchdogs, using their alert nature and ready bark to announce visitors or unusual activity around the home.",
+        "fun_fact": "Despite the name, descended from German Spitz breeds."
+      },
+      "after": {
+        "historical_purpose": "Kept as companions and watchdogs, using their alert nature and ready bark to announce visitors or unusual activity around the home.",
+        "fun_fact": "Despite the name, descended from German Spitz breeds."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "american_staffordshire_terrier",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Descended from bull-and-terrier dogs with a fighting history, then developed in America for farm work, guarding, and companionship.",
+        "fun_fact": "AmStaffs are known for their strength and affectionate nature toward family."
+      },
+      "after": {
+        "historical_purpose": "Descended from bull-and-terrier dogs with a fighting history, then developed in America for farm work, guarding, and companionship.",
+        "fun_fact": "AmStaffs are known for their strength and affectionate nature toward family."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "american_water_spaniel",
+      "status": "revised",
+      "reason": "Replace another hunting description with a cultural fact; omit inconsistent dates in sources.",
+      "before": {
+        "historical_purpose": "Bred to help hunters retrieve birds from water and land. Their manageable size also suited working from small hunting boats.",
+        "fun_fact": "Developed in Wisconsin as a versatile hunting dog."
+      },
+      "after": {
+        "historical_purpose": "Bred to help hunters retrieve birds from water and land. Their manageable size also suited working from small hunting boats.",
+        "fun_fact": "The American Water Spaniel is Wisconsin's official state dog."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/american-water-spaniel/"
+      ]
+    },
+    {
+      "breed_id": "anatolian_shepherd_dog",
+      "status": "revised",
+      "reason": "Remove distracting height-statistics commentary from the existing fact.",
+      "before": {
+        "historical_purpose": "Developed in Turkey to guard livestock against predators. These independent dogs watched over flocks and made their own decisions while working.",
+        "fun_fact": "An Anatolian Shepherd can curl its tail into a wheel when alert. Adult females stand from 27 inches and males from 29 inches, so some dogs are taller than the typical height figures shown here."
+      },
+      "after": {
+        "historical_purpose": "Developed in Turkey to guard livestock against predators. These independent dogs watched over flocks and made their own decisions while working.",
+        "fun_fact": "When alert, an Anatolian Shepherd can carry its tail curled over its back like a wheel."
+      },
+      "sources": [
+        "https://images.akc.org/pdf/breeds/standards/AnatolianShepherdDog.pdf"
+      ]
+    },
+    {
+      "breed_id": "australian_cattle_dog",
+      "status": "revised",
+      "reason": "Expand a nickname-only fact into a useful distinction.",
+      "before": {
+        "historical_purpose": "Developed to move cattle over long distances, nipping at their heels to keep them moving. Toughness and stamina were essential for demanding ranch work.",
+        "fun_fact": "Also known as the Blue Heeler."
+      },
+      "after": {
+        "historical_purpose": "Developed to move cattle over long distances, nipping at their heels to keep them moving. Toughness and stamina were essential for demanding ranch work.",
+        "fun_fact": "Blue Heelers and Red Heelers are the same breed: Australian Cattle Dogs with different coat colours."
+      },
+      "sources": [
+        "https://cdn.akc.org/AustralianCattleDog-club-flier.pdf"
+      ]
+    },
+    {
+      "breed_id": "australian_kelpie",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed in Australia to gather and move sheep across large properties, often working independently in demanding conditions.",
+        "fun_fact": "Working Kelpies can run across the backs of tightly packed sheep to reach the other side of a flock."
+      },
+      "after": {
+        "historical_purpose": "Developed in Australia to gather and move sheep across large properties, often working independently in demanding conditions.",
+        "fun_fact": "Working Kelpies can run across the backs of tightly packed sheep to reach the other side of a flock."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "australian_shepherd",
+      "status": "revised",
+      "reason": "Trivia repeated herding ability.",
+      "before": {
+        "historical_purpose": "Bred to gather and move livestock, working closely with ranchers. Their agility and responsiveness helped them manage animals across varied terrain.",
+        "fun_fact": "Australian Shepherds are known for their herding instincts and high energy."
+      },
+      "after": {
+        "historical_purpose": "Bred to gather and move livestock, working closely with ranchers. Their agility and responsiveness helped them manage animals across varied terrain.",
+        "fun_fact": "Despite its name, the Australian Shepherd was developed in the western United States."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeds/australian-shepherd-history/"
+      ]
+    },
+    {
+      "breed_id": "australian_terrier",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed as small, versatile farm dogs that hunted rats and other vermin. They also acted as alert watchdogs around homes and outbuildings.",
+        "fun_fact": "One of the oldest terriers from Australia."
+      },
+      "after": {
+        "historical_purpose": "Developed as small, versatile farm dogs that hunted rats and other vermin. They also acted as alert watchdogs around homes and outbuildings.",
+        "fun_fact": "One of the oldest terriers from Australia."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "azawakh",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "A sighthound and companion of nomadic communities in the southern Sahara, traditionally used to pursue game and help guard camps.",
+        "fun_fact": "The Azawakh has unusually long legs and a body that is shorter than its height, giving it a distinctive upright silhouette."
+      },
+      "after": {
+        "historical_purpose": "A sighthound and companion of nomadic communities in the southern Sahara, traditionally used to pursue game and help guard camps.",
+        "fun_fact": "The Azawakh has unusually long legs and a body that is shorter than its height, giving it a distinctive upright silhouette."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "barbet",
+      "status": "revised",
+      "reason": "Trivia repeated water work and curly coat already described in purpose.",
+      "before": {
+        "historical_purpose": "Used as water-hunting dogs, finding and retrieving waterfowl for hunters. Their dense, curly coat helped protect them during work in wet conditions.",
+        "fun_fact": "French water dog with a curly coat and webbed feet."
+      },
+      "after": {
+        "historical_purpose": "Used as water-hunting dogs, finding and retrieving waterfowl for hunters. Their dense, curly coat helped protect them during work in wet conditions.",
+        "fun_fact": "The Barbet gets its name from the French word barbe, meaning beard, after the hair around its muzzle."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeds/barbet-2020-new-akc-recognized-breed/"
+      ]
+    },
+    {
+      "breed_id": "basenji",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Used as hunting partners, relying on keen senses and agility to locate game and help drive it toward hunters or nets.",
+        "fun_fact": "Basenjis are known as the 'barkless dog' because they yodel instead of bark."
+      },
+      "after": {
+        "historical_purpose": "Used as hunting partners, relying on keen senses and agility to locate game and help drive it toward hunters or nets.",
+        "fun_fact": "Basenjis are known as the 'barkless dog' because they yodel instead of bark."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "basset_fauve_de_bretagne",
+      "status": "revised",
+      "reason": "Trivia repeated hunting identity; explain the breed name instead.",
+      "before": {
+        "historical_purpose": "Bred to follow the scent of small game through dense cover. Their compact size helped them work close to the ground in thick vegetation.",
+        "fun_fact": "French scent hound, agile despite its short legs."
+      },
+      "after": {
+        "historical_purpose": "Bred to follow the scent of small game through dense cover. Their compact size helped them work close to the ground in thick vegetation.",
+        "fun_fact": "Fauve refers to the breed's fawn colouring, while Bretagne is the French name for Brittany."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeds/basset-fauve-de-bretagne-history/"
+      ]
+    },
+    {
+      "breed_id": "basset_hound",
+      "status": "revised",
+      "reason": "Replace unsupported second-best scent ranking and repeated scent ability.",
+      "before": {
+        "historical_purpose": "Bred to track small game by scent at a pace hunters could follow on foot. Their low build kept their noses close to the trail.",
+        "fun_fact": "Basset Hounds have an incredible sense of smell, second only to Bloodhounds."
+      },
+      "after": {
+        "historical_purpose": "Bred to track small game by scent at a pace hunters could follow on foot. Their low build kept their noses close to the trail.",
+        "fun_fact": "The name Basset comes from the French word bas, meaning low, a nod to the breed's short stature."
+      },
+      "sources": [
+        "https://cdn.akc.org/BassetHound-club-flier.pdf"
+      ]
+    },
+    {
+      "breed_id": "beagle",
+      "status": "revised",
+      "reason": "Trivia repeated scenting ability.",
+      "before": {
+        "historical_purpose": "Developed to track rabbits and hares, often working in packs. Their strong noses and stamina helped hunters follow scent trails over long distances.",
+        "fun_fact": "Beagles have one of the best noses of any dog breed."
+      },
+      "after": {
+        "historical_purpose": "Developed to track rabbits and hares, often working in packs. Their strong noses and stamina helped hunters follow scent trails over long distances.",
+        "fun_fact": "The American Kennel Club recognizes two Beagle size varieties: up to 13 inches tall, and over 13 up to 15 inches."
+      },
+      "sources": [
+        "https://images.akc.org/pdf/breeds/standards/Beagle.pdf"
+      ]
+    },
+    {
+      "breed_id": "bearded_collie",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Used to gather and move livestock, especially sheep, across rough countryside. Their agility and endurance helped them work through long days outdoors.",
+        "fun_fact": "Recognizable by its long shaggy coat and beard."
+      },
+      "after": {
+        "historical_purpose": "Used to gather and move livestock, especially sheep, across rough countryside. Their agility and endurance helped them work through long days outdoors.",
+        "fun_fact": "Recognizable by its long shaggy coat and beard."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "belgian_malinois",
+      "status": "revised",
+      "reason": "Trivia repeated protection work.",
+      "before": {
+        "historical_purpose": "Originally used to herd livestock and guard farms. Their quick responses and close cooperation with handlers later suited many kinds of protection work.",
+        "fun_fact": "Belgian Malinois are often used in police and military work due to their high trainability."
+      },
+      "after": {
+        "historical_purpose": "Originally used to herd livestock and guard farms. Their quick responses and close cooperation with handlers later suited many kinds of protection work.",
+        "fun_fact": "The Malinois takes its name from Malines, the French name for the Belgian city of Mechelen."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeds/belgian-malinois-history/"
+      ]
+    },
+    {
+      "breed_id": "belgian_tervuren",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed to herd and protect livestock, helping farmers move animals and watch over property. They needed both alertness and the stamina to work all day.",
+        "fun_fact": "One of four Belgian Shepherd varieties."
+      },
+      "after": {
+        "historical_purpose": "Developed to herd and protect livestock, helping farmers move animals and watch over property. They needed both alertness and the stamina to work all day.",
+        "fun_fact": "One of four Belgian Shepherd varieties."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "bernese_mountain_dog",
+      "status": "revised",
+      "reason": "Trivia repeated pulling carts.",
+      "before": {
+        "historical_purpose": "Worked as multipurpose farm dogs, pulling carts, helping move cattle, and guarding property. Their strength made them useful for transporting farm goods.",
+        "fun_fact": "Originally used as draft dogs pulling carts in Switzerland."
+      },
+      "after": {
+        "historical_purpose": "Worked as multipurpose farm dogs, pulling carts, helping move cattle, and guarding property. Their strength made them useful for transporting farm goods.",
+        "fun_fact": "Of Switzerland's four Sennenhund breeds, the Bernese is the only one with a long coat."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/bernese-mountain-dog/"
+      ]
+    },
+    {
+      "breed_id": "bichon_frise",
+      "status": "revised",
+      "reason": "Replace unqualified hypoallergenic claim.",
+      "before": {
+        "historical_purpose": "Kept primarily as companions, valued for their small size, sociable nature, and playful character. Their role centered on living closely with people.",
+        "fun_fact": "Bichon Frises are known for their curly, hypoallergenic coat."
+      },
+      "after": {
+        "historical_purpose": "Kept primarily as companions, valued for their small size, sociable nature, and playful character. Their role centered on living closely with people.",
+        "fun_fact": "The French name Bichon Frise refers to a curly-haired lapdog, a fitting description of its fluffy coat."
+      },
+      "sources": [
+        "https://cdn.akc.org/BichonFrise-club-flyer.pdf"
+      ]
+    },
+    {
+      "breed_id": "bloodhound",
+      "status": "revised",
+      "reason": "Trivia repeated scent-tracking ability.",
+      "before": {
+        "historical_purpose": "Bred to follow scent trails over long distances while hunting. Their tracking ability later became especially valuable for searching for missing people.",
+        "fun_fact": "Bloodhounds have one of the most powerful scent-tracking abilities of any breed."
+      },
+      "after": {
+        "historical_purpose": "Bred to follow scent trails over long distances while hunting. Their tracking ability later became especially valuable for searching for missing people.",
+        "fun_fact": "The name Bloodhound refers to its carefully maintained, 'blooded' ancestry, rather than a taste for blood."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/Bloodhound/"
+      ]
+    },
+    {
+      "breed_id": "blue_picardy_spaniel",
+      "status": "revised",
+      "reason": "Replace repeated wet-terrain hunting with a specific coat-development fact.",
+      "before": {
+        "historical_purpose": "Developed to find and retrieve game birds, working through cover and wet ground. They helped hunters locate birds and recover them after the shot.",
+        "fun_fact": "Blue Picardy Spaniels are known for their unique blue-gray roan coat and excellent hunting abilities in wet terrain."
+      },
+      "after": {
+        "historical_purpose": "Developed to find and retrieve game birds, working through cover and wet ground. They helped hunters locate birds and recover them after the shot.",
+        "fun_fact": "Blue Picardy puppies are mostly white-grey at birth; their blue-grey roan colouring fills in as they mature."
+      },
+      "sources": [
+        "https://www.ckc.ca/en/Choosing-a-Dog/Choosing-a-Breed/Sporting-Dogs/Spaniel-Blue-Picardy"
+      ]
+    },
+    {
+      "breed_id": "bluetick_coonhound",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Bred to follow raccoon scent trails and drive the animals up trees. Their loud calls helped hunters locate them, including during nighttime hunts.",
+        "fun_fact": "Bluetick Coonhounds are named for the dark ticking that gives their coats a mottled blue appearance."
+      },
+      "after": {
+        "historical_purpose": "Bred to follow raccoon scent trails and drive the animals up trees. Their loud calls helped hunters locate them, including during nighttime hunts.",
+        "fun_fact": "Bluetick Coonhounds are named for the dark ticking that gives their coats a mottled blue appearance."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "bolognese",
+      "status": "revised",
+      "reason": "Remove repeated companion role and vague rarity claim.",
+      "before": {
+        "historical_purpose": "Bred as close companions and lapdogs, especially in wealthy households. Their small size made them well suited to spending daily life beside their owners.",
+        "fun_fact": "Rare Italian companion dog from Bologna."
+      },
+      "after": {
+        "historical_purpose": "Bred as close companions and lapdogs, especially in wealthy households. Their small size made them well suited to spending daily life beside their owners.",
+        "fun_fact": "The Bolognese takes its name from Bologna, the Italian city where the breed was developed."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/bolognese/"
+      ]
+    },
+    {
+      "breed_id": "border_collie",
+      "status": "revised",
+      "reason": "Replace a blanket intelligence ranking with a documented individual example.",
+      "before": {
+        "historical_purpose": "Developed to gather and control sheep, using intense eye contact, precise movement, and a close working partnership with the shepherd.",
+        "fun_fact": "Border Collies are widely regarded as the most intelligent dog breed."
+      },
+      "after": {
+        "historical_purpose": "Developed to gather and control sheep, using intense eye contact, precise movement, and a close working partnership with the shepherd.",
+        "fun_fact": "A Border Collie named Chaser learned the names of more than 1,000 objects."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/news/how-much-language-do-dogs-really-understand/"
+      ]
+    },
+    {
+      "breed_id": "border_terrier",
+      "status": "revised",
+      "reason": "Trivia repeated fox hunting.",
+      "before": {
+        "historical_purpose": "Bred to accompany fox hunts and follow foxes into underground dens. They also helped control rats and other vermin around farms.",
+        "fun_fact": "Border Terriers were bred for hunting foxes along the English-Scottish border."
+      },
+      "after": {
+        "historical_purpose": "Bred to accompany fox hunts and follow foxes into underground dens. They also helped control rats and other vermin around farms.",
+        "fun_fact": "The breed standard compares the Border Terrier's distinctive head shape to an otter's."
+      },
+      "sources": [
+        "https://images.akc.org/pdf/breeds/standards/BorderTerrier.pdf"
+      ]
+    },
+    {
+      "breed_id": "borzoi",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Bred to pursue wolves and other game by sight, often working in groups. Speed and a long stride helped them cover open ground quickly.",
+        "fun_fact": "Also called the Russian Wolfhound."
+      },
+      "after": {
+        "historical_purpose": "Bred to pursue wolves and other game by sight, often working in groups. Speed and a long stride helped them cover open ground quickly.",
+        "fun_fact": "Also called the Russian Wolfhound."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "boston_terrier",
+      "status": "revised",
+      "reason": "Add missing early context without changing the separate tuxedo-coat trivia.",
+      "before": {
+        "historical_purpose": "Developed into compact companion dogs, valued for their sociable nature and suitability for home life. Their alertness also made them useful household watchdogs.",
+        "fun_fact": "Boston Terriers are known as the 'American Gentleman' because of their tuxedo-like coat."
+      },
+      "after": {
+        "historical_purpose": "Developed from bulldog-and-terrier crosses with a fighting background, then bred in Boston into smaller companion dogs.",
+        "fun_fact": "Boston Terriers are known as the 'American Gentleman' because of their tuxedo-like coat."
+      },
+      "sources": [
+        "https://cdn.akc.org/Boston_Terrier-club_flyer.pdf"
+      ]
+    },
+    {
+      "breed_id": "bouvier_des_flandres",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Worked as versatile farm dogs, driving cattle, pulling carts, and guarding property. Their sturdy build suited a range of demanding daily chores.",
+        "fun_fact": "The Bouvier des Flandres has a rugged double coat and a name meaning cattle herder of Flanders."
+      },
+      "after": {
+        "historical_purpose": "Worked as versatile farm dogs, driving cattle, pulling carts, and guarding property. Their sturdy build suited a range of demanding daily chores.",
+        "fun_fact": "The Bouvier des Flandres has a rugged double coat and a name meaning cattle herder of Flanders."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "boxer",
+      "status": "revised",
+      "reason": "Replace generic child-friendliness and gentle-giant wording with a concrete visual fact.",
+      "before": {
+        "historical_purpose": "Developed from hunting dogs used to hold large game, then employed in guarding and other working roles. Strength and agility were central to their early jobs.",
+        "fun_fact": "Boxers are playful and strong, often considered gentle giants with kids."
+      },
+      "after": {
+        "historical_purpose": "Developed from hunting dogs used to hold large game, then employed in guarding and other working roles. Strength and agility were central to their early jobs.",
+        "fun_fact": "Some brindle Boxers have such dense dark striping that they appear almost black, a pattern often called reverse brindle."
+      },
+      "sources": [
+        "https://cdn.akc.org/Boxer-club-flier.pdf"
+      ]
+    },
+    {
+      "breed_id": "boykin_spaniel",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed in South Carolina to flush wild turkeys and retrieve waterfowl, with a compact build suited to travel in small hunting boats.",
+        "fun_fact": "The Boykin Spaniel is the official state dog of South Carolina."
+      },
+      "after": {
+        "historical_purpose": "Developed in South Carolina to flush wild turkeys and retrieve waterfowl, with a compact build suited to travel in small hunting boats.",
+        "fun_fact": "The Boykin Spaniel is the official state dog of South Carolina."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "briard",
+      "status": "revised",
+      "reason": "Replace a generic herding-and-coat description with a specific identifying feature.",
+      "before": {
+        "historical_purpose": "Used to herd sheep and protect the flock. They helped shepherds move livestock while remaining alert to threats around grazing animals.",
+        "fun_fact": "French herding dog known for its long wavy coat."
+      },
+      "after": {
+        "historical_purpose": "Used to herd sheep and protect the flock. They helped shepherds move livestock while remaining alert to threats around grazing animals.",
+        "fun_fact": "A Briard's long tail ends in a distinctive J-shaped curve."
+      },
+      "sources": [
+        "https://cdn.akc.org/Briard_club_flyer.pdf"
+      ]
+    },
+    {
+      "breed_id": "brittany",
+      "status": "revised",
+      "reason": "Trivia repeated hunting and incorrectly emphasized flushing rather than pointing.",
+      "before": {
+        "historical_purpose": "Bred to locate game birds and point out their position to hunters. They also retrieved birds, making them versatile partners in the field.",
+        "fun_fact": "Brittanys are excellent hunting dogs, particularly for bird flushing and retrieving."
+      },
+      "after": {
+        "historical_purpose": "Bred to locate game birds and point out their position to hunters. They also retrieved birds, making them versatile partners in the field.",
+        "fun_fact": "The American Kennel Club shortened the breed's official name from Brittany Spaniel to Brittany in 1982."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/brittany/"
+      ]
+    },
+    {
+      "breed_id": "brussels_griffon",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Descended from small stable dogs that caught rats, then developed into affectionate household companions. Their early work helped keep stables free of vermin.",
+        "fun_fact": "Famous for its expressive, almost human-like face."
+      },
+      "after": {
+        "historical_purpose": "Descended from small stable dogs that caught rats, then developed into affectionate household companions. Their early work helped keep stables free of vermin.",
+        "fun_fact": "Famous for its expressive, almost human-like face."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "bull_terrier",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Descended from bull-and-terrier dogs used in fighting, then developed as distinctive show dogs and companions. Later breeding emphasized their role in family life.",
+        "fun_fact": "Bull Terriers are famous for their unique egg-shaped head."
+      },
+      "after": {
+        "historical_purpose": "Descended from bull-and-terrier dogs used in fighting, then developed as distinctive show dogs and companions. Later breeding emphasized their role in family life.",
+        "fun_fact": "Bull Terriers are famous for their unique egg-shaped head."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "bullmastiff",
+      "status": "revised",
+      "reason": "Trivia repeated protecting estates from poachers.",
+      "before": {
+        "historical_purpose": "Bred to help gamekeepers protect estates from poachers. They were expected to track intruders and hold them until their handler arrived.",
+        "fun_fact": "Originally bred to guard estates from poachers."
+      },
+      "after": {
+        "historical_purpose": "Bred to help gamekeepers protect estates from poachers. They were expected to track intruders and hold them until their handler arrived.",
+        "fun_fact": "The Bullmastiff was developed by crossing Bulldogs with Mastiffs, combining two breeds in both its ancestry and its name."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/bullmastiff/"
+      ]
+    },
+    {
+      "breed_id": "cairn_terrier",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Bred to hunt rats and other vermin among rocks and underground hiding places. Their small size and determination helped them reach concealed quarry.",
+        "fun_fact": "Toto from The Wizard of Oz was a Cairn Terrier."
+      },
+      "after": {
+        "historical_purpose": "Bred to hunt rats and other vermin among rocks and underground hiding places. Their small size and determination helped them reach concealed quarry.",
+        "fun_fact": "Toto from The Wizard of Oz was a Cairn Terrier."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "canadian_eskimo",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Worked alongside Inuit communities, pulling sleds and assisting hunters in the Canadian Arctic. Their strength and endurance supported travel and transport in severe conditions.",
+        "fun_fact": "Known as Qimmiq by the Inuit, this Arctic sled dog has a dense undercoat that protects it from extreme cold."
+      },
+      "after": {
+        "historical_purpose": "Worked alongside Inuit communities, pulling sleds and assisting hunters in the Canadian Arctic. Their strength and endurance supported travel and transport in severe conditions.",
+        "fun_fact": "Known as Qimmiq by the Inuit, this Arctic sled dog has a dense undercoat that protects it from extreme cold."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "cane_corso",
+      "status": "revised",
+      "reason": "Trivia repeated guarding and hunting.",
+      "before": {
+        "historical_purpose": "Used as versatile working dogs for guarding farms and property and assisting with hunting. Their strength and alertness suited demanding rural work.",
+        "fun_fact": "Cane Corsos are powerful Italian mastiffs used historically for protection and hunting."
+      },
+      "after": {
+        "historical_purpose": "Used as versatile working dogs for guarding farms and property and assisting with hunting. Their strength and alertness suited demanding rural work.",
+        "fun_fact": "In Italian, the plural of Cane Corso is Cani Corsi."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/cane-corso/"
+      ]
+    },
+    {
+      "breed_id": "cardigan_welsh_corgi",
+      "status": "revised",
+      "reason": "Replace misleading implication that Pembrokes never have long tails.",
+      "before": {
+        "historical_purpose": "Used to drive cattle, nipping at their heels to guide them along. Their low build helped them avoid kicks while working close to the herd.",
+        "fun_fact": "Has a long tail, unlike the Pembroke Welsh Corgi."
+      },
+      "after": {
+        "historical_purpose": "Used to drive cattle, nipping at their heels to guide them along. Their low build helped them avoid kicks while working close to the herd.",
+        "fun_fact": "Cardigan and Pembroke Welsh Corgis are distinct breeds from different parts of Wales, rather than two varieties of one breed."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/lifestyle/cardigan-welsh-corgi-pembroke-welsh-corgi/"
+      ]
+    },
+    {
+      "breed_id": "catahoula_leopard_dog",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed in Louisiana as a versatile working dog for tracking wild game and gathering or holding feral hogs and cattle.",
+        "fun_fact": "The Catahoula Leopard Dog became the official state dog of Louisiana in 1979. Despite the name, Catahoulas can have solid coats as well as leopard patterns."
+      },
+      "after": {
+        "historical_purpose": "Developed in Louisiana as a versatile working dog for tracking wild game and gathering or holding feral hogs and cattle.",
+        "fun_fact": "The Catahoula Leopard Dog became the official state dog of Louisiana in 1979. Despite the name, Catahoulas can have solid coats as well as leopard patterns."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "cavalier_king_charles_spaniel",
+      "status": "revised",
+      "reason": "Replace generic affectionate-companion wording with a distinct coat-history fact.",
+      "before": {
+        "historical_purpose": "Developed as affectionate companions in the tradition of small court spaniels. Their main role was to provide company and stay close to their owners.",
+        "fun_fact": "Cavaliers are known for their expressive eyes and loving temperament."
+      },
+      "after": {
+        "historical_purpose": "Developed as affectionate companions in the tradition of small court spaniels. Their main role was to provide company and stay close to their owners.",
+        "fun_fact": "The chestnut-and-white Blenheim coat pattern is named after Blenheim Palace, where spaniels with those colours were bred."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeds/fun-facts-cavalier-king-charles-spaniel/"
+      ]
+    },
+    {
+      "breed_id": "chesapeake_bay_retriever",
+      "status": "revised",
+      "reason": "Trivia repeated cold-water retrieving.",
+      "before": {
+        "historical_purpose": "Bred to retrieve waterfowl in cold, rough water. Their strength, endurance, and protective coat helped them recover birds under difficult conditions.",
+        "fun_fact": "Bred to retrieve waterfowl in icy waters."
+      },
+      "after": {
+        "historical_purpose": "Bred to retrieve waterfowl in cold, rough water. Their strength, endurance, and protective coat helped them recover birds under difficult conditions.",
+        "fun_fact": "Chesapeake Bay Retrievers have distinctive yellow or amber eyes that complement their earthy coat colours."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/chesapeake-bay-retriever/"
+      ]
+    },
+    {
+      "breed_id": "chihuahua",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Kept primarily as small companion dogs, sharing everyday life closely with people. Their portable size suited their role as household companions.",
+        "fun_fact": "Chihuahuas are one of the smallest dog breeds in the world but have a big personality."
+      },
+      "after": {
+        "historical_purpose": "Kept primarily as small companion dogs, sharing everyday life closely with people. Their portable size suited their role as household companions.",
+        "fun_fact": "Chihuahuas are one of the smallest dog breeds in the world but have a big personality."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "chinese_crested",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Associated with companionship and catching rats aboard ships. Their small size suited life close to people while helping control pests in confined spaces.",
+        "fun_fact": "Comes in hairless and powderpuff varieties."
+      },
+      "after": {
+        "historical_purpose": "Associated with companionship and catching rats aboard ships. Their small size suited life close to people while helping control pests in confined spaces.",
+        "fun_fact": "Comes in hairless and powderpuff varieties."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "chinese_shar_pei",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Used as multipurpose rural dogs for guarding and hunting. Their watchful nature helped them protect homes and property as well as assist their owners outdoors.",
+        "fun_fact": "Recognized for its deep wrinkles and blue-black tongue."
+      },
+      "after": {
+        "historical_purpose": "Used as multipurpose rural dogs for guarding and hunting. Their watchful nature helped them protect homes and property as well as assist their owners outdoors.",
+        "fun_fact": "Recognized for its deep wrinkles and blue-black tongue."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "chow_chow",
+      "status": "revised",
+      "reason": "Trim a long, generic temperament paragraph to its useful identifying fact.",
+      "before": {
+        "historical_purpose": "Used for several working roles, including hunting and guarding homes and property. Their sturdy build and alert nature suited these varied duties.",
+        "fun_fact": "With a lionlike mane and a distinctive blue-black tongue, the Chow Chow is one of China's most recognizable breeds. Independent and dignified, these loyal companions are often reserved around strangers."
+      },
+      "after": {
+        "historical_purpose": "Used for several working roles, including hunting and guarding homes and property. Their sturdy build and alert nature suited these varied duties.",
+        "fun_fact": "The Chow Chow's lionlike mane and blue-black tongue are two of its most distinctive features."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/chow-chow/"
+      ]
+    },
+    {
+      "breed_id": "clumber_spaniel",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Bred to search thick cover and flush game birds for hunters. Their steady pace and strong noses helped them work methodically through dense vegetation.",
+        "fun_fact": "Heaviest of the spaniel breeds."
+      },
+      "after": {
+        "historical_purpose": "Bred to search thick cover and flush game birds for hunters. Their steady pace and strong noses helped them work methodically through dense vegetation.",
+        "fun_fact": "Heaviest of the spaniel breeds."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "coton_de_tulear",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Kept primarily as companion dogs, valued for their affectionate, lively company. Their historical role was centered on household life and close bonds with people.",
+        "fun_fact": "Named for its cotton-like coat, a rare Malagasy breed."
+      },
+      "after": {
+        "historical_purpose": "Kept primarily as companion dogs, valued for their affectionate, lively company. Their historical role was centered on household life and close bonds with people.",
+        "fun_fact": "Named for its cotton-like coat, a rare Malagasy breed."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "dachshund",
+      "status": "revised",
+      "reason": "Trivia repeated badger hunting and body adaptations.",
+      "before": {
+        "historical_purpose": "Bred to track badgers and follow them into underground burrows. Their long bodies, short legs, and strong digging paws suited this demanding work.",
+        "fun_fact": "Dachshunds were bred to hunt badgers, their long body helps them dig into tunnels."
+      },
+      "after": {
+        "historical_purpose": "Bred to track badgers and follow them into underground burrows. Their long bodies, short legs, and strong digging paws suited this demanding work.",
+        "fun_fact": "Dachshunds come in three coat types: smooth, longhaired, and wirehaired."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/lifestyle/fun-facts-dachshund/"
+      ]
+    },
+    {
+      "breed_id": "dalmatian",
+      "status": "revised",
+      "reason": "Trivia repeated carriage work; distinguish spots from congenital patches accurately.",
+      "before": {
+        "historical_purpose": "Used as carriage dogs, running alongside horses and guarding the carriage when it stopped. Endurance and comfort around horses were essential to the job.",
+        "fun_fact": "Dalmatians were historically used as carriage dogs and firehouse mascots."
+      },
+      "after": {
+        "historical_purpose": "Used as carriage dogs, running alongside horses and guarding the carriage when it stopped. Endurance and comfort around horses were essential to the job.",
+        "fun_fact": "A Dalmatian's familiar spots develop after birth. Larger coloured patches, unlike spots, can already be present in newborn puppies."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeding/what-makes-dalmatian-spots/"
+      ]
+    },
+    {
+      "breed_id": "dandie_dinmont_terrier",
+      "status": "revised",
+      "reason": "Complete the vague literary reference.",
+      "before": {
+        "historical_purpose": "Bred to hunt otters and badgers, working close to the ground and entering tight hiding places. Their strength and determination suited difficult quarry.",
+        "fun_fact": "Named after a character in Sir Walter Scott’s novel."
+      },
+      "after": {
+        "historical_purpose": "Bred to hunt otters and badgers, working close to the ground and entering tight hiding places. Their strength and determination suited difficult quarry.",
+        "fun_fact": "The breed is named after Dandie Dinmont, a terrier-owning character in Sir Walter Scott's novel Guy Mannering."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeds/dandie-dinmont-terrier-history/"
+      ]
+    },
+    {
+      "breed_id": "doberman_pinscher",
+      "status": "revised",
+      "reason": "Trivia repeated personal protection.",
+      "before": {
+        "historical_purpose": "Developed as personal protection dogs, accompanying and guarding their owners. Alertness, athleticism, and responsiveness to a handler were important to this role.",
+        "fun_fact": "Dobermans were originally bred as personal protection dogs."
+      },
+      "after": {
+        "historical_purpose": "Developed as personal protection dogs, accompanying and guarding their owners. Alertness, athleticism, and responsiveness to a handler were important to this role.",
+        "fun_fact": "The breed is named after Louis Dobermann, a German tax collector who helped develop it."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeds/doberman-pinscher-history/"
+      ]
+    },
+    {
+      "breed_id": "dogo_argentino",
+      "status": "revised",
+      "reason": "Trivia repeated big-game hunting.",
+      "before": {
+        "historical_purpose": "Developed for hunting large game, especially wild boar, often in packs. Strength and endurance helped them work over difficult terrain.",
+        "fun_fact": "Argentinian breed created for big-game hunting, especially boar."
+      },
+      "after": {
+        "historical_purpose": "Developed for hunting large game, especially wild boar, often in packs. Strength and endurance helped them work over difficult terrain.",
+        "fun_fact": "The Dogo Argentino's coat is white, but its breed standard allows a small dark patch near one eye."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/dogo-argentino/"
+      ]
+    },
+    {
+      "breed_id": "dogue_de_bordeaux",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Used to guard property, including vineyards and butcher shops, and to hunt large game. Their powerful build made them imposing working guardians.",
+        "fun_fact": "French Mastiff known for its powerful build and gentle nature with family."
+      },
+      "after": {
+        "historical_purpose": "Used to guard property, including vineyards and butcher shops, and to hunt large game. Their powerful build made them imposing working guardians.",
+        "fun_fact": "French Mastiff known for its powerful build and gentle nature with family."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "english_bulldog",
+      "status": "revised",
+      "reason": "Both fields repeated bull-baiting and its prohibition.",
+      "before": {
+        "historical_purpose": "Originally bred for bull-baiting, where dogs were made to attack a bull tied to a post. After the practice was outlawed, they were developed as companions.",
+        "fun_fact": "After bull-baiting (a blood sport in which dogs were made to attack a bull tied to a post) was banned in England in 1835, breeders focused on gentler temperaments, helping transform the Bulldog from a fighting dog into the affectionate companion we know today."
+      },
+      "after": {
+        "historical_purpose": "Originally bred for bull-baiting, where dogs were made to attack a bull tied to a post. After the practice was outlawed, they were developed as companions.",
+        "fun_fact": "A Bulldog's small ears fold back in a shape called a rose ear, unlike the upright bat ears of a French Bulldog."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeds/french-bulldog-became-popular-dog/"
+      ]
+    },
+    {
+      "breed_id": "english_cocker_spaniel",
+      "status": "revised",
+      "reason": "Replace another hunting reference with a useful coat-pattern explanation.",
+      "before": {
+        "historical_purpose": "Bred to find and flush game birds from cover, then retrieve them for the hunter. They worked closely with people in fields and woodland.",
+        "fun_fact": "English Cocker Spaniels are known for their long, silky ears and excellent hunting skills."
+      },
+      "after": {
+        "historical_purpose": "Bred to find and flush game birds from cover, then retrieve them for the hunter. They worked closely with people in fields and woodland.",
+        "fun_fact": "English Cocker Spaniels can have roan coats, where white and coloured hairs mingle to create a softly speckled appearance."
+      },
+      "sources": [
+        "https://englishcocker.org/whats-the-difference/"
+      ]
+    },
+    {
+      "breed_id": "english_mastiff",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Kept as powerful guardians of estates and property. Their imposing size and watchfulness helped deter intruders and protect the people in their care.",
+        "fun_fact": "One of the heaviest dog breeds."
+      },
+      "after": {
+        "historical_purpose": "Kept as powerful guardians of estates and property. Their imposing size and watchfulness helped deter intruders and protect the people in their care.",
+        "fun_fact": "One of the heaviest dog breeds."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "english_pointer",
+      "status": "revised",
+      "reason": "Trivia repeated the pointing stance explained in purpose.",
+      "before": {
+        "historical_purpose": "Developed as a bird dog that searches open ground for game and holds a still pointing stance to show hunters where birds are hiding.",
+        "fun_fact": "The breed takes its name from its pointing pose: a motionless stance with the nose directed toward hidden game birds."
+      },
+      "after": {
+        "historical_purpose": "Developed as a bird dog that searches open ground for game and holds a still pointing stance to show hunters where birds are hiding.",
+        "fun_fact": "Viewed from the side, the Pointer has a slightly concave muzzle, a feature described as a dish-shaped face."
+      },
+      "sources": [
+        "https://www.royalkennelclub.com/breed-standards/gundog/pointer/"
+      ]
+    },
+    {
+      "breed_id": "english_setter",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Bred to locate game birds and indicate their position by crouching or 'setting.' This allowed hunters to approach before the birds took flight.",
+        "fun_fact": "English Setters are elegant bird dogs with a distinctive speckled coat pattern."
+      },
+      "after": {
+        "historical_purpose": "Bred to locate game birds and indicate their position by crouching or 'setting.' This allowed hunters to approach before the birds took flight.",
+        "fun_fact": "English Setters are elegant bird dogs with a distinctive speckled coat pattern."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "english_springer_spaniel",
+      "status": "revised",
+      "reason": "Trivia repeated scenting and hunting.",
+      "before": {
+        "historical_purpose": "Bred to 'spring' game birds from cover so hunters could see them. They also retrieved birds, combining searching, flushing, and retrieving in one role.",
+        "fun_fact": "Springer Spaniels are known for their excellent scenting abilities in hunting."
+      },
+      "after": {
+        "historical_purpose": "Bred to 'spring' game birds from cover so hunters could see them. They also retrieved birds, combining searching, flushing, and retrieving in one role.",
+        "fun_fact": "Springers and Cockers once came from the same spaniel litters, with the larger puppies classified as Springers."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeds/fun-facts-english-springer-spaniel/"
+      ]
+    },
+    {
+      "breed_id": "finnish_spitz",
+      "status": "revised",
+      "reason": "Keep the distinct cultural fact and remove repeated barking-and-hunting information.",
+      "before": {
+        "historical_purpose": "Used to locate game, especially birds in trees, and signal their position by barking. This helped hunters approach while the dog's calls held the bird's attention.",
+        "fun_fact": "Finnish Spitz is Finland’s national dog, known for its barking skills while hunting."
+      },
+      "after": {
+        "historical_purpose": "Used to locate game, especially birds in trees, and signal their position by barking. This helped hunters approach while the dog's calls held the bird's attention.",
+        "fun_fact": "The Finnish Spitz is Finland's national dog."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/finnish-spitz/"
+      ]
+    },
+    {
+      "breed_id": "flat_coated_retriever",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Bred to recover game for hunters on land and in water. Their job was to locate fallen birds and carry them back to the handler.",
+        "fun_fact": "Nicknamed the 'Peter Pan' of dogs due to its happy personality."
+      },
+      "after": {
+        "historical_purpose": "Bred to recover game for hunters on land and in water. Their job was to locate fallen birds and carry them back to the handler.",
+        "fun_fact": "Nicknamed the 'Peter Pan' of dogs due to its happy personality."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "french_bulldog",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed mainly as companion dogs, living closely with people in homes and towns. Their compact size suited an affectionate role in everyday household life.",
+        "fun_fact": "French Bulldogs are known for their distinctive bat-like ears."
+      },
+      "after": {
+        "historical_purpose": "Developed mainly as companion dogs, living closely with people in homes and towns. Their compact size suited an affectionate role in everyday household life.",
+        "fun_fact": "French Bulldogs are known for their distinctive bat-like ears."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "german_pinscher",
+      "status": "revised",
+      "reason": "Replace a bare ancestry claim with clearer, supported breed history.",
+      "before": {
+        "historical_purpose": "Used to catch rats and other vermin around farms and stables. They also served as alert watchdogs, warning owners of visitors or disturbances.",
+        "fun_fact": "An ancestor of the Miniature Pinscher."
+      },
+      "after": {
+        "historical_purpose": "Used to catch rats and other vermin around farms and stables. They also served as alert watchdogs, warning owners of visitors or disturbances.",
+        "fun_fact": "The German Pinscher and Standard Schnauzer developed from smooth-coated and wirehaired types of the old German Pinscher."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeds/german-pinscher-history/"
+      ]
+    },
+    {
+      "breed_id": "german_shepherd",
+      "status": "revised",
+      "reason": "Trivia repeated protection and service work.",
+      "before": {
+        "historical_purpose": "Developed to herd and protect sheep, working closely with shepherds. Their trainability and versatility later led to many protection and service roles.",
+        "fun_fact": "German Shepherds are often used in police and military work."
+      },
+      "after": {
+        "historical_purpose": "Developed to herd and protect sheep, working closely with shepherds. Their trainability and versatility later led to many protection and service roles.",
+        "fun_fact": "German Shepherds Rin Tin Tin and Strongheart became famous film stars, helping introduce the breed to audiences around the world."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeds/german-shepherd-dog-history/"
+      ]
+    },
+    {
+      "breed_id": "german_shorthaired_pointer",
+      "status": "revised",
+      "reason": "Trivia repeated versatile land-and-water hunting.",
+      "before": {
+        "historical_purpose": "Bred as versatile hunting dogs that located and pointed game, followed scent trails, and retrieved. They could work both on land and in water.",
+        "fun_fact": "German Shorthaired Pointers are versatile hunting dogs, excelling in field and water."
+      },
+      "after": {
+        "historical_purpose": "Bred as versatile hunting dogs that located and pointed game, followed scent trails, and retrieved. They could work both on land and in water.",
+        "fun_fact": "A German Shorthaired Pointer's coat can be solid, patched, ticked, or roan, with markings in liver-brown or black."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/german-shorthaired-pointer/"
+      ]
+    },
+    {
+      "breed_id": "german_wirehaired_pointer",
+      "status": "revised",
+      "reason": "Remove hunting and general coat information already covered by purpose.",
+      "before": {
+        "historical_purpose": "Developed to locate, point, and retrieve game across varied terrain. Their rough, protective coat helped them work through dense cover and wet conditions.",
+        "fun_fact": "German Wirehaired Pointers are versatile hunting dogs with a distinctive wiry coat."
+      },
+      "after": {
+        "historical_purpose": "Developed to locate, point, and retrieve game across varied terrain. Their rough, protective coat helped them work through dense cover and wet conditions.",
+        "fun_fact": "Bushy eyebrows and a wiry beard give the German Wirehaired Pointer its distinctive, scruffy expression."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/lifestyle/fun-facts-german-wirehaired-pointer/"
+      ]
+    },
+    {
+      "breed_id": "glen_of_imaal_terrier",
+      "status": "revised",
+      "reason": "Replace generic courage and loyalty with a specific geographic fact.",
+      "before": {
+        "historical_purpose": "Used to hunt foxes and other vermin, including quarry sheltering underground. Their strong bodies and short legs suited determined work in confined spaces.",
+        "fun_fact": "Rare Irish terrier breed known for courage and loyalty."
+      },
+      "after": {
+        "historical_purpose": "Used to hunt foxes and other vermin, including quarry sheltering underground. Their strong bodies and short legs suited determined work in confined spaces.",
+        "fun_fact": "This terrier takes its name from the Glen of Imaal, a valley in Ireland's Wicklow Mountains."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/lifestyle/fun-facts-glen-of-imaal-terrier/"
+      ]
+    },
+    {
+      "breed_id": "golden_retriever",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Bred to retrieve game birds for hunters from land and water. They needed to work closely with handlers and carry birds back with a gentle grip.",
+        "fun_fact": "Golden Retrievers have a water-repellent double coat."
+      },
+      "after": {
+        "historical_purpose": "Bred to retrieve game birds for hunters from land and water. They needed to work closely with handlers and carry birds back with a gentle grip.",
+        "fun_fact": "Golden Retrievers have a water-repellent double coat."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "gordon_setter",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed in Scotland to locate game birds by scent and indicate their position, with the stamina to work over rough ground.",
+        "fun_fact": "The Gordon Setter is named after the Duke of Gordon, whose Scottish kennels helped establish the breed."
+      },
+      "after": {
+        "historical_purpose": "Developed in Scotland to locate game birds by scent and indicate their position, with the stamina to work over rough ground.",
+        "fun_fact": "The Gordon Setter is named after the Duke of Gordon, whose Scottish kennels helped establish the breed."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "great_dane",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed for hunting wild boar and guarding estates. Their large size and strength suited these demanding jobs before companionship became their main role.",
+        "fun_fact": "Often called the 'gentle giant' of the dog world."
+      },
+      "after": {
+        "historical_purpose": "Developed for hunting wild boar and guarding estates. Their large size and strength suited these demanding jobs before companionship became their main role.",
+        "fun_fact": "Often called the 'gentle giant' of the dog world."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "great_pyrenees",
+      "status": "revised",
+      "reason": "Trivia repeated livestock guarding.",
+      "before": {
+        "historical_purpose": "Bred to live alongside flocks and guard livestock from predators. Their work required independent judgment and vigilance, often while the shepherd was elsewhere.",
+        "fun_fact": "Bred to guard livestock in the Pyrenees Mountains."
+      },
+      "after": {
+        "historical_purpose": "Bred to live alongside flocks and guard livestock from predators. Their work required independent judgment and vigilance, often while the shepherd was elsewhere.",
+        "fun_fact": "Great Pyrenees have double dewclaws on each hind leg: two extra digits above each rear paw."
+      },
+      "sources": [
+        "https://images.akc.org/pdf/breeds/standards/GreatPyrenees.pdf"
+      ]
+    },
+    {
+      "breed_id": "great_swiss_mountain_dog",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Used as strong farm workers, pulling carts, driving livestock, and guarding property. Their strength made them useful for moving goods before motor transport.",
+        "fun_fact": "The Great Swiss Mountain Dog is the largest of Switzerland’s four native Sennenhund breeds."
+      },
+      "after": {
+        "historical_purpose": "Used as strong farm workers, pulling carts, driving livestock, and guarding property. Their strength made them useful for moving goods before motor transport.",
+        "fun_fact": "The Great Swiss Mountain Dog is the largest of Switzerland’s four native Sennenhund breeds."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "greyhound",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Bred to spot and chase game across open ground, relying mainly on sight and speed. Their streamlined build suited short, fast pursuits.",
+        "fun_fact": "Greyhounds are the fastest dog breed and can reach speeds up to 45 mph."
+      },
+      "after": {
+        "historical_purpose": "Bred to spot and chase game across open ground, relying mainly on sight and speed. Their streamlined build suited short, fast pursuits.",
+        "fun_fact": "Greyhounds are the fastest dog breed and can reach speeds up to 45 mph."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "griffon_nivernais",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Tracked and hunted wild boar in France, working in packs or individually through difficult terrain and dense undergrowth.",
+        "fun_fact": "Its shaggy coat forms pronounced eyebrows and a small beard, giving this French hound a rustic appearance."
+      },
+      "after": {
+        "historical_purpose": "Tracked and hunted wild boar in France, working in packs or individually through difficult terrain and dense undergrowth.",
+        "fun_fact": "Its shaggy coat forms pronounced eyebrows and a small beard, giving this French hound a rustic appearance."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "groenendael",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed to herd livestock and guard farms. Their alertness, agility, and close cooperation with handlers helped them move animals and protect property.",
+        "fun_fact": "The Groenendael (Belgian Sheepdog) is the long-haired, solid-black variety of the Belgian Shepherd Dog."
+      },
+      "after": {
+        "historical_purpose": "Developed to herd livestock and guard farms. Their alertness, agility, and close cooperation with handlers helped them move animals and protect property.",
+        "fun_fact": "The Groenendael (Belgian Sheepdog) is the long-haired, solid-black variety of the Belgian Shepherd Dog."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "havanese",
+      "status": "revised",
+      "reason": "Remove repeated companion role while adding a historical name.",
+      "before": {
+        "historical_purpose": "Developed as household companions in Cuba, prized for their sociable, affectionate company. Their role focused on living closely with families.",
+        "fun_fact": "Havanese are the national dog of Cuba and were bred as companion dogs."
+      },
+      "after": {
+        "historical_purpose": "Developed as household companions in Cuba, prized for their sociable, affectionate company. Their role focused on living closely with families.",
+        "fun_fact": "The Havanese is Cuba's national dog and has also been known as the Havana Silk Dog."
+      },
+      "sources": [
+        "https://cdn.akc.org/Havenese-club-flier.pdf"
+      ]
+    },
+    {
+      "breed_id": "hokkaido",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Bred by the Ainu people of northern Japan to hunt bears and other game, working in harsh cold and deep snow.",
+        "fun_fact": "Also known as the Ainu-ken, the Hokkaido was designated a Japanese National Monument in 1937."
+      },
+      "after": {
+        "historical_purpose": "Bred by the Ainu people of northern Japan to hunt bears and other game, working in harsh cold and deep snow.",
+        "fun_fact": "Also known as the Ainu-ken, the Hokkaido was designated a Japanese National Monument in 1937."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "irish_setter",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Bred to search open ground for game birds and indicate their location to hunters. Their stamina helped them cover large areas during a day's hunt.",
+        "fun_fact": "Irish Setters are famous for their striking red coat and playful personality."
+      },
+      "after": {
+        "historical_purpose": "Bred to search open ground for game birds and indicate their location to hunters. Their stamina helped them cover large areas during a day's hunt.",
+        "fun_fact": "Irish Setters are famous for their striking red coat and playful personality."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "irish_terrier",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Used as versatile working dogs for hunting, controlling vermin, and guarding homes or farms. They were valued for their alertness and willingness to tackle varied jobs.",
+        "fun_fact": "One of the oldest terrier breeds from Ireland."
+      },
+      "after": {
+        "historical_purpose": "Used as versatile working dogs for hunting, controlling vermin, and guarding homes or farms. They were valued for their alertness and willingness to tackle varied jobs.",
+        "fun_fact": "One of the oldest terrier breeds from Ireland."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "irish_water_spaniel",
+      "status": "revised",
+      "reason": "Remove repeated curly-coat information and explain the distinctive tail.",
+      "before": {
+        "historical_purpose": "Bred to retrieve waterfowl, swimming out to recover birds for hunters. Their dense, curly coat helped protect them during repeated work in water.",
+        "fun_fact": "Has a distinctive curly coat and a ‘rat tail.’"
+      },
+      "after": {
+        "historical_purpose": "Bred to retrieve waterfowl, swimming out to recover birds for hunters. Their dense, curly coat helped protect them during repeated work in water.",
+        "fun_fact": "The Irish Water Spaniel's tapering rat tail has short curls at its base, then smooth hair along the rest of its length."
+      },
+      "sources": [
+        "https://images.akc.org/pdf/judges/Irish_Water_Spaniel.pdf"
+      ]
+    },
+    {
+      "breed_id": "irish_wolfhound",
+      "status": "revised",
+      "reason": "Remove repeated wolf hunting and qualify the height superlative.",
+      "before": {
+        "historical_purpose": "Bred to hunt large game, including wolves, using sight, speed, and strength. Their great size helped them pursue and confront formidable quarry.",
+        "fun_fact": "Irish Wolfhounds are the tallest dog breed in the world, originally bred to hunt wolves."
+      },
+      "after": {
+        "historical_purpose": "Bred to hunt large game, including wolves, using sight, speed, and strength. Their great size helped them pursue and confront formidable quarry.",
+        "fun_fact": "The Irish Wolfhound is the tallest breed recognized by the American Kennel Club."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/irish-wolfhound/"
+      ]
+    },
+    {
+      "breed_id": "italian_greyhound",
+      "status": "revised",
+      "reason": "Trivia repeated its companion role.",
+      "before": {
+        "historical_purpose": "Kept mainly as elegant companions, with a background that also included hunting small game. Their light build and speed reflect their sighthound ancestry.",
+        "fun_fact": "Italian Greyhounds are elegant, slender dogs originally kept by nobility as companions."
+      },
+      "after": {
+        "historical_purpose": "Kept mainly as elegant companions, with a background that also included hunting small game. Their light build and speed reflect their sighthound ancestry.",
+        "fun_fact": "The Italian Greyhound is the smallest sighthound, usually standing just 13 to 15 inches at the shoulder."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/lifestyle/fun-facts-italian-greyhound/"
+      ]
+    },
+    {
+      "breed_id": "jack_russell_terrier",
+      "status": "revised",
+      "reason": "Remove repeated fox hunting and an unsupported five-times-height jumping claim.",
+      "before": {
+        "historical_purpose": "Bred for fox hunting, following foxes into underground dens and driving them out. They needed to be small, agile, and persistent underground.",
+        "fun_fact": "Jack Russell Terriers were bred to hunt foxes and can jump up to 5 times their height."
+      },
+      "after": {
+        "historical_purpose": "Bred for fox hunting, following foxes into underground dens and driving them out. They needed to be small, agile, and persistent underground.",
+        "fun_fact": "Jack Russell Terriers have smooth, rough, or broken coats; a broken coat combines shorter hair with rougher furnishings."
+      },
+      "sources": [
+        "https://www.therealjackrussell.com/advice/coat.php"
+      ]
+    },
+    {
+      "breed_id": "japanese_chin",
+      "status": "revised",
+      "reason": "Trivia repeated aristocratic companionship.",
+      "before": {
+        "historical_purpose": "Kept as cherished companion dogs in aristocratic households. Their small size and affectionate nature suited a life spent close to their owners.",
+        "fun_fact": "Historically a lapdog of Japanese nobility."
+      },
+      "after": {
+        "historical_purpose": "Kept as cherished companion dogs in aristocratic households. Their small size and affectionate nature suited a life spent close to their owners.",
+        "fun_fact": "Japanese Chins often wash their faces with their paws, a grooming habit that looks surprisingly catlike."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/lifestyle/facts-japanese-chin/"
+      ]
+    },
+    {
+      "breed_id": "japanese_spitz",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed primarily as family companions, with an alert nature that also made them useful watchdogs. Their role centered on close participation in household life.",
+        "fun_fact": "Small companion breed resembling the Samoyed."
+      },
+      "after": {
+        "historical_purpose": "Developed primarily as family companions, with an alert nature that also made them useful watchdogs. Their role centered on close participation in household life.",
+        "fun_fact": "Small companion breed resembling the Samoyed."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "kai_ken",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed in the mountainous Kai region of Honshu, Japan, to track and hunt game over steep, wooded terrain.",
+        "fun_fact": "The Kai Ken is one of Japan's six native dog breeds. Its striped brindle coat helps it blend into wooded terrain."
+      },
+      "after": {
+        "historical_purpose": "Developed in the mountainous Kai region of Honshu, Japan, to track and hunt game over steep, wooded terrain.",
+        "fun_fact": "The Kai Ken is one of Japan's six native dog breeds. Its striped brindle coat helps it blend into wooded terrain."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "keeshond",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Served as watchdogs and companions aboard Dutch barges. Their alert bark warned crews of approaching strangers and unusual activity around the vessel.",
+        "fun_fact": "The Keeshond was once a symbol of Dutch patriotism."
+      },
+      "after": {
+        "historical_purpose": "Served as watchdogs and companions aboard Dutch barges. Their alert bark warned crews of approaching strangers and unusual activity around the vessel.",
+        "fun_fact": "The Keeshond was once a symbol of Dutch patriotism."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "kerry_blue_terrier",
+      "status": "revised",
+      "reason": "Expand a bare coat description into a distinctive developmental fact.",
+      "before": {
+        "historical_purpose": "Used as versatile farm dogs, hunting small game, catching rats, and helping with livestock. They combined several useful rural jobs in one sturdy worker.",
+        "fun_fact": "Famous for its soft, curly blue coat."
+      },
+      "after": {
+        "historical_purpose": "Used as versatile farm dogs, hunting small game, catching rats, and helping with livestock. They combined several useful rural jobs in one sturdy worker.",
+        "fun_fact": "Kerry Blue Terrier puppies are born black; their coats gradually lighten into blue-grey shades as they mature."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/lifestyle/fun-facts-kerry-blue-terrier/"
+      ]
+    },
+    {
+      "breed_id": "kooikerhondje",
+      "status": "revised",
+      "reason": "Replace repeated duck-hunting information with a distinctive feature.",
+      "before": {
+        "historical_purpose": "Used to lure curious ducks along waterways into trapping enclosures. The dog's movement and feathered tail helped guide birds toward the concealed traps.",
+        "fun_fact": "Dutch duck hunting dog with a distinctive white-tipped tail."
+      },
+      "after": {
+        "historical_purpose": "Used to lure curious ducks along waterways into trapping enclosures. The dog's movement and feathered tail helped guide birds toward the concealed traps.",
+        "fun_fact": "Many Kooikerhondjes have long black hair at their ear tips, affectionately called earrings."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeds/fun-facts-nederlandse-kooikerhondje/"
+      ]
+    },
+    {
+      "breed_id": "labrador_retriever",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed from fishermen's working dogs into hunting retrievers. Their main job was to recover game birds from land and water and return them to the hunter.",
+        "fun_fact": "Labradors are often used as service dogs due to their intelligence and temperament."
+      },
+      "after": {
+        "historical_purpose": "Developed from fishermen's working dogs into hunting retrievers. Their main job was to recover game birds from land and water and return them to the hunter.",
+        "fun_fact": "Labradors are often used as service dogs due to their intelligence and temperament."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "leonberger",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed in the German town of Leonberg as an imposing companion; the breed also worked on farms, pulling carts and helping with general farm duties.",
+        "fun_fact": "According to breed tradition, the Leonberger was developed to resemble the lion on the town of Leonberg's coat of arms."
+      },
+      "after": {
+        "historical_purpose": "Developed in the German town of Leonberg as an imposing companion; the breed also worked on farms, pulling carts and helping with general farm duties.",
+        "fun_fact": "According to breed tradition, the Leonberger was developed to resemble the lion on the town of Leonberg's coat of arms."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "lhasa_apso",
+      "status": "revised",
+      "reason": "Trivia repeated indoor watchdog work.",
+      "before": {
+        "historical_purpose": "Kept as indoor watchdogs and companions, using their sharp hearing and bark to announce unfamiliar activity. They alerted people rather than physically confronting intruders.",
+        "fun_fact": "Originally bred as indoor watchdogs in Tibetan monasteries."
+      },
+      "after": {
+        "historical_purpose": "Kept as indoor watchdogs and companions, using their sharp hearing and bark to announce unfamiliar activity. They alerted people rather than physically confronting intruders.",
+        "fun_fact": "The Lhasa Apso's Tibetan name, Apso Seng-kyi, is often translated as bearded lion dog."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/lifestyle/lhasa-apso-history-tibetan-watchdogs/"
+      ]
+    },
+    {
+      "breed_id": "lowchen",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Kept as small companion dogs, valued for their affectionate company and lively character. Their historical role focused on household life rather than heavy outdoor work.",
+        "fun_fact": "Also called the 'Little Lion Dog.'"
+      },
+      "after": {
+        "historical_purpose": "Kept as small companion dogs, valued for their affectionate company and lively character. Their historical role focused on household life rather than heavy outdoor work.",
+        "fun_fact": "Also called the 'Little Lion Dog.'"
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "maltese",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Kept for centuries as small companion and lapdogs. Their role was to provide close company, with their portable size suiting life beside their owners.",
+        "fun_fact": "Maltese are one of the oldest toy breeds, dating back over 2,000 years."
+      },
+      "after": {
+        "historical_purpose": "Kept for centuries as small companion and lapdogs. Their role was to provide close company, with their portable size suiting life beside their owners.",
+        "fun_fact": "Maltese are one of the oldest toy breeds, dating back over 2,000 years."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "miniature_pinscher",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed in Germany as a small farmyard ratter, hunting mice and rats around homes and stables before becoming a companion dog.",
+        "fun_fact": "The Miniature Pinscher is known for a high-stepping hackney gait, with the front legs lifting sharply as it trots."
+      },
+      "after": {
+        "historical_purpose": "Developed in Germany as a small farmyard ratter, hunting mice and rats around homes and stables before becoming a companion dog.",
+        "fun_fact": "The Miniature Pinscher is known for a high-stepping hackney gait, with the front legs lifting sharply as it trots."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "mudi",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed in Hungary as a versatile farm dog for herding livestock and guarding the farm.",
+        "fun_fact": "The Mudi joined the American Kennel Club Herding Group in 2022."
+      },
+      "after": {
+        "historical_purpose": "Developed in Hungary as a versatile farm dog for herding livestock and guarding the farm.",
+        "fun_fact": "The Mudi joined the American Kennel Club Herding Group in 2022."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "neapolitan_mastiff",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Used to guard estates, homes, and property. Their imposing size and watchful presence helped discourage intruders and protect the household.",
+        "fun_fact": "The Neapolitan Mastiff is an ancient Italian guardian known for its massive frame, loose skin, and deeply wrinkled face."
+      },
+      "after": {
+        "historical_purpose": "Used to guard estates, homes, and property. Their imposing size and watchful presence helped discourage intruders and protect the household.",
+        "fun_fact": "The Neapolitan Mastiff is an ancient Italian guardian known for its massive frame, loose skin, and deeply wrinkled face."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "newfoundland",
+      "status": "revised",
+      "reason": "Trivia repeated swimming and rescue work.",
+      "before": {
+        "historical_purpose": "Worked alongside fishermen, helping with hauling and retrieving in the water. Their swimming strength also made them valuable for rescuing people in difficulty.",
+        "fun_fact": "Newfoundlands are excellent swimmers and were bred as water rescue dogs."
+      },
+      "after": {
+        "historical_purpose": "Worked alongside fishermen, helping with hauling and retrieving in the water. Their swimming strength also made them valuable for rescuing people in difficulty.",
+        "fun_fact": "A Newfoundland named Seaman travelled with Meriwether Lewis on the Lewis and Clark expedition."
+      },
+      "sources": [
+        "https://www.nps.gov/people/seaman.htm"
+      ]
+    },
+    {
+      "breed_id": "norfolk_terrier",
+      "status": "revised",
+      "reason": "Trivia repeated hunting ability.",
+      "before": {
+        "historical_purpose": "Bred to catch rats and hunt other vermin around farms and stables. Their small size helped them search tight spaces where pests could hide.",
+        "fun_fact": "Norfolk Terriers are fearless hunters despite their tiny size."
+      },
+      "after": {
+        "historical_purpose": "Bred to catch rats and hunt other vermin around farms and stables. Their small size helped them search tight spaces where pests could hide.",
+        "fun_fact": "Norfolk Terriers have folded ears; their close relatives, Norwich Terriers, have upright ears."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/norfolk-terrier/"
+      ]
+    },
+    {
+      "breed_id": "norwegian_elkhound",
+      "status": "revised",
+      "reason": "Replace repeated hunting description with a useful naming clarification.",
+      "before": {
+        "historical_purpose": "Bred to track large game, particularly moose, and keep it occupied with barking until hunters arrived. Endurance and agility helped them work through forest terrain.",
+        "fun_fact": "Norwegian Elkhounds were bred to hunt large game like moose in Norway."
+      },
+      "after": {
+        "historical_purpose": "Bred to track large game, particularly moose, and keep it occupied with barking until hunters arrived. Endurance and agility helped them work through forest terrain.",
+        "fun_fact": "The Norwegian name elghund means moose dog. The word elk refers to moose in European usage, which explains the English breed name."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeds/norwegian-elkhound-facts/"
+      ]
+    },
+    {
+      "breed_id": "norwich_terrier",
+      "status": "revised",
+      "reason": "Trivia repeated rat hunting; avoid duplicating Norfolk's ear comparison.",
+      "before": {
+        "historical_purpose": "Used to control rats and other vermin, searching around farms and buildings. Their compact bodies and determination helped them reach animals in narrow hiding places.",
+        "fun_fact": "Bred to hunt rats in the United Kingdom."
+      },
+      "after": {
+        "historical_purpose": "Used to control rats and other vermin, searching around farms and buildings. Their compact bodies and determination helped them reach animals in narrow hiding places.",
+        "fun_fact": "Norwich and Norfolk Terriers were once classified together; the American Kennel Club recognized them as separate breeds in 1979."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/lifestyle/fun-facts-norfolk-terriers/"
+      ]
+    },
+    {
+      "breed_id": "nova_scotia_duck_tolling_retriever",
+      "status": "revised",
+      "reason": "Both fields explained the same tolling behaviour.",
+      "before": {
+        "historical_purpose": "Bred to lure curious waterfowl closer by playing along the shoreline, a technique called tolling. They then retrieved birds from the water for the hunter.",
+        "fun_fact": "Tollers use their playful movement along the shoreline to attract curious waterfowl within range."
+      },
+      "after": {
+        "historical_purpose": "Bred to lure curious waterfowl closer by playing along the shoreline, a technique called tolling. They then retrieved birds from the water for the hunter.",
+        "fun_fact": "The Nova Scotia Duck Tolling Retriever is the smallest retriever breed recognized by the American Kennel Club."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/nova-scotia-duck-tolling-retriever/"
+      ]
+    },
+    {
+      "breed_id": "old_english_sheepdog",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Used to move cattle and sheep, including driving livestock along roads to market. Stamina and a strong herding instinct helped keep animals moving together.",
+        "fun_fact": "Famous for its shaggy coat covering its eyes."
+      },
+      "after": {
+        "historical_purpose": "Used to move cattle and sheep, including driving livestock along roads to market. Stamina and a strong herding instinct helped keep animals moving together.",
+        "fun_fact": "Famous for its shaggy coat covering its eyes."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "otterhound",
+      "status": "revised",
+      "reason": "Trivia repeated otter hunting; focus on anatomy rather than another account of water work.",
+      "before": {
+        "historical_purpose": "Bred to follow otter scent trails along rivers and through water. Their strong swimming ability and weather-resistant coat suited long hunts in wet conditions.",
+        "fun_fact": "Rare British scent hound bred to hunt otters."
+      },
+      "after": {
+        "historical_purpose": "Bred to follow otter scent trails along rivers and through water. Their strong swimming ability and weather-resistant coat suited long hunts in wet conditions.",
+        "fun_fact": "Otterhounds have webbing between their toes, a distinctive feature of their large paws."
+      },
+      "sources": [
+        "https://images.akc.org/pdf/archives/AKD_2.20_OHCA.pdf"
+      ]
+    },
+    {
+      "breed_id": "papillon",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed as small companion spaniels, often kept as lapdogs in European households. Their affectionate company and lively character were central to their role.",
+        "fun_fact": "Papillon means 'butterfly' in French, referring to its ear shape."
+      },
+      "after": {
+        "historical_purpose": "Developed as small companion spaniels, often kept as lapdogs in European households. Their affectionate company and lively character were central to their role.",
+        "fun_fact": "Papillon means 'butterfly' in French, referring to its ear shape."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "pekingese",
+      "status": "revised",
+      "reason": "Trivia repeated imperial companionship.",
+      "before": {
+        "historical_purpose": "Bred as cherished companions in China's imperial court. Their small size suited palace life, where their principal role was companionship.",
+        "fun_fact": "Pekingese were sacred companions of Chinese emperors."
+      },
+      "after": {
+        "historical_purpose": "Bred as cherished companions in China's imperial court. Their small size suited palace life, where their principal role was companionship.",
+        "fun_fact": "The Pekingese has a characteristic rolling walk, with its body swaying gently from side to side."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/lifestyle/fun-facts-pekingese/"
+      ]
+    },
+    {
+      "breed_id": "pembroke_welsh_corgi",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Used to drive cattle by nipping at their heels and keeping the herd moving. Their low stature helped them dodge kicks from the animals they guided.",
+        "fun_fact": "Pembroke Welsh Corgis are known as the favorite breed of Queen Elizabeth II."
+      },
+      "after": {
+        "historical_purpose": "Used to drive cattle by nipping at their heels and keeping the herd moving. Their low stature helped them dodge kicks from the animals they guided.",
+        "fun_fact": "Pembroke Welsh Corgis are known as the favorite breed of Queen Elizabeth II."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "pomeranian",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed into small companion dogs from larger spitz ancestors. Their later role focused on household company, with an alert bark that also announced visitors.",
+        "fun_fact": "Pomeranians are descendants of large sled-pulling dogs from the Arctic."
+      },
+      "after": {
+        "historical_purpose": "Developed into small companion dogs from larger spitz ancestors. Their later role focused on household company, with an alert bark that also announced visitors.",
+        "fun_fact": "Pomeranians are descendants of large sled-pulling dogs from the Arctic."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "poodle",
+      "status": "revised",
+      "reason": "Trivia repeated water retrieving.",
+      "before": {
+        "historical_purpose": "Originally developed as water retrievers, especially for recovering ducks. Their swimming ability and dense, curly coat suited repeated trips into the water.",
+        "fun_fact": "Poodles are excellent swimmers and were originally water retrievers."
+      },
+      "after": {
+        "historical_purpose": "Originally developed as water retrievers, especially for recovering ducks. Their swimming ability and dense, curly coat suited repeated trips into the water.",
+        "fun_fact": "The American Kennel Club recognizes three Poodle sizes: Standard, Miniature, and Toy, all with the same basic proportions."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/poodle-standard/"
+      ]
+    },
+    {
+      "breed_id": "portuguese_water_dog",
+      "status": "revised",
+      "reason": "Trivia repeated fishing duties almost verbatim.",
+      "before": {
+        "historical_purpose": "Worked alongside fishermen, retrieving lost equipment, helping move fish toward nets, and carrying messages between boats or to shore.",
+        "fun_fact": "Portuguese Water Dogs were used by fishermen to herd fish into nets and carry messages between boats."
+      },
+      "after": {
+        "historical_purpose": "Worked alongside fishermen, retrieving lost equipment, helping move fish toward nets, and carrying messages between boats or to shore.",
+        "fun_fact": "Portuguese Water Dogs can have either curly or wavy coats, and are traditionally shown in a lion clip or a retriever clip."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/portuguese-water-dog/"
+      ]
+    },
+    {
+      "breed_id": "pug",
+      "status": "revised",
+      "reason": "Trivia repeated Chinese court companionship.",
+      "before": {
+        "historical_purpose": "Bred primarily as companion dogs, including in Chinese court households. Their purpose was to provide close company rather than perform hunting or herding work.",
+        "fun_fact": "Pugs were companions of Chinese emperors over 2,000 years ago."
+      },
+      "after": {
+        "historical_purpose": "Bred primarily as companion dogs, including in Chinese court households. Their purpose was to provide close company rather than perform hunting or herding work.",
+        "fun_fact": "The Pug is often described by the Latin phrase multum in parvo, meaning a lot in a little."
+      },
+      "sources": [
+        "https://www.akc.org/wp-content/uploads/2021/07/Pug-dog-Study-Guide.pdf"
+      ]
+    },
+    {
+      "breed_id": "puli",
+      "status": "revised",
+      "reason": "Replace repeated herding and coat protection with coat development.",
+      "before": {
+        "historical_purpose": "Bred to gather and move sheep, using quick, agile movements to control the flock. Their distinctive coat offered protection during outdoor work.",
+        "fun_fact": "Hungarian herding dog famous for its corded, mop-like coat."
+      },
+      "after": {
+        "historical_purpose": "Bred to gather and move sheep, using quick, agile movements to control the flock. Their distinctive coat offered protection during outdoor work.",
+        "fun_fact": "Puli puppies are not born with cords. Their soft puppy coats develop the familiar rope-like strands as they mature."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeds/puli-history/"
+      ]
+    },
+    {
+      "breed_id": "rat_terrier",
+      "status": "revised",
+      "reason": "Trivia repeated farm vermin control and general working traits.",
+      "before": {
+        "historical_purpose": "Developed as practical farm dogs that controlled rats and other vermin and hunted small game. Their speed and agility made them useful around barns and fields.",
+        "fun_fact": "Rat Terriers were prized on American farms for controlling vermin and are known for their speed, intelligence, and versatility."
+      },
+      "after": {
+        "historical_purpose": "Developed as practical farm dogs that controlled rats and other vermin and hunted small game. Their speed and agility made them useful around barns and fields.",
+        "fun_fact": "Rat Terriers come in two size divisions: Miniature and Standard."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/rat-terrier/"
+      ]
+    },
+    {
+      "breed_id": "rhodesian_ridgeback",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Used to track large game, including lions, and hold it at bay until hunters arrived. They also guarded homes and farms.",
+        "fun_fact": "Rhodesian Ridgebacks have a distinctive ridge of hair along their back that grows in the opposite direction."
+      },
+      "after": {
+        "historical_purpose": "Used to track large game, including lions, and hold it at bay until hunters arrived. They also guarded homes and farms.",
+        "fun_fact": "Rhodesian Ridgebacks have a distinctive ridge of hair along their back that grows in the opposite direction."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "rottweiler",
+      "status": "revised",
+      "reason": "Trivia repeated cattle driving and guarding.",
+      "before": {
+        "historical_purpose": "Used to drive cattle and guard livestock and property. Their strength also suited pulling small carts as part of everyday working life.",
+        "fun_fact": "Rottweilers were originally used to drive cattle and guard property."
+      },
+      "after": {
+        "historical_purpose": "Used to drive cattle and guard livestock and property. Their strength also suited pulling small carts as part of everyday working life.",
+        "fun_fact": "The Rottweiler takes its name from the German town of Rottweil, where the breed became well established."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeds/rottweiler-history/"
+      ]
+    },
+    {
+      "breed_id": "rough_collie",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed to herd sheep, helping shepherds gather and move flocks. Their responsiveness and endurance suited long days working across grazing land.",
+        "fun_fact": "The famous TV dog Lassie was a Rough Collie."
+      },
+      "after": {
+        "historical_purpose": "Developed to herd sheep, helping shepherds gather and move flocks. Their responsiveness and endurance suited long days working across grazing land.",
+        "fun_fact": "The famous TV dog Lassie was a Rough Collie."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "saint_bernard",
+      "status": "revised",
+      "reason": "Both fields repeated Alpine rescue; clarify early roles and replace duplicate with a documented myth correction.",
+      "before": {
+        "historical_purpose": "Used to help find and assist travelers in the Alpine mountains. Their strength and endurance suited rescue work in cold, difficult conditions.",
+        "fun_fact": "Saint Bernards were originally bred for mountain rescue in the Swiss Alps."
+      },
+      "after": {
+        "historical_purpose": "Kept at the Great St Bernard Hospice as watchdogs and companions, they became renowned for finding and helping travellers in the Alps.",
+        "fun_fact": "The familiar image of a Saint Bernard carrying a little brandy barrel came from an 1820 painting, rather than actual rescue equipment."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeds/saint-bernard-history/",
+        "https://www.akc.org/expert-advice/dog-breeds/dog-breeds-beloved-monks/"
+      ]
+    },
+    {
+      "breed_id": "saluki",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Bred to pursue fast game, including gazelles, across open country. They relied on keen sight, speed, and stamina to keep quarry in view.",
+        "fun_fact": "One of the oldest known dog breeds, revered in ancient Egypt."
+      },
+      "after": {
+        "historical_purpose": "Bred to pursue fast game, including gazelles, across open country. They relied on keen sight, speed, and stamina to keep quarry in view.",
+        "fun_fact": "One of the oldest known dog breeds, revered in ancient Egypt."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "samoyed",
+      "status": "revised",
+      "reason": "Keep the distinctive expression and remove repeated reindeer herding.",
+      "before": {
+        "historical_purpose": "Worked alongside northern herding communities, helping manage reindeer and pull sleds. They also lived closely with people as companions in a harsh climate.",
+        "fun_fact": "Samoyeds are famous for their 'Sammy smile' and were used to herd reindeer."
+      },
+      "after": {
+        "historical_purpose": "Worked alongside northern herding communities, helping manage reindeer and pull sleds. They also lived closely with people as companions in a harsh climate.",
+        "fun_fact": "The Samoyed's upturned mouth corners create its famous Sammy smile."
+      },
+      "sources": [
+        "https://www.akc.org/wp-content/uploads/2024/05/Samoyed-Illustrated-Standard.pdf"
+      ]
+    },
+    {
+      "breed_id": "schapendoes",
+      "status": "revised",
+      "reason": "Remove repeated herding and agility information.",
+      "before": {
+        "historical_purpose": "Used to herd sheep, gathering and moving flocks across grazing land. Their agility and ability to work closely with shepherds were important to the job.",
+        "fun_fact": "Dutch sheepdog known for its shaggy coat and agility."
+      },
+      "after": {
+        "historical_purpose": "Used to herd sheep, gathering and moving flocks across grazing land. Their agility and ability to work closely with shepherds were important to the job.",
+        "fun_fact": "A shaggy topknot, moustache, and beard give the Schapendoes its distinctive tousled face."
+      },
+      "sources": [
+        "https://images.akc.org/pdf/FSS_Breed_Standards_as_of_09.06.17.pdf"
+      ]
+    },
+    {
+      "breed_id": "schipperke",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed in Belgium as a watchdog and vermin hunter, guarding workshops and canal barges while keeping rats under control.",
+        "fun_fact": "A thick ruff around the neck and shoulders gives the Schipperke its distinctive silhouette."
+      },
+      "after": {
+        "historical_purpose": "Developed in Belgium as a watchdog and vermin hunter, guarding workshops and canal barges while keeping rats under control.",
+        "fun_fact": "A thick ruff around the neck and shoulders gives the Schipperke its distinctive silhouette."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "schnauzer",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed as versatile farm dogs, catching rats, guarding property, and accompanying their owners. Their alertness made them useful workers as well as household companions.",
+        "fun_fact": "The Schnauzer family includes Miniature, Standard, and Giant varieties, all known for their distinctive beards and eyebrows."
+      },
+      "after": {
+        "historical_purpose": "Developed as versatile farm dogs, catching rats, guarding property, and accompanying their owners. Their alertness made them useful workers as well as household companions.",
+        "fun_fact": "The Schnauzer family includes Miniature, Standard, and Giant varieties, all known for their distinctive beards and eyebrows."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "scottish_deerhound",
+      "status": "revised",
+      "reason": "Trivia repeated deer hunting.",
+      "before": {
+        "historical_purpose": "Bred to pursue deer by sight across open and rugged ground. Their long stride, speed, and endurance suited chasing large, fast-moving quarry.",
+        "fun_fact": "Scottish Deerhounds were bred for hunting red deer in the Scottish Highlands."
+      },
+      "after": {
+        "historical_purpose": "Bred to pursue deer by sight across open and rugged ground. Their long stride, speed, and endurance suited chasing large, fast-moving quarry.",
+        "fun_fact": "Novelist Sir Walter Scott was a devoted Deerhound owner and praised the breed as a perfect creature of heaven."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeds/scottish-deerhound-history/"
+      ]
+    },
+    {
+      "breed_id": "scottish_terrier",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Used to hunt rats and other vermin, including animals hiding underground. Their sturdy bodies and strong digging ability helped them work in rough terrain.",
+        "fun_fact": "Scottish Terriers are known for their distinctive beard and eyebrows."
+      },
+      "after": {
+        "historical_purpose": "Used to hunt rats and other vermin, including animals hiding underground. Their sturdy bodies and strong digging ability helped them work in rough terrain.",
+        "fun_fact": "Scottish Terriers are known for their distinctive beard and eyebrows."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "sealyham_terrier",
+      "status": "revised",
+      "reason": "Trivia repeated fox and badger hunting.",
+      "before": {
+        "historical_purpose": "Bred to hunt quarry such as foxes, badgers, and otters. Their compact size and determination helped them follow animals into confined hiding places.",
+        "fun_fact": "Developed in Wales in the 1800s for hunting foxes and badgers."
+      },
+      "after": {
+        "historical_purpose": "Bred to hunt quarry such as foxes, badgers, and otters. Their compact size and determination helped them follow animals into confined hiding places.",
+        "fun_fact": "The Sealyham Terrier takes its name from the Welsh estate where Captain John Edwardes developed the breed."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeds/sealyham-terrier-history/"
+      ]
+    },
+    {
+      "breed_id": "shetland_sheepdog",
+      "status": "revised",
+      "reason": "Trivia repeated herding ability.",
+      "before": {
+        "historical_purpose": "Used to herd sheep and help manage livestock on small farms. Their agility and responsiveness allowed them to guide animals while working closely with their owners.",
+        "fun_fact": "Shetland Sheepdogs are excellent herding dogs despite their small size."
+      },
+      "after": {
+        "historical_purpose": "Used to herd sheep and help manage livestock on small farms. Their agility and responsiveness allowed them to guide animals while working closely with their owners.",
+        "fun_fact": "Despite the resemblance, the Shetland Sheepdog is a distinct breed, not a miniature Rough Collie."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeds/collie-versus-shetland-sheepdog-tell-difference/"
+      ]
+    },
+    {
+      "breed_id": "shiba_inu",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Bred to hunt small game and birds, working through brush and rough terrain. Their agility and keen senses helped them locate and pursue quarry.",
+        "fun_fact": "Known for the famous 'Shiba scream.'"
+      },
+      "after": {
+        "historical_purpose": "Bred to hunt small game and birds, working through brush and rough terrain. Their agility and keen senses helped them locate and pursue quarry.",
+        "fun_fact": "Known for the famous 'Shiba scream.'"
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "shih_tzu",
+      "status": "revised",
+      "reason": "Trivia repeated royal companionship.",
+      "before": {
+        "historical_purpose": "Developed as palace companion dogs, living closely with people in Chinese court households. Their main purpose was affectionate company rather than outdoor working duties.",
+        "fun_fact": "Shih Tzus were bred as companion dogs for Chinese royalty."
+      },
+      "after": {
+        "historical_purpose": "Developed as palace companion dogs, living closely with people in Chinese court households. Their main purpose was affectionate company rather than outdoor working duties.",
+        "fun_fact": "Shih Tzu means little lion, while its face-framing hair also earned it the nickname chrysanthemum-faced dog."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeds/shih-tzus-purpose-please-people-thousand-years/"
+      ]
+    },
+    {
+      "breed_id": "siberian_husky",
+      "status": "revised",
+      "reason": "Trivia repeated long-distance sled pulling.",
+      "before": {
+        "historical_purpose": "Bred to pull light sled loads over long distances, often working in teams. Efficient movement and endurance were essential for travel in cold northern conditions.",
+        "fun_fact": "Huskies are famous for their endurance and ability to pull sleds long distances."
+      },
+      "after": {
+        "historical_purpose": "Bred to pull light sled loads over long distances, often working in teams. Efficient movement and endurance were essential for travel in cold northern conditions.",
+        "fun_fact": "Siberian Huskies can have blue eyes, brown eyes, one of each, or even two colours within the same eye."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/lifestyle/fun-facts-siberian-husky/"
+      ]
+    },
+    {
+      "breed_id": "skye_terrier",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed in Scotland as a working terrier to pursue quarry above and below ground. Its sturdy, low-set body helped it work close to the ground.",
+        "fun_fact": "Skye Terriers can have either upright or drop ears. Both ear types are accepted by the breed standard."
+      },
+      "after": {
+        "historical_purpose": "Developed in Scotland as a working terrier to pursue quarry above and below ground. Its sturdy, low-set body helped it work close to the ground.",
+        "fun_fact": "Skye Terriers can have either upright or drop ears. Both ear types are accepted by the breed standard."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "soft_coated_wheaten_terrier",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Worked as all-purpose farm dogs, controlling vermin, helping with livestock, and watching over the homestead. They were useful partners in everyday rural life.",
+        "fun_fact": "Wheaten Terriers are known for their soft, silky coat and friendly nature."
+      },
+      "after": {
+        "historical_purpose": "Worked as all-purpose farm dogs, controlling vermin, helping with livestock, and watching over the homestead. They were useful partners in everyday rural life.",
+        "fun_fact": "Wheaten Terriers are known for their soft, silky coat and friendly nature."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "spanish_water_dog",
+      "status": "revised",
+      "reason": "Trivia repeated herding and water work.",
+      "before": {
+        "historical_purpose": "Used for several working roles, including herding livestock, guarding, and retrieving from water. Their versatility helped them serve both farming and waterside communities.",
+        "fun_fact": "Curly coat often used for water work and herding."
+      },
+      "after": {
+        "historical_purpose": "Used for several working roles, including herding livestock, guarding, and retrieving from water. Their versatility helped them serve both farming and waterside communities.",
+        "fun_fact": "A Spanish Water Dog's woolly curls can form cords as the coat grows, giving it a rope-like appearance."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeds/meet-the-corded-breeds/"
+      ]
+    },
+    {
+      "breed_id": "spinone_italiano",
+      "status": "revised",
+      "reason": "Trivia repeated pointing and rough-terrain hunting.",
+      "before": {
+        "historical_purpose": "Bred to find, point, and retrieve game for hunters. Their steady approach and rough coat suited working through dense vegetation and difficult ground.",
+        "fun_fact": "Italian pointing breed for hunting in water and rough terrain."
+      },
+      "after": {
+        "historical_purpose": "Bred to find, point, and retrieve game for hunters. Their steady approach and rough coat suited working through dense vegetation and difficult ground.",
+        "fun_fact": "The Spinone's soft eyes, shaggy eyebrows, and beard give it an expression often described as almost human."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/spinone-italiano/"
+      ]
+    },
+    {
+      "breed_id": "staffordshire_bull_terrier",
+      "status": "revised",
+      "reason": "Replace the misleading nanny-dog label with a concrete breed feature.",
+      "before": {
+        "historical_purpose": "Developed from bull-and-terrier dogs used in animal-baiting and dog fighting. As those practices declined, their role shifted toward companionship.",
+        "fun_fact": "Staffordshire Bull Terriers are known as 'nanny dogs' in the UK due to their love of children."
+      },
+      "after": {
+        "historical_purpose": "Developed from bull-and-terrier dogs used in animal-baiting and dog fighting. As those practices declined, their role shifted toward companionship.",
+        "fun_fact": "A Staffordshire Bull Terrier's ears may fold back in a rose shape or stand partly upright with folded tips."
+      },
+      "sources": [
+        "https://cdn.akc.org/StaffordshireBullTerrier-club-flier.pdf"
+      ]
+    },
+    {
+      "breed_id": "sussex_spaniel",
+      "status": "revised",
+      "reason": "Correct misleading golden-coat description.",
+      "before": {
+        "historical_purpose": "Bred to work through thick cover and flush game birds for hunters. Their deliberate pace helped them search dense vegetation thoroughly.",
+        "fun_fact": "Distinct low-set body and rich golden coat."
+      },
+      "after": {
+        "historical_purpose": "Bred to work through thick cover and flush game birds for hunters. Their deliberate pace helped them search dense vegetation thoroughly.",
+        "fun_fact": "The Sussex Spaniel's coat is golden liver: a rich brown with golden highlights, rather than the gold of a Golden Retriever."
+      },
+      "sources": [
+        "https://www.sussexspaniels.org.uk/about-the-breed/"
+      ]
+    },
+    {
+      "breed_id": "swedish_vallhund",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Kept on Swedish farms for centuries to herd cattle, watch over the farm and help control vermin.",
+        "fun_fact": "Swedish Vallhunds can be born with naturally short tails or long tails; both are part of the breed."
+      },
+      "after": {
+        "historical_purpose": "Kept on Swedish farms for centuries to herd cattle, watch over the farm and help control vermin.",
+        "fun_fact": "Swedish Vallhunds can be born with naturally short tails or long tails; both are part of the breed."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "tibetan_spaniel",
+      "status": "revised",
+      "reason": "Trivia repeated monastery companionship and watchdog duties.",
+      "before": {
+        "historical_purpose": "Kept as companions and watchful sentinels, alerting people to unfamiliar visitors or activity. Their role emphasized noticing and announcing trouble rather than confronting it.",
+        "fun_fact": "Tibetan Spaniels were bred as companions and watchdogs in monasteries."
+      },
+      "after": {
+        "historical_purpose": "Kept as companions and watchful sentinels, alerting people to unfamiliar visitors or activity. Their role emphasized noticing and announcing trouble rather than confronting it.",
+        "fun_fact": "Despite its name, the Tibetan Spaniel is not part of the traditional European spaniel family."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/dog-breeds/tibetan-spaniel-history-sacred-dogs-buddhist-monks/"
+      ]
+    },
+    {
+      "breed_id": "vizsla",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Bred as versatile hunting companions that located, pointed, and retrieved game. They worked closely with hunters, combining a strong nose with speed and endurance.",
+        "fun_fact": "Vizslas are known as 'Velcro dogs' because they bond very closely to their owners."
+      },
+      "after": {
+        "historical_purpose": "Bred as versatile hunting companions that located, pointed, and retrieved game. They worked closely with hunters, combining a strong nose with speed and endurance.",
+        "fun_fact": "Vizslas are known as 'Velcro dogs' because they bond very closely to their owners."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "weimaraner",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Originally developed to hunt large game, then adapted to pointing and retrieving birds. Their stamina and strong noses suited a range of hunting tasks.",
+        "fun_fact": "Weimaraners are called the 'Gray Ghost' for their silver coat and stealth in hunting."
+      },
+      "after": {
+        "historical_purpose": "Originally developed to hunt large game, then adapted to pointing and retrieving birds. Their stamina and strong noses suited a range of hunting tasks.",
+        "fun_fact": "Weimaraners are called the 'Gray Ghost' for their silver coat and stealth in hunting."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "west_highland_white_terrier",
+      "status": "revised",
+      "reason": "Replace nickname-only trivia with a useful coat-texture fact.",
+      "before": {
+        "historical_purpose": "Bred to hunt rats and other vermin, searching rocky ground and underground hiding places. Their compact size and persistence helped them reach concealed animals.",
+        "fun_fact": "Commonly called the 'Westie.'"
+      },
+      "after": {
+        "historical_purpose": "Bred to hunt rats and other vermin, searching rocky ground and underground hiding places. Their compact size and persistence helped them reach concealed animals.",
+        "fun_fact": "The Westie's fluffy appearance hides a hard outer coat over a softer undercoat."
+      },
+      "sources": [
+        "https://cdn.akc.org/WestHighlandWhiteTerrier.pdf"
+      ]
+    },
+    {
+      "breed_id": "whippet",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "Developed to chase rabbits and other small game by sight. Their light, streamlined bodies and quick acceleration suited fast pursuits across open ground.",
+        "fun_fact": "Whippets are extremely fast and are often called the 'poor man's racehorse'."
+      },
+      "after": {
+        "historical_purpose": "Developed to chase rabbits and other small game by sight. Their light, streamlined bodies and quick acceleration suited fast pursuits across open ground.",
+        "fun_fact": "Whippets are extremely fast and are often called the 'poor man's racehorse'."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "wire_fox_terrier",
+      "status": "revised",
+      "reason": "Replace vague dog-show claim with a specific breed distinction.",
+      "before": {
+        "historical_purpose": "Bred to accompany fox hunts and drive foxes from underground dens. Their small size and tenacity allowed them to follow quarry where larger hounds could not.",
+        "fun_fact": "Famous for appearances in dog shows, especially Crufts."
+      },
+      "after": {
+        "historical_purpose": "Bred to accompany fox hunts and drive foxes from underground dens. Their small size and tenacity allowed them to follow quarry where larger hounds could not.",
+        "fun_fact": "Wire and Smooth Fox Terriers were once treated as one breed, but are now recognized separately."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/wire-fox-terrier/"
+      ]
+    },
+    {
+      "breed_id": "wirehaired_dachshund",
+      "status": "revised",
+      "reason": "Remove repeated rough-cover hunting and coat protection.",
+      "before": {
+        "historical_purpose": "Bred to track badgers and other burrowing game, following them underground. Their wiry coat offered extra protection while working through rough cover.",
+        "fun_fact": "The Wirehaired Dachshund has a coarse double coat and distinctive facial furnishings developed for hunting in rough cover."
+      },
+      "after": {
+        "historical_purpose": "Bred to track badgers and other burrowing game, following them underground. Their wiry coat offered extra protection while working through rough cover.",
+        "fun_fact": "The Wirehaired Dachshund's beard and bushy eyebrows give it a distinctly different face from smooth and longhaired Dachshunds."
+      },
+      "sources": [
+        "https://www.akc.org/dog-breeds/dachshund/"
+      ]
+    },
+    {
+      "breed_id": "xoloitzcuintli",
+      "status": "retained",
+      "reason": "Reviewed pair: purpose and trivia provide distinct information; no material rewrite needed.",
+      "before": {
+        "historical_purpose": "An ancient Mexican companion and watchdog with a special place in Aztec culture, where it was associated with the god Xolotl.",
+        "fun_fact": "Xolos come in toy, miniature, and standard sizes, and each size can be hairless or coated. The height and weight ranges here cover all three sizes."
+      },
+      "after": {
+        "historical_purpose": "An ancient Mexican companion and watchdog with a special place in Aztec culture, where it was associated with the god Xolotl.",
+        "fun_fact": "Xolos come in toy, miniature, and standard sizes, and each size can be hairless or coated. The height and weight ranges here cover all three sizes."
+      },
+      "sources": []
+    },
+    {
+      "breed_id": "yorkshire_terrier",
+      "status": "revised",
+      "reason": "Trivia repeated mill ratting.",
+      "before": {
+        "historical_purpose": "Originally used to catch rats in workplaces such as mills, then became popular companions. Their small size helped them reach tight spaces where rodents hid.",
+        "fun_fact": "Yorkies were originally bred to catch rats in clothing mills."
+      },
+      "after": {
+        "historical_purpose": "Originally used to catch rats in workplaces such as mills, then became popular companions. Their small size helped them reach tight spaces where rodents hid.",
+        "fun_fact": "Yorkie puppies are born black and tan; their coat colouring changes as they mature."
+      },
+      "sources": [
+        "https://www.akc.org/expert-advice/training/yorkie-puppy-first-year-training-timeline/"
+      ]
+    }
+  ]
+}

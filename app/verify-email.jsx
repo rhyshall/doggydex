@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { onAuthStateChanged, reload } from 'firebase/auth';
 import { useRouter } from 'expo-router';
+import { useNavigationState } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { ThemedText } from '@/components/themed-text';
@@ -16,6 +17,17 @@ import { getUserProfileUsername, hasUsername, upsertUserProfile } from '@/lib/us
 export default function VerifyEmailScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const routeNames = useNavigationState(state => state.routeNames);
+  const [destination, setDestination] = useState(null);
+  const navigatingRef = useRef(false);
+  useEffect(() => {
+    if (!destination || navigatingRef.current || auth.currentUser?.uid !== destination.uid) return;
+    if (!routeNames.includes(destination.name)) return;
+    // Token/auth listeners can finish before Stack.Protected registers the route.
+    // Dispatch only against the committed navigator, and only once.
+    navigatingRef.current = true;
+    router.replace(destination.href);
+  }, [destination, routeNames, router]);
   const [user, setUser] = useState(null);
   const [busy, setBusy] = useState(false);
   const [sending, setSending] = useState(false);
@@ -27,15 +39,15 @@ export default function VerifyEmailScreen() {
   const remaining = Math.max(0, Math.ceil((sentAt + VERIFICATION_RESEND_DELAY - now) / 1000));
 
   const continueAfterVerification = useCallback(async (currentUser) => {
-    if (requiresEmailVerification(currentUser)) return;
+    if (requiresEmailVerification(currentUser) || navigatingRef.current || auth.currentUser?.uid !== currentUser.uid) return;
     await currentUser.getIdToken(true);
     if (!mounted.current || auth.currentUser?.uid !== currentUser.uid) return;
     await upsertUserProfile(currentUser);
     const username = await getUserProfileUsername(currentUser.uid);
     if (mounted.current && auth.currentUser?.uid === currentUser.uid) {
-      router.replace(hasUsername(username) ? '/' : '/username-setup');
+      setDestination({ uid: currentUser.uid, name: hasUsername(username) ? '(tabs)' : 'username-setup', href: hasUsername(username) ? '/' : '/username-setup' });
     }
-  }, [router]);
+  }, []);
 
   const send = useCallback(async (currentUser) => {
     if (!currentUser || auth.currentUser?.uid !== currentUser.uid) return;
@@ -48,8 +60,9 @@ export default function VerifyEmailScreen() {
       setNotice('Verification email sent.');
     } catch (error) {
       if (mounted.current && auth.currentUser?.uid === currentUser.uid) {
+        if (error?.code === 'auth/too-many-requests') { setSentAt(Date.now()); setNow(Date.now()); }
         setNotice(error?.code === 'auth/too-many-requests'
-          ? ''
+          ? 'Too many requests. Please wait before resending.'
           : 'Could not send the email. Check your connection and try again.');
       }
     } finally { if (mounted.current) setSending(false); }
@@ -57,7 +70,7 @@ export default function VerifyEmailScreen() {
 
   const check = useCallback(async (showNotice = true) => {
     const currentUser = auth.currentUser;
-    if (!currentUser || checkingRef.current) return;
+    if (!currentUser || checkingRef.current || navigatingRef.current) return;
     checkingRef.current = true;
     setBusy(true);
     try {
@@ -78,7 +91,7 @@ export default function VerifyEmailScreen() {
     mounted.current = true;
     finishSignInTransition();
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      if (!currentUser) { router.replace('/login'); return; }
+      if (!currentUser) { setUser(null); setDestination({ uid: undefined, name: 'login', href: '/login' }); return; }
       setUser(currentUser);
       if (requiresEmailVerification(currentUser)) void send(currentUser);
       else void check(false);

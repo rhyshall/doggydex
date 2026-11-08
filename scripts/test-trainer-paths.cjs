@@ -59,7 +59,7 @@ for (const path of Object.keys(config.paths)) {
 }
 const existing = Object.fromEntries(Object.keys(config.breeds).map(id => [id, { discovered: true, unlockedCoats: ['legacy-coat'] }]));
 const graduation = harness('sleuth');
-const xpAtLevel = level => Array.from({ length: level - 1 }, (_, i) => 250 + i * 10).reduce((a, b) => a + b, 0);
+const xpAtLevel = level => Array.from({ length: level - 1 }, (_, i) => 225 + i * 9).reduce((a, b) => a + b, 0);
 graduation.setXP(xpAtLevel(9));
 for (let tier = 2; tier <= 4; tier++) { graduation.act('sync'); graduation.act('ack-tier'); if (tier === 4) graduation.act('ack-leaderboard'); }
 assert.equal(graduation.act('sync'), null, 'Graduation waits for Tier 5');

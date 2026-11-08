@@ -1,0 +1,426 @@
+{
+  "irish_water_spaniel": {
+    "fun_fact": "The Irish Water Spaniel's tapering rat tail has short curls at its base, then smooth hair along the rest of its length.",
+    "reason": "Remove repeated curly-coat information and explain the distinctive tail.",
+    "source": "https://images.akc.org/pdf/judges/Irish_Water_Spaniel.pdf"
+  },
+  "briard": {
+    "fun_fact": "A Briard's long tail ends in a distinctive J-shaped curve.",
+    "reason": "Replace a generic herding-and-coat description with a specific identifying feature.",
+    "source": "https://cdn.akc.org/Briard_club_flyer.pdf"
+  },
+  "west_highland_white_terrier": {
+    "fun_fact": "The Westie's fluffy appearance hides a hard outer coat over a softer undercoat.",
+    "reason": "Replace nickname-only trivia with a useful coat-texture fact.",
+    "source": "https://cdn.akc.org/WestHighlandWhiteTerrier.pdf"
+  },
+  "german_shepherd": {
+    "fun_fact": "German Shepherds Rin Tin Tin and Strongheart became famous film stars, helping introduce the breed to audiences around the world.",
+    "reason": "Trivia repeated protection and service work.",
+    "source": "https://www.akc.org/expert-advice/dog-breeds/german-shepherd-dog-history/"
+  },
+  "belgian_malinois": {
+    "fun_fact": "The Malinois takes its name from Malines, the French name for the Belgian city of Mechelen.",
+    "reason": "Trivia repeated protection work.",
+    "source": "https://www.akc.org/expert-advice/dog-breeds/belgian-malinois-history/"
+  },
+  "sussex_spaniel": {
+    "fun_fact": "The Sussex Spaniel's coat is golden liver: a rich brown with golden highlights, rather than the gold of a Golden Retriever.",
+    "reason": "Correct misleading golden-coat description.",
+    "source": "https://www.sussexspaniels.org.uk/about-the-breed/"
+  },
+  "dandie_dinmont_terrier": {
+    "fun_fact": "The breed is named after Dandie Dinmont, a terrier-owning character in Sir Walter Scott's novel Guy Mannering.",
+    "reason": "Complete the vague literary reference.",
+    "source": "https://www.akc.org/expert-advice/dog-breeds/dandie-dinmont-terrier-history/"
+  },
+  "kerry_blue_terrier": {
+    "fun_fact": "Kerry Blue Terrier puppies are born black; their coats gradually lighten into blue-grey shades as they mature.",
+    "reason": "Expand a bare coat description into a distinctive developmental fact.",
+    "source": "https://www.akc.org/expert-advice/lifestyle/fun-facts-kerry-blue-terrier/"
+  },
+  "basset_fauve_de_bretagne": {
+    "fun_fact": "Fauve refers to the breed's fawn colouring, while Bretagne is the French name for Brittany.",
+    "reason": "Trivia repeated hunting identity; explain the breed name instead.",
+    "source": "https://www.akc.org/expert-advice/dog-breeds/basset-fauve-de-bretagne-history/"
+  },
+  "glen_of_imaal_terrier": {
+    "fun_fact": "This terrier takes its name from the Glen of Imaal, a valley in Ireland's Wicklow Mountains.",
+    "reason": "Replace generic courage and loyalty with a specific geographic fact.",
+    "source": "https://www.akc.org/expert-advice/lifestyle/fun-facts-glen-of-imaal-terrier/"
+  },
+  "cavalier_king_charles_spaniel": {
+    "fun_fact": "The chestnut-and-white Blenheim coat pattern is named after Blenheim Palace, where spaniels with those colours were bred.",
+    "reason": "Replace generic affectionate-companion wording with a distinct coat-history fact.",
+    "source": "https://www.akc.org/expert-advice/dog-breeds/fun-facts-cavalier-king-charles-spaniel/"
+  },
+  "australian_cattle_dog": {
+    "fun_fact": "Blue Heelers and Red Heelers are the same breed: Australian Cattle Dogs with different coat colours.",
+    "reason": "Expand a nickname-only fact into a useful distinction.",
+    "source": "https://cdn.akc.org/AustralianCattleDog-club-flier.pdf"
+  },
+  "bolognese": {
+    "fun_fact": "The Bolognese takes its name from Bologna, the Italian city where the breed was developed.",
+    "reason": "Remove repeated companion role and vague rarity claim.",
+    "source": "https://www.akc.org/dog-breeds/bolognese/"
+  },
+  "puli": {
+    "fun_fact": "Puli puppies are not born with cords. Their soft puppy coats develop the familiar rope-like strands as they mature.",
+    "reason": "Replace repeated herding and coat protection with coat development.",
+    "source": "https://www.akc.org/expert-advice/dog-breeds/puli-history/"
+  },
+  "schapendoes": {
+    "fun_fact": "A shaggy topknot, moustache, and beard give the Schapendoes its distinctive tousled face.",
+    "reason": "Remove repeated herding and agility information.",
+    "source": "https://images.akc.org/pdf/FSS_Breed_Standards_as_of_09.06.17.pdf"
+  },
+  "akita": {
+    "fun_fact": "In Japan, Akitas symbolize good health, happiness, and a long life.",
+    "reason": "Trivia repeated hunting and guarding.",
+    "source": "https://www.akc.org/dog-breeds/akita/"
+  },
+  "alaskan_malamute": {
+    "fun_fact": "The Malamute's thick, plumed tail is carried over its back, one of its most recognizable features.",
+    "reason": "Trivia repeated heavy sled hauling.",
+    "source": "https://www.akc.org/dog-breeds/alaskan-malamute/"
+  },
+  "american_cocker_spaniel": {
+    "fun_fact": "The American Cocker Spaniel is the smallest breed in the American Kennel Club's Sporting Group.",
+    "reason": "Trivia repeated bird hunting.",
+    "source": "https://www.akc.org/dog-breeds/cocker-spaniel/"
+  },
+  "american_water_spaniel": {
+    "fun_fact": "The American Water Spaniel is Wisconsin's official state dog.",
+    "reason": "Replace another hunting description with a cultural fact; omit inconsistent dates in sources.",
+    "source": "https://www.akc.org/dog-breeds/american-water-spaniel/"
+  },
+  "anatolian_shepherd_dog": {
+    "fun_fact": "When alert, an Anatolian Shepherd can carry its tail curled over its back like a wheel.",
+    "reason": "Remove distracting height-statistics commentary from the existing fact.",
+    "source": "https://images.akc.org/pdf/breeds/standards/AnatolianShepherdDog.pdf"
+  },
+  "australian_shepherd": {
+    "fun_fact": "Despite its name, the Australian Shepherd was developed in the western United States.",
+    "reason": "Trivia repeated herding ability.",
+    "source": "https://www.akc.org/expert-advice/dog-breeds/australian-shepherd-history/"
+  },
+  "barbet": {
+    "fun_fact": "The Barbet gets its name from the French word barbe, meaning beard, after the hair around its muzzle.",
+    "reason": "Trivia repeated water work and curly coat already described in purpose.",
+    "source": "https://www.akc.org/expert-advice/dog-breeds/barbet-2020-new-akc-recognized-breed/"
+  },
+  "basset_hound": {
+    "fun_fact": "The name Basset comes from the French word bas, meaning low, a nod to the breed's short stature.",
+    "reason": "Replace unsupported second-best scent ranking and repeated scent ability.",
+    "source": "https://cdn.akc.org/BassetHound-club-flier.pdf"
+  },
+  "beagle": {
+    "fun_fact": "The American Kennel Club recognizes two Beagle size varieties: up to 13 inches tall, and over 13 up to 15 inches.",
+    "reason": "Trivia repeated scenting ability.",
+    "source": "https://images.akc.org/pdf/breeds/standards/Beagle.pdf"
+  },
+  "bernese_mountain_dog": {
+    "fun_fact": "Of Switzerland's four Sennenhund breeds, the Bernese is the only one with a long coat.",
+    "reason": "Trivia repeated pulling carts.",
+    "source": "https://www.akc.org/dog-breeds/bernese-mountain-dog/"
+  },
+  "bichon_frise": {
+    "fun_fact": "The French name Bichon Frise refers to a curly-haired lapdog, a fitting description of its fluffy coat.",
+    "reason": "Replace unqualified hypoallergenic claim.",
+    "source": "https://cdn.akc.org/BichonFrise-club-flyer.pdf"
+  },
+  "bloodhound": {
+    "fun_fact": "The name Bloodhound refers to its carefully maintained, 'blooded' ancestry, rather than a taste for blood.",
+    "reason": "Trivia repeated scent-tracking ability.",
+    "source": "https://www.akc.org/dog-breeds/Bloodhound/"
+  },
+  "blue_picardy_spaniel": {
+    "fun_fact": "Blue Picardy puppies are mostly white-grey at birth; their blue-grey roan colouring fills in as they mature.",
+    "reason": "Replace repeated wet-terrain hunting with a specific coat-development fact.",
+    "source": "https://www.ckc.ca/en/Choosing-a-Dog/Choosing-a-Breed/Sporting-Dogs/Spaniel-Blue-Picardy"
+  },
+  "border_collie": {
+    "fun_fact": "A Border Collie named Chaser learned the names of more than 1,000 objects.",
+    "reason": "Replace a blanket intelligence ranking with a documented individual example.",
+    "source": "https://www.akc.org/expert-advice/news/how-much-language-do-dogs-really-understand/"
+  },
+  "border_terrier": {
+    "fun_fact": "The breed standard compares the Border Terrier's distinctive head shape to an otter's.",
+    "reason": "Trivia repeated fox hunting.",
+    "source": "https://images.akc.org/pdf/breeds/standards/BorderTerrier.pdf"
+  },
+  "boston_terrier": {
+    "historical_purpose": "Developed from bulldog-and-terrier crosses with a fighting background, then bred in Boston into smaller companion dogs.",
+    "reason": "Add missing early context without changing the separate tuxedo-coat trivia.",
+    "source": "https://cdn.akc.org/Boston_Terrier-club_flyer.pdf"
+  },
+  "boxer": {
+    "fun_fact": "Some brindle Boxers have such dense dark striping that they appear almost black, a pattern often called reverse brindle.",
+    "reason": "Replace generic child-friendliness and gentle-giant wording with a concrete visual fact.",
+    "source": "https://cdn.akc.org/Boxer-club-flier.pdf"
+  },
+  "brittany": {
+    "fun_fact": "The American Kennel Club shortened the breed's official name from Brittany Spaniel to Brittany in 1982.",
+    "reason": "Trivia repeated hunting and incorrectly emphasized flushing rather than pointing.",
+    "source": "https://www.akc.org/dog-breeds/brittany/"
+  },
+  "bullmastiff": {
+    "fun_fact": "The Bullmastiff was developed by crossing Bulldogs with Mastiffs, combining two breeds in both its ancestry and its name.",
+    "reason": "Trivia repeated protecting estates from poachers.",
+    "source": "https://www.akc.org/dog-breeds/bullmastiff/"
+  },
+  "cane_corso": {
+    "fun_fact": "In Italian, the plural of Cane Corso is Cani Corsi.",
+    "reason": "Trivia repeated guarding and hunting.",
+    "source": "https://www.akc.org/dog-breeds/cane-corso/"
+  },
+  "cardigan_welsh_corgi": {
+    "fun_fact": "Cardigan and Pembroke Welsh Corgis are distinct breeds from different parts of Wales, rather than two varieties of one breed.",
+    "reason": "Replace misleading implication that Pembrokes never have long tails.",
+    "source": "https://www.akc.org/expert-advice/lifestyle/cardigan-welsh-corgi-pembroke-welsh-corgi/"
+  },
+  "chesapeake_bay_retriever": {
+    "fun_fact": "Chesapeake Bay Retrievers have distinctive yellow or amber eyes that complement their earthy coat colours.",
+    "reason": "Trivia repeated cold-water retrieving.",
+    "source": "https://www.akc.org/dog-breeds/chesapeake-bay-retriever/"
+  },
+  "chow_chow": {
+    "fun_fact": "The Chow Chow's lionlike mane and blue-black tongue are two of its most distinctive features.",
+    "reason": "Trim a long, generic temperament paragraph to its useful identifying fact.",
+    "source": "https://www.akc.org/dog-breeds/chow-chow/"
+  },
+  "dachshund": {
+    "fun_fact": "Dachshunds come in three coat types: smooth, longhaired, and wirehaired.",
+    "reason": "Trivia repeated badger hunting and body adaptations.",
+    "source": "https://www.akc.org/expert-advice/lifestyle/fun-facts-dachshund/"
+  },
+  "dalmatian": {
+    "fun_fact": "A Dalmatian's familiar spots develop after birth. Larger coloured patches, unlike spots, can already be present in newborn puppies.",
+    "reason": "Trivia repeated carriage work; distinguish spots from congenital patches accurately.",
+    "source": "https://www.akc.org/expert-advice/dog-breeding/what-makes-dalmatian-spots/"
+  },
+  "doberman_pinscher": {
+    "fun_fact": "The breed is named after Louis Dobermann, a German tax collector who helped develop it.",
+    "reason": "Trivia repeated personal protection.",
+    "source": "https://www.akc.org/expert-advice/dog-breeds/doberman-pinscher-history/"
+  },
+  "dogo_argentino": {
+    "fun_fact": "The Dogo Argentino's coat is white, but its breed standard allows a small dark patch near one eye.",
+    "reason": "Trivia repeated big-game hunting.",
+    "source": "https://www.akc.org/dog-breeds/dogo-argentino/"
+  },
+  "english_bulldog": {
+    "fun_fact": "A Bulldog's small ears fold back in a shape called a rose ear, unlike the upright bat ears of a French Bulldog.",
+    "reason": "Both fields repeated bull-baiting and its prohibition.",
+    "source": "https://www.akc.org/expert-advice/dog-breeds/french-bulldog-became-popular-dog/"
+  },
+  "english_cocker_spaniel": {
+    "fun_fact": "English Cocker Spaniels can have roan coats, where white and coloured hairs mingle to create a softly speckled appearance.",
+    "reason": "Replace another hunting reference with a useful coat-pattern explanation.",
+    "source": "https://englishcocker.org/whats-the-difference/"
+  },
+  "english_pointer": {
+    "fun_fact": "Viewed from the side, the Pointer has a slightly concave muzzle, a feature described as a dish-shaped face.",
+    "reason": "Trivia repeated the pointing stance explained in purpose.",
+    "source": "https://www.royalkennelclub.com/breed-standards/gundog/pointer/"
+  },
+  "english_springer_spaniel": {
+    "fun_fact": "Springers and Cockers once came from the same spaniel litters, with the larger puppies classified as Springers.",
+    "reason": "Trivia repeated scenting and hunting.",
+    "source": "https://www.akc.org/expert-advice/dog-breeds/fun-facts-english-springer-spaniel/"
+  },
+  "finnish_spitz": {
+    "fun_fact": "The Finnish Spitz is Finland's national dog.",
+    "reason": "Keep the distinct cultural fact and remove repeated barking-and-hunting information.",
+    "source": "https://www.akc.org/dog-breeds/finnish-spitz/"
+  },
+  "german_pinscher": {
+    "fun_fact": "The German Pinscher and Standard Schnauzer developed from smooth-coated and wirehaired types of the old German Pinscher.",
+    "reason": "Replace a bare ancestry claim with clearer, supported breed history.",
+    "source": "https://www.akc.org/expert-advice/dog-breeds/german-pinscher-history/"
+  },
+  "german_shorthaired_pointer": {
+    "fun_fact": "A German Shorthaired Pointer's coat can be solid, patched, ticked, or roan, with markings in liver-brown or black.",
+    "reason": "Trivia repeated versatile land-and-water hunting.",
+    "source": "https://www.akc.org/dog-breeds/german-shorthaired-pointer/"
+  },
+  "german_wirehaired_pointer": {
+    "fun_fact": "Bushy eyebrows and a wiry beard give the German Wirehaired Pointer its distinctive, scruffy expression.",
+    "reason": "Remove hunting and general coat information already covered by purpose.",
+    "source": "https://www.akc.org/expert-advice/lifestyle/fun-facts-german-wirehaired-pointer/"
+  },
+  "great_pyrenees": {
+    "fun_fact": "Great Pyrenees have double dewclaws on each hind leg: two extra digits above each rear paw.",
+    "reason": "Trivia repeated livestock guarding.",
+    "source": "https://images.akc.org/pdf/breeds/standards/GreatPyrenees.pdf"
+  },
+  "havanese": {
+    "fun_fact": "The Havanese is Cuba's national dog and has also been known as the Havana Silk Dog.",
+    "reason": "Remove repeated companion role while adding a historical name.",
+    "source": "https://cdn.akc.org/Havenese-club-flier.pdf"
+  },
+  "irish_wolfhound": {
+    "fun_fact": "The Irish Wolfhound is the tallest breed recognized by the American Kennel Club.",
+    "reason": "Remove repeated wolf hunting and qualify the height superlative.",
+    "source": "https://www.akc.org/dog-breeds/irish-wolfhound/"
+  },
+  "italian_greyhound": {
+    "fun_fact": "The Italian Greyhound is the smallest sighthound, usually standing just 13 to 15 inches at the shoulder.",
+    "reason": "Trivia repeated its companion role.",
+    "source": "https://www.akc.org/expert-advice/lifestyle/fun-facts-italian-greyhound/"
+  },
+  "jack_russell_terrier": {
+    "fun_fact": "Jack Russell Terriers have smooth, rough, or broken coats; a broken coat combines shorter hair with rougher furnishings.",
+    "reason": "Remove repeated fox hunting and an unsupported five-times-height jumping claim.",
+    "source": "https://www.therealjackrussell.com/advice/coat.php"
+  },
+  "japanese_chin": {
+    "fun_fact": "Japanese Chins often wash their faces with their paws, a grooming habit that looks surprisingly catlike.",
+    "reason": "Trivia repeated aristocratic companionship.",
+    "source": "https://www.akc.org/expert-advice/lifestyle/facts-japanese-chin/"
+  },
+  "kooikerhondje": {
+    "fun_fact": "Many Kooikerhondjes have long black hair at their ear tips, affectionately called earrings.",
+    "reason": "Replace repeated duck-hunting information with a distinctive feature.",
+    "source": "https://www.akc.org/expert-advice/dog-breeds/fun-facts-nederlandse-kooikerhondje/"
+  },
+  "lhasa_apso": {
+    "fun_fact": "The Lhasa Apso's Tibetan name, Apso Seng-kyi, is often translated as bearded lion dog.",
+    "reason": "Trivia repeated indoor watchdog work.",
+    "source": "https://www.akc.org/expert-advice/lifestyle/lhasa-apso-history-tibetan-watchdogs/"
+  },
+  "newfoundland": {
+    "fun_fact": "A Newfoundland named Seaman travelled with Meriwether Lewis on the Lewis and Clark expedition.",
+    "reason": "Trivia repeated swimming and rescue work.",
+    "source": "https://www.nps.gov/people/seaman.htm"
+  },
+  "norfolk_terrier": {
+    "fun_fact": "Norfolk Terriers have folded ears; their close relatives, Norwich Terriers, have upright ears.",
+    "reason": "Trivia repeated hunting ability.",
+    "source": "https://www.akc.org/dog-breeds/norfolk-terrier/"
+  },
+  "norwegian_elkhound": {
+    "fun_fact": "The Norwegian name elghund means moose dog. The word elk refers to moose in European usage, which explains the English breed name.",
+    "reason": "Replace repeated hunting description with a useful naming clarification.",
+    "source": "https://www.akc.org/expert-advice/dog-breeds/norwegian-elkhound-facts/"
+  },
+  "norwich_terrier": {
+    "fun_fact": "Norwich and Norfolk Terriers were once classified together; the American Kennel Club recognized them as separate breeds in 1979.",
+    "reason": "Trivia repeated rat hunting; avoid duplicating Norfolk's ear comparison.",
+    "source": "https://www.akc.org/expert-advice/lifestyle/fun-facts-norfolk-terriers/"
+  },
+  "nova_scotia_duck_tolling_retriever": {
+    "fun_fact": "The Nova Scotia Duck Tolling Retriever is the smallest retriever breed recognized by the American Kennel Club.",
+    "reason": "Both fields explained the same tolling behaviour.",
+    "source": "https://www.akc.org/dog-breeds/nova-scotia-duck-tolling-retriever/"
+  },
+  "otterhound": {
+    "fun_fact": "Otterhounds have webbing between their toes, a distinctive feature of their large paws.",
+    "reason": "Trivia repeated otter hunting; focus on anatomy rather than another account of water work.",
+    "source": "https://images.akc.org/pdf/archives/AKD_2.20_OHCA.pdf"
+  },
+  "pekingese": {
+    "fun_fact": "The Pekingese has a characteristic rolling walk, with its body swaying gently from side to side.",
+    "reason": "Trivia repeated imperial companionship.",
+    "source": "https://www.akc.org/expert-advice/lifestyle/fun-facts-pekingese/"
+  },
+  "poodle": {
+    "fun_fact": "The American Kennel Club recognizes three Poodle sizes: Standard, Miniature, and Toy, all with the same basic proportions.",
+    "reason": "Trivia repeated water retrieving.",
+    "source": "https://www.akc.org/dog-breeds/poodle-standard/"
+  },
+  "portuguese_water_dog": {
+    "fun_fact": "Portuguese Water Dogs can have either curly or wavy coats, and are traditionally shown in a lion clip or a retriever clip.",
+    "reason": "Trivia repeated fishing duties almost verbatim.",
+    "source": "https://www.akc.org/dog-breeds/portuguese-water-dog/"
+  },
+  "pug": {
+    "fun_fact": "The Pug is often described by the Latin phrase multum in parvo, meaning a lot in a little.",
+    "reason": "Trivia repeated Chinese court companionship.",
+    "source": "https://www.akc.org/wp-content/uploads/2021/07/Pug-dog-Study-Guide.pdf"
+  },
+  "rat_terrier": {
+    "fun_fact": "Rat Terriers come in two size divisions: Miniature and Standard.",
+    "reason": "Trivia repeated farm vermin control and general working traits.",
+    "source": "https://www.akc.org/dog-breeds/rat-terrier/"
+  },
+  "rottweiler": {
+    "fun_fact": "The Rottweiler takes its name from the German town of Rottweil, where the breed became well established.",
+    "reason": "Trivia repeated cattle driving and guarding.",
+    "source": "https://www.akc.org/expert-advice/dog-breeds/rottweiler-history/"
+  },
+  "saint_bernard": {
+    "historical_purpose": "Kept at the Great St Bernard Hospice as watchdogs and companions, they became renowned for finding and helping travellers in the Alps.",
+    "fun_fact": "The familiar image of a Saint Bernard carrying a little brandy barrel came from an 1820 painting, rather than actual rescue equipment.",
+    "reason": "Both fields repeated Alpine rescue; clarify early roles and replace duplicate with a documented myth correction.",
+    "source": "https://www.akc.org/expert-advice/dog-breeds/saint-bernard-history/",
+    "additionalSources": [
+      "https://www.akc.org/expert-advice/dog-breeds/dog-breeds-beloved-monks/"
+    ]
+  },
+  "samoyed": {
+    "fun_fact": "The Samoyed's upturned mouth corners create its famous Sammy smile.",
+    "reason": "Keep the distinctive expression and remove repeated reindeer herding.",
+    "source": "https://www.akc.org/wp-content/uploads/2024/05/Samoyed-Illustrated-Standard.pdf"
+  },
+  "scottish_deerhound": {
+    "fun_fact": "Novelist Sir Walter Scott was a devoted Deerhound owner and praised the breed as a perfect creature of heaven.",
+    "reason": "Trivia repeated deer hunting.",
+    "source": "https://www.akc.org/expert-advice/dog-breeds/scottish-deerhound-history/"
+  },
+  "sealyham_terrier": {
+    "fun_fact": "The Sealyham Terrier takes its name from the Welsh estate where Captain John Edwardes developed the breed.",
+    "reason": "Trivia repeated fox and badger hunting.",
+    "source": "https://www.akc.org/expert-advice/dog-breeds/sealyham-terrier-history/"
+  },
+  "shetland_sheepdog": {
+    "fun_fact": "Despite the resemblance, the Shetland Sheepdog is a distinct breed, not a miniature Rough Collie.",
+    "reason": "Trivia repeated herding ability.",
+    "source": "https://www.akc.org/expert-advice/dog-breeds/collie-versus-shetland-sheepdog-tell-difference/"
+  },
+  "shih_tzu": {
+    "fun_fact": "Shih Tzu means little lion, while its face-framing hair also earned it the nickname chrysanthemum-faced dog.",
+    "reason": "Trivia repeated royal companionship.",
+    "source": "https://www.akc.org/expert-advice/dog-breeds/shih-tzus-purpose-please-people-thousand-years/"
+  },
+  "siberian_husky": {
+    "fun_fact": "Siberian Huskies can have blue eyes, brown eyes, one of each, or even two colours within the same eye.",
+    "reason": "Trivia repeated long-distance sled pulling.",
+    "source": "https://www.akc.org/expert-advice/lifestyle/fun-facts-siberian-husky/"
+  },
+  "spanish_water_dog": {
+    "fun_fact": "A Spanish Water Dog's woolly curls can form cords as the coat grows, giving it a rope-like appearance.",
+    "reason": "Trivia repeated herding and water work.",
+    "source": "https://www.akc.org/expert-advice/dog-breeds/meet-the-corded-breeds/"
+  },
+  "spinone_italiano": {
+    "fun_fact": "The Spinone's soft eyes, shaggy eyebrows, and beard give it an expression often described as almost human.",
+    "reason": "Trivia repeated pointing and rough-terrain hunting.",
+    "source": "https://www.akc.org/dog-breeds/spinone-italiano/"
+  },
+  "staffordshire_bull_terrier": {
+    "fun_fact": "A Staffordshire Bull Terrier's ears may fold back in a rose shape or stand partly upright with folded tips.",
+    "reason": "Replace the misleading nanny-dog label with a concrete breed feature.",
+    "source": "https://cdn.akc.org/StaffordshireBullTerrier-club-flier.pdf"
+  },
+  "tibetan_spaniel": {
+    "fun_fact": "Despite its name, the Tibetan Spaniel is not part of the traditional European spaniel family.",
+    "reason": "Trivia repeated monastery companionship and watchdog duties.",
+    "source": "https://www.akc.org/expert-advice/dog-breeds/tibetan-spaniel-history-sacred-dogs-buddhist-monks/"
+  },
+  "wire_fox_terrier": {
+    "fun_fact": "Wire and Smooth Fox Terriers were once treated as one breed, but are now recognized separately.",
+    "reason": "Replace vague dog-show claim with a specific breed distinction.",
+    "source": "https://www.akc.org/dog-breeds/wire-fox-terrier/"
+  },
+  "wirehaired_dachshund": {
+    "fun_fact": "The Wirehaired Dachshund's beard and bushy eyebrows give it a distinctly different face from smooth and longhaired Dachshunds.",
+    "reason": "Remove repeated rough-cover hunting and coat protection.",
+    "source": "https://www.akc.org/dog-breeds/dachshund/"
+  },
+  "yorkshire_terrier": {
+    "fun_fact": "Yorkie puppies are born black and tan; their coat colouring changes as they mature.",
+    "reason": "Trivia repeated mill ratting.",
+    "source": "https://www.akc.org/expert-advice/training/yorkie-puppy-first-year-training-timeline/"
+  }
+}

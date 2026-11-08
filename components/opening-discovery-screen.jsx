@@ -1,11 +1,10 @@
 import { TRAINER_CLASS_PRESENTATION } from '@/lib/trainer-class-presentation';
-import { MysteryFriends } from './mystery-friends';
 import { OnboardingClassCards } from './onboarding-class-cards';
 import { DoggyDexTheme } from '@/constants/theme';
 import { config as pathConfig, starterPath } from '@/lib/trainer-path-rules';
 import { advanceTrainerPath, loadTrainerPathCatalog } from '@/lib/trainer-path-store';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Animated, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -21,7 +20,7 @@ import { loadFirstDiscoveryCatalog } from '@/lib/first-discovery-store';
 import { STARTER_POOL, OPENING_ROUNDS, getDiscoveryRarity, getStarterCategory } from '@/lib/opening-discovery-rules';
 import baseTiers from '@/data/opening-breed-tiers.json';
 import { getLocalImgAsset } from '@/lib/local-image-assets';
-import { playTouchSound } from '@/lib/audio-manager';
+import { startLobbyMusic, playTouchSound } from '@/lib/audio-manager';
 
 const CATEGORIES = {
   companion: { name: 'Companion', icon: 'favorite', ability: 'Make a Friend', description: 'Sociable · Keep one extra friend.' },
@@ -35,13 +34,6 @@ const SELECTION_STYLES = {
   sleuth: { accent: '#507A94', tint: '#EDF3F7', subtitle: 'Clever & Curious' },
   adventurer: { accent: '#587C60', tint: '#EBF3E7', subtitle: 'Bold & Spirited' },
 };
-
-// Keep labels readable while giving short names a little more emphasis.
-function discoveryNameFontSize(name) {
-  const longestWord = Math.max(...name.split(/\s+/).map(word => word.length));
-  if (name.length > 20 || longestWord > 12) return 12;
-  return name.length > 12 || longestWord > 9 ? 13 : 14;
-}
 
 function SelectionEntrance({ children, style, reduced, selected, delay = 0 }) {
   const progress = useRef(new Animated.Value(1)).current;
@@ -73,17 +65,26 @@ export function OpeningDiscoveryScreen({ user, profile: incomingProfile }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
+  const { fontScale } = useWindowDimensions();
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  const initialPathState = useRef(incomingProfile.trainerPathState);
   const [catalog, setCatalog] = useState(null);
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [pendingAction, setPendingAction] = useState(null);
+  const [openingPickCounts, setOpeningPickCounts] = useState({});
+  const [pendingStarterId, setPendingStarterId] = useState(null);
   const busy = pendingAction !== null;
   const confirming = pendingAction === 'confirm';
   const [confirmedProfile, setConfirmedProfile] = useState(null);
   // Show committed picks and round completion without waiting for the listener.
   // A newer live revision always wins over a previous action's response.
   const profile = confirmedProfile?.uid === user.uid && (modern
-    ? confirmedProfile.profile.trainerPathState?.revision > liveProfile.trainerPathState?.revision
+    ? confirmedProfile.profile.trainerPathState?.revision > (liveProfile.trainerPathState?.revision ?? -1)
     : liveProfile.firstDiscoverySetup?.stage === 'choose')
     ? confirmedProfile.profile : liveProfile;
   const [preparedImage, setPreparedImage] = useState(null);
@@ -95,10 +96,15 @@ export function OpeningDiscoveryScreen({ user, profile: incomingProfile }) {
   if (persistedSetup?.stage !== 'wild-intro') previousSetup.current = persistedSetup;
   // Keep the completed collection visible while the next offer is saved.
   const setup = persistedSetup?.stage === 'wild-intro' ? previousSetup.current : persistedSetup;
-  const activeCategory = chosenCategory || categoryFor(setup?.selectedBreedId);
+  const selectedStarterId = pendingStarterId || setup?.selectedBreedId;
+  const activeCategory = chosenCategory || categoryFor(selectedStarterId);
   const category = CATEGORIES[profile.starterCategory];
   const stage = setup?.stage;
-  const picksRemaining = Math.max(0, (setup?.choiceTarget || 0) - (setup?.selections || []).filter(s => s.phase === setup?.phase).length);
+  useEffect(() => { if (stage) void startLobbyMusic(); }, [stage]);
+  const onOpeningSelectionCount = useCallback(count => {
+    setOpeningPickCounts(previous => previous[setup?.phase] === count ? previous : { ...previous, [setup?.phase]: count });
+  }, [setup?.phase]);
+  const picksRemaining = Math.max(0, (setup?.choiceTarget || 0) - (modern && openingPickCounts[setup?.phase] !== undefined ? openingPickCounts[setup?.phase] : (setup?.selections || []).filter(s => s.phase === setup?.phase).length));
   const preloadFirstDog = useCallback((breedId) => {
     const filename = catalog?.[breedId]?.coats[0]?.filename;
     if (!filename || imageRequest.current === breedId) return;
@@ -106,7 +112,7 @@ export function OpeningDiscoveryScreen({ user, profile: incomingProfile }) {
     // Decode into memory while the player considers their choice. This is
     // best-effort and must never block a save or the subsequent reveal.
     Image.loadAsync(getLocalImgAsset(filename)).then(image => {
-      if (imageRequest.current === breedId) setPreparedImage({ breedId, image });
+      if (mounted.current && imageRequest.current === breedId) setPreparedImage({ breedId, image });
     }).catch(() => { if (imageRequest.current === breedId) imageRequest.current = null; });
   }, [catalog]);
   useEffect(() => {
@@ -115,27 +121,45 @@ export function OpeningDiscoveryScreen({ user, profile: incomingProfile }) {
   useEffect(() => {
     let active = true;
     setError(null);
-    (modern ? loadTrainerPathCatalog() : loadFirstDiscoveryCatalog()).then(async loaded => {
-      const next = Object.fromEntries(Object.values(loaded).map(breed => [breed.id, { ...breed, tier: baseTiers.breeds[breed.id] ?? null }]));
-      if (modern) await advanceTrainerPath(user.uid, { type: 'prepare' });
-      else { const prepared = await advanceOpeningDiscovery(user.uid, next); await enterWildCards(user.uid, prepared, next); }
-      if (active) setCatalog(next);
-    }).catch(cause => { if (active) setError(cause.message || 'Could not load your discoveries.'); });
+    const load = async () => {
+      if (modern) {
+        // Account preparation does not depend on the public image catalog.
+        const [loaded, prepared] = await Promise.all([
+          loadTrainerPathCatalog(),
+          initialPathState.current ? Promise.resolve(null) : advanceTrainerPath(user.uid, { type: 'prepare' }),
+        ]);
+        if (!active) return;
+        if (prepared?.trainerPathState) {
+          initialPathState.current = prepared.trainerPathState;
+          setConfirmedProfile({ uid: user.uid, profile: { ...prepared, firstDiscoverySetup: prepared.trainerPathState } });
+        }
+        setCatalog(Object.fromEntries(Object.values(loaded).map(breed => [breed.id, { ...breed, tier: baseTiers.breeds[breed.id] ?? null }])));
+      } else {
+        const loaded = await loadFirstDiscoveryCatalog();
+        const next = Object.fromEntries(Object.values(loaded).map(breed => [breed.id, { ...breed, tier: baseTiers.breeds[breed.id] ?? null }]));
+        const prepared = await advanceOpeningDiscovery(user.uid, next);
+        await enterWildCards(user.uid, prepared, next);
+        if (active) setCatalog(next);
+      }
+    };
+    load().catch(cause => { if (active) setError(cause.message || 'Could not load your discoveries.'); });
     return () => { active = false; };
   }, [user.uid, attempt, modern]);
   async function act(type, extra = {}) {
     if (inFlight.current || !setup) return;
     inFlight.current = true;
+    if (type === 'select') setPendingStarterId(extra.breedId);
     setPendingAction(type); setError(null); playTouchSound();
     try {
       const saved = modern ? await advanceTrainerPath(user.uid, { type, revision: setup.revision, ...extra }) : await advanceOpeningDiscovery(user.uid, catalog, { type, stage, round: setup.round, ...extra });
       const next = modern ? { ...saved, firstDiscoverySetup: saved.trainerPathState } : await enterWildCards(user.uid, saved, catalog);
-      if (modern || type === 'confirm' && next.firstDiscoverySetup?.stage === 'first-reveal') {
+      if (!mounted.current) return;
+      if (modern || type === 'select' || type === 'confirm' && next.firstDiscoverySetup?.stage === 'first-reveal') {
         setConfirmedProfile({ uid: user.uid, profile: next });
       }
       if (next.firstDiscoverySetup?.stage === 'complete') router.replace(modern ? '/' : '/doggydex');
-    } catch (cause) { setError(cause.message || 'Your choice could not be saved. Please try again.'); }
-    finally { inFlight.current = false; setPendingAction(null); }
+    } catch (cause) { if (mounted.current) setError(cause.message || 'Your choice could not be saved. Please try again.'); }
+    finally { inFlight.current = false; if (mounted.current) { setPendingAction(null); setPendingStarterId(null); } }
   }
   const button = (label, type = 'continue', accent = false) => <Pressable accessibilityRole="button" disabled={busy} onPress={() => act(type)} style={({ pressed }) => [styles.button, accent && { backgroundColor: DoggyDexTheme.colors.primary }, accent && pressed && !busy && styles.confirmPressed, busy && styles.disabled]}><ThemedText style={styles.buttonText}>{busy ? 'Saving…' : label}</ThemedText></Pressable>;
   const last = setup?.selections?.[setup.selections.length - 1];
@@ -178,25 +202,25 @@ export function OpeningDiscoveryScreen({ user, profile: incomingProfile }) {
             const palette = SELECTION_STYLES[key];
             return <SelectionEntrance key={key} reduced={reduced} style={styles.category}>
               <View style={styles.grid}>{ids.map(id => {
-                const selected = setup.selectedBreedId === id;
+                const selected = selectedStarterId === id;
                 return <SelectionEntrance key={id} reduced={reduced} selected={selected} style={styles.starterSlot}>
                   <Pressable accessibilityRole="button" accessibilityLabel={catalog[id].name} aria-selected={selected} accessibilityState={{ selected, disabled: busy }} disabled={busy}
-                    onPress={() => { preloadFirstDog(id); act('select', { breedId: id }); }}
+                    onPress={() => { preloadFirstDog(id); if (selectedStarterId !== id) act('select', { breedId: id }); }}
                     style={[styles.starter, selected && { borderColor: palette.accent, backgroundColor: palette.tint }]}>
                     <View style={styles.badgeRow}>
                       {selected ? <View style={[styles.checkBadge, { backgroundColor: palette.accent }]}><MaterialIcons name="check" size={15} color="#FFFFFF" accessible={false} /></View> : null}
                     </View>
                     <Image source={getLocalImgAsset(catalog[id].coats[0].filename)} style={styles.starterImage} contentFit="cover" />
-                    <ThemedText style={styles.breedName}>{catalog[id].name}</ThemedText>
+                    <ThemedText android_hyphenationFrequency="normal" textBreakStrategy="highQuality" style={[styles.breedName, { minHeight: 40 * fontScale }]}>{catalog[id].name}</ThemedText>
                   </Pressable>
                 </SelectionEntrance>;
               })}</View>
-              {ids.includes(setup.selectedBreedId) ? <View style={styles.confirmation}>
+              {ids.includes(selectedStarterId) && pendingAction !== 'select' ? <View style={styles.confirmation}>
                 <Pressable accessibilityRole="button" aria-busy={confirming} accessibilityState={{ disabled: busy, busy: confirming }} disabled={busy} onPress={() => act('confirm', { breedId: setup.selectedBreedId })} style={({ pressed }) => [styles.button, styles.confirmButton, pressed && !busy && styles.confirmPressed]}>
                   {confirming ? <ActivityIndicator size="small" color="#FFFFFF" accessible={false} /> : null}
-                  <ThemedText accessibilityLiveRegion="polite" style={[styles.buttonText, styles.confirmText]}>{confirming ? 'Preparing your First Discovery…' : busy ? 'Saving selection…' : 'Begin Your Journey →'}</ThemedText>
+                  <ThemedText accessibilityLiveRegion="polite" style={[styles.buttonText, styles.confirmText]}>{confirming ? 'Preparing your First Discovery…' : 'Begin Your Journey →'}</ThemedText>
                 </Pressable>
-                <ThemedText style={styles.fine}>{catalog[setup.selectedBreedId].name} · {CATEGORIES[key].name}</ThemedText>
+                <ThemedText style={styles.fine}>{catalog[selectedStarterId].name} · {CATEGORIES[key].name}</ThemedText>
               </View> : null}
             </SelectionEntrance>;
           })}
@@ -229,12 +253,8 @@ export function OpeningDiscoveryScreen({ user, profile: incomingProfile }) {
             <ThemedText style={styles.body}>{picksRemaining === 0 ? (setup.phase === 'tier1' ? 'Your starter discoveries are ready to explore!' : 'Your bonus discoveries are ready to explore!') : setup.phase === 'tier1' ? 'Choose 3 mystery breeds from Tier 1!' : 'Choose 3 mystery breeds from future tiers!'}</ThemedText>
             <SelectionEntrance reduced={reduced} selected={picksRemaining} style={styles.picksBadge}><MaterialIcons name="auto-awesome" size={18} color={DoggyDexTheme.colors.primary} /><ThemedText accessibilityLiveRegion="polite" style={styles.picksText}>{picksRemaining === 0 ? (setup.phase === 'tier1' ? '3 of 3 breeds selected!' : 'All 3 picks complete!') : `${picksRemaining} ${picksRemaining === 1 ? 'pick' : 'picks'} remaining`}</ThemedText></SelectionEntrance>
           </View>
-          {setup.phase === 'future' ? <OnboardingClassCards key={setup.phase} ids={offer.breedIds} catalog={catalog}
-            selectedIds={setup.selections.filter(s => s.phase === setup.phase).map(s => s.breedId)}
-            revealId={revealing ? last.breedId : null} target={setup.choiceTarget} path={profile.selectedTrainerPath || profile.starterCategory}
-            busy={busy} error={error} onChoose={slot => act('pick', { slot })} onContinue={() => act('continue')} /> : <MysteryFriends key={setup.phase} ids={offer.breedIds} catalog={catalog} selectedIds={setup.selections.map(s => s.breedId)}
-            revealId={revealing ? last.breedId : null} roundComplete={setup.phase === 'tier1' && picksRemaining === 0} trainerClass={profile.selectedTrainerPath || profile.starterCategory}
-            busy={busy} error={error} onChoose={slot => act('pick', { slot })} onContinue={() => act('continue')} />}
+          <OnboardingClassCards key={setup.phase} uid={user.uid} profile={profile} catalog={catalog}
+            busy={busy} error={error} onSelectionCount={onOpeningSelectionCount} onContinue={revision => act('continue', { revision })} />
         </> : null}
         {stage === 'summary' ? <>
           <CelebrationConfetti reduceMotion={reduced !== false} paws />
@@ -242,7 +262,7 @@ export function OpeningDiscoveryScreen({ user, profile: incomingProfile }) {
           <ThemedText style={styles.total}>You&apos;ve discovered your first {setup.discoveredTotal} breeds!</ThemedText>
           <SelectionEntrance reduced={reduced} delay={90} style={styles.summaryFirst}><Image source={getLocalImgAsset((catalog[profile.firstDiscovery.breedId].coats.find(coat => coat.id === profile.firstDiscovery.coatId) || catalog[profile.firstDiscovery.breedId].coats[0]).filename)} style={styles.summaryImage} contentFit="cover" /><View style={styles.summaryText}><ThemedText style={[styles.eyebrow, { textAlign: 'left', alignSelf: 'flex-start' }]}>YOUR CHOSEN STARTER</ThemedText><ThemedText style={styles.heading}>{profile.firstDiscovery.breedName}</ThemedText></View><MaterialIcons name="star" size={18} color="#C58A32" accessible={false} /></SelectionEntrance>
           <ThemedText accessibilityRole="header" style={styles.discoveriesHeading}>Your New Discoveries</ThemedText>
-          <View style={styles.highlights}>{setup.selections.filter(item => item.breedId !== profile.firstDiscovery.breedId).map((item, index) => <SelectionEntrance key={item.breedId} reduced={reduced} delay={180 + index * 65} style={styles.highlight}><Image source={getLocalImgAsset((catalog[item.breedId].coats.find(coat => coat.id === item.coatId) || catalog[item.breedId].coats[0]).filename)} style={styles.highlightImage} contentFit="cover" /><ThemedText android_hyphenationFrequency="normal" textBreakStrategy="highQuality" style={{ ...styles.discoveryName, fontSize: discoveryNameFontSize(catalog[item.breedId].name) }}>{catalog[item.breedId].name}</ThemedText></SelectionEntrance>)}</View>
+          <View style={styles.highlights}>{setup.selections.filter(item => item.breedId !== profile.firstDiscovery.breedId).map((item, index) => <SelectionEntrance key={item.breedId} reduced={reduced} delay={180 + index * 65} style={styles.highlight}><Image source={getLocalImgAsset((catalog[item.breedId].coats.find(coat => coat.id === item.coatId) || catalog[item.breedId].coats[0]).filename)} style={styles.highlightImage} contentFit="cover" /><ThemedText android_hyphenationFrequency="normal" textBreakStrategy="highQuality" style={[styles.discoveryName, { minHeight: 40 * fontScale }]}>{catalog[item.breedId].name}</ThemedText></SelectionEntrance>)}</View>
           <View style={styles.summaryAction}>{button(modern ? 'Start Your Adventure' : 'Explore DoggyDex', 'finish', true)}</View>
         </> : null}
       </>}
@@ -282,7 +302,7 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 10 },
   starter: { flex: 1, width: '100%', borderRadius: 17, borderWidth: 2, borderColor: '#EADDC9', backgroundColor: '#FFFDFA', padding: 7, alignItems: 'center', gap: 7 },
   starterImage: { width: '100%', aspectRatio: 1, borderRadius: 11 },
-  breedName: { fontSize: 14, lineHeight: 19, fontWeight: '800', textAlign: 'center', color: '#543B2E' },
+  breedName: { width: '100%', fontSize: 14, lineHeight: 20, fontWeight: '600', textAlign: 'center', color: '#543B2E' },
   button: { width: '100%', minHeight: 54, padding: 14, borderRadius: 16, backgroundColor: '#B87748', alignItems: 'center', justifyContent: 'center' },
   buttonText: { fontSize: 16, lineHeight: 22, fontWeight: '800', color: '#FFFFFF', textAlign: 'center' },
   confirmButton: { flexDirection: 'row', gap: 10, opacity: 1, backgroundColor: DoggyDexTheme.colors.primary },
@@ -298,7 +318,7 @@ const styles = StyleSheet.create({
   summaryHeading: { width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   summaryTitle: { flexShrink: 1, fontSize: 26, lineHeight: 32 },
   discoveriesHeading: { width: '100%', textAlign: 'center', fontSize: 15, lineHeight: 21, fontWeight: '700', color: '#84603C' },
-  discoveryName: { width: '100%', minHeight: 36, fontSize: 12, lineHeight: 18, fontWeight: '500', color: '#543B2E', textAlign: 'center' },
+  discoveryName: { width: '100%', minHeight: 40, fontSize: 14, lineHeight: 20, fontWeight: '600', color: '#543B2E', textAlign: 'center' },
   summaryAction: { width: '100%', paddingTop: 8 },
   summaryFirst: { width: '100%', flexDirection: 'row', gap: 14, alignItems: 'center', padding: 12, borderRadius: 18, borderWidth: 1, borderColor: '#DFBB77', backgroundColor: '#F7E9CD' },
   summaryImage: { width: '27%', maxWidth: 90, aspectRatio: 1, borderRadius: 14 },

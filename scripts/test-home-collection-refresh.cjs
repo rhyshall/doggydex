@@ -2,14 +2,21 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('app/(tabs)/index.jsx', 'utf8');
+const countContext = {};
+vm.runInNewContext(source.slice(source.indexOf('function getProfileDiscoveryCount('), source.indexOf('export default function HomeScreen')), countContext);
+const catalog = ['a', 'b', 'c'].map(breedId => ({ breedId }));
+assert.equal(countContext.getProfileDiscoveryCount({ onboarding: { firstDiscoveryVersion: 3 }, ownedBreedIds: ['a', 'b', 'a', 'retired'] }, catalog), 2, 'Profile supplies the count before collection loads, without duplicates or non-catalog breeds');
+assert.equal(countContext.getProfileDiscoveryCount({ onboarding: { firstDiscoveryVersion: 3 }, ownedBreedIds: [] }, catalog), 0, 'Known empty ownership is immediately ready');
+assert.equal(countContext.getProfileDiscoveryCount({ ownedBreedIds: ['a'] }, catalog), null, 'Legacy partial ownership still waits for records');
+assert.equal(countContext.getProfileDiscoveryCount(null, catalog), null);
 const start = source.indexOf('  // Home can remain mounted throughout onboarding.');
 const end = source.indexOf('  function handleOpenQuiz()', start);
 let cleanup, next, stopped = false, progress = [], ready = null;
 const auth = { currentUser: { uid: 'trainer' } };
 vm.runInNewContext(source.slice(start, end), {
-  user: { uid: 'trainer' }, auth, db: {}, console,
+  account: { user: { uid: 'trainer' } }, auth, db: {}, console,
   useCallback: callback => callback,
-  useFocusEffect: callback => { cleanup = callback(); },
+  useEffect: callback => { cleanup = callback(); },
   collection: (_db, ...path) => { assert.equal(path.join('/'), 'users/trainer/breedProgress'); return {}; },
   onSnapshot: (_ref, options, callback) => { assert(options.includeMetadataChanges); next = callback; return () => { stopped = true; }; },
   setBreedProgress: value => { progress = value; },

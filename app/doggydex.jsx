@@ -1,7 +1,6 @@
 import { BreedPhonetic } from '@/components/breed-phonetic';
 import { withDexWildcardSlots, dexTierPosition, dexTypePosition } from '@/lib/dex-tier-slots';
 import { config as trainerPathConfig } from '@/lib/trainer-path-rules';
-import { TRAINER_CLASS_PRESENTATION } from '@/lib/trainer-class-presentation';
 import { FeatureTutorial, useFeatureTour } from '@/components/feature-tutorial';
 import { useTrainerProfile } from '@/hooks/use-trainer-profile';
 import { DoggyDexHeader } from '@/components/doggydex-header';
@@ -20,7 +19,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { auth, db, storage } from '@/lib/firebase-services';
 import { isSignInTransitionPending } from '@/lib/auth-transition';
-import { playSoundEffect, playTouchSound, SFX } from '@/lib/audio-manager';
+import { startLobbyMusic, playSoundEffect, playTouchSound, SFX } from '@/lib/audio-manager';
 import { getLocalImgAsset } from '@/lib/local-image-assets';
 import { getLevelProgress, loadBreedProgress } from '@/lib/progression-store';
 import { getBreedProgressRank, getOriginalStarterBreedId } from '@/lib/progression-rules';
@@ -75,12 +74,6 @@ function getProgressPercent(value, total) {
   if (normalizedTotal <= 0) return 0;
 
   return Math.min(100, Math.round((Math.max(0, Number(value) || 0) / normalizedTotal) * 100));
-}
-
-function formatApproximateCatalogCount(value) {
-  const count = Math.max(0, Math.floor(Number(value) || 0));
-  if (count < 100) return String(count);
-  return `${Math.floor(count / 100) * 100}+`;
 }
 
 function getDoggyDexImageSource(source) {
@@ -204,6 +197,13 @@ function buildBreedCatalog(source = dogBreedsData.breeds, offline = true) {
   });
 }
 
+// Fixed collection colors follow the breed's class, not the player's path.
+const DEX_CLASS_CARD_COLORS = {
+  companion: { backgroundColor: '#FFF0F2', borderColor: '#EACDD3' },
+  sleuth: { backgroundColor: '#EFF6FF', borderColor: '#CADCEF' },
+  adventurer: { backgroundColor: '#EAF4E8', borderColor: '#C8DDC4' },
+};
+
 // Sorting only moves these keyed cards; unchanged contents do not rerender.
 const DexBreedCard = memo(function DexBreedCard({ breed, isExpanded, isHighlightedBreed,
   progressionProfile, firstDiscovery, coatImageCatalog, highlightedCoatIds,
@@ -212,21 +212,15 @@ const DexBreedCard = memo(function DexBreedCard({ breed, isExpanded, isHighlight
                   const mysteryHint = breed.isLocked
                     ? 'Locked'
                     : 'Ready to Discover';
-                  const intrinsicClass = breed.trainerClass;
-                  const isDiscoveredCompanion = !isMystery && intrinsicClass === 'companion';
-                  const classTheme = TRAINER_CLASS_PRESENTATION[intrinsicClass];
-                  const matchesClass = intrinsicClass === 'all' || intrinsicClass === (progressionProfile?.selectedTrainerPath || progressionProfile?.trainerStyle);
   return (                      <View
                         ref={cardRef}
                         collapsable={false}
                         style={[
                           styles.dexBreedCard,
-                          !isMystery && classTheme && { backgroundColor: matchesClass ? classTheme.selectedTint : classTheme.tint, borderColor: matchesClass ? classTheme.selectedBorder : classTheme.border },
+                          !isMystery && DEX_CLASS_CARD_COLORS[breed.trainerClass],
                           breed.isLocked && styles.dexBreedCardLocked,
                           isMystery && !breed.isLocked && styles.dexBreedCardUndiscovered,
                           isHighlightedBreed && styles.dexBreedCardHighlighted,
-                          !isMystery && breed.isComplete && classTheme && { backgroundColor: matchesClass ? classTheme.selectedTint : classTheme.tint, borderColor: matchesClass ? classTheme.selectedBorder : classTheme.border },
-                          isDiscoveredCompanion && styles.dexCompanionSurface,
                         ]}
                       >
                       <Pressable
@@ -260,7 +254,7 @@ const DexBreedCard = memo(function DexBreedCard({ breed, isExpanded, isHighlight
                         </View>
                         <View style={styles.dexBreedTitleWrap}>
                           <View style={styles.dexBreedNameRow}>
-                            <ThemedText style={[styles.dexBreedName, isDiscoveredCompanion && styles.dexCompanionPrimaryText]}>{isMystery ? '???' : breed.name}</ThemedText>
+                            <ThemedText style={styles.dexBreedName}>{isMystery ? '???' : breed.name}</ThemedText>
                             {isHighlightedBreed ? (
                               <View style={styles.dexBreedNewBadge}>
                                 <ThemedText style={styles.dexNewBadgeText}>NEW</ThemedText>
@@ -268,7 +262,8 @@ const DexBreedCard = memo(function DexBreedCard({ breed, isExpanded, isHighlight
                             ) : null}
                           </View>
                           <View style={styles.dexBreedMetaRow}>
-                            <ThemedText style={[styles.dexBreedMeta, isDiscoveredCompanion && styles.dexCompanionSecondaryText]}>
+                            <View style={styles.dexBreedProgressGroup}>
+                            <ThemedText style={styles.dexBreedMeta}>
                               {isMystery
                                 ? mysteryHint
                                 : `${breed.unlockedCoats.length}/${breed.totalCoats} coats unlocked`}
@@ -278,6 +273,8 @@ const DexBreedCard = memo(function DexBreedCard({ breed, isExpanded, isHighlight
                                 <ThemedText style={styles.dexCompleteBadgeText}>Complete</ThemedText>
                               </View>
                             ) : null}
+                            </View>
+                            {!isMystery && !breed.isLocked ? <TrainerClassLabel trainerClass={breed.trainerClass} card /> : null}
                           </View>
                           {!isMystery && firstDiscovery?.breedId === breed.id ? <FirstDiscoveryBadge firstDog={firstDiscovery?.isFirstDog} starterBonus={getOriginalStarterBreedId(progressionProfile) === breed.id} /> : null}
                         </View>
@@ -308,7 +305,6 @@ const DexBreedCard = memo(function DexBreedCard({ breed, isExpanded, isHighlight
                                 styles.dexCoatTile,
                                 !isUnlocked && styles.dexCoatTileLocked,
                                 isHighlightedCoat && styles.dexCoatTileHighlighted,
-                                isDiscoveredCompanion && styles.dexCompanionSurface,
                               ]}
                             >
                               {isHighlightedCoat ? (
@@ -336,7 +332,7 @@ const DexBreedCard = memo(function DexBreedCard({ breed, isExpanded, isHighlight
                               </View>
                               <ThemedText
                                 numberOfLines={2}
-                                style={[styles.dexCoatName, !isUnlocked && styles.dexCoatNameLocked, isDiscoveredCompanion && (isUnlocked ? styles.dexCompanionPrimaryText : styles.dexCompanionSecondaryText)]}
+                                style={[styles.dexCoatName, !isUnlocked && styles.dexCoatNameLocked]}
                               >
                                 {coat.colorName}
                               </ThemedText>
@@ -346,6 +342,18 @@ const DexBreedCard = memo(function DexBreedCard({ breed, isExpanded, isHighlight
                       </View> : null}
                       </View>);
 });
+
+function TrainerClassLabel({ trainerClass, card = false }) {
+  const label = {
+    companion: { name: 'Companion', icon: '❤️', color: '#984456' },
+    sleuth: { name: 'Sleuth', icon: '🔎', color: '#365F91' },
+    adventurer: { name: 'Adventurer', icon: '🧭', color: '#41683B' },
+  }[trainerClass];
+  if (!label) return null;
+  return <ThemedText accessibilityLabel={label.name + ' trainer class'} style={[styles.dexTrainerClassLabel, card && styles.dexTrainerClassCardLabel, { color: label.color }]}>
+    {label.icon} {label.name}
+  </ThemedText>;
+}
 
 function TierStatus({ tier, isNew }) {
   const complete = tier.total > 0 && tier.discovered === tier.total;
@@ -662,7 +670,7 @@ function DoggyDexScreen({ tutorialUid, tutorialNeeded }) {
       clearTimeout(loggedOutSettleTimer);
 
       if (requiresEmailVerification(user)) {
-        router.replace('/verify-email');
+        // The root Stack.Protected guard owns verification navigation.
         return;
       }
 
@@ -1068,7 +1076,11 @@ function DoggyDexScreen({ tutorialUid, tutorialNeeded }) {
 
     setActiveBreedLetter(currentLetter);
   }, [availableBreedLetters]);
-  if (!checkedAuth || isSignInTransitionPending()) {
+  const awaitingSignIn = isSignInTransitionPending();
+  useEffect(() => {
+    if (isFocused && checkedAuth && !awaitingSignIn && needsUsernameSetup && auth.currentUser) void startLobbyMusic();
+  }, [isFocused, checkedAuth, awaitingSignIn, needsUsernameSetup]);
+  if (!checkedAuth || awaitingSignIn) {
     return <SplashTransition />;
   }
 
@@ -1108,7 +1120,7 @@ function DoggyDexScreen({ tutorialUid, tutorialNeeded }) {
             </View>
             <ThemedText style={styles.previewStatLine}>
               {landingCatalogCounts
-                ? `${landingCatalogCounts.breeds} breeds • ${formatApproximateCatalogCount(landingCatalogCounts.coats)} coat variations`
+                ? <><ThemedText style={styles.previewStatNumber}>{landingCatalogCounts.breeds}</ThemedText>{' breeds • '}<ThemedText style={styles.previewStatNumber}>600+</ThemedText>{' coat variations'}</>
                 : 'Discover breeds and coat variations'}
             </ThemedText>
             <View style={styles.chooserCards}>
@@ -1317,7 +1329,7 @@ function DoggyDexScreen({ tutorialUid, tutorialNeeded }) {
         {syncNotice ? <ThemedText style={styles.dexSyncNotice}>{syncNotice}</ThemedText> : null}
         <View style={styles.dexCollectionControls}>
         <View style={styles.dexViewSelector} accessibilityRole="tablist">
-          {[{ key: 'az', label: 'A–Z' }, { key: 'tier', label: 'Tier' }].map((view) => (
+          {[{ key: 'tier', label: 'Tier' }, { key: 'az', label: 'A–Z' }].map((view) => (
             <Pressable
               key={view.key}
               accessibilityRole="tab"
@@ -1529,6 +1541,7 @@ function DoggyDexScreen({ tutorialUid, tutorialNeeded }) {
                   </View>
                   {selectedDetailBreed && selectedDetailCoat ? <BreedPhonetic breedId={selectedDetailBreed.id} style={styles.dexBreedPronunciation} /> : null}
                   <ThemedText style={styles.coatDetailCoatName}>{selectedDetailCoat?.colorName}</ThemedText>
+                  <TrainerClassLabel trainerClass={selectedDetailBreed?.trainerClass} />
                 </View>
                 <Pressable
                   accessibilityLabel="Close coat details"
@@ -2103,12 +2116,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: DoggyDexTheme.colors.border,
   },
-  dexCompanionSurface: {
-    backgroundColor: '#F4C3C5',
-    borderColor: '#C94E59',
-  },
-  dexCompanionPrimaryText: { color: '#382924' },
-  dexCompanionSecondaryText: { color: '#64514A' },
   dexBreedCardHighlighted: {
     borderColor: DoggyDexTheme.colors.gold,
     borderWidth: 2,
@@ -2204,6 +2211,7 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   dexBreedMeta: {
+    flexShrink: 1,
     color: DoggyDexTheme.colors.textSecondary,
     fontSize: 11,
     lineHeight: 16,
@@ -2213,10 +2221,29 @@ const styles = StyleSheet.create({
   dexBreedMetaRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    columnGap: 8,
+    marginTop: 2,
+  },
+  dexBreedProgressGroup: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
     flexWrap: 'wrap',
     columnGap: 6,
     rowGap: 3,
-    marginTop: 2,
+  },
+  dexTrainerClassLabel: {
+    flexShrink: 0,
+    fontSize: 11,
+    lineHeight: 16,
+    fontWeight: '600',
+  },
+  dexTrainerClassCardLabel: {
+    // Reserve the longest class name's space before laying out coat progress.
+    // Natural text width can grow beyond this minimum for larger font scales.
+    minWidth: 96,
+    textAlign: 'right',
   },
   dexBreedNewBadge: {
     borderRadius: 999,
@@ -2869,12 +2896,18 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   previewStatLine: {
-    color: DoggyDexTheme.colors.textMuted,
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: '700',
+    color: '#716B67',
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '600',
     textAlign: 'center',
     marginBottom: 24,
+  },
+  previewStatNumber: {
+    color: '#716B67',
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '700',
   },
   previewCircle: {
     width: 46,

@@ -1,3 +1,4 @@
+import { MusicToggle } from '@/components/music-toggle';
 import { useQuizSync } from '@/hooks/use-quiz-sync';
 import { quizSync } from '@/lib/quiz-sync-store';
 import { confirmedQuizEvents } from '@/lib/quiz-sync-presentation';
@@ -81,7 +82,6 @@ function shuffle(arr) {
 }
 
 const MIN_BREEDS_PER_QUESTION = 4;
-const DECOY_QUESTION_CHANCE = 0.16;
 const QUESTION_TRANSITION_DISTANCE = 6;
 const QUESTION_TRANSITION_DURATION = 180;
 const QUESTION_TRANSITION_EASING = ReanimatedEasing.inOut(ReanimatedEasing.cubic);
@@ -532,6 +532,7 @@ const GAME_OVER_UNLOCK_PREVIEW_LIMIT = 3;
 
 function GameOverRewardFlow({
   visible,
+  pending = false,
   score,
   totalXp,
   xpStartTotal,
@@ -601,7 +602,7 @@ function GameOverRewardFlow({
                   : 'Keep Going!';
 
   useEffect(() => {
-    if (!visible || !skipSignal) return;
+    if (!visible || pending || !skipSignal) return;
     rewardTimersRef.current.forEach((timerId) => clearTimeout(timerId));
     rewardTimersRef.current = [];
     xpAnimationRef.current?.stopAnimation();
@@ -619,7 +620,7 @@ function GameOverRewardFlow({
     chipAnims.forEach((value) => value.setValue(1));
     unlockAnims.forEach((value) => value.setValue(1));
     onFinishedRef.current?.();
-  }, [chipAnims, endTotal, rewardOpacity, rewardScale, rewardTranslateY, skipSignal, unlockAnims, visible, xpFill]);
+  }, [chipAnims, endTotal, pending, rewardOpacity, rewardScale, rewardTranslateY, skipSignal, unlockAnims, visible, xpFill]);
 
   useEffect(() => {
     let isMounted = true;
@@ -648,6 +649,20 @@ function GameOverRewardFlow({
       levelUpOpacity.setValue(0);
       chipAnims.forEach((value) => value.setValue(0));
       unlockAnims.forEach((value) => value.setValue(0));
+      return undefined;
+    }
+
+    // Show already-confirmed rewards while the finish request is in flight.
+    // Do not acknowledge the run until its final rewards have been animated.
+    if (pending) {
+      setDisplayedTotalXp(endTotal);
+      xpFill.setValue(getLevelProgress(endTotal).percentage);
+      setShowUnlocks(true);
+      rewardOpacity.setValue(1);
+      rewardTranslateY.setValue(0);
+      rewardScale.setValue(1);
+      chipAnims.forEach((value) => value.setValue(1));
+      unlockAnims.forEach((value) => value.setValue(1));
       return undefined;
     }
 
@@ -817,6 +832,7 @@ function GameOverRewardFlow({
     };
   }, [
     rewardOpacity,
+    pending,
     rewardScale,
     score,
     rewardTranslateY,
@@ -841,7 +857,7 @@ function GameOverRewardFlow({
 
   return (
     <View style={quizStyles.gameOverRewardFlow}>
-      {score > 0 ? <View style={quizStyles.gameOverXpMini}>
+      {score > 0 && Number.isFinite(xpEndTotal) ? <View style={quizStyles.gameOverXpMini}>
         <View style={quizStyles.gameOverXpHeader}>
           <ThemedText style={quizStyles.gameOverLevelPill}>Trainer Level {displayedProgress.level}</ThemedText>
           {levelUpLevel ? (
@@ -854,7 +870,7 @@ function GameOverRewardFlow({
           <ThemedText style={quizStyles.gameOverMiniLabel}>Trainer Progress</ThemedText>
           <View style={quizStyles.gameOverXpTotals}>
             <ThemedText style={quizStyles.gameOverXpTotal}>{displayedTotalXp} XP total</ThemedText>
-            <ThemedText style={quizStyles.gameOverXpValue}>+{Math.max(0, displayedTotalXp - startTotal)} XP</ThemedText>
+            <ThemedText style={quizStyles.gameOverXpValue}>{pending ? "XP syncing" : `+${Math.max(0, displayedTotalXp - startTotal)} XP`}</ThemedText>
           </View>
         </View>
         <View style={quizStyles.gameOverXpTrack}>
@@ -897,9 +913,11 @@ function GameOverRewardFlow({
           >
             <MaterialIcons name="stars" size={20} color={DoggyDexTheme.colors.gold} />
             <ThemedText style={quizStyles.gameOverRewardEmptyText}>
-              {score === 0
+              {pending
+                ? 'Your run rewards will appear as progress is saved.'
+                : score === 0
                 ? 'No correct answers this time. Try another run.'
-                : 'No new unlocks this run. Keep practicing.'}
+                : 'No new unlocks this run.'}
             </ThemedText>
           </RNAnimated.View>
         ) : (
@@ -950,7 +968,7 @@ function GameOverRewardFlow({
           setSelectedDiscoveryImage(null);
         }}
       />
-      {!imagesReady && unlockEvents.length > 0 ? (
+      {!pending && !imagesReady && unlockEvents.length > 0 ? (
         <ThemedText style={quizStyles.gameOverPreloadText}>Preparing reward images...</ThemedText>
       ) : null}
     </View>
@@ -1106,7 +1124,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
     const [highScore, setHighScore] = useState(null);
     const [isNewHighScore, setIsNewHighScore] = useState(false);
     const [sessionXpEarned, setSessionXpEarned] = useState(0);
-    const [sessionXpRange, setSessionXpRange] = useState({ startTotalXP: 0, endTotalXP: 0 });
+    const [sessionXpRange, setSessionXpRange] = useState({ startTotalXP: null, endTotalXP: null });
     const [sessionRewardEvents, setSessionRewardEvents] = useState([]);
     const [gameOverRewardVisible, setGameOverRewardVisible] = useState(false);
     const [gameOverActionsReady, setGameOverActionsReady] = useState(false);
@@ -1176,6 +1194,8 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
     const [timer, setTimer] = useState(30);
     const [showExitConfirm, setShowExitConfirm] = useState(false);
     const [isLeavingToHome, setIsLeavingToHome] = useState(false);
+    const leavingHomeRef = useRef(false);
+    const [exitSaveError, setExitSaveError] = useState(null);
     const xpRewardRef = useRef(null);
     const answerCardRefs = useRef(new Map());
     // For orange pulse
@@ -1281,7 +1301,8 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
         coat_id: targetVariant.coat_id,
       };
       const distractorBreedPool = breedKeys.filter((breed) => breed !== targetBreed);
-      const includeDecoy = !guided && decoyVariants.length > 0 && Math.random() < DECOY_QUESTION_CHANCE;
+      const decoyQuestionChance = playerLevel < 10 ? 0.40 : playerLevel < 20 ? 0.25 : 0.16;
+      const includeDecoy = !guided && decoyVariants.length > 0 && Math.random() < decoyQuestionChance;
       const realDistractorCount = (MIN_BREEDS_PER_QUESTION - 1) - (includeDecoy ? 1 : 0);
 
       const pickedDistractorBreeds = shuffle(distractorBreedPool)
@@ -1431,6 +1452,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
   const progressionRewardLockRef = useRef(null);
   const [xpFeedbackBusy, setXpFeedbackBusy] = useState(false);
   const [rewardPresentationBusy, setRewardPresentationBusy] = useState(false);
+  const [rankPopupActive, setRankPopupActive] = useState(false);
   const [coatNotification, setCoatNotification] = useState(null);
   const [mascotCelebration, setMascotCelebration] = useState(0);
   const celebrateMascot = useCallback(() => setMascotCelebration(value => value + 1), []);
@@ -1460,13 +1482,13 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
   const tutorial = useQuizTutorial({
     uid: authState.user?.uid,
     onboarding: guided ? null : onboarding,
-    blocked: trainerFlow.blocked || !isQuizFocused || transitioning || Boolean(progressionReward) || Boolean(tierCelebration) || showTimesUp || showExitConfirm || isLeavingToHome || isLocalQuizLoading,
+    blocked: trainerFlow.blocked || !isQuizFocused || transitioning || Boolean(progressionReward) || rankPopupActive || Boolean(tierCelebration) || showTimesUp || showExitConfirm || isLeavingToHome || isLocalQuizLoading,
     ended: showGameOver || lives === 0,
   });
   const { request: requestTutorial, dismiss: dismissTutorial } = tutorial;
 
   const showCoachmarkBackdrop = isQuizFocused && !showExitConfirm && !isLeavingToHome
-    && !progressionReward && !tierCelebration && !guidedComplete && !savingGuided
+    && !progressionReward && !rankPopupActive && !tierCelebration && !guidedComplete && !savingGuided
     && Boolean(getQuizTutorialTip({ flag: tutorial.active, message: guided ? guidedMessage : null, anchorBottom: coachmarkAnchorBottom, viewportHeight: quizScreenHeight }));
   useLayoutEffect(() => {
     const frame = requestAnimationFrame(measureCoachmarkAnchor);
@@ -1497,12 +1519,12 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
   }, [authState.checked, authState.user, guided, modern, router]);
 
   useEffect(() => {
-    if (choices.length !== MIN_BREEDS_PER_QUESTION || firstQuizTour.active || guided || !sessionReady || trainerFlow.blocked || !isQuizFocused || !appActive || selected || transitioning || progressionReward || tierCelebration || showExitConfirm || showGameOver || lives <= 0 || showTimesUp || timer <= 0 || timerPaused || tutorial.active) return undefined;
+    if (choices.length !== MIN_BREEDS_PER_QUESTION || firstQuizTour.active || guided || !sessionReady || trainerFlow.blocked || !isQuizFocused || !appActive || selected || transitioning || progressionReward || rankPopupActive || tierCelebration || showExitConfirm || showGameOver || lives <= 0 || showTimesUp || timer <= 0 || timerPaused || tutorial.active) return undefined;
     const interval = setInterval(() => {
       if (!answerBusyRef.current && !progressionRewardLockRef.current) setTimer((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     return () => clearInterval(interval);
-  }, [choices.length, firstQuizTour.active, guided, sessionReady, trainerFlow.blocked, isQuizFocused, appActive, selected, transitioning, progressionReward, tierCelebration, showExitConfirm, showGameOver, lives, showTimesUp, timer, timerPaused, tutorial.active]);
+  }, [choices.length, firstQuizTour.active, guided, sessionReady, trainerFlow.blocked, isQuizFocused, appActive, selected, transitioning, progressionReward, rankPopupActive, tierCelebration, showExitConfirm, showGameOver, lives, showTimesUp, timer, timerPaused, tutorial.active]);
 
   // Decode one question while the player considers the current answers. The
   // preparation cache still invalidates for changed level, ownership or session.
@@ -1520,7 +1542,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
     // Consume each downward crossing even while blocked, so resuming cannot replay it.
     if (previous <= timer || (timer !== 10 && !(timer >= 1 && timer <= 5))) return;
     if (firstQuizTour.active || guided || timerPaused || tutorial.active || !isQuizFocused || selected || transitioning
-      || lives <= 0 || showGameOver || showExitConfirm || progressionReward || tierCelebration) return;
+      || lives <= 0 || showGameOver || showExitConfirm || progressionReward || rankPopupActive || tierCelebration) return;
     playSoundEffect(timer === 10 ? SFX.TIMER_WARNING : SFX.COUNTDOWN_TICK);
     if (timer === 10 || timer === 5) triggerHaptic(HAPTIC.LIGHT);
     if (timer <= 5 && !gameOverReduceMotion) {
@@ -1531,7 +1553,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
       animation.start();
       return () => animation.stop();
     }
-  }, [firstQuizTour.active, countdownScale, gameOverReduceMotion, guided, isQuizFocused, lives, progressionReward, selected, showExitConfirm, showGameOver, tierCelebration, timer, timerPaused, transitioning, tutorial.active]);
+  }, [firstQuizTour.active, countdownScale, gameOverReduceMotion, guided, isQuizFocused, lives, progressionReward, rankPopupActive, selected, showExitConfirm, showGameOver, tierCelebration, timer, timerPaused, transitioning, tutorial.active]);
 
   useEffect(() => {
     if (!isLocalQuizLoading && choices.length && questionIndex === 0 && !selected && lives > 0) {
@@ -1547,10 +1569,14 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
   }, [authState.user?.uid, lives, requestTutorial]);
 
   useEffect(() => {
-    if (isQuizFocused && lives > 0) startQuizMusic();
-    else stopQuizMusic();
-    return () => stopQuizMusic();
-  }, [isQuizFocused, lives]);
+    if (isQuizFocused && lives > 0 && !isLocalQuizLoading && choices[targetIndex] && choices.length === MIN_BREEDS_PER_QUESTION && sessionReady && !trainerFlow.blocked) {
+      void startQuizMusic();
+    }
+  }, [isQuizFocused, lives, isLocalQuizLoading, choices, targetIndex, sessionReady, trainerFlow.blocked]);
+  useEffect(() => {
+    if (!isQuizFocused) void stopQuizMusic();
+  }, [isQuizFocused]);
+  useEffect(() => () => { void stopQuizMusic(); }, []);
   const [heartPulse, setHeartPulse] = useState(null); // index of heart to pulse
   const [heartPulseColor, setHeartPulseColor] = useState(null); // color for pulsing heart
   const heartShakeX = useRef(new RNAnimated.Value(0)).current;
@@ -1595,7 +1621,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
 
     setSessionXpEarned((earned) => earned + xpAwarded);
     setSessionXpRange((range) => ({
-      startTotalXP: range.endTotalXP > 0 || range.startTotalXP > 0
+      startTotalXP: Number.isFinite(range.startTotalXP)
         ? range.startTotalXP
         : startTotalXP,
       endTotalXP: Math.max(range.endTotalXP || 0, endTotalXP),
@@ -1611,6 +1637,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
     for (const receipt of syncState.receipts) {
       if (receipt.operation.runId !== quizRunId || handledReceiptsRef.current.has(receipt.operation.id)) continue;
       handledReceiptsRef.current.add(receipt.operation.id);
+      if (receipt.operation.kind === 'attempt') continue;
       addSessionProgressReward(receipt.reward, confirmedQuizEvents(receipt, catalogVariantMap));
       if (receipt.operation.kind === 'answer') {
         requestTutorial('hasSeenXpTutorial', 850);
@@ -2085,7 +2112,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (requiresEmailVerification(user)) {
-        router.replace('/verify-email');
+        // The root Stack.Protected guard owns verification navigation.
         return;
       }
       setAuthState((prev) => {
@@ -2122,6 +2149,11 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
 
       const breedNameById = new Map();
       const savedUserData = playerData.profile;
+      if (Number.isFinite(savedUserData.totalXP)) {
+        setSessionXpRange(range => Number.isFinite(range.startTotalXP) ? range : {
+          startTotalXP: savedUserData.totalXP, endTotalXP: savedUserData.totalXP,
+        });
+      }
       starterIdentity.current = { uid: user?.uid, profile: savedUserData };
       if (!guided && needsFirstDiscovery(savedUserData)) {
         router.replace('/first-discovery');
@@ -2458,8 +2490,8 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
 
   async function handlePick(dog) {
     if (progressionRewardLockRef.current) return;
+    if (!sessionReady || trainerFlow.blocked || !isQuizFocused || !appActive || answerBusyRef.current || progressionReward || rankPopupActive || tierCelebration || showExitConfirm || showGameOver || showTimesUp) return;
     if (firstQuizTour.active) { if (firstQuizTour.step === 1) firstQuizTour.next(); return; }
-    if (!sessionReady || trainerFlow.blocked || !isQuizFocused || !appActive || answerBusyRef.current || progressionReward || tierCelebration || showExitConfirm || showGameOver || showTimesUp) return;
     if (guided && (!guidedReady || guidedMessage || guidedComplete || !isQuizFocused)) return;
     if (!targetDog || selected || lives === 0 || transitioning || timer === 0) return;
     dismissTutorial();
@@ -2575,7 +2607,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
       // application-owned worker, including after this screen is unmounted.
       const user = auth.currentUser;
       const operation = user ? {
-        id: answerId, uid: user.uid, runId: quizRunId, kind: 'answer', createdAt: Date.now(),
+        id: answerId, uid: user.uid, runId: quizRunId, kind: 'answer', trackStats: true, createdAt: Date.now(),
         trainerSession: modern ? currentTrainerQuiz(user.uid) : null,
         answer: {
           breedId: targetDog.breedId || targetDog.breed_id || targetDog.breed,
@@ -2606,6 +2638,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
       void saveAnswer();
     } else {
       guard.wrong.add(dog.id);
+      const applyWrongAnswer = () => {
       playSoundEffect(SFX.WRONG);
       triggerHaptic(HAPTIC.MEDIUM);
       if (!guided) resetAnswerStreak();
@@ -2673,6 +2706,25 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
       }
       setLives((l) => Math.max(0, l - 1));
       setTimer(30); // Reset timer on wrong answer
+      };
+      const user = auth.currentUser;
+      if (guided || !user) { applyWrongAnswer(); return; }
+      setTimerPaused(true);
+      const operation = { id: doc(firestoreCollection(db, 'users')).id, uid: user.uid, runId: quizRunId,
+        kind: 'attempt', createdAt: Date.now(), trainerSession: modern ? currentTrainerQuiz(user.uid) : null };
+      const saveWrongAnswer = async () => {
+        if (answerSaveAttemptRef.current) return;
+        answerSaveAttemptRef.current = true;
+        setAnswerSaveRetry(null);
+        try {
+          await quizSync.enqueue(operation);
+          if (sequence.active()) { setTimerPaused(false); applyWrongAnswer(); }
+        } catch (error) {
+          if (sequence.active()) setAnswerSaveRetry(() => saveWrongAnswer);
+          console.warn('Could not store quiz attempt locally', error?.message);
+        } finally { answerSaveAttemptRef.current = false; }
+      };
+      void saveWrongAnswer();
     }
   }
 
@@ -2720,18 +2772,27 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
 
 
 
-  const goHomeWithSpinner = useCallback(() => {
-    if (isLeavingToHome) return;
-    answerSequence.current.cancel();
-    timeoutCleanupRef.current();
-    streakSessionRef.current += 1;
-    setShowTimesUp(false);
+  const goHomeWithSpinner = useCallback(async () => {
+    if (leavingHomeRef.current) return;
+    leavingHomeRef.current = true;
+    setExitSaveError(null);
     setIsLeavingToHome(true);
-    setShowExitConfirm(false);
-    setTimeout(() => {
+    try {
+      const uid = auth.currentUser?.uid;
+      if (uid) await quizSync.flushPersistence(uid);
+      answerSequence.current.cancel();
+      timeoutCleanupRef.current();
+      streakSessionRef.current += 1;
+      setShowTimesUp(false);
+      setShowExitConfirm(false);
       router.replace('/');
-    }, 40);
-  }, [isLeavingToHome, router]);
+    } catch {
+      setExitSaveError('Could not save your progress. Please try leaving again.');
+      setShowExitConfirm(true);
+      setIsLeavingToHome(false);
+      leavingHomeRef.current = false;
+    }
+  }, [router]);
 
   async function handlePlayAgain() {
     if (replayInFlightRef.current) return;
@@ -2790,7 +2851,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
     setShowGameOver(false);
     setDisplayedFinalScore(0);
     setSessionXpEarned(0);
-    setSessionXpRange({ startTotalXP: 0, endTotalXP: 0 });
+    setSessionXpRange(range => ({ startTotalXP: range.endTotalXP, endTotalXP: range.endTotalXP }));
     setSessionRewardEvents([]);
     setGameOverRewardVisible(false);
     setGameOverActionsReady(false);
@@ -2906,7 +2967,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
           <View style={quizStyles.mobileTopBackWrap}>
             {coatNotification ? <CoatDiscoveryNotification mascotRef={rewardMascotRef} key={coatNotification.id} reward={coatNotification} question={activeQuestion} obstacles={[hudTourRef, coachmarkAnchorRef, ...Array.from(answerCardRefs.current.values()).map(current => ({ current }))]} onFinished={finishCoatNotification} reduceMotion={gameOverReduceMotion} active={isQuizFocused && appActive && !showGameOver && !showExitConfirm && !trainerFlow.blocked && !tierCelebration && !tutorial.active && !firstQuizTour.active} style={{ left: 56, right: 0 }} /> : null}
             <View pointerEvents="none" style={quizStyles.quizMascotCenter}>
-              <View ref={rewardMascotRef} collapsable={false} style={{ position: 'relative', overflow: 'visible' }}><QuizMascot celebration={mascotCelebration} reduceMotion={gameOverReduceMotion} />{!guided ? <ConfirmedQuizFeedback key={quizRunId} runId={quizRunId} allowPresentation={!xpFeedbackBusy} onPresentationChange={setRewardPresentationBusy} uid={authState.user?.uid} anchored onStarterBonus={presentStarterBonus} onLevelUp={celebrateMascot} onLevelUpComplete={presentLevelUnlocks} onDiscovery={presentConfirmedDiscovery} allowDiscovery={!selected && !transitioning} enabled={isQuizFocused && appActive && !trainerFlow.blocked && !showGameOver && !showExitConfirm && !tierCelebration && !tutorial.active && !firstQuizTour.active} /> : null}</View>
+              <View ref={rewardMascotRef} collapsable={false} style={{ position: 'relative', overflow: 'visible' }}><QuizMascot celebration={mascotCelebration} reduceMotion={gameOverReduceMotion} />{!guided ? <ConfirmedQuizFeedback key={quizRunId} runId={quizRunId} allowPresentation={!xpFeedbackBusy} onPresentationChange={setRewardPresentationBusy} onRankPresentationChange={setRankPopupActive} uid={authState.user?.uid} anchored onStarterBonus={presentStarterBonus} onLevelUp={celebrateMascot} onLevelUpComplete={presentLevelUnlocks} onDiscovery={presentConfirmedDiscovery} allowDiscovery={!selected && !transitioning} enabled={isQuizFocused && appActive && !trainerFlow.blocked && !showGameOver && !showExitConfirm && !tierCelebration && !tutorial.active && !firstQuizTour.active} /> : null}</View>
             </View>
             <Pressable
               onPress={() => setShowExitConfirm(true)}
@@ -2917,6 +2978,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
             >
               <MaterialIcons name="arrow-back" size={24} color="#8A6A54" />
             </Pressable>
+            <MusicToggle category="quiz" style={{ position: 'absolute', left: 56, top: 8.5, zIndex: 40, elevation: 21 }} />
           </View>
 
           <View ref={hudFrameRef} collapsable={false} style={quizStyles.mobileQuizCard}>
@@ -3020,7 +3082,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
                     const isWrong = wrongGuesses.includes(c.id);
                     const isWrongAnimating = wrongAnimatedCardId === c.id;
                     const isDimmed = selected && c.id !== targetDog.id;
-                    const isDisabled = Boolean(selected || isWrong || transitioning || timer === 0 || timerPaused || trainerFlow.blocked || progressionReward || tierCelebration);
+                    const isDisabled = Boolean(selected || isWrong || transitioning || timer === 0 || timerPaused || trainerFlow.blocked || progressionReward || rankPopupActive || tierCelebration);
                     return (
                       <RNAnimated.View
                         key={c.id}
@@ -3116,47 +3178,50 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
                 width: 58,
                 height: 58,
                 borderRadius: 29,
-                backgroundColor: '#FEE2E2',
+                backgroundColor: '#FFF2D2',
                 alignItems: 'center',
                 justifyContent: 'center',
                 marginBottom: 10,
               }}>
-                <MaterialIcons name="warning-amber" size={34} color="#B91C1C" />
+                <MaterialIcons name="logout" size={34} color={DoggyDexTheme.colors.primary} />
               </View>
-              <ThemedText style={{ fontSize: 24, fontWeight: '800', color: '#B91C1C', marginBottom: 8, textAlign: 'center' }}>
-                Abandon Quiz?
+              <ThemedText style={{ fontSize: 24, fontWeight: '800', color: DoggyDexTheme.colors.text, marginBottom: 8, textAlign: 'center' }}>
+                Leave Quiz?
               </ThemedText>
               <ThemedText style={{ fontSize: 15, lineHeight: 22, color: DoggyDexTheme.colors.textSecondary, marginBottom: 18, textAlign: 'center', opacity: 0.92 }}>
-                Are you sure you want to exit? All progress will be lost.
+                Your discoveries and progress are saved. You can play again anytime!
               </ThemedText>
+              {exitSaveError ? <ThemedText accessibilityLiveRegion="polite" style={{ color: DoggyDexTheme.colors.text, textAlign: 'center', marginBottom: 12 }}>{exitSaveError}</ThemedText> : null}
               <View style={{ width: '100%', flexDirection: 'row', gap: 10 }}>
                 <Pressable
+                  disabled={isLeavingToHome}
                   onPress={() => setShowExitConfirm(false)}
                   style={({ pressed }) => [{
                     flex: 1,
-                    backgroundColor: '#EEF2F7',
+                    backgroundColor: DoggyDexTheme.colors.surface,
                     borderRadius: 12,
                     paddingVertical: 12,
                     alignItems: 'center',
                     borderWidth: 1,
-                    borderColor: '#D1D9E6',
+                    borderColor: DoggyDexTheme.colors.border,
                   }, pressed && { transform: [{ scale: 0.98 }] }]}
                 >
-                  <ThemedText style={{ color: '#334155', fontWeight: '700', fontSize: 16 }}>Cancel</ThemedText>
+                  <ThemedText style={{ color: DoggyDexTheme.colors.text, fontWeight: '700', fontSize: 16 }}>Keep Playing</ThemedText>
                 </Pressable>
                 <Pressable
+                  disabled={isLeavingToHome}
                   onPress={goHomeWithSpinner}
                   style={({ pressed }) => [{
                     flex: 1,
-                    backgroundColor: '#EF4444',
+                    backgroundColor: DoggyDexTheme.colors.primary,
                     borderRadius: 12,
                     paddingVertical: 12,
                     alignItems: 'center',
                     borderWidth: 1,
-                    borderColor: '#DC2626',
+                    borderColor: DoggyDexTheme.colors.gold,
                   }, pressed && { transform: [{ scale: 0.98 }] }]}
                 >
-                  <ThemedText style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>Exit</ThemedText>
+                  <ThemedText style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>Leave Quiz</ThemedText>
                 </Pressable>
               </View>
             </View>
@@ -3284,11 +3349,12 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
                 </RNAnimated.View> : null}
               </View>
               <View accessibilityLiveRegion="polite">
-                  {resultSaveState === 'saving' ? <ThemedText>Syncing answers before confirming results...</ThemedText> : null}
+                  {resultSaveState === 'saving' ? <ThemedText>Saving progress...</ThemedText> : null}
                   {resultSaveState === 'error' ? <Pressable accessibilityRole="button" onPress={() => setResultSaveAttempt(n => n + 1)}><ThemedText>Progress is saved on this device. Tap to retry sync.</ThemedText></Pressable> : null}
                 </View>
                 <GameOverRewardFlow
-                visible={gameOverRewardVisible && ['confirmed', 'saved'].includes(resultSaveState)}
+                visible={gameOverRewardVisible}
+                    pending={!['confirmed', 'saved'].includes(resultSaveState)}
                 score={score}
                 totalXp={sessionXpEarned}
                 xpStartTotal={sessionXpRange.startTotalXP}
@@ -3303,9 +3369,9 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
                 pointerEvents={gameOverActionsReady ? 'auto' : 'none'}
               >
                 <Pressable
-                  onPress={handlePlayAgain}
-                  disabled={resultSaveState !== 'saved'}
-                  accessibilityState={{ disabled: resultSaveState !== 'saved' }}
+                  onPress={resultSaveState === 'error' ? () => setResultSaveAttempt(n => n + 1) : handlePlayAgain}
+                  disabled={!['saved', 'error'].includes(resultSaveState)}
+                  accessibilityState={{ disabled: !['saved', 'error'].includes(resultSaveState) }}
                   style={({ pressed }) => [{
                     flexGrow: 1,
                     minWidth: 136,
@@ -3317,7 +3383,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
                     borderColor: DoggyDexTheme.colors.gold,
                   }, pressed && { transform: [{ scale: 0.98 }] }]}
                 >
-                  <ThemedText style={{ color: '#fff', fontWeight: '900', fontSize: 16 }}>{resultSaveState === 'saved' ? 'Play Again' : resultSaveState === 'confirmed' ? 'Rewards...' : 'Syncing...'}</ThemedText>
+                  <ThemedText style={{ color: '#fff', fontWeight: '900', fontSize: 16 }}>{resultSaveState === 'saved' ? 'Play Again' : resultSaveState === 'error' ? 'Retry Sync' : resultSaveState === 'confirmed' ? 'Rewards...' : 'Syncing...'}</ThemedText>
                 </Pressable>
 
                   <Pressable
@@ -3349,7 +3415,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
         ) : null}
         
         <QuizXpReward ref={xpRewardRef} questionKey={quizRunId} reduceMotion={gameOverReduceMotion} showPoints={!guided && !rewardPresentationBusy && isQuizFocused && appActive && !showGameOver && !showExitConfirm && !trainerFlow.blocked && !tierCelebration} onActivityChange={setXpFeedbackBusy} />
-        <FeatureTutorial quiz tour={firstQuizTour} ready={!isLocalQuizLoading && choices.length === 4 && sessionReady && !trainerFlow.blocked} steps={[
+        <FeatureTutorial quiz tour={firstQuizTour} ready={!isLocalQuizLoading && choices.length === 4 && sessionReady && !trainerFlow.blocked && !showExitConfirm && !isLeavingToHome && !showGameOver && !progressionReward && !rankPopupActive && !tierCelebration} steps={[
           { title: 'Match the Breed', body: 'Find the dog that matches this breed name.', target: coachmarkAnchorRef },
           { title: `Find the ${choices[targetIndex]?.breed || 'matching dog'}!`, body: 'Tap the photo that matches the breed above.', target: answerTourRef, interactive: true },
           { title: 'Lives & Timer', body: 'You have 3 lives and 30 seconds per question.\nWrong answers or running out of time cost a life.', target: hudTourRef, frame: hudFrameRef, highlightRadius: DoggyDexTheme.radii.large, placement: 'below', icons: ['favorite', 'timer'] },
@@ -3365,6 +3431,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
 
   return (
     <ThemedView style={quizStyles.container}>
+      <MusicToggle category="quiz" style={{ position: 'absolute', top: quizInsets.top + 8, left: 16, zIndex: 40 }} />
       {showTimesUp && !showGameOver ? (
         <RNAnimated.View
           pointerEvents="none"
@@ -3534,11 +3601,12 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
                     </RNAnimated.View> : null}
                   </View>
                   <View accessibilityLiveRegion="polite">
-                  {resultSaveState === 'saving' ? <ThemedText>Syncing answers before confirming results...</ThemedText> : null}
+                  {resultSaveState === 'saving' ? <ThemedText>Saving progress...</ThemedText> : null}
                   {resultSaveState === 'error' ? <Pressable accessibilityRole="button" onPress={() => setResultSaveAttempt(n => n + 1)}><ThemedText>Progress is saved on this device. Tap to retry sync.</ThemedText></Pressable> : null}
                 </View>
                 <GameOverRewardFlow
-                    visible={gameOverRewardVisible && ['confirmed', 'saved'].includes(resultSaveState)}
+                    visible={gameOverRewardVisible}
+                    pending={!['confirmed', 'saved'].includes(resultSaveState)}
                     score={score}
                     totalXp={sessionXpEarned}
                     xpStartTotal={sessionXpRange.startTotalXP}
@@ -3569,9 +3637,9 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
                   pointerEvents={gameOverActionsReady ? 'auto' : 'none'}
                   >
                     <Pressable
-                      onPress={handlePlayAgain}
-                  disabled={resultSaveState !== 'saved'}
-                  accessibilityState={{ disabled: resultSaveState !== 'saved' }}
+                      onPress={resultSaveState === 'error' ? () => setResultSaveAttempt(n => n + 1) : handlePlayAgain}
+                  disabled={!['saved', 'error'].includes(resultSaveState)}
+                  accessibilityState={{ disabled: !['saved', 'error'].includes(resultSaveState) }}
                       style={({ hovered, pressed }) => ([
                         {
                           backgroundColor: '#FF9F1C',
@@ -3591,7 +3659,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
                         },
                       ])}
                     >
-                      <ThemedText style={{ color: '#fff', fontWeight: '900', fontSize: 16, letterSpacing: 0.5 }}>{resultSaveState === 'saved' ? 'Play Again' : resultSaveState === 'confirmed' ? 'Rewards...' : 'Syncing...'}</ThemedText>
+                      <ThemedText style={{ color: '#fff', fontWeight: '900', fontSize: 16, letterSpacing: 0.5 }}>{resultSaveState === 'saved' ? 'Play Again' : resultSaveState === 'error' ? 'Retry Sync' : resultSaveState === 'confirmed' ? 'Rewards...' : 'Syncing...'}</ThemedText>
                     </Pressable>
 
                       <Pressable
@@ -3650,7 +3718,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
         overflow: 'visible',
         transform: [{ translateY: -24 }],
       }]}>
-        <View ref={rewardMascotRef} collapsable={false} style={{ position: 'relative', overflow: 'visible' }}><QuizMascot celebration={mascotCelebration} reduceMotion={gameOverReduceMotion} />{!guided ? <ConfirmedQuizFeedback key={quizRunId} runId={quizRunId} allowPresentation={!xpFeedbackBusy} onPresentationChange={setRewardPresentationBusy} uid={authState.user?.uid} anchored onStarterBonus={presentStarterBonus} onLevelUp={celebrateMascot} onLevelUpComplete={presentLevelUnlocks} onDiscovery={presentConfirmedDiscovery} allowDiscovery={!selected && !transitioning} enabled={isQuizFocused && appActive && !trainerFlow.blocked && !showGameOver && !showExitConfirm && !tierCelebration && !tutorial.active && !firstQuizTour.active} /> : null}</View>
+        <View ref={rewardMascotRef} collapsable={false} style={{ position: 'relative', overflow: 'visible' }}><QuizMascot celebration={mascotCelebration} reduceMotion={gameOverReduceMotion} />{!guided ? <ConfirmedQuizFeedback key={quizRunId} runId={quizRunId} allowPresentation={!xpFeedbackBusy} onPresentationChange={setRewardPresentationBusy} onRankPresentationChange={setRankPopupActive} uid={authState.user?.uid} anchored onStarterBonus={presentStarterBonus} onLevelUp={celebrateMascot} onLevelUpComplete={presentLevelUnlocks} onDiscovery={presentConfirmedDiscovery} allowDiscovery={!selected && !transitioning} enabled={isQuizFocused && appActive && !trainerFlow.blocked && !showGameOver && !showExitConfirm && !tierCelebration && !tutorial.active && !firstQuizTour.active} /> : null}</View>
         {coatNotification ? <CoatDiscoveryNotification mascotRef={rewardMascotRef} key={coatNotification.id} reward={coatNotification} question={activeQuestion} obstacles={[hudTourRef, coachmarkAnchorRef, ...Array.from(answerCardRefs.current.values()).map(current => ({ current }))]} onFinished={finishCoatNotification} reduceMotion={gameOverReduceMotion} active={isQuizFocused && appActive && !showGameOver && !showExitConfirm && !trainerFlow.blocked && !tierCelebration && !tutorial.active && !firstQuizTour.active} /> : null}
         {/* Remove global +1 animation */}
         <View ref={hudTourRef} collapsable={false} style={quizStyles.scoreHeartsRow}>
@@ -3828,7 +3896,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
               // Only dim other cards if the correct card was picked
               const isDimmed = selected && !isSelected && selected.id === targetDog.id;
               // Remove blur logic for timer
-              const isDisabled = Boolean(selected || isWrong || transitioning || timer === 0 || timerPaused || trainerFlow.blocked || progressionReward || tierCelebration);
+              const isDisabled = Boolean(selected || isWrong || transitioning || timer === 0 || timerPaused || trainerFlow.blocked || progressionReward || rankPopupActive || tierCelebration);
               // Show '+1' if this card is the correct one and just unlocked AND is_unlocked is true
               const showPlusOneOnCard = newUnlock === c.id && isCorrect && newCoatActuallyUnlocked;
               return (
@@ -3966,21 +4034,24 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
                     boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
                     elevation: 12,
                   }}>
-                    <ThemedText style={{ fontSize: 20, fontWeight: '700', color: '#B23B3B', marginBottom: 10, textAlign: 'center' }}>
-                      Abandon Quiz?
+                    <ThemedText style={{ fontSize: 20, fontWeight: '700', color: DoggyDexTheme.colors.text, marginBottom: 10, textAlign: 'center' }}>
+                      Leave Quiz?
                     </ThemedText>
                     <ThemedText style={{ fontSize: 15, color: '#333', marginBottom: 22, textAlign: 'center', opacity: 0.85 }}>
-                      Are you sure you want to exit? All progress will be lost.
+                      Your discoveries and progress are saved. You can play again anytime!
                     </ThemedText>
-                    <View style={{ flexDirection: 'row', gap: 16, justifyContent: 'center', width: '100%' }}>
+                    {exitSaveError ? <ThemedText accessibilityLiveRegion="polite" style={{ color: DoggyDexTheme.colors.text, textAlign: 'center', marginBottom: 12 }}>{exitSaveError}</ThemedText> : null}
+              <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'center', width: '100%' }}>
                       <Pressable
-                        onPress={() => setShowExitConfirm(false)}
+                        disabled={isLeavingToHome}
+                  onPress={() => setShowExitConfirm(false)}
                         style={({ hovered, pressed }) => ([
                           {
-                            backgroundColor: '#EEE',
+                            backgroundColor: DoggyDexTheme.colors.surface,
                             borderRadius: 8,
                             paddingVertical: 10,
-                            paddingHorizontal: 22,
+                            paddingHorizontal: 8,
+                            flex: 1,
                             marginRight: 4,
                             minWidth: 80,
                             alignItems: 'center',
@@ -3993,16 +4064,18 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
                           },
                         ])}
                       >
-                        <ThemedText style={{ color: '#444', fontWeight: '600', fontSize: 16 }}>Cancel</ThemedText>
+                        <ThemedText style={{ color: DoggyDexTheme.colors.text, fontWeight: '600', fontSize: 16 }}>Keep Playing</ThemedText>
                       </Pressable>
                       <Pressable
-                        onPress={goHomeWithSpinner}
+                        disabled={isLeavingToHome}
+                  onPress={goHomeWithSpinner}
                         style={({ hovered, pressed }) => ([
                           {
-                            backgroundColor: '#F77777',
+                            backgroundColor: DoggyDexTheme.colors.primary,
                             borderRadius: 8,
                             paddingVertical: 10,
-                            paddingHorizontal: 22,
+                            paddingHorizontal: 8,
+                            flex: 1,
                             minWidth: 80,
                             alignItems: 'center',
                             transform: pressed
@@ -4014,7 +4087,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
                           },
                         ])}
                       >
-                        <ThemedText style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>Exit</ThemedText>
+                        <ThemedText style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>Leave Quiz</ThemedText>
                       </Pressable>
                     </View>
                   </View>
@@ -4037,7 +4110,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
 
       
         <QuizXpReward ref={xpRewardRef} questionKey={quizRunId} reduceMotion={gameOverReduceMotion} showPoints={!guided && !rewardPresentationBusy && isQuizFocused && appActive && !showGameOver && !showExitConfirm && !trainerFlow.blocked && !tierCelebration} onActivityChange={setXpFeedbackBusy} />
-        <FeatureTutorial quiz tour={firstQuizTour} ready={!isLocalQuizLoading && choices.length === 4 && sessionReady && !trainerFlow.blocked} steps={[
+        <FeatureTutorial quiz tour={firstQuizTour} ready={!isLocalQuizLoading && choices.length === 4 && sessionReady && !trainerFlow.blocked && !showExitConfirm && !isLeavingToHome && !showGameOver && !progressionReward && !rankPopupActive && !tierCelebration} steps={[
           { title: 'Match the Breed', body: 'Find the dog that matches this breed name.', target: coachmarkAnchorRef },
           { title: `Find the ${choices[targetIndex]?.breed || 'matching dog'}!`, body: 'Tap the photo that matches the breed above.', target: answerTourRef, interactive: true },
           { title: 'Lives & Timer', body: 'You have 3 lives and 30 seconds per question.\nWrong answers or running out of time cost a life.', target: hudTourRef, frame: hudFrameRef, highlightRadius: DoggyDexTheme.radii.large, placement: 'below', icons: ['favorite', 'timer'] },

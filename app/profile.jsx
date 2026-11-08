@@ -71,13 +71,16 @@ export default function TrainerProfileScreen() {
       </View> : null}
       {profile ? <>
         <View style={[styles.card, styles.identity]}>
+          <View style={styles.identityRow}>
           {profile.photoURL ? <Pressable accessibilityRole="button" accessibilityLabel={`Enlarge ${profile.username}'s profile picture`} onPress={() => setPhotoOpen(true)}><Image source={{ uri: profile.photoURL }} style={styles.avatar} contentFit="cover" /></Pressable> : <View style={[styles.avatar, styles.avatarFallback]}><ThemedText style={styles.initial}>{profile.username.charAt(0).toUpperCase()}</ThemedText></View>}
+          <View style={styles.identityCopy}>
           <ThemedText style={styles.username}>{profile.username}</ThemedText>
+          <View style={styles.rankBadge}><TrainerRankImage rank={progress.rank} size={32} /><ThemedText style={styles.rankText}>{progress.rank}</ThemedText></View>
+          {profile.joinedDate ? <ThemedText style={styles.joinedDate}>Trainer since {profile.joinedDate.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</ThemedText> : null}
+          </View>
+          </View>
           {result.data.collectionMilestones?.ultimateDogMaster?.earnedAt ? <CollectionMilestoneBadge kind="ultimateDogMaster" /> : null}
           {result.data.collectionMilestones?.doggydexComplete?.earnedAt ? <CollectionMilestoneBadge kind="doggydexComplete" /> : null}
-          <View style={styles.rankBadge}><TrainerRankImage rank={progress.rank} size={32} /><ThemedText style={styles.rankText}>{progress.rank}</ThemedText></View>
-          <View style={styles.identityMeta}><ThemedText style={styles.levelPill}>Level {progress.level}</ThemedText></View>
-          {profile.joinedDate ? <ThemedText style={styles.joinedDate}>Trainer since {profile.joinedDate.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</ThemedText> : null}
         </View>
         <View style={[styles.card, styles.progressCard]}>
           <ThemedText accessibilityRole="header" style={styles.sectionTitle}>TRAINER PROGRESS</ThemedText>
@@ -95,22 +98,23 @@ export default function TrainerProfileScreen() {
           </View>
         </View>
         <ProfileCollectionCard userId={result.userId} readOnly={!result.own} />
-        <View style={[styles.card, styles.statsCard]}>
-          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>TRAINER STATS</ThemedText>
-          <View style={styles.stats}>
-            <Stat icon="stars" label="Total XP" value={profile.totalXP} />
-            <Stat icon="trending-up" label="Levels Gained" value={progress.level - 1} />
-            {profile.leaderboardEligible ? <><Stat icon="emoji-events" label="High Score" value={profile.highScore} />
-            <Stat icon="local-fire-department" label="Best Streak" value={profile.bestStreak} />
-            </> : null}
-          </View>
-        </View>
         {profile.firstDiscoveryName || profile.trainerStyle ? <View style={[styles.card, styles.journeyCard]}>
           <ThemedText accessibilityRole="header" style={styles.sectionTitle}>{result.own ? 'YOUR JOURNEY' : 'JOURNEY'}</ThemedText>
           {profile.firstDiscoveryName ? <View style={styles.detailRow}><View style={styles.firstDogPortrait}>{profile.firstDiscoveryImage ? <Image source={getLocalImgAsset(profile.firstDiscoveryImage)} accessibilityLabel={profile.firstDiscoveryName + ', First Discovery'} style={styles.firstDogImage} contentFit="cover" /> : <MaterialIcons name="pets" size={25} color={DoggyDexTheme.colors.primary} />}<View style={styles.firstDogStamp}><MaterialIcons name="pets" size={12} color={DoggyDexTheme.colors.primary} /></View></View><View style={styles.detailCopy}><ThemedText style={styles.journeyLabel}>{result.own ? 'YOUR FIRST DISCOVERY' : 'FIRST DISCOVERY'}</ThemedText><ThemedText style={styles.detailName}>{profile.firstDiscoveryName}</ThemedText>{profile.firstDiscoveryDate ? <ThemedText style={styles.styleDescription}>{profile.firstDiscoveryDate.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</ThemedText> : null}</View></View> : null}
           {profile.firstDiscoveryName && profile.trainerStyle ? <View style={styles.journeyDivider} /> : null}
           {profile.trainerStyle ? <View style={[styles.detailRow, styles.stylePanel, { backgroundColor: styleTheme?.selectedTint, borderColor: styleTheme?.selectedBorder }]}><View style={[styles.journeyStyleIcon, { backgroundColor: styleTheme?.tint }]}><MaterialIcons name={profile.trainerStyle.icon} size={25} color={styleTheme?.accent} /></View><View style={styles.detailCopy}><ThemedText style={styles.journeyLabel}>{result.own ? 'YOUR TRAINER STYLE' : 'TRAINER STYLE'}</ThemedText><ThemedText style={[styles.detailName, { color: styleTheme?.accent }]}>{profile.trainerStyle.name}</ThemedText><ThemedText style={styles.styleDescription}>{STYLE_DESCRIPTIONS[profile.trainerStyle.name]}</ThemedText></View></View> : null}
         </View> : null}
+        <View style={[styles.card, styles.statsCard]}>
+          <ThemedText accessibilityRole="header" style={styles.sectionTitle}>TRAINER STATS</ThemedText>
+          <View style={styles.stats}>
+            <Stat icon="stars" label="Total XP" value={profile.totalXP} />
+            <Stat icon="trending-up" label="Levels Gained" value={progress.level - 1} />
+            <Stat icon="emoji-events" label="High Score" value={profile.leaderboardEligible ? profile.highScore : '—'} />
+            <Stat icon="local-fire-department" label="Best Streak" value={profile.leaderboardEligible ? profile.bestStreak : '—'} />
+            <Stat icon="check-circle" label="Correct Answers" value={profile.correctAnswers ?? '—'} />
+            <Stat icon="gps-fixed" label="Quiz Accuracy" value={profile.quizAccuracy == null ? '—' : profile.quizAccuracy + '%'} />
+          </View>
+        </View>
       </> : null}
     </ScrollView>
     <Modal visible={photoOpen && Boolean(profile?.photoURL)} transparent animationType="fade" onRequestClose={() => setPhotoOpen(false)}>
@@ -130,9 +134,7 @@ function Stat({ icon, label, value }) {
 }
 
 const styles = StyleSheet.create({
-  identityMeta: { flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap', justifyContent: 'center' },
   styleHint: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  levelPill: { fontSize: 12, lineHeight: 18, fontWeight: '800', color: DoggyDexTheme.colors.text },
   levelHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 },
   levelNumber: { fontSize: 42, lineHeight: 48, fontWeight: '900', color: DoggyDexTheme.colors.text },
   levelCopy: { flexShrink: 1, alignItems: 'flex-end' },
@@ -148,19 +150,21 @@ const styles = StyleSheet.create({
   back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: '#FFF6E8' },
   pageTitle: { flex: 1, fontSize: 28, lineHeight: 34, fontWeight: '900', color: '#FFFFFF' },
   card: { paddingHorizontal: 16, paddingVertical: 14, gap: 8, borderRadius: 22, backgroundColor: '#FFF6E8', borderWidth: 1, borderColor: '#E8DDCF', ...DoggyDexTheme.shadow },
-  identity: { alignItems: 'center', paddingVertical: 6, gap: 3 },
-  avatar: { width: 76, height: 76, borderRadius: 38, borderWidth: 3, borderColor: DoggyDexTheme.colors.gold },
+  identity: { paddingVertical: 14, gap: 8 },
+  identityRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  identityCopy: { flex: 1, minWidth: 0, justifyContent: 'center', alignItems: 'flex-start', gap: 5 },
+  avatar: { width: 104, height: 104, flexShrink: 0, borderRadius: 52, borderWidth: 3, borderColor: DoggyDexTheme.colors.primary },
   photoOverlay: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0, 0, 0, 0.8)' },
   photoClose: { alignSelf: 'flex-end', width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF6E8' },
   enlargedPhoto: { borderRadius: 22, backgroundColor: '#FFF6E8', borderWidth: 2, borderColor: DoggyDexTheme.colors.gold },
   avatarFallback: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#6B4F36' },
   initial: { fontSize: 38, lineHeight: 44, fontWeight: '900', color: '#FFFFFF' },
-  username: { fontSize: 24, lineHeight: 30, fontWeight: '900', textAlign: 'center', color: DoggyDexTheme.colors.text },
+  username: { maxWidth: '100%', flexShrink: 1, fontSize: 24, lineHeight: 30, fontWeight: '900', textAlign: 'left', color: DoggyDexTheme.colors.text },
   rankBadge: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, maxWidth: '100%', paddingHorizontal: 14, paddingVertical: 2, borderRadius: 16, backgroundColor: '#FFE9C4', borderWidth: 1, borderColor: '#E7CDA8' },
   rankText: { flexShrink: 1, textAlign: 'center', fontSize: 14, lineHeight: 20, fontWeight: '800', color: DoggyDexTheme.colors.text },
   sectionTitle: { fontSize: 12, lineHeight: 18, letterSpacing: 1, fontWeight: '900', color: DoggyDexTheme.colors.primary },
   body: { fontSize: 14, lineHeight: 21, color: DoggyDexTheme.colors.textSecondary },
-  joinedDate: { fontSize: 12, lineHeight: 18, textAlign: 'center', color: DoggyDexTheme.colors.textSecondary },
+  joinedDate: { maxWidth: '100%', fontSize: 12, lineHeight: 18, textAlign: 'left', color: DoggyDexTheme.colors.textSecondary },
   progressCard: { paddingVertical: 13, gap: 8, borderColor: '#E7CDA8', borderTopWidth: 3 },
   rankEndpoints: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   rankEndpoint: { flex: 1, alignItems: 'center', gap: 3 },

@@ -51,7 +51,7 @@ export function TrainerPathGraduation({ trainerClass, busy, onContinue }) {
     </View>
     <ThemedText accessibilityRole="header" style={styles.title}>{'\uD83C\uDF93 Trainer Graduated!'}</ThemedText>
     <ThemedText style={[styles.subtitle, { color: theme.accent }]}>{theme.name} Training Complete!</ThemedText>
-    <ThemedText style={styles.description}>You&apos;ve mastered your first four tiers!</ThemedText>
+    <ThemedText style={styles.description}>You&apos;ve completed your class-specific training!</ThemedText>
     <ThemedText style={styles.closing}>Your journey expands! Discover breeds from all three trainer classes.</ThemedText>
     <View style={styles.classes}>
       {CLASSES.map((cls, index) => {

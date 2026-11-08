@@ -195,26 +195,16 @@ writeWav(path.join(sfxDir, 'touch.wav'), render(0.075, [
   { start: 0, duration: 0.028, frequency: note('C6'), volume: 0.3, voice: 'ui', attack: 0.004, release: 0.009 },
   { start: 0.024, duration: 0.044, frequency: note('F6'), volume: 0.19, voice: 'ui', attack: 0.004, release: 0.032 },
 ], 0.48));
-// Original casual handheld discovery jingle: a bouncy repeated-note pickup,
-// a small melodic turn, and a soft major-sixth landing instead of a big fanfare.
+// Repeat-friendly one-second discovery cue: two rounded notes a major third apart,
+// restrained upper harmonics, and a gentle tail instead of a sustained fanfare.
 const discoveryEvents = [
-  ['D5', 0, 0.09, 0.21, 'chipLead'],
-  ['D5', 0.14, 0.065, 0.17, 'chipLead'],
-  ['F#5', 0.23, 0.13, 0.21, 'chipLead'],
-  ['A5', 0.40, 0.16, 0.22, 'chipLead'],
-  ['B5', 0.60, 0.09, 0.18, 'chipLead'],
-  ['A5', 0.73, 0.08, 0.18, 'chipLead'],
-  ['F#5', 0.86, 0.30, 0.19, 'chipLead'],
-  ['D4', 0, 0.15, 0.10, 'chipBass'],
-  ['A3', 0.40, 0.15, 0.09, 'chipBass'],
-  ['D4', 0.86, 0.30, 0.10, 'chipBass'],
-  ['A4', 0.89, 0.25, 0.045, 'chipArp'],
-  ['B4', 0.93, 0.22, 0.035, 'chipArp'],
+  ['D5', 0, 0.22, 0.20, 'ui'],
+  ['F#5', 0.20, 0.76, 0.16, 'ui'],
 ].map(([pitch, start, duration, volume, voice]) => ({
   frequency: note(pitch), start, duration, volume, voice,
-  attack: 0.006, release: Math.min(0.15, duration * 0.45),
+  attack: 0.012, release: duration * 0.85,
 }));
-writeWav(path.join(sfxDir, 'discovery.wav'), render(1.25, discoveryEvents, 0.56));
+writeWav(path.join(sfxDir, 'discovery.wav'), render(1, discoveryEvents, 0.44));
 // Original handheld-style achievement fanfare: quick pickup, a rising answer,
 // and a full major-chord landing. Rounded pulse/triangle voices keep it warm.
 const celebration = [];

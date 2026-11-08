@@ -25,7 +25,7 @@ for (const trainerClass of ['companion', 'sleuth', 'adventurer']) for (const red
   vm.runInContext(presentation, context); vm.runInContext(code, context);
   const tree = context.TrainerPathGraduation({ trainerClass, busy: false, onContinue: () => continued++ });
   const html = renderToStaticMarkup(tree);
-  for (const copy of ['Trainer Graduated!', 'Training Complete!', 'first four tiers!', 'Your journey expands!', 'Continue Adventure', 'Companion', 'Sleuth', 'Adventurer']) assert(html.includes(copy));
+  for (const copy of ['Trainer Graduated!', 'Training Complete!', 'completed your class-specific training!', 'Your journey expands!', 'Continue Adventure', 'Companion', 'Sleuth', 'Adventurer']) assert(html.includes(copy));
   const cleanups = effects.map(effect => effect());
   effects[0](); assert.equal(sounds, 1, 'Sound plays once per mount, not on rerenders');
   if (reduced) assert.equal(timings.length, 0, 'Reduced motion disables animation');

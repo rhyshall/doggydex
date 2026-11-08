@@ -1,0 +1,73 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.GCLOUD_PROJECT?.startsWith('demo-')) throw Error('Demo emulator required');
+const admin = require('firebase-admin');
+admin.initializeApp({ projectId: process.env.GCLOUD_PROJECT });
+const db = admin.firestore();
+const stamp = () => admin.firestore.FieldValue.serverTimestamp();
+const record = require('../functions/quiz-answer-stats').createQuizAnswerStats({ db, stamp, assertActiveAccount: async (tx, uid) => {
+  if ((await tx.get(db.doc('accountDeletionJobs/' + uid))).exists) throw Error('Account deleting');
+} });
+const { initializeApp, deleteApp } = require('firebase/app');
+const { initializeFirestore, connectFirestoreEmulator, doc, setDoc, serverTimestamp, runTransaction, terminate } = require('firebase/firestore');
+(async () => {
+  const uid = 'stats-player';
+  const user = db.doc('users/' + uid);
+  await user.set({ totalXP: 100, competitiveRecords: { highScore: 9 }, onboarding: { firstDiscoveryVersion: 3 } });
+  await user.collection('breedProgress').doc('beagle').set({ timesCorrect: 7 });
+  await user.collection('breedProgress').doc('poodle').set({ timesCorrect: 3 });
+  const event = { uid, answerId: 'correct-1', runId: 'run-1', correct: true, sessionId: 'session-1' };
+  await Promise.all([record(event), record(event)]);
+  let stats = (await user.get()).data().quizStats;
+  assert.equal(stats.correctAnswers, 11, 'Historical correct counts are reused exactly once');
+  assert.equal(stats.trackedCorrectAnswers, 1);
+  assert.equal(stats.totalAnswers, 1);
+  assert.equal(stats.historicalAccuracyUnavailable, true);
+  assert(stats.startedAt.toDate());
+  await Promise.all([record({ ...event, answerId: 'wrong-1', correct: false }), record({ ...event, answerId: 'correct-2' })]);
+  await record({ ...event, answerId: 'wrong-1', correct: false });
+  stats = (await user.get()).data().quizStats;
+  assert.equal(stats.correctAnswers, 12);
+  assert.equal(stats.trackedCorrectAnswers, 2);
+  assert.equal(stats.totalAnswers, 3);
+  const stored = (await user.get()).data();
+  assert.equal(stored.totalXP, 100); assert.equal(stored.competitiveRecords.highScore, 9);
+  assert.equal((await user.collection('quizStatReceipts').get()).size, 3);
+  // Replaying an old already-awarded correct answer must not count its baseline twice.
+  const old = db.doc('users/old-player');
+  await old.set({}); await old.collection('breedProgress').doc('dog').set({ timesCorrect: 8 });
+  await old.collection('quizAnswerReceipts').doc('old-answer').set({ result: {} });
+  await record({ uid: 'old-player', answerId: 'old-answer', runId: 'old-run', correct: true });
+  assert.equal((await old.get()).data().quizStats.correctAnswers, 8);
+  // A delayed statistics job arriving after scoring still adds a new answer.
+  await old.collection('quizAnswerReceipts').doc('later-answer').set({ result: {}, awardedAt: stamp() });
+  await old.collection('breedProgress').doc('dog').update({ timesCorrect: 9 });
+  const delayed = { uid: 'old-player', answerId: 'later-answer', runId: 'later-run', correct: true };
+  await Promise.all([record(delayed), record(delayed)]);
+  const delayedStats = (await old.get()).data().quizStats;
+  assert.equal(delayedStats.correctAnswers, 9);
+  assert.equal(delayedStats.totalAnswers, 2);
+  assert.equal(delayedStats.trackedCorrectAnswers, 2);
+  // Real client rules: new accounts may initialize zero; existing stats and
+  // permanent receipts cannot be forged or rewritten from the app.
+  const app = initializeApp({ projectId: process.env.GCLOUD_PROJECT, apiKey: 'demo', appId: 'demo' }, 'stats-rules');
+  const client = initializeFirestore(app, { experimentalForceLongPolling: true });
+  const [host, port] = process.env.FIRESTORE_EMULATOR_HOST.split(':');
+  connectFirestoreEmulator(client, host, Number(port), { mockUserToken: { sub: 'new-player', user_id: 'new-player' } });
+  const userStore = fs.readFileSync('lib/user-store.js', 'utf8');
+  const writeProfile = new Function('db', 'runTransaction', 'setDoc', 'isPermissionDeniedError', userStore.slice(userStore.indexOf('async function writeUserProfileWithRetry'), userStore.indexOf('export function hasUsername')) + '; return writeUserProfileWithRetry;')(client, runTransaction, setDoc, error => error.code === 'permission-denied');
+  const newProfilePayload = { totalXP: 0, level: 1, quizStats: { correctAnswers: 0, trackedCorrectAnswers: 0, totalAnswers: 0, startedAt: serverTimestamp(), historicalAccuracyUnavailable: false } };
+  await writeProfile({}, doc(client, 'users', 'new-player'), newProfilePayload);
+  await assert.rejects(setDoc(doc(client, 'users', 'new-player'), { quizStats: { correctAnswers: 999 } }, { merge: true }), error => error.code === 'permission-denied');
+  await assert.rejects(setDoc(doc(client, 'users', 'new-player', 'quizStatReceipts', 'fake'), { correct: true }), error => error.code === 'permission-denied');
+  await record({ uid: 'new-player', answerId: 'new-wrong', runId: 'new-run', correct: false });
+  const fresh = (await db.doc('users/new-player').get()).data().quizStats;
+  assert.equal(fresh.correctAnswers, 0); assert.equal(fresh.totalAnswers, 1);
+  assert.equal(fresh.historicalAccuracyUnavailable, false);
+  await writeProfile({}, doc(client, 'users', 'new-player'), newProfilePayload);
+  assert.equal((await db.doc('users/new-player').get()).data().quizStats.totalAnswers, 1, 'An ambiguous profile-create retry cannot reset the counters');
+  await db.doc('accountDeletionJobs/new-player').set({});
+  await assert.rejects(record({ uid: 'new-player', answerId: 'blocked', runId: 'new-run', correct: true }), /deleting/);
+  await terminate(client); await deleteApp(app);
+  console.log('PASS: real transactions, concurrent duplicate submissions, historical baseline, correct/wrong counts, replay, account isolation and protected stats/receipts');
+})().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => { await db.terminate(); });

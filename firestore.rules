@@ -43,13 +43,20 @@ service cloud.firestore {
       allow create: if isOwner(userId)
         && !request.resource.data.keys().hasAny(['trainerPathState', 'selectedTrainerPath', 'leaderboardEligible', 'leaderboardEligibleAt', 'competitiveRecords', 'highScore', 'bestStreak', 'weeklyHighScore', 'ownedBreedIds', 'ownedCoatIds', 'preservedQuizBreedIds'])
         && request.resource.data.get('totalXP', 0) == 0
-        && request.resource.data.get('level', 1) == 1;
+        && request.resource.data.get('level', 1) == 1
+        && (!request.resource.data.keys().hasAny(['quizStats']) || (
+          request.resource.data.quizStats.keys().hasOnly(['correctAnswers', 'trackedCorrectAnswers', 'totalAnswers', 'startedAt', 'historicalAccuracyUnavailable'])
+          && request.resource.data.quizStats.correctAnswers == 0
+          && request.resource.data.quizStats.trackedCorrectAnswers == 0
+          && request.resource.data.quizStats.totalAnswers == 0
+          && request.resource.data.quizStats.startedAt == request.time
+          && request.resource.data.quizStats.historicalAccuracyUnavailable == false));
       allow update: if isOwner(userId)
         && (resource.data.get('firstDiscovery', null) == null
           || resource.data.firstDiscovery.get('breedId', null) == null
           || request.resource.data.get('firstDiscovery', {}).get('breedId', null) == resource.data.get('firstDiscovery', {}).get('breedId', null))
         && request.resource.data.get('onboarding', {}).get('firstDiscoveryVersion', 0) == resource.data.get('onboarding', {}).get('firstDiscoveryVersion', 0)
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['trainerPathState', 'selectedTrainerPath', 'leaderboardEligible', 'leaderboardEligibleAt', 'competitiveRecords', 'highScore', 'bestStreak', 'weeklyHighScore', 'weeklyScoreWeek', 'legacyTrainerPathArchive', 'eligibleTrainerTier', 'ownedBreedIds', 'ownedCoatIds', 'preservedQuizBreedIds'])
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['quizStats', 'trainerPathState', 'selectedTrainerPath', 'leaderboardEligible', 'leaderboardEligibleAt', 'competitiveRecords', 'highScore', 'bestStreak', 'weeklyHighScore', 'weeklyScoreWeek', 'legacyTrainerPathArchive', 'eligibleTrainerTier', 'ownedBreedIds', 'ownedCoatIds', 'preservedQuizBreedIds'])
         && (resource.data.get('onboarding', {}).get('firstDiscoveryVersion', 0) != 3
           || (request.resource.data.get('onboarding', {}).get('firstDiscoveryVersion', 0) == 3
             && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['totalXP', 'level', 'firstDiscovery', 'firstDiscoverySetup', 'starterCategory', 'trainerStyle', 'lastDailyQuizBonusDate', 'lastQuizCompletedAt'])));

@@ -6,12 +6,13 @@ const source = fs.readFileSync('lib/quiz-sync-store.js', 'utf8')
   .replace(/^import .*;\r?\n/gm, '').replace(/export /g, '');
 
 function mount(os, browserWindow) {
-  const wakes = [], listeners = new Map();
+  const wakes = [], futureWakes = [], listeners = new Map();
   let authCallback, authRemoved = false, appRemoved = false;
   const context = vm.createContext({
     ...(browserWindow === undefined ? {} : { window: browserWindow }),
+    futureDiscoverySync: { wake: uid => futureWakes.push(uid) },
     Platform: { OS: os }, AsyncStorage: {}, auth: {},
-    createQuizSyncQueue: () => ({ wake: uid => wakes.push(uid) }),
+    createQuizSyncQueue: options => ({ wake: uid => { if (!options.storagePrefix) wakes.push(uid); } }),
     onAuthStateChanged: (_, callback) => {
       authCallback = callback;
       return () => { authRemoved = true; };
@@ -33,6 +34,7 @@ function mount(os, browserWindow) {
   listeners.get('change')('active');
   assert.equal(wakes.length, 2, 'Native foreground resumes syncing');
   return { wakes, cleanup: () => {
+    assert.deepEqual(futureWakes, wakes, 'Future discoveries resume alongside quiz saves');
     cleanup();
     assert.ok(authRemoved && appRemoved, 'Both subscriptions are cleaned up');
     assert.equal(listeners.size, 0);
