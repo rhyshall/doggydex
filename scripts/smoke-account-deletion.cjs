@@ -27,6 +27,8 @@ async function main() {
   fixture.set(db.doc(`users/${uid}/quizSessions/test/answers/test`), { syntheticDeletionTest: true });
   fixture.set(db.doc(`user_coats/${uid}`), { user_id: uid });
   fixture.set(db.doc(`usernames/${uid}`), { uid });
+  const auxiliaryCollections = ['user_breed_badges', 'userProgress', 'leaderboardRecords', 'trainerMigrationBaselines', 'ageEligibility', 'advertisingEligibility', 'advertisingChoices'];
+  for (const collection of auxiliaryCollections) fixture.set(db.doc(`${collection}/${uid}`), { user_id: uid, syntheticDeletionTest: true });
   await fixture.commit();
   app = initializeApp({ projectId, apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY });
   await signInWithCustomToken(getAuth(app), await adminAuth.createCustomToken(uid));
@@ -37,7 +39,7 @@ async function main() {
   while (Date.now() < deadline) {
     const job = (await db.doc(`accountDeletionJobs/${uid}`).get()).data();
     if (job?.status === 'complete') {
-      for (const path of [`users/${uid}`, `users/${uid}/quizSessions/test/answers/test`, `user_coats/${uid}`, `usernames/${uid}`]) assert.equal((await db.doc(path).get()).exists, false);
+      for (const path of [`users/${uid}`, `users/${uid}/quizSessions/test/answers/test`, `user_coats/${uid}`, `usernames/${uid}`, ...auxiliaryCollections.map(c => `${c}/${uid}`)]) assert.equal((await db.doc(path).get()).exists, false, `${path} should be deleted`);
       await assert.rejects(adminAuth.getUser(uid), e => e.code === 'auth/user-not-found');
       console.log('PASS: live worker removed all synthetic fixture data and its Authentication identity.');
       return;

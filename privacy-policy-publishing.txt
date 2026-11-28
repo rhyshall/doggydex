@@ -1,3 +1,14 @@
+ACCOUNT DELETION UPDATE - November 28, 2026
+Verified existing GitHub Pages: https://rhyshall.github.io/doggydex-privacy/
+Repository: rhyshall/doggydex-privacy, main branch root, public HTTPS.
+Account deletion URL: https://rhyshall.github.io/doggydex-privacy/account-deletion.html
+The repository's index.html and privacy-policy.html both use the current source
+privacy-policy.html and link to account-deletion.html. Preserve these relative links.
+Firebase Hosting remains an existing mirror; regenerate both pages with
+node scripts/prepare-hosted-privacy.cjs and deploy only Hosting.
+See docs/account-deletion.md for verified cleanup scope, retention and the manual
+procedures required for support emails and local administrative exports.
+
 DEPLOYMENT UPDATE - November 25, 2026
 Published https://doggydex-f83a1.web.app/privacy-policy.html on Firebase Hosting. The new age/advertising services, regional Worker and record rules are deployed. Full gameplay age enforcement remains staged until the client rollout. See docs/regional-advertising-rollout.md for the test APK, validation and remaining Console/device checks. Regenerate hosted HTML/CSS with node scripts/prepare-hosted-privacy.cjs before future Hosting deployments.
 
