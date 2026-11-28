@@ -390,16 +390,16 @@ Tier 6 — Level 17 — 9 slots
 6. Shetland Sheepdog [Sleuth]
 7. Bull Terrier [Sleuth]
 8. Borzoi [Adventurer]
-9. Irish Terrier [Sleuth]
+9. Barbet [Adventurer]
 Tier 7 — Level 22 — 9 slots
 1. Wildcard
 2. English Bulldog [Companion]
-3. Shih Tzu [Companion]
+3. English Pointer [Adventurer]
 4. Great Dane [Companion]
 5. Cane Corso [Sleuth]
 6. Schnauzer [Sleuth]
 7. Rough Collie [Sleuth]
-8. Barbet [Adventurer]
+8. Irish Terrier [Sleuth]
 9. Spinone Italiano [Adventurer]
 Tier 8 — Level 27 — 12 slots
 1. Wildcard
@@ -413,7 +413,7 @@ Tier 8 — Level 27 — 12 slots
 9. German Pinscher [Sleuth]
 10. Norwegian Elkhound [Adventurer]
 11. Irish Water Spaniel [Adventurer]
-12. English Pointer [Adventurer]   
+12. Shih Tzu [Companion]   
 Tier 9 — Level 33 — 13 slots
 1. Wildcard
 2. Belgian Malinois [Sleuth]
@@ -452,7 +452,7 @@ Tier 11 — Level 47 — 13 slots
 5. American Water Spaniel [Adventurer]
 6. Belgian Tervuren [Sleuth]
 7. Great Swiss Mountain Dog [Companion] 
-8. Border Terrier [Sleuth]
+8. Australian Kelpie [Adventurer]
 9. Bearded Collie [Sleuth]
 10. Briard [Sleuth]
 11. Anatolian Shepherd Dog [Sleuth]
@@ -466,14 +466,14 @@ Tier 12 — Level 54 — 10 slots
 5. Otterhound [Adventurer]
 6. Cairn Terrier [Sleuth]
 7. Dogue de Bordeaux [Sleuth]
-8. Australian Kelpie [Adventurer] 
-9. Bouvier des Flandres [Sleuth]
+8. Border Terrier [Sleuth] 
+9. Basset Fauve de Bretagne [Adventurer]
 10. Chinese Shar-Pei [Sleuth]
 Tier 13 — Level TBD — 9 slots 
 1. Wildcard
-2. Japanese Spitz [Companion] 
+2. Griffon Nivernais [Adventurer] 
 3. Coton de Tulear [Companion]
-4. Basset Fauve de Bretagne [Adventurer]
+4. Bouvier des Flandres [Sleuth]
 5. Leonberger [Companion]
 6. Keeshond [Companion]
 7. Boykin Spaniel [Companion]
@@ -481,7 +481,7 @@ Tier 13 — Level TBD — 9 slots
 9. Schipperke [Sleuth]
 Tier 14 — Level TBD — 8 slots
 1. Wildcard
-2. Griffon Nivernais [Adventurer]
+2. Japanese Spitz [Companion]
 3. Japanese Chin [Companion]
 4. Flat-Coated Retriever [Companion]
 5. Norwich Terrier [Sleuth]

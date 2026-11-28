@@ -148,12 +148,16 @@ babel.transformSync(quiz, {
       panel.traverse({ JSXElement(child) {
         if (child.node.openingElement.name.name !== 'Pressable') return;
         const handler = child.node.openingElement.attributes.find(attr => attr.name?.name === 'onPress');
-        const name = handler?.value?.expression?.name;
-        if (!['handlePlayAgain', 'viewDoggyDexRewards', 'goHomeWithSpinner'].includes(name)) return;
+        const expression = handler?.value?.expression;
+        const action = expression?.type === 'ConditionalExpression' ? expression.alternate : expression;
+        const name = action?.name || (action?.type === 'ArrowFunctionExpression'
+          && action.body?.type === 'CallExpression' && action.body.callee?.name === 'transitionFromResults'
+          ? action.body.arguments[0]?.name : null);
+        if (!['handlePlayAgain', 'goHomeWithSpinner'].includes(name)) return;
         assert(!child.findParent(parent => parent === scroll), 'Primary actions stay outside scrolling content');
         actions.push(name);
       } });
-      assert.deepEqual(actions, ['handlePlayAgain', 'viewDoggyDexRewards']);
+      assert.deepEqual(actions, ['handlePlayAgain', 'goHomeWithSpinner']);
     },
   } })],
 });

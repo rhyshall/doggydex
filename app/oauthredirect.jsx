@@ -6,16 +6,20 @@ import { useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import { onAuthStateChanged } from 'firebase/auth';
 import { isSignInTransitionPending } from '@/lib/auth-transition';
+import { isAccountAgeVerified } from '@/lib/account-age';
+import { useNavigationState } from '@react-navigation/native';
 
 export default function OAuthRedirect() {
   const router = useRouter();
+  const routeNames = useNavigationState(state => state.routeNames);
 
   useEffect(() => {
     WebBrowser.maybeCompleteAuthSession();
 
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (user) {
-        router.replace('/');
+        // The root guard must finish eligibility before registering game routes.
+        if (isAccountAgeVerified(user.uid) && routeNames.includes('(tabs)')) router.replace('/');
         return;
       }
 
@@ -24,7 +28,7 @@ export default function OAuthRedirect() {
     });
 
     return unsubscribe;
-  }, [router]);
+  }, [router, routeNames]);
 
   return <SplashTransition message="Finishing sign-in…" />;
 }

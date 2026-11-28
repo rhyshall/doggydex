@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, Pressable, StyleSheet, View } from 'react-native';
-import { Redirect, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useIsFocused } from '@react-navigation/native';
 import { useTrainerProfile } from '@/hooks/use-trainer-profile';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
@@ -20,6 +20,7 @@ export default function EndgameScreen() {
 
 function ClaimedCelebration({ uid }) {
   const router = useRouter();
+  const { resumeQuiz } = useLocalSearchParams();
   const focused = useIsFocused();
   const reduceMotion = useReducedMotion();
   const [milestone, setMilestone] = useState(null);
@@ -27,8 +28,14 @@ function ClaimedCelebration({ uid }) {
   const [attempt, setAttempt] = useState(0);
   const claim = useRef(null);
   const leaving = useRef(false);
+  const continueQuiz = () => {
+    if (leaving.current || auth.currentUser?.uid !== uid) return;
+    leaving.current = true;
+    if (resumeQuiz === '1' && router.canGoBack()) router.back();
+    else router.replace('/quiz');
+  };
   const viewDex = () => {
-    if (leaving.current) return;
+    if (leaving.current || auth.currentUser?.uid !== uid) return;
     leaving.current = true;
     router.replace({ pathname: '/doggydex', params: { collectionFilter: milestone?.kind === 'ultimateDogMaster' ? 'completed' : 'all' } });
   };
@@ -41,10 +48,11 @@ function ClaimedCelebration({ uid }) {
     claim.current.then(next => {
       if (!active || auth.currentUser?.uid !== uid) return;
       if (next) setMilestone(next);
+      else if (resumeQuiz === '1' && router.canGoBack()) router.back();
       else router.replace('/doggydex');
     }).catch(() => { if (active) { claim.current = null; setError(true); } });
     return () => { active = false; };
-  }, [uid, focused, reduceMotion, attempt, router]);
+  }, [uid, focused, reduceMotion, attempt, router, resumeQuiz]);
   useEffect(() => {
     if (!focused) return undefined;
     // The explicit collection button owns the native back action too.
@@ -60,7 +68,7 @@ function ClaimedCelebration({ uid }) {
   if (!milestone || reduceMotion === null) return <View style={styles.screen}><ActivityIndicator size="large" color={DoggyDexTheme.colors.gold} /></View>;
   return milestone.kind === 'ultimateDogMaster'
     ? <UltimateDogMasterCelebration milestone={milestone} onView={viewDex} reduceMotion={reduceMotion} />
-    : <DoggyDexCompleteCelebration milestone={milestone} onView={viewDex} reduceMotion={reduceMotion} />;
+    : <DoggyDexCompleteCelebration milestone={milestone} onContinueQuiz={continueQuiz} onView={viewDex} reduceMotion={reduceMotion} />;
 }
 
 const styles = StyleSheet.create({

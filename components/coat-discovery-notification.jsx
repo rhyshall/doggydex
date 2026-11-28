@@ -27,11 +27,11 @@ export function CoatDiscoveryNotification({ reward, active, reduceMotion, onFini
   const displayDuration = starterBonus ? 1800 : 2800;
   const soundedCoats = useRef(new Set());
   useEffect(() => {
-    if (!active || !coat || starterBonus || (mascotRef && !placement)) return;
+    if (!active || !coat || (mascotRef && !placement)) return;
     const key = `${reward.id}:${index}`;
     if (soundedCoats.current.has(key)) return;
     soundedCoats.current.add(key);
-    void playSoundEffect(SFX.COAT_UNLOCK);
+    void playSoundEffect(starterBonus ? SFX.STARTER_BONUS : SFX.COAT_UNLOCK);
   }, [active, coat, starterBonus, mascotRef, placement, reward.id, index]);
   useEffect(() => {
     let cancelled = false;
@@ -106,9 +106,9 @@ export function CoatDiscoveryNotification({ reward, active, reduceMotion, onFini
       </View>}
       <View style={styles.copy}>
         {starterBonus ? <><ThemedText style={styles.starterHeading}>STARTER BONUS!</ThemedText><ThemedText style={styles.starterAmount}>+{reward.bonusXP} XP</ThemedText></> : <>
-          <View style={styles.headingRow}><MaterialIcons name="pets" size={12} color="#A77B2B" /><ThemedText style={styles.heading}>New Coat!</ThemedText></View>
+          <View style={styles.headingRow}><MaterialIcons name="pets" size={12} color="#A77B2B" /><ThemedText style={styles.heading}>{reward.kind === 'breed' ? 'New Breed!' : 'New Coat!'}</ThemedText></View>
           <ThemedText style={styles.name}>{coat.name}</ThemedText>
-          <ThemedText style={styles.breed}>{reward.breedName}</ThemedText>
+          {reward.kind !== 'breed' ? <ThemedText style={styles.breed}>{reward.breedName}</ThemedText> : null}
         </>}
       </View>
     </Animated.View>
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   sparkle: { position: 'absolute', top: -5, right: -5 },
   copy: { flex: 1, minWidth: 0, gap: 2 },
   headingRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  heading: { flexShrink: 1, fontSize: 9, lineHeight: 12, fontWeight: '800', color: '#8D6829' },
+  heading: { flexShrink: 1, fontSize: 10, lineHeight: 13, fontWeight: '800', color: '#8D6829' },
   name: { fontSize: 15, lineHeight: 19, fontWeight: '800', color: '#5C432D' },
   breed: { fontSize: 12, lineHeight: 16, color: '#795639' },
 });

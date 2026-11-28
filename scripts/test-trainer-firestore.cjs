@@ -7,6 +7,9 @@ const { initializeFirestore, connectFirestoreEmulator, doc, setDoc, getDoc, getD
 const { config, levelForXP } = require('../lib/trainer-path-rules');
 const db = admin.firestore(), uid = 'trainer-test', ctx = { auth: { uid, token: { auth_time: Date.now() / 1000 } } };
 async function main() {
+  for (const id of [uid, 'loyalty-exclusions', 'legacy-unplaced', 'legendary-test']) {
+    await db.doc(`ageEligibility/${id}`).set({ version: 1, eligible: true, audience: 'adult' });
+  }
   // Synthetic image-ready fixtures isolate transactional behavior from unfinished artwork.
   const coats = require('../data/dog-breeds.json').breeds.flatMap(b => b.coats).map(c => ({ ...c, image_exists: true }));
   coats.push({ breed_id: 'golden_retriever', coat_id: 999999, coat_name: 'golden_retriever__firestore_default', color_name: 'Test default', image_exists: true });
@@ -101,7 +104,7 @@ async function main() {
   assert.equal(missingStarter.starterBonusXP, 0, 'Missing original starter never inferred from owned breeds');
   console.log('PASS: starter bonus level-ups, all coats, concurrent replay, Wildcard exclusion and missing-starter fallback.');
   // Admin fixture simulates an earned XP jump; client writes were denied above.
-  const xp40 = Array.from({ length: 39 }, (_, i) => 225 + i * 9).reduce((a,b) => a+b,0);
+  const xp40 = Array.from({ length: 39 }, (_, i) => require('../lib/progression-rules').xpRequiredForLevel(i + 1)).reduce((a,b) => a+b,0);
   assert.equal(levelForXP(xp40), 40); await user.update({ totalXP: xp40 });
   for (let tier = 2; tier <= 10; tier++) {
     await act('sync'); assert.equal(profile.trainerPathState.pending.tier, tier);
@@ -109,16 +112,20 @@ async function main() {
       assert(profile.trainerPathState.pending.breedIds.includes(movedEarlier), 'Server uses Firestore tier placement');
       assert(!profile.trainerPathState.pending.breedIds.includes(movedLater), 'Bundled placement does not override Firestore');
       const owned = new Set((await user.collection('breedProgress').get()).docs.filter(d => d.data().discovered).map(d => d.id));
-      const candidate = profile.trainerPathState.pending.breedIds.find(id => !owned.has(id));
+      const candidate = profile.trainerPathState.pending.breedIds.find(id => !owned.has(id)
+        && coats.some(c => c.breed_id === id && c.coat_id !== config.breeds[id].defaultCoatId));
       assert(candidate, 'Tier unlock must leave undiscovered dogs available');
       const candidateRef = user.collection('breedProgress').doc(candidate);
       assert.equal((await candidateRef.get()).exists, false, 'Unlocking a tier must not write breed progress');
-      const coatId = coats.find(c => c.breed_id === candidate && c.coat_id === config.breeds[candidate].defaultCoatId).coat_name;
+      const coatId = coats.find(c => c.breed_id === candidate && c.coat_id !== config.breeds[candidate].defaultCoatId).coat_name;
       const discoveryAnswer = { ...answer, breedId: candidate, answeredCoatId: coatId, answerId: 'discoverable-first-answer', isFirstAttempt: true };
       const discovered = await handlers.trainerCorrectAnswer.run(discoveryAnswer, ctx);
       assert.equal(discovered.isNewBreed, true);
+      assert.deepEqual(discovered.newlyUnlockedCoats, [coatId], 'First discovery awards the identified non-default coat');
       const savedDiscovery = (await candidateRef.get()).data();
       assert.equal(savedDiscovery.discovered, true);
+      assert.deepEqual(savedDiscovery.unlockedCoats, [coatId]);
+      assert((await user.get()).data().ownedCoatIds.includes(coatId), 'Player collection includes the identified coat');
       await handlers.trainerCorrectAnswer.run(discoveryAnswer, ctx);
       assert.deepEqual((await candidateRef.get()).data(), savedDiscovery, 'Repeated answer cannot duplicate a discovery');
     }
@@ -133,6 +140,7 @@ async function main() {
     }
     const before = (await user.collection('breedProgress').get()).docs.map(d => [d.id, d.data()]);
     await act('ack-tier');
+    if (tier === 3 && profile.trainerPathState.pending?.phase === 'exploration') await act('ack-exploration');
     if (tier === 4) {
       assert.equal(profile.leaderboardEligible, true);
       assert.equal(profile.trainerPathState.pending.phase, 'leaderboard');
@@ -153,10 +161,12 @@ async function main() {
       assert.equal(profile.trainerPathState.graduation.status, 'celebrated');
     }
     if (tier >= 5) { await act('wildcard-pick', { slot: 0 }); assert.equal(profile.leaderboardEligible, true); await act('ack-wildcard'); }
+    if (profile.trainerPathState.pending?.phase === 'exploration') await act('ack-exploration');
     console.log(`PASS: tier ${tier}`);
   }
   const oldRun = await handlers.finishTrainerQuiz.run({ sessionId: firstSession.id }, ctx);
   assert.equal(oldRun.eligible, false); assert.equal((await db.doc(`leaderboardRecords/${uid}`).get()).exists, false);
+  assert.equal(oldRun.personalHighScore, (await db.doc(`users/${uid}`).get()).data().personalHighScore);
   const newRun = await handlers.startTrainerQuiz.run({}, ctx); assert(newRun.eligible);
   await handlers.trainerCorrectAnswer.run({ ...answer, sessionId: newRun.id }, ctx);
   await assert.rejects(handlers.finishTrainerQuiz.run({ sessionId: newRun.id, uid: 'other-account' }, ctx), /Account changed/);
@@ -164,6 +174,7 @@ async function main() {
   assert.equal(results[0].highScore, 1); assert.deepEqual(results[0], results[1]);
   assert.equal((await getDoc(doc(client, 'leaderboardRecords', uid))).data().highScore, 1);
   await denied(setDoc(doc(client, 'users', uid), { competitiveRecords: { highScore: 999 } }, { merge: true }));
+  await denied(setDoc(doc(client, 'users', uid), { personalHighScore: 999 }, { merge: true }));
   await denied(setDoc(doc(client, 'users', uid), { preservedQuizBreedIds: ['basenji'] }, { merge: true }));
   const legacyRef = db.doc('users/legacy-unplaced');
   await legacyRef.set({ username: 'Legacy', totalXP: xp40, onboarding: { firstDiscoveryVersion: 1 } });
@@ -193,27 +204,44 @@ async function main() {
   assert.equal(graduated.selectedTrainerPath, 'companion');
   assert.deepEqual((await legendaryUser.collection('breedProgress').doc('pug').get()).data().unlockedCoats, ['fixture']);
   console.log('PASS: existing-player graduation, persistent badge status, concurrent acknowledgment, retained XP and coats.');
-  for (const id of legendIds) assert.equal((await legendaryUser.collection('breedProgress').doc(id).get()).exists, false, 'Completed other classes wait for chosen class');
+  for (const id of legendIds) assert.equal((await legendaryUser.collection('breedProgress').doc(id).get()).exists, false, 'Class completion never grants legendary ownership');
   await legendaryUser.update({ preservedQuizBreedIds: ['golden_retriever'] });
   const legendarySession = await handlers.startTrainerQuiz.run({}, legendaryContext);
   const lastAnswer = { ...answer, sessionId: legendarySession.id, answerId: 'final-class-breed' };
   const reward = await handlers.trainerCorrectAnswer.run(lastAnswer, legendaryContext);
-  assert.deepEqual(reward.legendaryBreedIds, legendIds);
-  const beforeReplay = (await legendaryUser.collection('breedProgress').doc('azawakh').get()).data();
+  assert.deepEqual(reward.legendaryBreedIds, []);
+  assert.equal(reward.classCompleted, true);
+  let availableProfile = (await legendaryUser.get()).data();
+  assert(legendIds.every(id => availableProfile.trainerPathState.legendaryAvailableBreedIds.includes(id)));
+  for (const id of legendIds) assert.equal((await legendaryUser.collection('breedProgress').doc(id).get()).exists, false);
+  const pendingClasses = availableProfile.trainerPathState.pendingClassCompletions;
+  assert.deepEqual([...new Set(pendingClasses)], pendingClasses, 'One celebration per class, including shared legends');
   await handlers.trainerCorrectAnswer.run(lastAnswer, legendaryContext);
-  await Promise.all([0, 1].map(() => handlers.trainerPathAction.run({ type: 'sync', revision: 0 }, legendaryContext)));
-  assert.deepEqual((await legendaryUser.collection('breedProgress').doc('azawakh').get()).data(), beforeReplay);
+  await Promise.all([0, 1].map(() => handlers.trainerPathAction.run({ type: 'sync', revision: availableProfile.trainerPathState.revision }, legendaryContext)));
+  assert.deepEqual((await legendaryUser.get()).data().trainerPathState.pendingClassCompletions, pendingClasses);
+  for (const trainerClass of pendingClasses) {
+    await Promise.all([0, 1].map(() => handlers.trainerPathAction.run({ type: 'ack-class-completion', trainerClass }, legendaryContext)));
+  }
+  assert.deepEqual((await legendaryUser.get()).data().trainerPathState.pendingClassCompletions, []);
   for (const id of legendIds) {
+    const answeredCoatId = coats.find(c => c.breed_id === id).coat_name;
+    const action = { ...lastAnswer, breedId: id, answeredCoatId, answerId: 'legend-' + id };
+    const missed = await handlers.trainerCorrectAnswer.run({ ...action, answerId: 'retry-' + id, isFirstAttempt: false }, legendaryContext);
+    assert.equal(missed.isNewBreed, false);
+    assert.deepEqual(missed.legendaryBreedIds, []);
+    const discovered = await handlers.trainerCorrectAnswer.run(action, legendaryContext);
+    assert.deepEqual(discovered.legendaryBreedIds, [id]);
+    assert.equal(discovered.classCompleted, false);
     const progress = (await legendaryUser.collection('breedProgress').doc(id).get()).data();
     assert(progress.discovered);
-    assert.deepEqual(progress.unlockedCoats, [coats.find(c => c.breed_id === id && c.coat_id === config.breeds[id].defaultCoatId).coat_name]);
+    assert.deepEqual(progress.unlockedCoats, [answeredCoatId]);
     assert((await legendaryUser.get()).data().ownedBreedIds.includes(id));
+    assert.equal((await handlers.trainerCorrectAnswer.run(action, legendaryContext)).duplicate, true);
+    assert.deepEqual((await handlers.trainerCorrectAnswer.run({ ...action, answerId: 'repeat-' + id }, legendaryContext)).legendaryBreedIds, []);
   }
-  // Existing eligible collections are reconciled even without another quiz.
-  await legendaryUser.collection('breedProgress').doc('xoloitzcuintli').delete();
-  const syncReward = await handlers.trainerPathAction.run({ type: 'sync', revision: 0 }, legendaryContext);
-  assert.deepEqual(syncReward.legendaryBreedIds, ['xoloitzcuintli']);
-  console.log('PASS: legendary grants on last discovery and sync, chosen-class gating, default coats, replay and concurrent sync.');
+  await handlers.trainerPathAction.run({ type: 'sync', revision: 0 }, legendaryContext);
+  assert.deepEqual((await legendaryUser.get()).data().trainerPathState.pendingClassCompletions, []);
+  console.log('PASS: class completion availability without ownership, durable class acknowledgements, correct-only legendary discovery, replay and concurrent sync.');
   await terminate(client); await deleteApp(app);
   console.log('PASS: real Firestore transactions, two-device races, numeric/default coat ownership, pre/post-gate sessions, idempotent scores, security-rule denial tests.');
 }

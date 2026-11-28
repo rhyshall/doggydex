@@ -9,6 +9,7 @@ vm.runInContext(fs.readFileSync('lib/quiz-sync-queue.js', 'utf8').replace('expor
   const queue = context.createQuizSyncQueue({
     storage: { getItem: async () => null, setItem: async (_, value) => { await gate; if (fail) throw Error('disk full'); saved = value; } },
     getUid: () => 'player', send: () => new Promise(() => {}),
+    setTimer: () => 1, clearTimer() {},
   });
   const op = { uid: 'player', id: 'answer', runId: 'run', kind: 'answer' };
   const append = queue.enqueue(op);
@@ -25,14 +26,15 @@ vm.runInContext(fs.readFileSync('lib/quiz-sync-queue.js', 'utf8').replace('expor
   assert.equal(JSON.parse(saved).pending.length, 2, 'Retry preserves failed progress without duplicates');
 
   const source = fs.readFileSync('app/quiz.js', 'utf8');
-  const handler = source.slice(source.indexOf('  const goHomeWithSpinner ='), source.indexOf('  async function handlePlayAgain()'));
-  let navigated = 0, cancelled = 0, error, saving;
+  const handler = source.slice(source.indexOf('  const goHomeWithSpinner ='), source.indexOf('  const requestQuizExit ='));
+  let navigated = 0, cancelled = 0, error, saving, confirmations = 0, resultError;
   let resolveSave, rejectSave;
   const bindings = { useCallback: fn => fn, leavingHomeRef: { current: false },
     setExitSaveError: value => { error = value; }, setIsLeavingToHome: value => { saving = value; },
+    setReplayError: value => { resultError = value; }, showGameOver: false, guidedMountedRef: { current: true },
     auth: { currentUser: { uid: 'player' } }, quizSync: { flushPersistence: () => new Promise((yes, no) => { resolveSave = yes; rejectSave = no; }) },
     answerSequence: { current: { cancel: () => { cancelled++; } } }, timeoutCleanupRef: { current() {} }, streakSessionRef: { current: 0 },
-    setShowTimesUp() {}, setShowExitConfirm() {}, router: { replace: () => { navigated++; } },
+    setShowTimesUp() {}, setShowExitConfirm: value => { if (value) confirmations++; }, router: { replace: path => { assert.equal(path, '/'); navigated++; } },
   };
   const run = vm.runInNewContext(handler + '\ngoHomeWithSpinner;', bindings);
   const first = run(); await run(); assert.equal(navigated, 0); assert.equal(cancelled, 0);
@@ -40,5 +42,20 @@ vm.runInContext(fs.readFileSync('lib/quiz-sync-queue.js', 'utf8').replace('expor
   assert.ok(error); assert.equal(saving, false); assert.equal(navigated, 0);
   const retry = run(); resolveSave(); await retry;
   assert.equal(navigated, 1); assert.equal(cancelled, 1);
+  bindings.leavingHomeRef.current = false;
+  bindings.showGameOver = true;
+  confirmations = 0;
+  const resultsExit = run(); await run();
+  rejectSave(Error('disk full')); await resultsExit;
+  assert.match(resultError, /Tap Main Menu to retry/);
+  assert.equal(confirmations, 0, 'Results errors stay inline, without a quit confirmation');
+  assert.equal(navigated, 1);
+  const resultsRetry = run(); resolveSave(); await resultsRetry;
+  assert.equal(navigated, 2); assert.equal(confirmations, 0);
+  bindings.leavingHomeRef.current = false;
+  const switched = run(); bindings.auth.currentUser = { uid: 'other' }; resolveSave(); await switched;
+  assert.equal(navigated, 2, 'A stale account cannot navigate after saving');
+  assert.equal((source.match(/>Main Menu<\/ThemedText>/g) || []).length, 2);
+  assert(!source.includes('viewDoggyDexRewards'));
   console.log('PASS: exit awaits local persistence, offline sync survives, storage failure blocks navigation, retry and duplicate exit protection.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

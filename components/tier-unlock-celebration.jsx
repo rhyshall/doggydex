@@ -1,3 +1,4 @@
+import { LeaderboardUnlockCelebration } from './leaderboard-unlock-celebration';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -15,7 +16,7 @@ export function TierUnlockCelebration({ tier, onContinue, reduceMotion = false }
   return <>
     <QuizCoachmarkBackdrop visible={Boolean(tier)} reduceMotion={reduceMotion} />
     <Modal visible={Boolean(tier)} transparent animationType="none" statusBarTranslucent onRequestClose={() => {}}>
-      {tier ? <TierUnlockContent key={tier.unlockLevel} tier={tier} onContinue={onContinue} reduceMotion={reduceMotion} /> : null}
+      {tier?.exploration ? <View style={{ flex: 1, justifyContent: 'center', padding: 24 }}><ScrollView style={{ flexGrow: 0 }} contentContainerStyle={styles.card}><LeaderboardUnlockCelebration exploration onContinue={onContinue} /></ScrollView></View> : tier ? <TierUnlockContent key={tier.unlockLevel} tier={tier} onContinue={onContinue} reduceMotion={reduceMotion} /> : null}
     </Modal>
   </>;
 }
@@ -24,6 +25,12 @@ function TierUnlockContent({ tier, onContinue, reduceMotion }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [ready, setReady] = useState(false);
+  const buttonFade = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const animation = Animated.timing(buttonFade, { toValue: 1, duration: 2000, useNativeDriver: true });
+    animation.start();
+    return () => animation.stop();
+  }, [buttonFade]);
   const [burst, setBurst] = useState(false);
   const continued = useRef(false);
   const progress = useRef(new Animated.Value(0)).current;
@@ -43,7 +50,7 @@ function TierUnlockContent({ tier, onContinue, reduceMotion }) {
     ]);
     entrance.start();
     const burstTimer = setTimeout(() => setBurst(true), reduceMotion ? 0 : 380);
-    const readyTimer = setTimeout(() => setReady(true), reduceMotion ? 100 : 1650);
+    const readyTimer = setTimeout(() => setReady(true), 2000);
     return () => { entrance.stop(); clearTimeout(burstTimer); clearTimeout(readyTimer); };
   }, [cards, progress, reduceMotion]);
 
@@ -70,7 +77,8 @@ function TierUnlockContent({ tier, onContinue, reduceMotion }) {
           continued.current = true;
           playTouchSound();
           onContinue();
-        }} style={({ pressed }) => [styles.button, !ready && styles.buttonWaiting, pressed && { transform: [{ scale: 0.98 }] }]}>
+        }} style={({ pressed }) => [styles.button, { backgroundColor: '#9A9690' }, pressed && { transform: [{ scale: 0.98 }] }]}>
+          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { borderRadius: 16, backgroundColor: DoggyDexTheme.colors.primary, opacity: buttonFade }]} />
           <ThemedText style={styles.buttonText}>Continue</ThemedText>
         </Pressable>
       </Animated.View>

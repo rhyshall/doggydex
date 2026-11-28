@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { config, transition, eligibleTier, levelForXP } = require('../lib/trainer-path-rules');
 const { getPersonalizedUnlockLevel } = require('../lib/personalized-progression');
-const xpAt = level => (level - 1) * 225 + (level - 1) * (level - 2) * 4.5;
+const xpAt = level => Array.from({ length: level - 1 }, (_, i) => require('../lib/progression-rules').xpRequiredForLevel(i + 1)).reduce((sum, xp) => sum + xp, 0);
 for (const path of Object.keys(config.paths)) {
   for (const level of [1, 9, 10, 54, 70, 78, 80]) {
     const starter = config.paths[path].starters[0];
@@ -31,7 +31,7 @@ for (const path of Object.keys(config.paths)) {
       const pending = profile.trainerPathState.pending;
       if (!pending) { if (!act('sync')) break; }
       else if (pending.phase === 'wildcard') { claimed.push(pending.tier); act('wildcard-pick', { slot: 0 }); }
-      else act({ tier: 'ack-tier', graduation: 'ack-graduation', 'wildcard-reveal': 'ack-wildcard', leaderboard: 'ack-leaderboard' }[pending.phase]);
+      else act({ tier: 'ack-tier', graduation: 'ack-graduation', 'wildcard-reveal': 'ack-wildcard', leaderboard: 'ack-leaderboard', exploration: 'ack-exploration' }[pending.phase]);
       assert(i < 149, 'Reconciliation must finish');
     }
     assert.equal(profile.trainerPathState.progressionRevision, 2);

@@ -37,11 +37,17 @@ const queue = createQuizSyncQueue({
 const { useFutureDiscovery } = load('hooks/use-future-discovery.js', { queue, ...helpers });
 const catalog = Object.fromEntries(initial.trainerPathState.offer.breedIds.map(id => [id, { name: rules.config.breeds[id].name, coats: [{ filename: id + '.jpg' }] }]));
 const { OnboardingClassCards } = load('components/onboarding-class-cards.jsx', {
+  breedTier: rules.breedTier,
   useFutureDiscovery, ThemedText: rn.Text, Image: { loadAsync: async () => ({}) }, getLocalImgAsset: x => x,
   playTouchSound: () => { sounds++; },
   TrainerCardGrid: props => { lastGrid = props; return React.createElement('div', {}, ...props.ids.map((id, slot) => React.createElement('button', { key: slot, 'data-slot': slot, disabled: props.disabled || props.selectedIds.includes(id), onClick: () => props.onChoose(slot) }, props.selectedIds.includes(id) ? catalog[id].name : '?'))); },
   CompletedDiscoveryCards: props => React.createElement('div', { id: 'completed-cards' }, ...props.ids.map(id => React.createElement('span', { key: id }, catalog[id].name))),
-  DiscoveryPopup: props => props.visible ? React.createElement('div', { role: 'dialog', 'data-breed': props.breed.name }, React.createElement('button', { id: 'dismiss-discovery', onClick: props.onContinue }, 'Continue')) : null,
+  DiscoveryPopup: props => {
+    if (!props.visible) return null;
+    const breedId = Object.keys(catalog).find(id => catalog[id] === props.breed);
+    assert.equal(props.originalTier, phase === 'future' ? rules.breedTier(initial.selectedTrainerPath, breedId) : null);
+    return React.createElement('div', { role: 'dialog', 'data-breed': props.breed.name }, React.createElement('button', { id: 'dismiss-discovery', onClick: props.onContinue }, 'Continue'));
+  },
   DiscoveryCompletion: props => React.createElement('button', { id: 'completion', disabled: props.busy, onClick: props.onContinue }, 'Continue'),
 });
 const root = createRoot(document.getElementById('root'));

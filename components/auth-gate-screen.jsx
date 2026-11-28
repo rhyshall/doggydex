@@ -4,6 +4,7 @@ import { PASSWORD_RESET_MESSAGE, requestPasswordReset } from '@/lib/password-res
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { auth } from '@/lib/firebase-services';
+import { beginNewAccountAgeVerification, isAccountAgeVerified } from '@/lib/account-age';
 import { requiresEmailVerification } from '@/lib/email-verification';
 import { getSignupPasswordError, SIGNUP_PASSWORD_GUIDANCE } from '@/lib/signup-password';
 import { beginGoogleSignInNavigation, beginSignInTransition, finishSignInTransition } from '@/lib/auth-transition';
@@ -15,7 +16,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import * as AuthSession from 'expo-auth-session';
 import * as Google from 'expo-auth-session/providers/google';
 import Constants from 'expo-constants';
-import { Link, useLocalSearchParams, useRouter } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import {
     createUserWithEmailAndPassword,
@@ -112,14 +113,16 @@ WebBrowser.maybeCompleteAuthSession();
 
 export default function AuthGateScreen({ mode }) {
   const router = useRouter();
-  const localSearchParams = useLocalSearchParams();
   const isSignInMode = mode === 'signin';
   const insets = useSafeAreaInsets();
 
   const [checkedAuth, setCheckedAuth] = useState(false);
   const [isRoutingAuthenticatedUser, setIsRoutingAuthenticatedUser] = useState(false);
   const [isAuthPending, setIsAuthPending] = useState(false);
-  const [isProcessingOAuthReturn, setIsProcessingOAuthReturn] = useState(false);
+  const [isGooglePending, setIsGooglePending] = useState(false);
+  const googlePendingRef = useRef(false);
+  const googleExchangeRef = useRef(null);
+  const googleNavigationRelease = useRef(null);
   const [signInError, setSignInError] = useState(null);
   const [emailValidation, setEmailValidation] = useState('');
   const [email, setEmail] = useState('');
@@ -174,39 +177,18 @@ export default function AuthGateScreen({ mode }) {
     selectAccount: true,
   });
 
-  useEffect(() => {
-    if (Platform.OS === 'web') {
-      return;
-    }
-
-    const hasOAuthCallbackParams = [
-      localSearchParams?.code,
-      localSearchParams?.state,
-      localSearchParams?.id_token,
-      localSearchParams?.access_token,
-      localSearchParams?.error,
-      localSearchParams?.error_description,
-    ].some((value) => typeof value === 'string' && value.length > 0);
-
-    if (!hasOAuthCallbackParams) {
-      return;
-    }
-
-    setIsProcessingOAuthReturn(true);
-
-    const timeoutId = setTimeout(() => {
-      setIsProcessingOAuthReturn(false);
-    }, 6000);
-
-    return () => {
-      clearTimeout(timeoutId);
-    };
-  }, [localSearchParams]);
-
   const routeSignedInUser = useCallback(async (firebaseUser = auth.currentUser) => {
     if (!firebaseUser) {
       setIsRoutingAuthenticatedUser(false);
       return;
+    }
+
+    // Keep the loading screen until the root gate takes over, even when the
+    // auth request finishes before the age-eligibility subscription updates.
+    setIsRoutingAuthenticatedUser(true);
+    if (!isAccountAgeVerified(firebaseUser.uid)) {
+      finishSignInTransition();
+      return; // Root gate owns age verification before any profile writes.
     }
 
     if (requiresEmailVerification(firebaseUser)) {
@@ -222,7 +204,6 @@ export default function AuthGateScreen({ mode }) {
     routingUserUidRef.current = firebaseUser.uid;
     const routeAttemptId = routeAttemptIdRef.current + 1;
     routeAttemptIdRef.current = routeAttemptId;
-    setIsRoutingAuthenticatedUser(true);
     const isCurrentRouteAttempt = () =>
       routeAttemptIdRef.current === routeAttemptId
       && auth.currentUser?.uid === firebaseUser.uid;
@@ -252,7 +233,6 @@ export default function AuthGateScreen({ mode }) {
       }
 
       if (user) {
-        setIsProcessingOAuthReturn(false);
         routeSignedInUser(user);
 
         return;
@@ -279,7 +259,6 @@ export default function AuthGateScreen({ mode }) {
         return;
       }
 
-      setIsProcessingOAuthReturn(false);
 
       appendAuthGateDebugLog('googleAuthResponse', {
         type: response.type,
@@ -290,6 +269,9 @@ export default function AuthGateScreen({ mode }) {
       });
 
       if (response.type !== 'success') {
+        googlePendingRef.current = false;
+        setIsGooglePending(false);
+        googleNavigationRelease.current?.();
         finishSignInTransition();
         if (response.type !== 'dismiss' && response.type !== 'cancel') {
           setSignInError('Sign-in was canceled. Please try again.');
@@ -303,6 +285,9 @@ export default function AuthGateScreen({ mode }) {
       const accessToken = authResult?.accessToken ?? response.params?.access_token ?? null;
 
       if (!idToken && !accessToken) {
+        googlePendingRef.current = false;
+        setIsGooglePending(false);
+        googleNavigationRelease.current?.();
         finishSignInTransition();
         setSignInError('Google sign-in token was not returned. Please try again.');
         setIsAuthPending(false);
@@ -310,8 +295,11 @@ export default function AuthGateScreen({ mode }) {
       }
 
       try {
-        const credential = GoogleAuthProvider.credential(idToken, accessToken);
-        const credentialSignInResult = await signInWithCredential(auth, credential);
+        if (googleExchangeRef.current?.response !== response) {
+          const credential = GoogleAuthProvider.credential(idToken, accessToken);
+          googleExchangeRef.current = { response, promise: signInWithCredential(auth, credential) };
+        }
+        await googleExchangeRef.current.promise;
 
         if (!isCancelled) {
           routeSignedInUser();
@@ -323,8 +311,11 @@ export default function AuthGateScreen({ mode }) {
           setSignInError('Could not sign in with Google. Please try again.');
         }
       } finally {
+        googleNavigationRelease.current?.();
+        googlePendingRef.current = false;
         if (!isCancelled) {
           setIsAuthPending(false);
+          setIsGooglePending(false);
         }
       }
     }
@@ -350,7 +341,7 @@ export default function AuthGateScreen({ mode }) {
       if (code === 'auth/operation-not-allowed') return 'Email/password sign-in is not enabled in Firebase Auth.';
       return 'Could not create account right now. Please try again.';
     }
-    
+
     if (code === 'auth/invalid-credential' || code === 'auth/wrong-password') {
       return 'Incorrect Email / Password Combination';
     }
@@ -359,6 +350,9 @@ export default function AuthGateScreen({ mode }) {
   }
 
   async function handleGoogleSignIn() {
+    if (googlePendingRef.current || isAuthPending || isResetPending || (Platform.OS !== 'web' && !request)) return;
+    googlePendingRef.current = true;
+    setIsGooglePending(true);
     setSignInError(null);
     setIsAuthPending(true);
     beginSignInTransition();
@@ -378,24 +372,34 @@ export default function AuthGateScreen({ mode }) {
       if (Platform.OS === 'web') {
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
-        const popupSignInResult = await signInWithPopup(auth, provider);
+        await signInWithPopup(auth, provider);
         routeSignedInUser();
         return;
       }
 
-      const releaseNavigation = beginGoogleSignInNavigation(request?.redirectUri, request?.state);
-      try {
-        await promptAsync();
-      } finally {
-        releaseNavigation();
+      googleNavigationRelease.current = beginGoogleSignInNavigation(request?.redirectUri, request?.state);
+      const result = await promptAsync();
+      if (result.type === 'cancel' || result.type === 'dismiss') {
+        googleNavigationRelease.current?.();
+        finishSignInTransition();
+        googlePendingRef.current = false;
+        setIsGooglePending(false);
+        setIsAuthPending(false);
       }
     } catch (error) {
+      googleNavigationRelease.current?.();
+      googlePendingRef.current = false;
+      setIsGooglePending(false);
       finishSignInTransition();
       console.warn('Failed to sign in with Google', error);
-      setSignInError('Could not sign in with Google. Please try again.');
+      if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(error?.code)) {
+        setSignInError('Could not sign in with Google. Please try again.');
+      }
       setIsAuthPending(false);
     } finally {
       if (Platform.OS === 'web') {
+        googlePendingRef.current = false;
+        setIsGooglePending(false);
         setIsAuthPending(false);
       }
     }
@@ -454,7 +458,7 @@ export default function AuthGateScreen({ mode }) {
         code: signInError?.code,
         message: signInError?.message,
       });
-      
+
       if (
         signInError?.code === 'auth/user-not-found'
         || signInError?.code === 'auth/invalid-credential'
@@ -485,7 +489,8 @@ export default function AuthGateScreen({ mode }) {
 
     try {
       const createAccountResult = await createUserWithEmailAndPassword(auth, normalizedEmail, normalizedPassword);
-      routeSignedInUser();
+      beginNewAccountAgeVerification(createAccountResult.user);
+      finishSignInTransition();
     } catch (createError) {
       finishSignInTransition();
       setSignInError(getEmailAuthErrorMessage(createError, 'create'));
@@ -503,8 +508,8 @@ export default function AuthGateScreen({ mode }) {
     await handleEmailCreateAccount();
   }
 
-  if (!checkedAuth || isRoutingAuthenticatedUser || isAuthPending || isProcessingOAuthReturn) {
-    return <SplashTransition message={isRoutingAuthenticatedUser ? 'Preparing your trainer profile…' : isAuthPending || isProcessingOAuthReturn ? 'Signing you in…' : 'Checking your account…'} />;
+  if (!checkedAuth || isRoutingAuthenticatedUser || (!isGooglePending && isAuthPending)) {
+    return <SplashTransition message={isRoutingAuthenticatedUser ? 'Preparing your trainer profile…' : isAuthPending ? 'Signing you in…' : 'Checking your account…'} />;
   }
 
   function handleEmailChange(value) {
@@ -515,9 +520,9 @@ export default function AuthGateScreen({ mode }) {
   }
 
   return (
-    <ThemedView style={{ flex: 1, backgroundColor: 'transparent' }}>
+    <ThemedView pointerEvents={isGooglePending ? 'none' : 'auto'} accessibilityState={{ busy: isGooglePending }} style={{ flex: 1, backgroundColor: 'transparent' }}>
       <View style={[styles.backBar, { paddingTop: insets.top + 8, paddingLeft: Math.max(insets.left + 16, 20) }]}>
-        <Link href="/doggydex" replace asChild>
+        <Link href="/welcome" replace asChild>
           <Pressable accessibilityRole="button" accessibilityLabel="Go back" hitSlop={2} style={({ pressed }) => [styles.backButton, pressed && styles.buttonPressed]}>
             <MaterialIcons name="arrow-back" size={27} color={DoggyDexTheme.colors.text} />
           </Pressable>
@@ -539,6 +544,7 @@ export default function AuthGateScreen({ mode }) {
           ]}>
             Guess breeds, unlock coats,{"\n"}build your collection!
           </ThemedText>
+          {!isSignInMode && <ThemedText style={{ fontSize: 13, lineHeight: 20, color: DoggyDexTheme.colors.textSecondary, textAlign: 'center', marginTop: 6 }}>For players aged 13 and older.</ThemedText>}
         </View>
 
           <View style={{ width: '100%', alignItems: 'center', justifyContent: 'center', display: 'flex' }}>
@@ -596,7 +602,7 @@ export default function AuthGateScreen({ mode }) {
             {signInError ? <ThemedText style={styles.signInError}>{signInError}</ThemedText> : null}
             {resetMessage ? <ThemedText accessibilityLiveRegion="polite" style={styles.resetMessage}>{resetMessage}</ThemedText> : null}
 
-            <View style={[styles.authControls, { alignItems: 'center', width: '100%' }]}> 
+            <View style={[styles.authControls, { alignItems: 'center', width: '100%' }]}>
         <Pressable
         style={({ hovered, pressed }) => [
           commonStyles.playButton,

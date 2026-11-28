@@ -1,0 +1,16 @@
+﻿{
+    "recordedAt":  "2026-11-26T04:16:20.9451282Z",
+    "project":  "doggydex-f83a1",
+    "worker":  "https://doggydex-advertising-region.dog-quiz.workers.dev/region",
+    "privacyPolicy":  "https://doggydex-f83a1.web.app/privacy-policy.html",
+    "buildId":  "9e31d5e8-08cf-4852-9c45-3c9c70366ce1",
+    "buildStatus":  "FINISHED",
+    "versionCode":  "9",
+    "apk":  "https://expo.dev/artifacts/eas/ifamBs0Wd0kX3aswZH2UJD6Sc2lN4iwvWTc16UvSp-I.apk",
+    "liveSmokePassed":  true,
+    "testAccountRemoved":  true,
+    "fullBackendAgeEnforcementDeployed":  false,
+    "productionAdsEnabled":  false,
+    "playSubmitted":  false,
+    "remaining":  "Device and Console checks, then coordinated required-client and full age-enforcement rollout"
+}

@@ -169,7 +169,6 @@ export default function UsernameSetupScreen({ preparedUserId = null, interactive
 
       if (!firebaseUser) {
         setCheckedUserId(null);
-        router.replace('/doggydex');
         return;
       }
 
@@ -344,7 +343,6 @@ export default function UsernameSetupScreen({ preparedUserId = null, interactive
     const currentUser = auth.currentUser;
 
     if (!currentUser) {
-      router.replace('/doggydex');
       return;
     }
 

@@ -39,6 +39,7 @@ function getIndividuallyEligibleBreedIds(profile, records = []) {
     ...(profile?.openingDiscoveryBreedIds || []),
     ...(profile?.ownedBreedIds || []),
     ...(profile?.preservedQuizBreedIds || []),
+    ...(profile?.trainerPathState?.legendaryAvailableBreedIds || []),
     profile?.firstDiscovery?.breedId,
     // Preserve already-granted legacy Adventurer rewards only for old accounts.
     ...(!usesOpeningProgression(profile) && profile?.trainerStyle === 'adventurer' ? profile.adventurerBreedIds || [] : []),

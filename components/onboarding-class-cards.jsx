@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { getLocalImgAsset } from '@/lib/local-image-assets';
 import { playTouchSound } from '@/lib/audio-manager';
 import { useFutureDiscovery } from '@/hooks/use-future-discovery';
+import { breedTier } from '@/lib/trainer-path-rules';
 import { TrainerCardGrid } from './trainer-card-grid';
 import { ThemedText } from './themed-text';
 import { DiscoveryCompletion } from './discovery-completion';
@@ -47,6 +48,7 @@ export function OnboardingClassCards({ uid, profile, catalog, busy, error, onCon
       accent="#D69A45" imageSources={preloaded.current} disabled={!flow.ready || completed || busy || Boolean(popupId)}
       onChoose={choose} onRevealComplete={onRevealComplete} />}
     <DiscoveryPopup breed={popupId ? catalog[popupId] : null} visible={Boolean(popupId)} wildcard={bonusRound}
+      originalTier={bonusRound && popupId ? breedTier(profile.selectedTrainerPath, popupId) : null}
       imageSource={preloaded.current.get(popupId)}
       onContinue={() => { if (popupId) setDismissed(previous => new Set([...previous, popupId])); }} />
     {celebrationsComplete ? <DiscoveryCompletion busy={busy || !flow.confirmed} onContinue={finish} showLabel={!bonusRound} /> : null}

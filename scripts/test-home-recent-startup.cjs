@@ -44,7 +44,7 @@ async function checkCache() {
   context.auth.currentUser.uid = 'one';
   context.useEffect = fn => { const dispose = fn(); if (dispose) cleanup = dispose; };
   context.AsyncStorage.getItem = key => {
-    assert.equal(key, 'doggydex.recent-discoveries.v1:one');
+    assert.equal(key, 'doggydex.recent-discoveries.v2:one');
     return new Promise(resolve => { finishRead = resolve; });
   };
   const flush = () => new Promise(resolve => setImmediate(resolve));

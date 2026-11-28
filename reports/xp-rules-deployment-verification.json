@@ -1,0 +1,20 @@
+{
+  "verifiedAt": "2026-11-28T04:20:57.284Z",
+  "results": [
+    {
+      "function": "trainerPathAction",
+      "sourceVerified": true,
+      "boundariesThroughLevel": 300
+    },
+    {
+      "function": "trainerCorrectAnswer",
+      "sourceVerified": true,
+      "boundariesThroughLevel": 300
+    },
+    {
+      "function": "finishTrainerQuiz",
+      "sourceVerified": true,
+      "boundariesThroughLevel": 300
+    }
+  ]
+}

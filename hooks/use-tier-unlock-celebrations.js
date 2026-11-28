@@ -1,3 +1,4 @@
+import { eligibleTier } from '@/lib/trainer-path-rules';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 // One queue owns the interruption. The caller resumes only after every Continue.
@@ -17,8 +18,9 @@ export function useTierUnlockCelebrations(uid, active) {
   }, [uid, active, cancel]);
   const show = useCallback((reward) => {
     if (!enabled.current) return Promise.resolve(false);
-    if (!reward?.tierUnlocks?.length) return Promise.resolve(true);
-    const entries = reward.tierUnlocks.map((tier) => ({ ...tier, level: reward.level, rank: reward.rank }));
+    const entries = (reward?.tierUnlocks || []).map((tier) => ({ ...tier, level: reward.level, rank: reward.rank }));
+    if (reward?.previousLevel && eligibleTier(reward.previousLevel) < 6 && eligibleTier(reward.level) >= 6) entries.push({ exploration: true, unlockLevel: 'exploration' });
+    if (!entries.length) return Promise.resolve(true);
     const key = tier => tier.unlockLevel ?? tier.tierNumber;
     if (pending.current) {
       for (const entry of entries) {

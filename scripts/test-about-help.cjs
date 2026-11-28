@@ -90,7 +90,7 @@ const about = load('app/about.jsx', { ...native, Constants, appConfig: { expo: {
 let aboutNodes = nodes(about.AboutScreen());
 aboutNodes.find(n => n.props.accessibilityLabel === 'Privacy Policy').props.onPress();
 assert.equal(routes.at(-1), '/privacy-policy');
-aboutNodes.find(n => n.props.accessibilityLabel === 'Email doggydex.support@gmail.com').props.onPress();
+aboutNodes.find(n => n.props.accessibilityLabel === 'Email Support: doggydex.support@gmail.com').props.onPress();
 aboutNodes.find(n => n.props.accessibilityLabel === 'Report a Bug').props.onPress();
 assert.equal(links[0], 'mailto:doggydex.support@gmail.com');
 assert.equal(new URL(links[1]).searchParams.get('subject'), 'DoggyDex Bug Report');

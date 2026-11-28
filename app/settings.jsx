@@ -1,9 +1,10 @@
 import { TrainerPathUpgrade } from '@/components/trainer-path-upgrade';
-import { useBreedPhonetics } from '@/hooks/use-breed-phonetics';
+import { AdPrivacyOptions } from '@/components/ad-privacy-options';
+import { TeenAdvertisingOptions } from '@/components/teen-advertising-options';
+import { useBreedPhonetics, useDoggyDexPhonetics, useConfirmBeforeQuitting } from '@/hooks/use-breed-phonetics';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { DoggyDexTheme } from '@/constants/theme';
-import { auth } from '@/lib/firebase-services';
 import {
   getAudioPreferences,
   initializeAudio,
@@ -16,14 +17,13 @@ import {
 } from '@/lib/audio-manager';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { onAuthStateChanged } from 'firebase/auth';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-function SettingRow({ description, icon, label, onChange, value }) {
+function SettingRow({ description, icon, label, onChange, value, rowStyle }) {
   return (
-    <View style={styles.settingRow}>
+    <View style={[styles.settingRow, rowStyle]}>
       <Pressable
         accessibilityRole="switch"
         accessibilityState={{ checked: value }}
@@ -57,9 +57,8 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const [audioPreferences, setAudioPreferences] = useState(getAudioPreferences());
   const [showPhonetics, setShowPhonetics] = useBreedPhonetics();
-  useEffect(() => onAuthStateChanged(auth, (user) => {
-    if (!user) router.replace('/doggydex');
-  }), [router]);
+  const [showDexPhonetics, setShowDexPhonetics] = useDoggyDexPhonetics();
+  const [confirmBeforeQuitting, setConfirmBeforeQuitting] = useConfirmBeforeQuitting();
 
   useEffect(() => {
     initializeAudio().then(setAudioPreferences);
@@ -125,9 +124,9 @@ export default function SettingsScreen() {
           <ThemedText style={styles.sectionLabel}>AUDIO &amp; FEEDBACK</ThemedText>
           <View style={styles.card}>
             <SettingRow
-              description="Onboarding, home & menus"
+              description="Music during onboarding, home & menus"
               icon="music-note"
-              label="Lobby Music"
+              label="Menu Music"
               value={audioPreferences.lobbyMusicEnabled}
               onChange={changeWithTouch('lobbyMusicEnabled', setLobbyMusicEnabled)}
             />
@@ -158,16 +157,38 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        <View>
-          <ThemedText style={styles.sectionLabel}>QUIZ DISPLAY</ThemedText>
-          <View style={styles.card}>
-            <SettingRow icon="record-voice-over" label="Show Breed Pronunciations"
-              description="Display phonetic pronunciations beneath breed names during quizzes."
-              value={showPhonetics} onChange={enabled => {
-                void setShowPhonetics(enabled).catch(() => Alert.alert('Could not save preference', 'Please try again.'));
+        <View style={styles.followingSection}>
+          <ThemedText style={styles.sectionLabel}>GAMEPLAY</ThemedText>
+          <View style={[styles.card, styles.gameplayCard]}>
+            <SettingRow icon="exit-to-app" label="Confirm Before Quitting"
+              description="Ask before leaving an active quiz."
+              value={confirmBeforeQuitting} onChange={enabled => {
+                void playTouchSound();
+                void setConfirmBeforeQuitting(enabled).catch(() => Alert.alert('Could not save preference', 'Please try again.'));
               }} />
           </View>
         </View>
+
+        <View style={styles.followingSection}>
+          <ThemedText style={styles.sectionLabel}>DISPLAY</ThemedText>
+          <View style={styles.card}>
+            <SettingRow icon="record-voice-over" label="Quiz Pronunciations" rowStyle={styles.pronunciationRow}
+              description="Show phonetic breed names during quizzes."
+              value={showPhonetics} onChange={enabled => {
+                void playTouchSound();
+                void setShowPhonetics(enabled).catch(() => Alert.alert('Could not save preference', 'Please try again.'));
+              }} />
+            <View style={styles.divider} />
+            <SettingRow icon="record-voice-over" label="DoggyDex Pronunciations" rowStyle={styles.pronunciationRow}
+              description="Show phonetic breed names in your collection."
+              value={showDexPhonetics} onChange={enabled => {
+                void playTouchSound();
+                void setShowDexPhonetics(enabled).catch(() => Alert.alert('Could not save preference', 'Please try again.'));
+              }} />
+          </View>
+        </View>
+        <AdPrivacyOptions />
+        <TeenAdvertisingOptions />
       </ScrollView>
     </ThemedView>
   );
@@ -176,6 +197,7 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: 'transparent' },
   content: { width: '100%', maxWidth: 620, alignSelf: 'center', paddingHorizontal: 16, gap: 18 },
+  followingSection: { marginTop: 10 },
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
   backButton: {
     width: 44,
@@ -188,8 +210,10 @@ const styles = StyleSheet.create({
   },
   title: { flex: 1, minWidth: 0, color: '#FFFFFF', fontSize: 33, lineHeight: 40, fontWeight: '800', textAlign: 'center', textShadowColor: 'rgba(65,39,23,0.35)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
   headerSpacer: { width: 44 },
-  sectionLabel: { color: '#503323', fontSize: 15, lineHeight: 21, fontWeight: '800', letterSpacing: 1.3, marginLeft: 6, marginBottom: 9 },
+  sectionLabel: { color: '#503323', fontSize: 15, lineHeight: 21, fontWeight: '800', letterSpacing: 1.3, marginLeft: 6, marginBottom: 13 },
   card: { paddingHorizontal: 14, paddingVertical: 5, borderRadius: DoggyDexTheme.radii.large, backgroundColor: 'rgba(255,246,232,0.96)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.8)', ...DoggyDexTheme.shadow },
+  gameplayCard: { paddingVertical: 10 },
+  pronunciationRow: { paddingVertical: 5 },
   settingRow: { minHeight: 78, borderRadius: 14, flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 4 },
   settingRowButton: { flex: 1, minWidth: 0, minHeight: 78, borderRadius: 14, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 4, paddingVertical: 12 },
   settingRowPressed: { backgroundColor: 'rgba(247,181,111,0.13)' },

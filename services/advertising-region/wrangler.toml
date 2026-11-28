@@ -1,0 +1,15 @@
+name = "doggydex-advertising-region"
+main = "worker.mjs"
+compatibility_date = "2026-11-25"
+workers_dev = true
+account_id = "b6829492f2998306c6fc3fe252782b0d"
+
+[[ratelimits]]
+name = "REGION_RATE_LIMITER"
+namespace_id = "102601"
+simple = { limit = 30, period = 60 }
+
+[observability]
+enabled = false
+
+# Store REGION_SIGNING_SECRET with `wrangler secret put`, never in this file.

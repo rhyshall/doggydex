@@ -1,0 +1,81 @@
+const assert = require('node:assert/strict');
+if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.GCLOUD_PROJECT?.startsWith('demo-')) throw Error('Demo Firestore emulator required');
+const handlers = require('../functions/index');
+const admin = require('../functions/node_modules/firebase-admin');
+const { initializeApp, deleteApp } = require('firebase/app');
+const { initializeFirestore, connectFirestoreEmulator, getDoc, setDoc, deleteDoc, doc, terminate } = require('firebase/firestore/lite');
+const db = admin.firestore();
+const denied = promise => assert.rejects(promise, error => error.code === 'permission-denied');
+async function main() {
+  const uid = 'age-existing', context = { auth: { uid, token: {} } };
+  await db.doc(`accountDeletionJobs/${uid}`).delete();
+  await db.doc(`ageEligibility/${uid}`).delete();
+  const app = initializeApp({ projectId: process.env.GCLOUD_PROJECT, apiKey: 'fake' });
+  const client = initializeFirestore(app, {});
+  const [host, port] = process.env.FIRESTORE_EMULATOR_HOST.split(':');
+  connectFirestoreEmulator(client, host, Number(port), { mockUserToken: { sub: uid, user_id: uid } });
+  const profile = { username: 'Existing', totalXP: 150, level: 2 };
+  await db.doc(`users/${uid}`).set(profile);
+  await db.doc(`users/${uid}/breedProgress/beagle`).set({ discovered: true });
+  await denied(getDoc(doc(client, 'users', uid)));
+  await denied(setDoc(doc(client, 'ageEligibility', uid), { version: 1, eligible: true, audience: 'adult' }));
+  await denied(setDoc(doc(client, 'users', uid), { ageVerified: true }, { merge: true }));
+  await denied(setDoc(doc(client, 'userProgress', uid), { totalXP: 1000 }));
+  await denied(setDoc(doc(client, 'usernames', 'bypass'), { uid }));
+  await denied(handlers.startTrainerQuiz.run({}, context));
+  await denied(handlers.getPublicTrainer.run({ uid }, context));
+  const futureChild = { year: String(new Date().getUTCFullYear() - 5), month: '1', day: '1' };
+  await handlers.verifyAgeEligibility.run(futureChild, context);
+  assert.equal((await getDoc(doc(client, 'ageEligibility', uid))).data().eligible, false);
+  await denied(getDoc(doc(client, 'users', uid)));
+  await denied(handlers.startTrainerQuiz.run({}, context));
+  await handlers.verifyAgeEligibility.run({ year: '2000', month: '1', day: '1', uid: 'victim' }, context);
+  const record = (await getDoc(doc(client, 'ageEligibility', uid))).data();
+  assert.deepEqual(Object.keys(record).sort(), ['audience', 'eligible', 'verifiedAt', 'version']);
+  assert.equal(record.eligible, true);
+  await denied(setDoc(doc(client, 'advertisingEligibility', uid), { regionalReviewApproved: true }));
+  const regional = { version: 1, uid, mode: 'restricted', region: 'CA-ON', regionalReviewApproved: true,
+    restrictedProcessingPermitted: true, locationSource: 'trusted-region-service',
+    checkedAt: admin.firestore.Timestamp.fromMillis(Date.now() - 5000), expiresAt: admin.firestore.Timestamp.fromMillis(Date.now() + 240000) };
+  await db.doc(`advertisingEligibility/${uid}`).set(regional);
+  assert.equal((await getDoc(doc(client, 'advertisingEligibility', uid))).data().mode, 'restricted');
+  await db.doc(`advertisingEligibility/${uid}`).update({ expiresAt: admin.firestore.Timestamp.fromMillis(Date.now() - 1000) });
+  await denied(getDoc(doc(client, 'advertisingEligibility', uid)));
+  assert.deepEqual((await getDoc(doc(client, 'users', uid))).data(), profile);
+  assert.equal((await getDoc(doc(client, 'users', uid, 'breedProgress', 'beagle'))).data().discovered, true);
+  await denied(setDoc(doc(client, 'advertisingChoices', uid), { enabled: true, version: 1 }));
+  await db.doc(`ageEligibility/${uid}`).update({ audience: 'teen' });
+  const { createRegionalAdvertising, sign, verify } = require('../functions/regional-advertising');
+  const testSecret = 'local-emulator-only-'.repeat(3);
+  const regionalService = createRegionalAdvertising({ db, HttpsError: require('node:module').createRequire(require.resolve('../functions/index'))('firebase-functions/v1').https.HttpsError,
+    secret: () => testSecret, timestamp: value => admin.firestore.Timestamp.fromMillis(value), now: () => Date.now() - 5000 });
+  await regionalService.setChoice({ enabled: true, version: 1, accountUid: uid }, context);
+  const challenge = (await regionalService.challenge({}, context)).challenge;
+  const payload = verify(challenge, testSecret, 'region-challenge');
+  const proof = sign({ ...payload, type: 'region-proof', country: 'US', subdivision: 'NY' }, testSecret);
+  assert.equal((await regionalService.permission({ proof }, context)).region, 'US-NY');
+  assert.equal((await getDoc(doc(client, 'advertisingEligibility', uid))).data().region, 'US-NY');
+  await regionalService.setChoice({ enabled: false, version: 1, accountUid: uid }, context);
+  assert.equal((await regionalService.permission({ proof }, context)).allowed, false);
+  assert.equal((await db.doc(`advertisingEligibility/${uid}`).get()).exists, false);
+  assert.equal((await getDoc(doc(client, 'advertisingChoices', uid))).data().enabled, false);
+  assert.equal((await getDoc(doc(client, 'users', uid))).data().totalXP, profile.totalXP);
+  await setDoc(doc(client, 'users', uid), { quizTutorialCompleted: true }, { merge: true });
+  await denied(deleteDoc(doc(client, 'ageEligibility', uid)));
+  await denied(setDoc(doc(client, 'ageEligibility', uid), { audience: 'adult' }, { merge: true }));
+  await denied(getDoc(doc(client, 'ageEligibility', 'victim')));
+  assert.equal((await db.doc('ageEligibility/victim').get()).exists, false);
+  await db.doc(`accountDeletionJobs/${uid}`).set({ status: 'pending' });
+  await denied(getDoc(doc(client, 'users', uid)));
+  await denied(handlers.verifyAgeEligibility.run({ year: '2000', month: '1', day: '1' }, context));
+  const deletion = require('../functions/account-deletion').createAccountDeletion({
+    db, stamp: () => admin.firestore.FieldValue.serverTimestamp(), auth: { deleteUser: async target => assert.equal(target, uid) },
+  });
+  await deletion.process(uid);
+  assert.equal((await db.doc(`ageEligibility/${uid}`).get()).exists, false, 'Account cleanup deletes verification');
+  assert.equal((await db.doc(`advertisingEligibility/${uid}`).get()).exists, false, 'Account cleanup deletes regional permission');
+  assert.equal((await db.doc(`advertisingChoices/${uid}`).get()).exists, false, 'Account cleanup deletes advertising choices');
+  await terminate(client); await deleteApp(app);
+  console.log('PASS: emulator denies forged grants, unknown/underage gameplay, username writes and cross-account access; verification preserves progress and account deletion removes verification');
+}
+main().then(() => process.exit(0)).catch(error => { console.error(error); process.exit(1); });

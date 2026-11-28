@@ -91,7 +91,7 @@ function testVerificationListeners() {
   const routes = [];
   const user = { ...passwordUser, getIdToken: async force => { assert.equal(force, true); tokenRefreshes++; } };
   const context = vm.createContext({
-    auth: { currentUser: user }, requiresEmailVerification,
+    auth: { currentUser: user }, requiresEmailVerification, isAccountAgeVerified: () => true,
     mounted: { current: true }, checkingRef: { current: false }, navigatingRef: { current: false },
     setDestination: destination => { context.destination = destination; },
     routingUserUidRef: { current: null }, routeAttemptIdRef: { current: 0 },

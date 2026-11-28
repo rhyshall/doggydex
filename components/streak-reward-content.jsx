@@ -30,7 +30,9 @@ export function PointAward({ bonusXP = 0 }) {
 
 const styles = StyleSheet.create({
   streakBacking: {
-    transform: [{ scale: 0.74 }],
+    // Enlarge the artwork uniformly without changing its measured layout box.
+    // The 110% entrance peak still fits inside the reserved badge space.
+    transform: [{ scale: 0.74 * 1.12 }],
     maxWidth: '100%',
     alignItems: 'center',
     minWidth: 110,

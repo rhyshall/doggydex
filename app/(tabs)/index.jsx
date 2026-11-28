@@ -126,19 +126,12 @@ const BUNDLED_RECENT_DISCOVERY_CATALOG = buildRecentDiscoveryCatalog(
 );
 const recentDiscoveriesByUser = new Map();
 
-function getTimestampMillis(value) {
-  if (typeof value?.toMillis === 'function') return value.toMillis();
-  return Number(value?.seconds || value?._seconds || 0) * 1000;
-}
-
 function resolveRecentDiscoveries(userData, breedProgress, coatCatalog) {
   const exactHistory = Array.isArray(userData?.recentlyUnlockedCoats)
     ? userData.recentlyUnlockedCoats
     : [];
-  const fallbackHistory = [...breedProgress]
-    .sort((left, right) => getTimestampMillis(right?.lastCorrectAt) - getTimestampMillis(left?.lastCorrectAt))
-    .flatMap((record) => [...(Array.isArray(record?.unlockedCoats) ? record.unlockedCoats : [])].reverse());
-  const history = exactHistory.length ? exactHistory : fallbackHistory;
+  // Breed answer timestamps cannot establish when individual coats were discovered.
+  const history = exactHistory;
   const seen = new Set();
 
   return history
@@ -343,7 +336,7 @@ export default function HomeScreen() {
     setUser(currentUser);
     setAuthChecked(Boolean(currentUser) || !account.loading);
     setIsHomeLoading(account.loading || Boolean(currentUser && !account.profile && !account.error));
-    if (!currentUser || requiresEmailVerification(currentUser) || !account.profile) return;
+    if (!currentUser || auth.currentUser?.uid !== currentUser.uid || requiresEmailVerification(currentUser) || !account.profile) return;
     const profile = account.profile;
     if (!hasUsername(profile.username)) { router.replace('/doggydex'); return; }
     setUsername(profile.username);
@@ -360,7 +353,9 @@ export default function HomeScreen() {
       if (!active) return;
       setCompletionCatalog(buildFirestoreCompletionCatalog(breeds, coats));
       setRecentCatalog(buildRecentDiscoveryCatalog(breeds, coats));
-    }).catch(() => console.warn('[HOME] Catalog refresh unavailable; using bundled collection totals'));
+    }).catch(() => {
+      if (__DEV__) console.warn('[HOME] Catalog refresh unavailable; using bundled collection totals');
+    });
     return () => { active = false; };
   }, []));
 
@@ -370,7 +365,7 @@ export default function HomeScreen() {
     if (!uid) return undefined;
     let active = true;
     // Cache coat IDs, never native image handles, and isolate each account.
-    AsyncStorage.getItem('doggydex.recent-discoveries.v1:' + uid).then(raw => {
+    AsyncStorage.getItem('doggydex.recent-discoveries.v2:' + uid).then(raw => {
       if (!active || auth.currentUser?.uid !== uid || recentDiscoveryFreshUid.current === uid || !raw) return;
       const ids = JSON.parse(raw);
       if (!Array.isArray(ids) || !ids.every(id => typeof id === 'string')) return;
@@ -390,7 +385,7 @@ export default function HomeScreen() {
     recentDiscoveryFreshUid.current = account.user.uid;
     recentDiscoveriesByUser.set(account.user.uid, discoveries);
     setRecentDiscoveries(discoveries);
-    void AsyncStorage.setItem('doggydex.recent-discoveries.v1:' + account.user.uid,
+    void AsyncStorage.setItem('doggydex.recent-discoveries.v2:' + account.user.uid,
       JSON.stringify(discoveries.map(item => String(item.coatId)))).catch(() => {});
   }, [account.profile, account.user?.uid, breedProgress, recentCatalog, collectionReadyUid]);
 
@@ -459,13 +454,7 @@ export default function HomeScreen() {
 
     try {
       await logoutUserSession();
-      setUser(null);
-      setBreedProgress([]);
-      setRecentDiscoveries([]);
-      setTotalXP(0);
-      setUsername('Trainer');
-      setIsLaunchingQuiz(false);
-      router.replace('/doggydex');
+      // AccountAccessGate removes the authenticated stack and owns sign-in.
     } catch (error) {
       console.warn('Failed to clear signed-in user', error);
       setSignOutError('Could not sign out. Please try again.');
@@ -494,6 +483,15 @@ export default function HomeScreen() {
     && (record.discovered === true || record.completed === true || record.unlockedCoats?.length > 0)
   )).length;
   const totalCatalogBreeds = completionCatalog.length || TOTAL_CATALOG_BREEDS;
+  const isCollectionComplete = collectionStatsReady && totalCatalogBreeds > 0 && discoveredBreeds >= totalCatalogBreeds;
+  const isCollectionMastered = isCollectionComplete && collectionReadyUid === user.uid
+    && completionCatalog.length > 0 && completionCatalog.every(breed => {
+      const record = breedProgress.find(progress =>
+        [progress.id, progress.breedId, toSafeKey(progress.breedName)].includes(breed.breedId));
+      const unlocked = new Set((record?.unlockedCoats || []).map(String));
+      return breed.coatAliases.length > 0 && breed.coatAliases.every(aliases =>
+        aliases.some(alias => unlocked.has(String(alias))));
+    });
   const levelProgress = getLevelProgress(totalXP);
   const nextRank = getNextTrainerRank(levelProgress.level);
   const collectionPercentage = Math.min(
@@ -653,7 +651,10 @@ export default function HomeScreen() {
             <View style={styles.collectionSummary}>
               <CollectionRing percentage={collectionPercentage} loading={!collectionStatsReady} />
               <View style={styles.collectionDetails}>
-                <ThemedText style={styles.eyebrow}>DOGGYDEX COLLECTION</ThemedText>
+                <ThemedText style={[styles.eyebrow, isCollectionComplete && styles.orange]}>
+                  {isCollectionMastered ? 'DOGGYDEX MASTERED' : isCollectionComplete ? 'ALL BREEDS DISCOVERED' : 'DOGGYDEX COLLECTION'}
+                  {isCollectionComplete ? <> <MaterialIcons name="check" size={13} color={DoggyDexTheme.colors.primary} /></> : null}
+                </ThemedText>
                 <ThemedText style={styles.collectionCount}>
                   <ThemedText style={styles.orange}>{collectionStatsReady ? discoveredBreeds : '…'}</ThemedText> / {totalCatalogBreeds}
                 </ThemedText>
@@ -898,8 +899,8 @@ const styles = StyleSheet.create({
     padding: 8,
     borderRadius: 8,
   },
-  hero: { alignItems: 'center', marginTop: 0, marginBottom: 19 },
-  heroLogo: { width: '74%', maxWidth: 378, aspectRatio: 1.5 },
+  hero: { alignItems: 'center', marginTop: 0, marginBottom: 12 },
+  heroLogo: { width: '70%', maxWidth: 360, aspectRatio: 1.5 },
   heroTagline: {
     width: '100%',
     marginTop: -39,

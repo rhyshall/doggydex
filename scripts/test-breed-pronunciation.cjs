@@ -59,5 +59,38 @@ const settle = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(
   } });
   await fallback.speak('pug', 'Pug', () => failures++);
   assert.equal(failures, 1);
+  assert.equal(require('../data/breed-phonetics.json').briard, 'bree-AR');
+  const voiceCases = [
+    { voices: [{ language: 'en-US', identifier: 'english', quality: 'Enhanced' },
+      { language: 'fr-CA', identifier: 'canadian', quality: 'Enhanced' },
+      { language: 'fr-FR', identifier: 'french', quality: 'Default' }], voice: 'french', language: 'fr-FR' },
+    { voices: [{ language: 'fr-FR', identifier: 'basic', quality: 'Default' },
+      { language: 'fr-FR', identifier: 'enhanced', quality: 'Enhanced' }], voice: 'enhanced', language: 'fr-FR' },
+    { voices: [{ language: 'fr_CA', identifier: 'canadian', quality: 'Default' }], voice: 'canadian', language: 'fr_CA' },
+    { voices: [{ language: 'en-US', identifier: 'english', quality: 'Enhanced' }], voice: undefined, language: 'fr-FR' },
+    { voices: [], voice: undefined, language: 'fr-FR' },
+    { voices: null, voice: undefined, language: 'fr-FR' },
+  ];
+  for (const entry of voiceCases) {
+    const frenchCalls = [];
+    const frenchPlayer = context.createBreedPronunciation({ stop: async () => frenchCalls.push('stop'),
+      getAvailableVoicesAsync: async () => { if (!entry.voices) throw Error('unavailable'); return entry.voices; },
+      speak: (text, options) => frenchCalls.push({ text, options }),
+    });
+    await frenchPlayer.speak('briard', 'Briard');
+    assert.equal(frenchCalls.at(-2), 'stop');
+    assert.equal(frenchCalls.at(-1).text, 'Briard', 'Send the French word, never display phonetics');
+    assert.equal(frenchCalls.at(-1).options.language, entry.language);
+    assert.equal(frenchCalls.at(-1).options.voice, entry.voice, 'Never force an English voice for Briard');
+    await frenchPlayer.speak('coton_de_tulear', 'Coton de Tulear');
+    assert.equal(frenchCalls.at(-2), 'stop');
+    assert.equal(frenchCalls.at(-1).text, 'Coton de Tuléar', 'Coton uses accented French speech input');
+    assert.equal(frenchCalls.at(-1).options.language, entry.language);
+    assert.equal(frenchCalls.at(-1).options.voice, entry.voice, 'Coton uses the French voice path, including enumeration fallback');
+    await frenchPlayer.speak('beagle', 'Beagle');
+    assert.equal(frenchCalls.at(-1).text, 'Beagle');
+    assert.equal(frenchCalls.at(-1).options.language, 'en-US', 'French selection is scoped to Briard');
+  }
+  console.log('PASS: Briard/Coton French voice selection, missing-voice/enumeration fallback and unchanged English breeds.');
   console.log('PASS: tap-only playback, stop-before-replay, cancellation during voice lookup, latest-tap wins, English voice selection, central overrides and speech failure fallback.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

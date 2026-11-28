@@ -9,12 +9,14 @@ const { code } = require('@babel/core').transformSync(fs.readFileSync('lib/leade
 let eligible = true, docs = [], own = null, failure = null, queries = [];
 const snap = (id, data) => ({ id, data: () => data, exists: () => Boolean(data) });
 const context = vm.createContext({
+  getLoadedTrainerProfile: () => ({ leaderboardEligible: eligible }),
+  ...require('../lib/trainer-path-rules'),
   db: {}, Date, resolveProfilePhotoURL: () => null,
   doc: (_, collection, id) => ({ collection, id }), collection: (_, name) => name,
   documentId: () => '__name__', where: (...args) => ['where', ...args],
   orderBy: (...args) => ['orderBy', ...args], limit: value => ['limit', value],
   query: (collection, ...constraints) => ({ collection, constraints }),
-  getDoc: async ref => ref.collection === 'users' ? snap(ref.id, { leaderboardEligible: eligible }) : snap(ref.id, own),
+  getDoc: async ref => { assert.notEqual(ref.collection, 'users', 'Reuse the shared profile instead of fetching it again'); return snap(ref.id, own); },
   getDocs: async q => { queries.push(q); if (failure) throw failure; return { docs }; },
   getCountFromServer: async q => { queries.push(q); return { data: () => ({ count: 60 }) }; },
 });

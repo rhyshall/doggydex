@@ -1,0 +1,132 @@
+DEPLOYMENT UPDATE - November 25, 2026
+Published https://doggydex-f83a1.web.app/privacy-policy.html on Firebase Hosting. The new age/advertising services, regional Worker and record rules are deployed. Full gameplay age enforcement remains staged until the client rollout. See docs/regional-advertising-rollout.md for the test APK, validation and remaining Console/device checks. Regenerate hosted HTML/CSS with node scripts/prepare-hosted-privacy.cjs before future Hosting deployments.
+
+REGIONAL ADVERTISING UPDATE - November 25, 2026
+Adult eligibility is international. Teen ads require an optional account choice and signed regional permission; reviewed CA provinces/territories and US states are listed in functions/config/advertising-regions.json. Quebec and unreviewed/unknown regions stay disabled. Publish Cloudflare processing/choice disclosures and deploy the Worker, Firebase functions/rules and rebuilt Android client. Earlier notes about missing regional implementation are superseded.
+
+TEEN ADVERTISING UPDATE - November 25, 2026
+The current policy now permits restricted non-personalized teen ads only when regional and SDK permission are established. Unknown regions remain ad-free. See docs/teen-advertising.md for the missing regional service integration; no country has been enabled by this change. Earlier adult-only notes below are historical.
+
+AGE VERIFICATION UPDATE - November 25, 2026
+Authentication now precedes account-backed age screening for the confirmed exclusively 13+ audience. Publish the updated JSON/HTML policy: DOB is transmitted transiently for server evaluation, never persisted by the handler; the minimal verification result is saved to the account. Deploy functions and rules together with the new client. See docs/age-verification.md. No hosted content or Console declarations were changed.
+
+CURRENT RELEASE UPDATE ? November 24, 2026
+The intended audience is now 13+. Both local policy files describe the age check,
+adult-only ads and disabled Analytics. Publish the revised HTML and update Play
+Console target audience declarations. No hosted policy or Console setting was
+changed by these source edits. The older preparation notes below are historical;
+references to all-ages access or active web analytics no longer describe this build.
+
+DOGGYDEX PRIVACY POLICY — PUBLISHING AND REVIEW
+Prepared November 12, 2026
+
+Files
+  privacy-policy.html is the complete public page. Its CSS and decorative icon
+  are inline: no npm install, build, external images, scripts, cookies, Firebase
+  configuration, or login is needed. Open it in a browser to preview it.
+  The existing in-app screen and data/privacy-policy.json were not changed.
+
+Publish through GitHub Pages
+1. Create a separate public GitHub repository, for example doggydex-privacy.
+   Upload only the public HTML, not this app checkout, service-account files,
+   temp files, administrative exports, or backups. The app repository does not
+   need to become public.
+2. Upload privacy-policy.html to the new repository's main branch at its root.
+   Also upload a copy named index.html as the site's home/entry page. Keep the
+   two copies identical when updating the policy.
+3. In that repository, open Settings > Pages. Under Build and deployment,
+   choose Deploy from a branch, select main and /(root), and Save.
+4. Wait for the Pages deployment to succeed. Use the website URL GitHub shows.
+   With the example repository, the policy URL will be:
+     https://YOUR-GITHUB-USERNAME.github.io/doggydex-privacy/privacy-policy.html
+   Replace the username and repository placeholders with your actual values.
+   Enable Enforce HTTPS in Pages settings when available.
+5. Open the URL in a signed-out/private browser window and on a phone. Confirm
+   the entire policy loads, section links work, and the support email is correct.
+   Verify that the URL serves the page, not a GitHub file viewer or a 404.
+6. Enter this HTTPS URL in the DoggyDex app's AdMob privacy-message setup and
+   in the Privacy Policy field in Google Play Console's App content area.
+   In AdMob, select the correct Android app and publish the consent message;
+   merely hosting this page does not publish the message or fix consent setup.
+7. Keep the public page current when practices change. Review the effective
+   date before publishing. The in-app version remains November 11, 2026;
+   this expanded public version is dated November 12, 2026. Reconcile versions
+   in a future authorized app update.
+
+No deployment was performed. A public URL exists only after the above steps.
+
+Official publishing references
+  https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
+  https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site
+  https://support.google.com/admob/answer/10113207
+  https://support.google.com/googleplay/android-developer/answer/10144311
+
+CONTENT REVIEW — EVIDENCE AND LIMITS
+Starting point: data/privacy-policy.json, as rendered by app/privacy-policy.jsx.
+All 12 policy sections were retained. The public page adds/clarifies:
+
+- Cloud Firestore storage of the selected profile photo: app/account.jsx,
+  saveCroppedPhoto stores a compressed base64 image in the user's document.
+- Firebase Storage for hosted images: lib/firebase-services.js and
+  lib/storage-coat-variants.js. storage.rules permits unauthenticated reads of
+  profile-images/{userId}/{fileName}; older photo links are therefore disclosed
+  as potentially accessible without sign-in. Current uploads use Firestore.
+- Public trainer dates: functions/public-trainer.js exposes creation and
+  milestone/discovery timestamps alongside its explicit profile allowlist.
+- Deletion limits for older Storage photos: functions/index.js deletes these
+  only from ACCOUNT_DELETION_STORAGE_BUCKETS. The deployed value was not read.
+  The policy does not promise unconditional removal of these older objects.
+- Hosting of the public page: no scripts or trackers are embedded. GitHub Pages
+  logs IP addresses for security according to GitHub's documentation:
+  https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages
+- Advertising choices: lib/interstitial-ads.js checks UMP permission before
+  initializing/preloading ads; failures stop ad preparation. The optional
+  privacy-options component exists but no current screen mounts it. The policy
+  explicitly avoids promising a Settings control that is not present.
+
+Other verified source behavior preserved in the public policy:
+- Firebase Authentication: lib/firebase-services.js; email/password and Google
+  account flows in app/account.jsx and sign-in screens.
+- Gameplay and public visibility: functions/index.js, functions/public-trainer.js,
+  firestore.rules, and the existing policy; authenticated public-trainer API
+  excludes email/auth fields. No claim that profiles are hidden from players.
+- Web-only Firebase Analytics: lib/firebase.js and app/_layout.web.jsx;
+  app/_layout.jsx also calls the platform-guarded initializer.
+- Device caches and ad frequency: lib/interstitial-controller.js and existing
+  account/cache handling. Removing local data does not delete the server account.
+- Account deletion: functions/account-deletion.js removes user data and Auth,
+  retries partial failures, and retains a minimal completed job for at least
+  24 hours; functions/index.js schedules recovery every 15 minutes.
+- Third-party disclosures were checked against Google's SDK documentation:
+  https://developers.google.com/admob/android/privacy/play-data-disclosure
+  https://developers.google.com/admob/android/privacy
+  Google's current disclosure page describes its latest SDK; it is not proof
+  of every behavior of this app's pinned native SDK or deployed binary.
+
+IMPLEMENTATION ITEMS STILL REQUIRING OWNER REVIEW
+These were not changed by this webpage task. The page is not a certification
+of legal compliance or guaranteed Google Play/AdMob approval.
+
+1. The stated audience includes under-13s. The reviewed app has no neutral age
+   screen, verified parental-consent flow, or child/under-age ad request flags.
+   A G maximum ad rating alone does not establish appropriate child safeguards.
+   Review these before enabling public advertising. The policy retains the
+   audience and parental-request disclosures without claiming compliance.
+2. Add an accessible privacy-options entry point where required by UMP. Email
+   support does not replace Google's required in-app consent-choice interface.
+3. Web Analytics is initialized without an app-level consent gate in the code
+   reviewed. Review regional consent requirements separately from Android UMP.
+4. Confirm deployed Storage deletion bucket configuration and actual cleanup of
+   older uploads. Confirm retention practices for logs, backups, administrative
+   exports and support messages; no unsupported fixed retention period is stated.
+5. Confirm live AdMob privacy-message configuration, audience settings, Play
+   Data safety declarations and deployed security rules match actual practice.
+   This was a source review; it did not audit those consoles or deployed rules.
+6. The existing email-based account deletion route is described publicly here.
+   Verify the support process is operational before using it for store review.
+
+Validation
+  Standalone HTML structure, section anchors, all 12 sections, mailto links,
+  external link schemes, and absence of scripts/remote assets were checked.
+  Responsive CSS uses fluid widths, wrapping, and mobile breakpoints; policy
+  text is selectable and printable. No visual device/browser QA was available.

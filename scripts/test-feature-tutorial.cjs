@@ -62,6 +62,18 @@ async function run() {
   resolveSave = null; await React.act(async () => tour.finish());
   assert.deepEqual(JSON.parse(JSON.stringify(writes.at(-1).patch)), { dexTutorialCompleted: true });
   await render({ feature: 'quiz', enabled: false }); assert(!tour.active, 'Persisted completion suppresses later visits');
+  await render({ feature: 'notHere', enabled: false }); assert(!tour.active, 'Not Here stays hidden before eligibility');
+  await render({ feature: 'notHere', enabled: true }); assert(tour.active, 'First eligible question requires introduction');
+  await React.act(async () => root.render(null));
+  await render({ feature: 'notHere', enabled: true }); assert(tour.active, 'Leaving before Got It does not complete introduction');
+  fail = true; await React.act(async () => tour.finish()); assert(tour.active); assert(tour.error);
+  fail = false; await React.act(async () => tour.finish()); assert(!tour.active);
+  assert.deepEqual(JSON.parse(JSON.stringify(writes.at(-1).patch)), { notHereTutorialCompleted: true });
+  assert.equal(writes.at(-1).path, 'users/player');
+  await React.act(async () => root.render(null));
+  await render({ feature: 'notHere', enabled: false }); assert(!tour.active, 'Saved completion survives remount');
+  auth.currentUser = { uid: 'second-player' };
+  await render({ uid: 'second-player', feature: 'notHere', enabled: true }); assert(tour.active, 'Another player gets their own introduction');
   await React.act(async () => root.unmount());
   console.log('PASS: tutorials do not save on entry/steps, abandoned tour retries, save failure retries, finish/skip deduplicate, independent quiz/dex completion.');
 }

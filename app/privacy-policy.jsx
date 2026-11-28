@@ -36,7 +36,7 @@ export default function PrivacyPolicyScreen() {
           return <ThemedText key={`policy-${index}`} selectable accessibilityRole={heading ? 'header' : undefined} style={heading ? styles.heading : styles.body}><PolicyText text={text} /></ThemedText>;
         })}
       </View>
-    </ScrollView>
+      </ScrollView>
   </ThemedView>;
 }
 

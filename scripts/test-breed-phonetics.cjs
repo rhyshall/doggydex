@@ -61,7 +61,7 @@ async function run() {
   const React = { Fragment: 'Fragment', createElement: (type, props, ...children) => typeof type === 'function' ? type({ ...props, children }) : ({ type, props, children }) };
   const bindings = { React, phonetics, StyleSheet: { create: value => value }, ThemedText: 'Text', View: 'View', Platform: { OS: 'android' }, useRef: value => ({ current: value }), useState: value => [value, () => {}], useBreedPhonetics: () => [enabled], BreedPronunciationButton: props => ({ type: 'Speaker', props }) };
   const ui = vm.createContext(bindings);
-  for (const file of ['components/breed-phonetic.jsx', 'components/quiz-breed-prompt.jsx']) {
+  for (const file of ['components/breed-phonetic.jsx', 'components/breed-pronunciation-heading.jsx', 'components/quiz-breed-prompt.jsx']) {
     const { code } = babel.transformSync(fs.readFileSync(file, 'utf8'), { configFile: false, babelrc: false, plugins: ['@babel/plugin-transform-react-jsx', () => ({ visitor: { ImportDeclaration(p) { p.remove(); }, ExportNamedDeclaration(p) { p.replaceWith(p.node.declaration); } } })] });
     vm.runInContext(code, ui);
   }
@@ -71,6 +71,11 @@ async function run() {
     const json = JSON.stringify(tree);
     assert.equal(json.includes('chih-WAH-wah'), show);
     assert(json.includes('Speaker'), 'Speaker remains present with either setting');
+    const rows = tree.children.filter(child => child && child.type === 'View');
+    assert.equal(rows.length, show ? 2 : 1, 'No empty pronunciation row when disabled');
+    const speakerRow = rows.find(row => row.children.some(child => child?.type === 'Speaker'));
+    assert.equal(speakerRow, rows[show ? 1 : 0], 'Speaker shares the appropriate text row');
+    assert(speakerRow.children.some(child => child?.type === 'Text'), 'Speaker is never alone');
   }
   enabled = true;
   const onboardingPrompt = JSON.stringify(ui.QuizBreedPrompt({ breedId: 'chihuahua', name: 'Chihuahua', active: true, onboarding: true }));

@@ -7,9 +7,11 @@ import { useEffect, useState } from 'react';
 import { Animated as RNAnimated, FlatList, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-export function RunDiscoveriesModal({ visible, events, breedCount, coatCount, reduceMotion, onClose, selectedImage = null }) {
+export function RunDiscoveriesModal({ visible, events = [], breedCount = 0, coatCount = 0, reduceMotion, onClose, selectedImage = null, imageBackLabel = 'Back to Game Over' }) {
   const [listPreview, setPreview] = useState(null);
   const preview = selectedImage || listPreview;
+  const [imageFailed, setImageFailed] = useState(false);
+  useEffect(() => { setImageFailed(false); }, [preview?.imageSource, visible]);
   useEffect(() => { if (!visible) setPreview(null); }, [visible]);
   const closePreview = () => selectedImage ? onClose() : setPreview(null);
   return (
@@ -40,17 +42,17 @@ export function RunDiscoveriesModal({ visible, events, breedCount, coatCount, re
             <ThemedText style={styles.doneText}>Done</ThemedText>
           </Pressable>
           </View>
-          {preview ? <View style={styles.preview} accessibilityViewIsModal>
+          {preview ? <View style={styles.preview} accessibilityViewIsModal onAccessibilityEscape={closePreview}>
             <View style={styles.previewHeader}>
               <ThemedText accessibilityRole="header" style={styles.previewTitle}>{preview.name}</ThemedText>
               <Pressable accessibilityRole="button" accessibilityLabel="Close image preview" onPress={closePreview} style={styles.closePreview}>
                 <MaterialIcons name="close" size={27} color={DoggyDexTheme.colors.text} />
               </Pressable>
             </View>
-            <Image source={preview.imageSource} contentFit="contain" style={styles.previewImage} accessible accessibilityLabel={preview.name} />
+            {imageFailed ? <View style={[styles.previewImage, { justifyContent: 'center', alignItems: 'center' }]}><MaterialIcons name="pets" size={48} color={DoggyDexTheme.colors.primary} /><ThemedText>Image unavailable</ThemedText></View> : <Image source={preview.imageSource} contentFit="contain" style={styles.previewImage} accessible accessibilityLabel={preview.name} onError={() => setImageFailed(true)} />}
             <Pressable accessibilityRole="button" onPress={closePreview} style={styles.done}>
               <MaterialIcons name="arrow-back" size={20} color="#FFFFFF" />
-              <ThemedText style={styles.doneText}>{selectedImage ? 'Back to Game Over' : 'Back to discoveries'}</ThemedText>
+              <ThemedText style={styles.doneText}>{selectedImage ? imageBackLabel : 'Back to discoveries'}</ThemedText>
             </Pressable>
           </View> : null}
         </View>

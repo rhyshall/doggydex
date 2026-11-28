@@ -1,0 +1,14 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = fs.readFileSync('lib/audio-manager.js', 'utf8');
+const context = vm.createContext({ SFX: new Proxy({}, { get: (_, key) => key }) });
+const start = source.indexOf('const MUSIC_DUCK_DURATIONS =');
+vm.runInContext(source.slice(start, source.indexOf('};', start) + 2), context);
+assert.equal(vm.runInContext('MUSIC_DUCK_DURATIONS[SFX.DISCOVERY]', context), undefined);
+assert.equal(vm.runInContext('MUSIC_DUCK_DURATIONS[SFX.BREED_COMPLETE]', context), undefined);
+vm.runInContext(source.slice(source.indexOf('function getMusicDuckDuration('), source.indexOf('function duckMusic(')), context);
+assert.equal(context.getMusicDuckDuration('LEVEL_UP', 0), 920);
+assert.equal(context.getMusicDuckDuration('RANK_UP', 4), 4000);
+assert.equal(context.getMusicDuckDuration('TIER_UNLOCK', 0), 1650);
+console.log('PASS: discovery and completion avoid timed deep ducking; other reward holds remain unchanged.');

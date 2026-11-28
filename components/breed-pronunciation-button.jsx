@@ -44,7 +44,7 @@ export function BreedPronunciationButton({ breedId, name, questionKey, active, a
   }, []);
   if (!name || !speech) return null;
   return <Pressable accessibilityRole="button" accessibilityLabel={`Hear breed pronunciation: ${name}`}
-    accessibilityHint="Pronounces the displayed breed name in English" disabled={!active}
+    accessibilityHint="Pronounces the displayed breed name" disabled={!active}
     onPress={() => {
       if (!active || AppState.currentState === 'background' || AppState.currentState === 'inactive') return;
       setPlaying(false);

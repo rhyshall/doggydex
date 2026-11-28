@@ -25,7 +25,13 @@ function convertWav(wavPath) {
   if (dataOffset < 8) throw new Error(`${path.basename(wavPath)} has no data chunk.`);
 
   const sampleCount = Math.floor((wav.length - dataOffset) / 2);
-  const samples = new Int16Array(sampleCount);
+  // SDK 54's Android player can silently consume a sub-second clip on its
+  // first play, even when loaded. Trailing silence keeps the sink alive;
+  // never prepend silence or delay the audible cue.
+  // https://github.com/expo/expo/issues/42814
+  const paddedCount = path.dirname(wavPath) === path.join(audioRoot, 'sfx')
+    ? Math.max(sampleCount, Math.ceil(sampleRate * 1.25)) : sampleCount;
+  const samples = new Int16Array(paddedCount);
   for (let index = 0; index < sampleCount; index += 1) {
     samples[index] = wav.readInt16LE(dataOffset + index * 2);
   }

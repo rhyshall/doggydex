@@ -611,7 +611,7 @@
             "shetland_sheepdog",
             "bull_terrier",
             "borzoi",
-            "irish_terrier"
+            "barbet"
           ]
         },
         {
@@ -620,12 +620,12 @@
           "entries": [
             "wildcard",
             "english_bulldog",
-            "shih_tzu",
+            "english_pointer",
             "great_dane",
             "cane_corso",
             "schnauzer",
             "rough_collie",
-            "barbet",
+            "irish_terrier",
             "spinone_italiano"
           ]
         },
@@ -644,7 +644,7 @@
             "german_pinscher",
             "norwegian_elkhound",
             "irish_water_spaniel",
-            "english_pointer"
+            "shih_tzu"
           ]
         },
         {
@@ -698,7 +698,7 @@
             "american_water_spaniel",
             "belgian_tervuren",
             "great_swiss_mountain_dog",
-            "border_terrier",
+            "australian_kelpie",
             "bearded_collie",
             "briard",
             "anatolian_shepherd_dog",
@@ -717,8 +717,8 @@
             "otterhound",
             "cairn_terrier",
             "dogue_de_bordeaux",
-            "australian_kelpie",
-            "bouvier_des_flandres",
+            "border_terrier",
+            "basset_fauve_de_bretagne",
             "chinese_shar_pei"
           ]
         },
@@ -727,9 +727,9 @@
           "size": 9,
           "entries": [
             "wildcard",
-            "japanese_spitz",
+            "griffon_nivernais",
             "coton_de_tulear",
-            "basset_fauve_de_bretagne",
+            "bouvier_des_flandres",
             "leonberger",
             "keeshond",
             "boykin_spaniel",
@@ -742,7 +742,7 @@
           "size": 8,
           "entries": [
             "wildcard",
-            "griffon_nivernais",
+            "japanese_spitz",
             "japanese_chin",
             "flat_coated_retriever",
             "norwich_terrier",
@@ -1109,7 +1109,7 @@
       "class": "sleuth",
       "name": "American Staffordshire Terrier",
       "defaultCoatId": 29,
-      "defaultCoatName": "Blue"
+      "defaultCoatName": "Blue & White"
     },
     "old_english_sheepdog": {
       "class": "sleuth",

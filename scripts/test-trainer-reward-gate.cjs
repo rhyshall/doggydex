@@ -19,7 +19,7 @@ const { code } = require('@babel/core').transformSync(fs.readFileSync('component
 });
 const user = { uid: 'player' };
 const context = vm.createContext({
-  React, ...React, useSafeAreaInsets: () => ({ top: 24, bottom: 16 }),
+  React, ...React, ...require('../lib/not-here-unlock-order'), useSafeAreaInsets: () => ({ top: 24, bottom: 16 }),
   useTrainerProfile: () => ({ user, profile }), usePathname: () => pathname,
   useQuizSync: () => ({ ready: true, pending: [], receipts: [] }),
   prepareQuizCatalog: async () => [], loadTrainerPathConfiguration: async () => {}, loadTrainerPathCatalog: () => new Promise(resolve => { resolveCatalog = resolve; }),

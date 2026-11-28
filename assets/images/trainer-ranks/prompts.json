@@ -5,72 +5,170 @@
     {
       "id": "puppy-trainee",
       "rank": "Puppy Trainee",
-      "prompt": "Use case: stylized-concept. Create one polished collectible rank badge for DoggyDex, a warm friendly dog breed collection mobile game. Rank: Puppy Trainee. Subject: adorable golden puppy face above a small paw medallion, simple bronze rim. Square centered transparent cutout, generous 10% clear margins, single badge only. Style: premium softly shaded 3D illustrated enamel pin, rounded bold silhouettes readable at 48px, warm cream and chocolate brown with restrained DoggyDex orange accent. No lettering, numbers, watermark, background scenery or drop shadow outside badge. Entry level badge, charming and simple. Save the generated PNG so it can be integrated in a local app project."
+      "prompt": "Use case: stylized-concept. Create one polished collectible rank badge for DoggyDex, a warm friendly dog breed collection mobile game. Rank: Puppy Trainee. Subject: adorable golden puppy face above a small paw medallion, simple bronze rim. Square centered transparent cutout, generous 10% clear margins, single badge only. Style: premium softly shaded 3D illustrated enamel pin, rounded bold silhouettes readable at 48px, warm cream and chocolate brown with restrained DoggyDex orange accent. No lettering, numbers, watermark, background scenery or drop shadow outside badge. Entry level badge, charming and simple. Save the generated PNG so it can be integrated in a local app project.",
+      "level": 1
     },
     {
       "id": "treat-pouch-apprentice",
       "rank": "Treat Pouch Apprentice",
-      "prompt": "Use case: stylized-concept. One premium collectible rank badge for DoggyDex dog breed collection game. Softly shaded 3D illustrated enamel pin, warm cream/chocolate brown and restrained orange accent. Rounded bold silhouette readable at 48px. Square composition, centered single badge occupying 80% of canvas, transparent background with 10% margins. No text, numbers, scenery, watermark or external shadow. Cohesive friendly mobile-game badge set. Rank: Treat Pouch Apprentice. Subject: orange leather treat pouch with two dog biscuits, bronze paw clasp."
+      "prompt": "Use case: stylized-concept. One premium collectible rank badge for DoggyDex dog breed collection game. Softly shaded 3D illustrated enamel pin, warm cream/chocolate brown and restrained orange accent. Rounded bold silhouette readable at 48px. Square composition, centered single badge occupying 80% of canvas, transparent background with 10% margins. No text, numbers, scenery, watermark or external shadow. Cohesive friendly mobile-game badge set. Rank: Treat Pouch Apprentice. Subject: orange leather treat pouch with two dog biscuits, bronze paw clasp.",
+      "level": 5
     },
     {
       "id": "belly-rub-technician",
       "rank": "Certified Belly-Rub Technician",
-      "prompt": "Use case: stylized-concept. One premium collectible rank badge for DoggyDex dog breed collection game. Softly shaded 3D illustrated enamel pin, warm cream/chocolate brown and restrained orange accent. Rounded bold silhouette readable at 48px. Square composition, centered single badge occupying 80% of canvas, transparent background with 10% margins. No text, numbers, scenery, watermark or external shadow. Cohesive friendly mobile-game badge set. Rank: Certified Belly-Rub Technician. Subject: happy puppy rolling belly up with a friendly gloved hand motif, copper heart medallion."
+      "prompt": "Use case: stylized-concept. One premium collectible rank badge for DoggyDex dog breed collection game. Softly shaded 3D illustrated enamel pin, warm cream/chocolate brown and restrained orange accent. Rounded bold silhouette readable at 48px. Square composition, centered single badge occupying 80% of canvas, transparent background with 10% margins. No text, numbers, scenery, watermark or external shadow. Cohesive friendly mobile-game badge set. Rank: Certified Belly-Rub Technician. Subject: happy puppy rolling belly up with a friendly gloved hand motif, copper heart medallion.",
+      "level": 9
     },
     {
       "id": "dog-walker",
       "rank": "Dog Walker",
-      "prompt": "Use case: stylized-concept. One premium collectible rank badge for DoggyDex dog breed collection game. Softly shaded 3D illustrated enamel pin, warm cream/chocolate brown and restrained orange accent. Rounded bold silhouette readable at 48px. Square composition, centered single badge occupying 80% of canvas, transparent background with 10% margins. No text, numbers, scenery, watermark or external shadow. Cohesive friendly mobile-game badge set. Rank: Dog Walker. Subject: walking beagle with a looping teal leash, silver paw rim."
+      "prompt": "Use case: stylized-concept. One premium collectible rank badge for DoggyDex dog breed collection game. Softly shaded 3D illustrated enamel pin, warm cream/chocolate brown and restrained orange accent. Rounded bold silhouette readable at 48px. Square composition, centered single badge occupying 80% of canvas, transparent background with 10% margins. No text, numbers, scenery, watermark or external shadow. Cohesive friendly mobile-game badge set. Rank: Dog Walker. Subject: walking beagle with a looping teal leash, silver paw rim.",
+      "level": 14
     },
     {
       "id": "kennel-assistant",
       "rank": "Kennel Assistant",
-      "prompt": "Use case: stylized-concept. One premium collectible rank badge for DoggyDex dog breed collection game. Softly shaded 3D illustrated enamel pin, warm cream/chocolate brown and restrained orange accent. Rounded bold silhouette readable at 48px. Square composition, centered single badge occupying 80% of canvas, transparent background with 10% margins. No text, numbers, scenery, watermark or external shadow. Cohesive friendly mobile-game badge set. Rank: Kennel Assistant. Subject: cozy doghouse with a puppy peeking out, silver rim and orange roof."
+      "prompt": "Use case: stylized-concept. One premium collectible rank badge for DoggyDex dog breed collection game. Softly shaded 3D illustrated enamel pin, warm cream/chocolate brown and restrained orange accent. Rounded bold silhouette readable at 48px. Square composition, centered single badge occupying 80% of canvas, transparent background with 10% margins. No text, numbers, scenery, watermark or external shadow. Cohesive friendly mobile-game badge set. Rank: Kennel Assistant. Subject: cozy doghouse with a puppy peeking out, silver rim and orange roof.",
+      "level": 19
+    },
+    {
+      "id": "unlicensed-barkitect",
+      "rank": "Unlicensed Barkitect",
+      "level": 24,
+      "prompt": "One unique Unlicensed Barkitect rank badge for DoggyDex. Square 1254x1254 transparent PNG. Friendly expressive tan-and-white corgi wearing an orange construction hard hat, surrounded by architectural blueprints: two rolled blue plan sheets framing the sides and an open blueprint across the lower foreground with simple white doghouse architectural line drawings, no writing. Premium softly shaded 3D sculpted enamel-pin mobile game artwork. Warm cream enamel shield backing, chocolate brown details, polished silver rim with restrained gold details and bright orange accents; orange paw medallion at base. Big warm eyes, soft detailed fur, rounded silhouette, readable at 48px. Centered single badge fills approximately 90 percent of square, complete uncropped outline and transparent margins. Actual alpha transparency outside crest, no scenery, flat background, text, letters, numbers, watermark, or external shadow. Match a cohesive professional game badge set, not photorealistic."
+    },
+    {
+      "id": "chief-treat-officer",
+      "rank": "Chief Treat Officer",
+      "prompt": "Create one DoggyDex rank badge: Chief Treat Officer. Square 1254x1254 transparent PNG. Premium softly shaded 3D illustrated enamel badge, glossy rounded forms, cream and chocolate-brown with orange accents and polished silver edging. Cute expressive golden-brown dog bust wearing a neat orange necktie, confidently presenting a jar of bone-shaped treats, small paw medallion, circular silver badge frame. Friendly playful mid-level rank, not regal or extravagant. Crisp fur, large warm eyes, strong silhouette readable at 64px. Centered artwork occupies 85% of canvas with clear margins. No text, letters, numbers, watermark, background scenery or external shadow. Match DoggyDex existing sculpted dog rank pins.",
+      "level": 28
     },
     {
       "id": "dog-trainer",
       "rank": "Dog Trainer",
-      "prompt": "Use case: stylized-concept. One premium collectible rank badge for DoggyDex dog breed collection game. Softly shaded 3D illustrated enamel pin, warm cream/chocolate brown and restrained orange accent. Rounded bold silhouette readable at 48px. Square composition, centered single badge occupying 80% of canvas, transparent background with 10% margins. No text, numbers, scenery, watermark or external shadow. Cohesive friendly mobile-game badge set. Rank: Dog Trainer. Subject: attentive sitting shepherd with training whistle, polished silver shield."
+      "prompt": "Use case: stylized-concept. One premium collectible rank badge for DoggyDex dog breed collection game. Softly shaded 3D illustrated enamel pin, warm cream/chocolate brown and restrained orange accent. Rounded bold silhouette readable at 48px. Square composition, centered single badge occupying 80% of canvas, transparent background with 10% margins. No text, numbers, scenery, watermark or external shadow. Cohesive friendly mobile-game badge set. Rank: Dog Trainer. Subject: attentive sitting shepherd with training whistle, polished silver shield.",
+      "level": 32
     },
     {
       "id": "dog-detective",
       "rank": "Dog Detective",
-      "prompt": "Use case: stylized-concept. One premium collectible rank badge for DoggyDex dog breed collection game. Softly shaded 3D illustrated enamel pin, warm cream/chocolate brown and restrained orange accent. Rounded bold silhouette readable at 48px. Square composition, centered single badge occupying 80% of canvas, transparent background with 10% margins. No text, numbers, scenery, watermark or external shadow. Cohesive friendly mobile-game badge set. Rank: Dog Detective. Subject: magnifying glass framing a dog paw clue, bronze detective shield."
+      "prompt": "Use case: stylized-concept. One premium collectible rank badge for DoggyDex dog breed collection game. Softly shaded 3D illustrated enamel pin, warm cream/chocolate brown and restrained orange accent. Rounded bold silhouette readable at 48px. Square composition, centered single badge occupying 80% of canvas, transparent background with 10% margins. No text, numbers, scenery, watermark or external shadow. Cohesive friendly mobile-game badge set. Rank: Dog Detective. Subject: magnifying glass framing a dog paw clue, bronze detective shield.",
+      "level": 36
+    },
+    {
+      "id": "supreme-dog-park-supervisor",
+      "rank": "Supreme Dog Park Supervisor",
+      "prompt": "Create one DoggyDex rank badge: Supreme Dog Park Supervisor. Square 1254x1254 transparent PNG. Premium softly shaded 3D illustrated enamel pin with glossy rounded forms, detailed soft fur, warm cream and chocolate-brown, restrained orange, polished silver edging with modest gold accents. Friendly confident border collie bust wearing an orange park supervisor cap and cream vest with whistle and paw badge, one paw resting on a simple small park gate, two small stylized green trees contained within circular badge frame behind the dog. Cheerful responsible supervisor, playful mid-level rank more distinguished than dog trainer but not royal. Large expressive eyes, coherent readable silhouette at64px. Centered artwork occupying85% of square with clear margins. No text, letters, numbers, watermark, scenery outside badge or external drop shadow. Match sculpted glossy DoggyDex dog rank pin artwork.",
+      "level": 40
     },
     {
       "id": "senior-snoopervisor",
       "rank": "Senior Snoopervisor",
-      "prompt": "Use case: stylized-concept. One premium collectible rank badge for DoggyDex dog breed collection game. Softly shaded 3D illustrated enamel pin, warm cream/chocolate brown and restrained orange accent. Rounded bold silhouette readable at 48px. Square composition, centered single badge occupying 80% of canvas, transparent background with 10% margins. No text, numbers, scenery, watermark or external shadow. Cohesive friendly mobile-game badge set. Rank: Senior Snoopervisor. Subject: wise hound wearing detective cap, crossed magnifier and notebook, gold rim."
+      "prompt": "Use case: stylized-concept. One premium collectible rank badge for DoggyDex dog breed collection game. Softly shaded 3D illustrated enamel pin, warm cream/chocolate brown and restrained orange accent. Rounded bold silhouette readable at 48px. Square composition, centered single badge occupying 80% of canvas, transparent background with 10% margins. No text, numbers, scenery, watermark or external shadow. Cohesive friendly mobile-game badge set. Rank: Senior Snoopervisor. Subject: wise hound wearing detective cap, crossed magnifier and notebook, gold rim.",
+      "level": 44
+    },
+    {
+      "id": "director-of-barketing",
+      "rank": "Director of Barketing",
+      "level": 48,
+      "prompt": "One unique Director of Barketing rank badge for DoggyDex. Square 1254x1254 actual transparent PNG. A friendly confident chocolate-and-tan dachshund executive wearing a tailored chocolate brown business suit, cream shirt and vivid orange tie, sitting in an executive chair behind a compact polished walnut executive desk. Front paws rest naturally on desk; small elegant cream papers and gold pen holder, no writing or nameplate text. Desk visibly spans lower foreground, distinctive business-office subject fully contained in a single collectible crest. Premium softly shaded sculpted 3D enamel-pin mobile-game art, big expressive warm eyes, soft detailed fur, cream enamel circular backing, polished silver rim with restrained gold trim, tiny orange paw medallion at the desk front and orange ribbon accent. Same warm cream/chocolate/orange family and proportions as other friendly DoggyDex career badges, not ornate purple royal ranks. Centered bold readable silhouette at 48px, complete badge fills 90 percent of square with clear transparent margin on every side. No background room, scenery, text, letters, numbers, watermark or cast shadow outside badge. Actual alpha transparency."
+    },
+    {
+      "id": "furensic-mastermind",
+      "rank": "Furensic Mastermind",
+      "prompt": "Use case: stylized-concept. Create a single collectible DoggyDex rank badge for the rank Furensic Mastermind. Square centered transparent PNG, premium softly shaded 3D illustrated enamel pin in warm cream, chocolate brown, restrained orange and polished silver-gold. Subject: clever hound detective with thoughtful raised brow, magnifying glass framing a paw-print clue, neatly tailored detective coat. Friendly expressive dog, intricate enough to feel above senior detective but less ornate than royal legendary ranks. Bold readable silhouette at 48 pixels; badge occupies 80% of square, generous clear margins. Rounded sculpted forms, glossy enamel highlights and detailed soft fur matching a polished friendly mobile-game badge set. No text, lettering, numbers, watermark, scenery or shadow outside badge. This is a project asset; save generated PNG.",
+      "level": 52
+    },
+    {
+      "id": "sherlock-bones",
+      "rank": "Sherlock Bones",
+      "prompt": "Create one new Sherlock Bones rank badge for DoggyDex, square 1254x1254 PNG with actual transparent background. Friendly intelligent basset hound detective with long floppy ears, warm expressive brown eyes, tan and cream fur, brown tweed deerstalker hat and tailored chocolate-brown detective cape, holding a polished magnifying glass that enlarges a small cream dog-bone clue. Premium softly shaded 3D sculpted enamel-pin game artwork matching the DoggyDex career badge set: warm cream enamel shield backing, polished silver rim, restrained gold trim, orange paw medallion and small orange ribbon at base. Rounded bold silhouette readable at 48px, detailed soft fur, cheerful and clever expression. Single centered complete uncropped crest, transparent margins. No text, lettering, numbers, watermark, room, scenery, or shadow outside badge. No pipe or tobacco. Unique Sherlock-inspired canine detective, distinct from a scientist badge.",
+      "level": 56
     },
     {
       "id": "canine-connoisseur",
       "rank": "Canine Connoisseur",
-      "prompt": "Use case: stylized-concept. One premium collectible rank badge for DoggyDex dog breed collection game. Softly shaded 3D illustrated enamel pin, warm cream/chocolate brown and restrained orange accent. Rounded bold silhouette readable at 48px. Square composition, centered single badge occupying 80% of canvas, transparent background with 10% margins. No text, numbers, scenery, watermark or external shadow. Cohesive friendly mobile-game badge set. Rank: Canine Connoisseur. Subject: distinguished spaniel portrait in an elegant laurel medallion, gold and burgundy."
+      "prompt": "Use case: stylized-concept. One premium collectible rank badge for DoggyDex dog breed collection game. Softly shaded 3D illustrated enamel pin, warm cream/chocolate brown and restrained orange accent. Rounded bold silhouette readable at 48px. Square composition, centered single badge occupying 80% of canvas, transparent background with 10% margins. No text, numbers, scenery, watermark or external shadow. Cohesive friendly mobile-game badge set. Rank: Canine Connoisseur. Subject: distinguished spaniel portrait in an elegant laurel medallion, gold and burgundy.",
+      "level": 62
     },
     {
-      "id": "breed-expert",
-      "rank": "Breed Expert",
-      "prompt": "Use case: stylized-concept. One premium collectible rank badge for DoggyDex dog breed collection game. Softly shaded 3D illustrated enamel pin, warm cream/chocolate brown and restrained orange accent. Rounded bold silhouette readable at 48px. Square composition, centered single badge occupying 80% of canvas, transparent background with 10% margins. No text, numbers, scenery, watermark or external shadow. Cohesive friendly mobile-game badge set. Rank: Breed Expert. Subject: dog portrait over open field guide book with graduation cap, gold and deep teal."
+      "id": "canine-virtuoso",
+      "rank": "Canine Virtuoso",
+      "prompt": "Use case: stylized-concept. Create one unique collectible rank badge for DoggyDex, a friendly dog collection mobile game. Premium softly shaded 3D illustrated enamel pin, rounded bold silhouette readable at 48px, sculpted realistic-soft fur, glossy metallic trim, warm cream/chocolate brown/orange palette. Single centered badge in square PNG with genuinely transparent background and clear margins, no background scenery, no text, letters, numbers, watermark or external drop shadow. Match the polished friendly enamel badge aesthetic of existing DoggyDex art. Rank: Canine Virtuoso. Subject: An elegant poised poodle maestro in a tailored dark coat, holding a short conductor baton, a graceful orange ribbon and small gold paw medallion. Gleaming gold rim with modest laurel ornament; talented and confident.",
+      "level": 67
     },
     {
-      "id": "master-breed-spotter",
-      "rank": "Master Breed Spotter",
-      "prompt": "Use case: stylized-concept. One premium collectible rank badge for DoggyDex dog breed collection game. Softly shaded 3D illustrated enamel pin, warm cream/chocolate brown and restrained orange accent. Rounded bold silhouette readable at 48px. Square composition, centered single badge occupying 80% of canvas, transparent background with 10% margins. No text, numbers, scenery, watermark or external shadow. Cohesive friendly mobile-game badge set. Rank: Master Breed Spotter. Subject: binoculars above dog paw medallion with small gold stars, emerald and gold."
+      "id": "canine-elite",
+      "rank": "Canine Elite",
+      "prompt": "Use case: stylized-concept. Create one unique collectible rank badge for DoggyDex, a friendly dog collection mobile game. Premium softly shaded 3D illustrated enamel pin, rounded bold silhouette readable at 48px, sculpted realistic-soft fur, glossy metallic trim, warm cream/chocolate brown/orange palette. Single centered badge in square PNG with genuinely transparent background and clear margins, no background scenery, no text, letters, numbers, watermark or external drop shadow. Match the polished friendly enamel badge aesthetic of existing DoggyDex art. Rank: Canine Elite. Subject: An athletic proud Doberman in a finely tailored cream ceremonial tunic, orange sash and three gold paw medals, standing tall within a gold shield and small laurels. Elite skill and poise, friendly assured face.",
+      "level": 72
+    },
+    {
+      "id": "the-furminator",
+      "rank": "The Furminator",
+      "prompt": "Use case: stylized-concept. Create one unique collectible rank badge for DoggyDex, a friendly dog collection mobile game. Premium softly shaded 3D illustrated enamel pin, rounded bold silhouette readable at 48px, sculpted realistic-soft fur, glossy metallic trim, warm cream/chocolate brown/orange palette. Single centered badge in square PNG with genuinely transparent background and clear margins, no background scenery, no text, letters, numbers, watermark or external drop shadow. Match the polished friendly enamel badge aesthetic of existing DoggyDex art. Rank: The Furminator. Subject: A muscular powerful bulldog with dark aviator sunglasses and a brown rugged jacket, playful confident grin and one ear tipped up, a robust brushed-metal shield with orange-gold paw emblem. Intimidating silhouette but friendly, no weapons, no movie logos or recognizable franchise costume.",
+      "level": 77
+    },
+    {
+      "id": "the-bark-knight",
+      "rank": "The Bark Knight",
+      "prompt": "Use case: stylized-concept. Create one unique collectible rank badge for DoggyDex, a friendly dog collection mobile game. Premium softly shaded 3D illustrated enamel pin, rounded bold silhouette readable at 48px, sculpted realistic-soft fur, glossy metallic trim, warm cream/chocolate brown/orange palette. Single centered badge in square PNG with genuinely transparent background and clear margins, no background scenery, no text, letters, numbers, watermark or external drop shadow. Match the polished friendly enamel badge aesthetic of existing DoggyDex art. Rank: The Bark Knight. Subject: A heroic German shepherd knight with open-faced polished silver and gold helmet, orange cape, ornate shield bearing a paw crest. Confident noble friendly expression, warm gold laurels and royal quality. No weapons, no franchise logos, no text.",
+      "level": 82
+    },
+    {
+      "id": "alpha-of-the-pack",
+      "rank": "Alpha of the Pack",
+      "prompt": "Use case: stylized-concept. Create one unique collectible rank badge for DoggyDex, a friendly dog collection mobile game. Premium softly shaded 3D illustrated enamel pin, rounded bold silhouette readable at 48px, sculpted realistic-soft fur, glossy metallic trim, warm cream/chocolate brown/orange palette. Single centered badge in square PNG with genuinely transparent background and clear margins, no background scenery, no text, letters, numbers, watermark or external drop shadow. Match the polished friendly enamel badge aesthetic of existing DoggyDex art. Rank: Alpha of the Pack. Subject: A regal confident wolf-like husky leader, lifted chin and warm protective eyes, luxurious cream neck ruff and orange mantle, embossed gold shield with two small subordinate canine silhouette motifs and laurel framing. Noble leadership, richer gold detailing than earlier ranks.",
+      "level": 90
     },
     {
       "id": "top-dog",
       "rank": "Top Dog",
-      "prompt": "Use case: stylized-concept. One premium collectible rank badge for DoggyDex dog breed collection game. Softly shaded 3D illustrated enamel pin, warm cream/chocolate brown and restrained orange accent. Rounded bold silhouette readable at 48px. Square composition, centered single badge occupying 80% of canvas, transparent background with 10% margins. No text, numbers, scenery, watermark or external shadow. Cohesive friendly mobile-game badge set. Rank: Top Dog. Subject: proud friendly dog with a large gold star behind its head, orange and gold shield."
+      "prompt": "Use case: stylized-concept. One premium collectible rank badge for DoggyDex dog breed collection game. Softly shaded 3D illustrated enamel pin, warm cream/chocolate brown and restrained orange accent. Rounded bold silhouette readable at 48px. Square composition, centered single badge occupying 80% of canvas, transparent background with 10% margins. No text, numbers, scenery, watermark or external shadow. Cohesive friendly mobile-game badge set. Rank: Top Dog. Subject: proud friendly dog with a large gold star behind its head, orange and gold shield.",
+      "level": 100
     },
     {
       "id": "doggydex-champion",
       "rank": "DoggyDex Champion",
-      "prompt": "Use case: stylized-concept. One premium collectible rank badge for DoggyDex dog breed collection game. Softly shaded 3D illustrated enamel pin, warm cream/chocolate brown and restrained orange accent. Rounded bold silhouette readable at 48px. Square composition, centered single badge occupying 80% of canvas, transparent background with 10% margins. No text, numbers, scenery, watermark or external shadow. Cohesive friendly mobile-game badge set. Rank: DoggyDex Champion. Subject: gold trophy with dog paw center, laurel wreath and ruby accents."
+      "prompt": "Redesign DoggyDex Champion badge. Input 1 is the old Champion edit target, input 2 is the Wizard style reference. Replace standalone trophy with a proud recognizable Golden Retriever character wearing a championship medal and royal-blue cape, holding a golden trophy, framed by a golden laurel wreath. Match reference illustrated fantasy game artwork: softly sculpted detailed fur, polished gold, cream enamel and orange ribbon accents. Rounded broad composition, expressive friendly proud face prominently visible above trophy. No crown on this dog. Complete centered crest, same scale and framing with small transparent margins, 1254x1254 PNG actual alpha transparency. No scenery, text, lettering or watermark. Strong light dog versus dark cape value contrast and clearly readable trophy and laurel silhouette at small grayscale thumbnail size. Preserve premium quality and existing badge identity while making dog the focus.",
+      "level": 110
     },
     {
       "id": "doggydex-legend",
       "rank": "DoggyDex Legend",
-      "prompt": "Use case: stylized-concept. One premium collectible rank badge for DoggyDex dog breed collection game. Softly shaded 3D illustrated enamel pin, warm cream/chocolate brown and restrained orange accent. Rounded bold silhouette readable at 48px. Square composition, centered single badge occupying 80% of canvas, transparent background with 10% margins. No text, numbers, scenery, watermark or external shadow. Cohesive friendly mobile-game badge set. Rank: DoggyDex Legend. Subject: majestic gold crown above a luminous paw gem, ornate gold laurel and deep violet accents."
+      "prompt": "Redesign DoggyDex Legend badge. Input 1 is old Legend edit target, input 2 Wizard style reference. Replace standalone paw symbol with a majestic distinctly recognizable Irish Wolfhound character: long narrow muzzle, shaggy wiry silver-grey fur, beard and brows, small folded ears, dignified wise expression and tall noble bearing. Wear ornate golden crown and regal purple-and-gold plate armour with detailed embossed trim. Impressive distinguished legendary canine monarch, more regal than a champion. Match illustrated fantasy game badge style, softly sculpted detailed fur, polished gold, cream enamel and orange jewels, purple backing, golden crest frame. Tall crown and angular armoured shoulders create distinct silhouette from round Golden Retriever trophy badge, including in grayscale. Face and beard strongly separated in value from dark purple armour. Centered complete uncropped crest, small transparent margins, 1254x1254 PNG actual alpha transparency. No text, lettering, watermark or scenery, no trophy, no staff. Maintain existing badge visual quality and framing, dog is central focus.",
+      "level": 130
+    },
+    {
+      "id": "doggydex-wizard",
+      "rank": "DoggyDex Wizard",
+      "level": 150,
+      "prompt": "Single premium DoggyDex enamel rank badge: friendly golden retriever wizard in purple pointed star hat and cream-and-purple robe, gold staff with amber paw gem, gold laurel crest, cream paw medallion, warm orange accents. Sculpted soft realistic fur and polished 3D enamel finish matching existing ranks. Square transparent PNG, no text, numbers, scenery or watermark."
+    },
+    {
+      "id": "doggydex-grandmaster",
+      "rank": "DoggyDex Grandmaster",
+      "prompt": "Use case: stylized-concept. Create one unique collectible rank badge for DoggyDex, a friendly dog collection mobile game. Premium softly shaded 3D illustrated enamel pin, rounded bold silhouette readable at 48px, sculpted realistic-soft fur, glossy metallic trim, warm cream/chocolate brown/orange palette. Single centered badge in square PNG with genuinely transparent background and clear margins, no background scenery, no text, letters, numbers, watermark or external drop shadow. Match the polished friendly enamel badge aesthetic of existing DoggyDex art. Rank: DoggyDex Grandmaster. Subject: A wise distinguished silver-muzzled golden retriever grandmaster in cream ceremonial robes edged with gold and purple, composed warm face, holding a small ornate paw scepter, elaborate gold medallion with symmetric laurels. More prestigious than a crowned legendary paw emblem.",
+      "level": 175
+    },
+    {
+      "id": "doggydex-mythic",
+      "rank": "DoggyDex Mythic",
+      "prompt": "Use case: stylized-concept. Create one unique collectible rank badge for DoggyDex, a friendly dog collection mobile game. Premium softly shaded 3D illustrated enamel pin, rounded bold silhouette readable at 48px, sculpted realistic-soft fur, glossy metallic trim, warm cream/chocolate brown/orange palette. Single centered badge in square PNG with genuinely transparent background and clear margins, no background scenery, no text, letters, numbers, watermark or external drop shadow. Match the polished friendly enamel badge aesthetic of existing DoggyDex art. Rank: DoggyDex Mythic. Subject: A majestic mythical white wolf dog with gently luminous amber eyes, softly flowing fur and sculpted flame-like gold tufts, regal purple mantle and ornate amber-gem gold crest. Magical dignified guardian, exquisite ornament, friendly rather than frightening.",
+      "level": 200
+    },
+    {
+      "id": "doggydex-immortal",
+      "rank": "DoggyDex Immortal",
+      "prompt": "Use case: stylized-concept. Create one unique collectible rank badge for DoggyDex, a friendly dog collection mobile game. Premium softly shaded 3D illustrated enamel pin, rounded bold silhouette readable at 48px, sculpted realistic-soft fur, glossy metallic trim, warm cream/chocolate brown/orange palette. Single centered badge in square PNG with genuinely transparent background and clear margins, no background scenery, no text, letters, numbers, watermark or external drop shadow. Match the polished friendly enamel badge aesthetic of existing DoggyDex art. Rank: DoggyDex Immortal. Subject: A majestic ageless white shepherd canine guardian in gleaming platinum and gold ceremonial armor, a circular sculpted gold sun halo integrated into the crest, purple and orange gem accents, symmetrical laurel leaves. Serene powerful face, more elaborate prestigious finish than mythic.",
+      "level": 225
+    },
+    {
+      "id": "doggydex-eternal",
+      "rank": "DoggyDex Eternal",
+      "prompt": "Use case: stylized-concept. Create one unique collectible rank badge for DoggyDex, a friendly dog collection mobile game. Premium softly shaded 3D illustrated enamel pin, rounded bold silhouette readable at 48px, sculpted realistic-soft fur, glossy metallic trim, warm cream/chocolate brown/orange palette. Single centered badge in square PNG with genuinely transparent background and clear margins, no background scenery, no text, letters, numbers, watermark or external drop shadow. Match the polished friendly enamel badge aesthetic of existing DoggyDex art. Rank: DoggyDex Eternal. Subject: An awe-inspiring serene celestial silver-furred canine with a rich purple mantle, amber eyes, an intertwined infinity-shaped polished gold halo integrated into an ornate royal crest, tiny sculpted stars and orange gemstones contained within the badge. Timeless enduring grandeur, highest celestial prestige.",
+      "level": 250
     }
   ]
 }

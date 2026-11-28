@@ -10,7 +10,7 @@ import { HAPTIC, SFX, playSoundEffect, triggerHaptic } from '@/lib/audio-manager
 
 // A warm collection finale. This intentionally has its own choreography and
 // composition, separate from the mastery cinematic.
-export function DoggyDexCompleteCelebration({ milestone, onView, reduceMotion }) {
+export function DoggyDexCompleteCelebration({ milestone, onView, onContinueQuiz, reduceMotion }) {
   const insets = useSafeAreaInsets();
   const fade = useRef(new Animated.Value(0)).current;
   const stamp = useRef(new Animated.Value(0)).current;
@@ -45,17 +45,17 @@ export function DoggyDexCompleteCelebration({ milestone, onView, reduceMotion })
     <ScrollView bounces={false} contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}>
       <View style={styles.content}>
         <DoggyDexHeader style={styles.brand} imageStyle={styles.logo} />
-        <ThemedText accessibilityRole="header" style={styles.title}>DOGGYDEX COMPLETE!</ThemedText>
+        <ThemedText accessibilityRole="header" style={styles.title}>ALL BREEDS DISCOVERED!</ThemedText>
         <Animated.View style={[styles.stamp, { transform: [{ scale: reduceMotion ? 1 : stamp.interpolate({ inputRange: [0, 1], outputRange: [1.7, 1] }) }, { rotate: '-8deg' }], opacity: stamp }]}>
           <MaterialIcons name="pets" size={78} color="#8A5109" />
         </Animated.View>
         <ThemedText style={styles.message}>Every breed discovered.</ThemedText>
-        <ThemedText style={styles.quote}>From your very first discovery to your very last… you found them all.</ThemedText>
+        <ThemedText style={styles.quote}>From your very first discovery to your very last… you found them all!</ThemedText>
         <View style={styles.collectionCard}>
           <ThemedText style={styles.count}>{milestone.totalBreeds} / {milestone.totalBreeds}</ThemedText>
           <ThemedText style={styles.caption}>BREEDS DISCOVERED</ThemedText>
           <View style={styles.rule} />
-          <View style={styles.award}><MaterialIcons name="emoji-events" size={25} color="#A9660D" /><ThemedText style={styles.awardText}>DoggyDex Complete</ThemedText></View>
+          <View style={styles.award}><MaterialIcons name="emoji-events" size={25} color="#A9660D" /><ThemedText style={styles.awardText}>All Breeds Discovered</ThemedText></View>
         </View>
         <Pressable accessibilityRole="button" accessibilityState={{ disabled: !ready }} disabled={!ready} onPress={() => {
           if (continued.current) return;
@@ -64,6 +64,14 @@ export function DoggyDexCompleteCelebration({ milestone, onView, reduceMotion })
         }} style={({ pressed }) => [styles.button, !ready && { opacity: 0.4 }, pressed && { transform: [{ scale: 0.98 }] }]}>
           <ThemedText style={styles.buttonText}>VIEW MY DOGGYDEX</ThemedText>
         </Pressable>
+        {onContinueQuiz ? <Pressable accessibilityRole="button" accessibilityState={{ disabled: !ready }} disabled={!ready}
+          onPress={() => {
+            if (!ready || continued.current) return;
+            continued.current = true;
+            onContinueQuiz();
+          }} style={({ pressed }) => [styles.button, !ready && { opacity: 0.4 }, pressed && { transform: [{ scale: 0.98 }] }]}>
+          <ThemedText style={styles.buttonText}>CONTINUE QUIZ</ThemedText>
+        </Pressable> : null}
       </View>
     </ScrollView>
     {confetti ? <EndgameConfetti reduceMotion={reduceMotion} /> : null}

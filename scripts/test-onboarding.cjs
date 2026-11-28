@@ -81,6 +81,8 @@ function testUserOnboardingRender() {
 async function testProfiles() {
   await store.initializeUserOnboarding({ uid: 'guided' });
   let guidedProfile = documents.get('users/guided');
+  assert.equal(guidedProfile.totalXP, 0, 'New onboarding-only accounts have explicit progress');
+  assert.equal(guidedProfile.level, 1);
   assert.equal(rules.shouldOfferGuidedTutorial(guidedProfile.onboarding), true);
   await store.claimUserTutorial('guided', 'hasSeenWelcome');
   assert.equal(rules.shouldOfferGuidedTutorial(documents.get('users/guided').onboarding), true, 'Explore first must keep tutorial available');
@@ -94,7 +96,7 @@ async function testProfiles() {
   guidedProfile = documents.get('users/guided');
   assert.equal(rules.shouldOfferGuidedTutorial(guidedProfile.onboarding), false);
   assert.equal(guidedProfile.onboarding.hasCompletedFirstQuiz, false, 'practice is not a real quiz completion');
-  assert.equal(guidedProfile.totalXP, undefined, 'practice awards no permanent XP');
+  assert.equal(guidedProfile.totalXP, 0, 'practice awards no permanent XP');
   assert.equal(guidedProfile.highScore, undefined, 'practice saves no score');
   assert.equal(guidedProfile.onboarding.hasSeenLivesTutorial, false, 'real lives mechanic has not occurred');
   assert.equal(guidedProfile.onboarding.hasSeenStreakTutorial, true);

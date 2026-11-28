@@ -1,0 +1,23 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const plugin = require('../plugins/with-ad-data-processing');
+const application = 'PackageList(this).packages.apply {\n}';
+assert.equal(plugin.register(plugin.register(application)), plugin.register(application));
+assert.throws(() => plugin.register('unsupported template'));
+assert.match(plugin.source('com.example.app'), /putInt\("gad_rdp", 1\)/);
+assert.match(plugin.source('com.example.app'), /remove\("gad_rdp"\)/);
+assert.match(plugin.source('com.example.app'), /editor.commit\(\)/);
+let bridge = null;
+const context = vm.createContext({ Platform: { OS: 'android' }, TurboModuleRegistry: { get: () => bridge } });
+vm.runInContext(fs.readFileSync('lib/ad-data-processing.js', 'utf8').replace(/^import .*;\r?\n/gm, '').replace(/export /g, ''), context);
+(async () => {
+  assert.equal(await context.configureAdDataProcessing({ audience: 'teen' }), false);
+  assert.equal(await context.configureAdDataProcessing({ audience: 'adult' }), true);
+  const values = []; bridge = { setRestrictedDataProcessing: async value => { values.push(value); return true; } };
+  await context.configureAdDataProcessing({ audience: 'teen' }); await context.configureAdDataProcessing({ audience: 'adult' });
+  assert.deepEqual(values, [true, false]);
+  bridge.setRestrictedDataProcessing = async () => false;
+  assert.equal(await context.configureAdDataProcessing({ audience: 'teen' }), false);
+  console.log('PASS: native RDP configuration, old-build teen suppression, adult reset and idempotent plugin');
+})().catch(error => { console.error(error); process.exitCode = 1; });

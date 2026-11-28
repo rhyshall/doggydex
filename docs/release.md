@@ -33,6 +33,43 @@ limitations for each release. Commands below are run from the repository root.
   defines Android package `com.rhys_hall.dogquiz` but no iOS bundle identifier;
   configure and validate iOS identity before an iOS release.
 
+## Privacy publication checks
+
+The in-app policy is maintained in `data/privacy-policy.json`. The November 25
+update covers persistent account age verification, optional restricted regional
+teen advertising, international adult consent, disabled analytics and deletion.
+See [the deployment record](regional-advertising-rollout.md) for the public policy
+URL, test APK and the pending coordinated backend enforcement rollout.
+
+- The intended audience is now 13+. Update Play Console target audiences to the
+  intended 13–15, 16–17 and 18+ groups, and remove under-13/all-ages marketing.
+  This is distinct from the content rating. Google reviews the actual audience;
+  a 13+ declaration alone does not establish compliance in every jurisdiction.
+  The new client blocks reported under-13 players. DOB is sent transiently to
+  Firebase for verification and is not persisted by the handler. Only eligibility
+  and an age category persist; verified accounts skip repeat checks, and the
+  previous 24-hour denial restriction is removed. Teen advertising requires an
+  affirmative choice and fresh reviewed-region permission; unknown ages/regions
+  remain ad-free. Analytics remains disabled.
+  Test signed-build startup, deep links, restored sessions, shared devices,
+  invalid dates, denial/relaunch, offline storage errors and network traffic
+  before release. Existing underage accounts require review/deletion handling;
+  full backend age enforcement must be coordinated with the required client
+  update and does not retroactively delete existing underage account data.
+- Automatic Firebase web Analytics initialization is disabled in the current
+  source for all users pending age eligibility and optional analytics consent.
+  This does not change previously deployed builds or AdMob's own data processing.
+  Reconcile and publish the final privacy disclosures with the audience changes;
+  Android UMP consent does not control web analytics.
+- Confirm actual backend deletion deployment and retention of logs, backups,
+  support correspondence, and administrative exports. The policy does not promise
+  that deleting an account automatically erases independent Google ad/analytics data.
+- Publish the policy at a public URL and configure it in Play Console and AdMob.
+  Add or verify the public account-deletion request page required by the store.
+  Firebase Hosting now serves `/privacy-policy.html` alongside account-action
+  pages. A dedicated public deletion-request page still requires verification.
+  Updating the in-app JSON alone does not republish the hosted policy.
+
 ## Local verification
 
 Install from lockfiles with `npm ci` and `npm --prefix functions ci`. Prepare

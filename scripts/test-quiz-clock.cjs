@@ -4,7 +4,7 @@ const vm = require('node:vm');
 const source = fs.readFileSync('app/quiz.js', 'utf8');
 const countdown = source.match(/useEffect\(\(\) => \{\s*if \(choices.length !== MIN_BREEDS_PER_QUESTION \|\| firstQuizTour.active \|\| guided \|\| !sessionReady[\s\S]*?\}, \[[^\]]+\]\);/)[0];
 const defaults = {
-  choices: [{}, {}, {}, {}], MIN_BREEDS_PER_QUESTION: 4,
+  rankPopupActive: false, choices: [{}, {}, {}, {}], MIN_BREEDS_PER_QUESTION: 4,
   firstQuizTour: { active: false }, guided: false, sessionReady: true, trainerFlow: { blocked: false },
   isQuizFocused: true, appActive: true, selected: null, transitioning: false, progressionReward: null,
   tierCelebration: null, feedbackLevel: null, showExitConfirm: false, showGameOver: false,
@@ -36,7 +36,7 @@ const timeoutEffect = source.slice(start, end);
 let now = 0, id = 0, cleanup, seconds = 0, lives = 3, decrements = 0;
 const timers = new Map();
 const ctx = vm.createContext({
-  timer: 0, choices: [{}], targetIndex: 0, livesRef: { current: lives }, timeoutSoundPlayedRef: { current: false },
+  activeQuestion: {}, timer: 0, choices: [{}], targetIndex: 0, livesRef: { current: lives }, timeoutSoundPlayedRef: { current: false },
   streakSessionRef: { current: 0 }, guidedMountedRef: { current: true }, timeoutCleanupRef: { current: null },
   useEffect: fn => { cleanup = fn(); },
   setTimeout: (fn, ms) => { timers.set(++id, { fn, at: now + ms }); return id; }, clearTimeout: id => timers.delete(id),

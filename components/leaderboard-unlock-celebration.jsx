@@ -4,13 +4,22 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { DoggyDexTheme } from '@/constants/theme';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { ThemedText } from './themed-text';
+import { playSoundEffect, SFX } from '@/lib/audio-manager';
+import { quizStyles } from '@/styles/quizStyles';
+import { EyeOff } from './eye-off-icon';
 
 // Presentation only: the provider owns acknowledgement and run eligibility.
-export function LeaderboardUnlockCelebration({ busy, onContinue }) {
+export function LeaderboardUnlockCelebration({ busy, onContinue, exploration = false }) {
   const reduced = useReducedMotion();
   const entrance = useRef(new Animated.Value(1)).current;
   const trophy = useRef(new Animated.Value(1)).current;
   const burst = useRef(new Animated.Value(0)).current;
+  const sounded = useRef(false);
+  useEffect(() => {
+    if (sounded.current) return;
+    sounded.current = true;
+    playSoundEffect(exploration ? SFX.NOT_HERE_UNLOCK : SFX.LEADERBOARDS_UNLOCK);
+  }, [exploration]);
   useEffect(() => {
     if (reduced !== false) {
       entrance.setValue(1); trophy.setValue(1); burst.setValue(0);
@@ -30,7 +39,7 @@ export function LeaderboardUnlockCelebration({ busy, onContinue }) {
     <View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.emblem}>
       <View style={styles.glow} />
       <Animated.View style={[styles.medallion, { transform: [{ scale: trophy.interpolate({ inputRange: [0, 1], outputRange: [.78, 1] }) }] }]}>
-        <MaterialIcons name="emoji-events" size={64} color="#C78B19" />
+        <MaterialIcons name={exploration ? "travel-explore" : "emoji-events"} size={64} color="#C78B19" />
       </Animated.View>
       <MaterialIcons name="auto-awesome" size={22} color="#D7A23D" style={styles.sparkle} />
       {reduced === false ? Array.from({ length: 8 }, (_, index) => {
@@ -46,11 +55,21 @@ export function LeaderboardUnlockCelebration({ busy, onContinue }) {
       }) : null}
     </View>
     <View style={styles.heading}>
-      <ThemedText accessibilityRole="header" style={styles.title}>You&apos;re Ready to Compete!</ThemedText>
-      <ThemedText style={styles.subtitle}>Leaderboards Unlocked</ThemedText>
+      <ThemedText accessibilityRole="header" style={styles.title}>{exploration ? 'Things Just Got Trickier!' : <>You&apos;re Ready to Compete!</>}</ThemedText>
+      <ThemedText style={styles.subtitle}>{exploration ? 'Not Here' : 'Leaderboards Unlocked'}</ThemedText>
     </View>
-    <ThemedText style={styles.body}>You&apos;ve earned your place on the leaderboard! Starting with your next quiz, your scores can compete for the top spot.</ThemedText>
-    <ThemedText style={styles.note}>Previous quiz scores won&apos;t be ranked.</ThemedText>
+    {exploration ? <>
+      <ThemedText style={styles.body}>{"Not every exploration leads to a discovery! Sometimes the breed you're searching for won't appear among the four dogs."}</ThemedText>
+      <View style={styles.instruction}>
+        <ThemedText style={styles.body}>When this happens, tap</ThemedText>
+        <View pointerEvents="none" accessible accessibilityLabel="Not Here button preview" style={quizStyles.notHereButton}>
+          <EyeOff size={18} color="#A65D0A" />
+          <ThemedText style={quizStyles.notHereLabel}>Not Here</ThemedText>
+        </View>
+        <ThemedText style={styles.body}>to make your guess.</ThemedText>
+      </View>
+    </> : <ThemedText style={styles.body}>You&apos;ve earned your place on the leaderboard! Starting with your next quiz, your scores can compete for the top spot.</ThemedText>}
+    {!exploration ? <ThemedText style={styles.note}>Previous quiz scores won&apos;t be ranked.</ThemedText> : null}
     <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy, busy }} disabled={busy} onPress={onContinue} style={({ pressed }) => [styles.button, pressed && styles.pressed, busy && { opacity: .65 }]}>
       <ThemedText style={styles.buttonText}>{busy ? 'Saving…' : 'Keep Playing!'}</ThemedText>
     </Pressable>
@@ -68,6 +87,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, lineHeight: 34, fontWeight: '800', textAlign: 'center', color: '#543B2E' },
   subtitle: { fontSize: 17, lineHeight: 23, fontWeight: '700', textAlign: 'center', color: '#96641B' },
   body: { fontSize: 16, lineHeight: 24, color: '#705644', textAlign: 'center' },
+  instruction: { width: '100%', alignItems: 'center', gap: 6 },
   note: { fontSize: 14, lineHeight: 20, color: '#846D5C', textAlign: 'center' },
   button: { width: '100%', minHeight: 52, padding: 14, borderRadius: 16, backgroundColor: DoggyDexTheme.colors.primary, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
   pressed: { backgroundColor: '#E85F00' },

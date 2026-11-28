@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 
 import progressionRules from '../lib/progression-rules.js';
+import serverRules from '../functions/shared/lib/progression-rules.js';
+import appLevels from '../lib/trainer-path-rules.js';
+import serverLevels from '../functions/shared/lib/trainer-path-rules.js';
 
 const {
   calculateCollectionUpdate,
@@ -62,16 +65,37 @@ assert.equal(isBreedEligibleForLevel(null, 99), false);
 assert.equal(getBreedProgressRank({ progress_rank: 3 }), 3);
 assert.equal(getBreedProgressRank({}), null);
 
-assert.equal(xpRequiredForLevel(1), 250);
-assert.equal(xpRequiredForLevel(2), 260);
-assert.equal(xpRequiredForLevel(3), 270);
-assert.equal(xpRequiredForLevel(5), 290);
-assert.equal(xpRequiredForLevel(10), 340);
-assert.equal(xpRequiredForLevel(20), 440);
-assert.equal(xpRequiredForLevel(30), 540);
-assert.equal(xpRequiredForLevel(40), 640);
-assert.equal(xpRequiredForLevel(50), 740);
-assert.equal(xpRequiredForLevel(60), 840);
-assert.equal(xpRequiredForLevel(64), 880);
+assert.equal(xpRequiredForLevel(1), 275);
+assert.equal(xpRequiredForLevel(2), 282);
+assert.equal(xpRequiredForLevel(3), 288);
+assert.equal(xpRequiredForLevel(5), 301);
+assert.equal(xpRequiredForLevel(10), 337);
+assert.equal(xpRequiredForLevel(20), 396);
+assert.equal(xpRequiredForLevel(30), 486);
+assert.equal(xpRequiredForLevel(40), 576);
+assert.equal(xpRequiredForLevel(50), 666);
+assert.equal(xpRequiredForLevel(60), 756);
+assert.equal(xpRequiredForLevel(64), 792);
+
+for (let level = 1; level <= 10; level++) {
+  const offset = level - 1;
+  const oldCost = 225 + offset * 9 + Math.max(0, 25 - offset * 3);
+  assert.equal(xpRequiredForLevel(level), Math.round(oldCost * 1.1));
+}
+assert.equal(xpRequiredForLevel(11), 315, 'Later level-up costs remain unchanged');
+let threshold = 0;
+for (let level = 1; level <= 300; level++) {
+  assert.equal(serverRules.xpRequiredForLevel(level), xpRequiredForLevel(level));
+  for (const xp of [Math.max(0, threshold - 1), threshold, threshold + 1]) {
+    assert.equal(serverLevels.levelForXP(xp), appLevels.levelForXP(xp));
+  }
+  threshold += xpRequiredForLevel(level);
+}
+for (const rules of [appLevels, serverLevels]) {
+  assert.equal(rules.levelForXP(3364), 11);
+  assert.equal(rules.levelForXP(3365), 12);
+  assert.equal(rules.levelForXP(3500), 12);
+  assert.equal(rules.levelForXP(3689), 13);
+}
 
 console.log('Progression rules: all requested scenarios passed.');

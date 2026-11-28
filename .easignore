@@ -50,6 +50,8 @@ app-example
 
 # Local exports, browser profiles, and diagnostic files
 /temp/
+/tmp/
+/.git
 /.expo-stale-backup-*/
 /.agents/
 /.codex/
@@ -57,6 +59,7 @@ app-example
 
 # Server-only code, account migration reports, and local diagnostics
 /functions/
+/services/
 /reports/
 /hosting/
 /docs/

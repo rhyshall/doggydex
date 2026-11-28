@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "reviewedOn": "2026-11-25",
+  "reviewExpiresOn": "2027-02-25",
+  "adultMode": "international-consent-managed",
+  "defaultTeenMode": "disabled",
+  "countries": {
+    "CA": {
+      "enabled": true,
+      "mode": "restricted",
+      "requireAffirmativeChoice": true,
+      "subdivisions": ["AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "SK", "YT"],
+      "excluded": { "QC": "Under-14 parental permission cannot be established from the saved teen category." },
+      "sources": ["https://www.priv.gc.ca/en/privacy-topics/privacy-for-businesses/protection-of-children-for-businesses/childrens-privacy-code/children-code-final-report-2026", "https://www.legisquebec.gouv.qc.ca/en/pdf/cs/P-39.1.pdf"]
+    },
+    "US": {
+      "enabled": true,
+      "mode": "restricted",
+      "requireAffirmativeChoice": true,
+      "subdivisions": ["CA", "CT", "NY"],
+      "excluded": {},
+      "sources": ["https://oag.ca.gov/privacy/ccpa", "https://portal.ct.gov/ag/sections/privacy/the-connecticut-data-privacy-act", "https://ag.ny.gov/child-data-protection-act-guidance"]
+    }
+  }
+}

@@ -18,9 +18,11 @@ function load(file, bindings = {}) {
 const progression = load('lib/progression-store.js', { ...require('../lib/progression-rules'), breedProgressRanks: require('../data/breed-progress-ranks.json') });
 // Check every boundary through the highest unlocks and well beyond them.
 let levelStartXP = 0;
-for (let level = 1; level <= 200; level++) {
+for (let level = 1; level <= 300; level++) {
   const cost = require('../lib/progression-rules').xpRequiredForLevel(level);
-  assert.equal(cost * 10, (250 + (level - 1) * 10) * 9, 'Every level costs exactly 10% less');
+  const earlyCosts = [250, 256, 262, 268, 274, 280, 286, 292, 298];
+  assert.equal(cost, earlyCosts[level - 1] ?? 225 + (level - 1) * 9, 'Modest opening adjustment ends at level 10');
+  assert.equal(cost, require('../functions/shared/lib/progression-rules').xpRequiredForLevel(level), 'Deployed and client formulas match');
   for (const [xp, expected] of [[levelStartXP, level], [levelStartXP + cost - 1, level], [levelStartXP + cost, level + 1]]) {
     assert.equal(progression.getLevelProgress(xp).level, expected);
     assert.equal(require('../lib/trainer-path-rules').levelForXP(xp), expected, 'Server and UI agree at each boundary');
@@ -63,16 +65,157 @@ assert.equal(model.graduatedTrainerClass, null);
 assert.equal(summary.getTrainerProfile({ ...data, trainerPathState: { graduation: { trainerClass: 'sleuth', status: 'celebrated' } } }).graduatedTrainerClass, 'Sleuth');
 assert.equal(summary.getTrainerProfile({ ...data, trainerPathState: { graduation: { trainerClass: 'sleuth', status: 'pending' } } }).graduatedTrainerClass, null);
 assert.equal(model.progress.level, 2);
-assert.equal(model.progress.currentLevelXP, 50);
-assert.equal(model.progress.xpRemaining, 184);
+assert.equal(model.progress.currentLevelXP, 25);
+assert.equal(model.progress.xpRemaining, 231);
 assert(model.rankPercentage > 0 && model.rankPercentage < 100);
 assert(model.rankXPRemaining > model.progress.xpRemaining);
 const xpAt = level => Array.from({ length: level - 1 }, (_, i) => require('../lib/progression-rules').xpRequiredForLevel(i + 1)).reduce((a, b) => a + b, 0);
+const expectedRanks = [
+  [
+    1,
+    "Puppy Trainee"
+  ],
+  [
+    5,
+    "Treat Pouch Apprentice"
+  ],
+  [
+    9,
+    "Certified Belly-Rub Technician"
+  ],
+  [
+    14,
+    "Dog Walker"
+  ],
+  [
+    19,
+    "Kennel Assistant"
+  ],
+  [
+    24,
+    "Unlicensed Barkitect"
+  ],
+  [
+    28,
+    "Chief Treat Officer"
+  ],
+  [
+    32,
+    "Dog Trainer"
+  ],
+  [
+    36,
+    "Dog Detective"
+  ],
+  [
+    40,
+    "Supreme Dog Park Supervisor"
+  ],
+  [
+    44,
+    "Senior Snoopervisor"
+  ],
+  [
+    48,
+    "Director of Barketing"
+  ],
+  [
+    52,
+    "Furensic Mastermind"
+  ],
+  [
+    56,
+    "Sherlock Bones"
+  ],
+  [
+    62,
+    "Canine Connoisseur"
+  ],
+  [
+    67,
+    "Canine Virtuoso"
+  ],
+  [
+    72,
+    "Canine Elite"
+  ],
+  [
+    77,
+    "The Furminator"
+  ],
+  [
+    82,
+    "The Bark Knight"
+  ],
+  [
+    90,
+    "Alpha of the Pack"
+  ],
+  [
+    100,
+    "Top Dog"
+  ],
+  [
+    110,
+    "DoggyDex Champion"
+  ],
+  [
+    130,
+    "DoggyDex Legend"
+  ],
+  [
+    150,
+    "DoggyDex Wizard"
+  ],
+  [
+    175,
+    "DoggyDex Grandmaster"
+  ],
+  [
+    200,
+    "DoggyDex Mythic"
+  ],
+  [
+    225,
+    "DoggyDex Immortal"
+  ],
+  [
+    250,
+    "DoggyDex Eternal"
+  ]
+];
+assert.equal(vm.runInContext('TRAINER_RANKS.length', progression), expectedRanks.length);
+for (const [index, [level, name]] of expectedRanks.entries()) {
+  const input = { totalXP: xpAt(level), trainerRank: 'outdated cached title', level: 1 };
+  const before = JSON.stringify(input);
+  const profile = summary.getTrainerProfile(input, date);
+  assert.equal(profile.progress.rank, name, `Rank at level ${level}`);
+  assert.equal(profile.progress.level, level);
+  assert.equal(profile.totalXP, input.totalXP);
+  assert.equal(JSON.stringify(input), before, 'Reading a rank never mutates saved progression');
+  assert.equal(profile.nextRank?.name ?? null, expectedRanks[index + 1]?.[1] ?? null);
+  if (level > 1) {
+    assert.equal(progression.getLevelProgress(xpAt(level) - 1).rank, expectedRanks[index - 1][1]);
+    const notifications = progression.getTrainerRankUps(level - 1, level);
+    assert.equal(notifications.length, 1);
+    assert.equal(notifications[0].name, name);
+  }
+}
+assert.deepEqual(Array.from(progression.getTrainerRankUps(99, 251), rank => rank.name), expectedRanks.filter(([level]) => level >= 100).map(([, name]) => name));
+assert.deepEqual(Array.from(progression.getTrainerRankUps(23, 32), rank => rank.name), ['Unlicensed Barkitect', 'Chief Treat Officer', 'Dog Trainer'], 'Multi-rank gains follow the updated rank order');
+assert.equal(progression.getTrainerRankUps(250, 300).length, 0, 'No duplicate rank award after the final milestone');
+const beyondFinalRank = summary.getTrainerProfile({ totalXP: xpAt(300) + 50 }, date);
+assert.equal(beyondFinalRank.progress.rank, 'DoggyDex Eternal');
+assert.equal(beyondFinalRank.progress.level, 300);
+assert.equal(beyondFinalRank.progress.currentLevelXP, 50);
+assert(beyondFinalRank.progress.xpRemaining > 0, 'Leveling continues past the final rank');
+assert.equal(beyondFinalRank.nextRank, null);
+assert.equal(beyondFinalRank.rankPercentage, 100);
 const atDogWalker = summary.getTrainerProfile({ totalXP: xpAt(14) }, date);
 assert.equal(atDogWalker.rankPercentage, 0);
 assert.equal(atDogWalker.nextRank.name, 'Kennel Assistant');
 assert.equal(atDogWalker.rankXPRemaining, xpAt(19) - xpAt(14));
-const topRank = summary.getTrainerProfile({ totalXP: xpAt(100) }, date);
+const topRank = summary.getTrainerProfile({ totalXP: xpAt(250) }, date);
 assert.equal(topRank.nextRank, null);
 assert.equal(topRank.rankPercentage, 100);
 assert.equal(topRank.rankXPRemaining, 0);
@@ -109,6 +252,8 @@ function screen(requestedUid) {
     useState(initial) { const i = cursor++; if (!(i in state)) state[i] = initial; return [state[i], next => { state[i] = typeof next === 'function' ? next(state[i]) : next; }]; },
     useEffect(fn) { effect = fn; },
     useLocalSearchParams: () => ({ uid: requestedUid }),
+    useReducedMotion: () => false, RunDiscoveriesModal: 'DiscoveryViewer',
+    loadPublicTrainer: uid => { reads.push('public:' + uid); return { then: callback => { snapshotCallback = snap => snap.exists() ? callback({ profile: snap.data() }) : snapshotError({ code: 'functions/not-found', details: { reason: 'trainer-not-found' } }); return { catch: callback => { snapshotError = error => callback(error || {}); } }; } }; },
     useRouter: () => ({ canGoBack: () => true, back: () => routes.push('back'), push: path => routes.push(path) }),
     useSafeAreaInsets: () => ({ top: 32, bottom: 20, left: 0, right: 0 }),
     useWindowDimensions: () => ({ width: 390, height: 844 }),
@@ -119,24 +264,33 @@ function screen(requestedUid) {
     getLocalImgAsset: value => value,
     StyleSheet: { create: value => value }, DoggyDexTheme: { colors: {} },
     ActivityIndicator: 'Spinner', Modal: 'Modal', Pressable: 'Button', ScrollView: 'Scroll', View: 'View', Image: 'Image',
-    MaterialIcons: 'Icon', ThemedText: 'Text', ThemedView: 'View', TrainerRankImage: 'RankImage', ProfileCollectionCard: 'CollectionCard',
+    MaterialIcons: 'Icon', ThemedText: 'Text', ThemedView: 'View', TrainerRankImage: 'RankImage', ProfileCollectionCard: 'CollectionCard', RankArmoury: 'RankArmoury',
   });
   const render = () => { cursor = 0; return host.TrainerProfileScreen(); };
   assert(nodes(render()).some(n => n.type === 'Spinner'));
   cleanup = effect(); authCallback(auth.currentUser);
   return { render, reads, routes, auth, authCallback, cleanup,
     receive: value => snapshotCallback({ exists: () => Boolean(value), data: () => value }),
-    fail: () => snapshotError(),
+    fail: error => snapshotError(error),
   };
 }
 for (const uid of [undefined, 'other']) {
   const h = screen(uid);
-  assert.deepEqual(h.reads, [`users/${uid || 'self'}`], 'Read the selected trainer without private collection queries');
+  assert.deepEqual(h.reads, [uid ? 'public:' + uid : 'users/self'], 'Other trainers use the public allowlist; own profile stays live');
+  h.receive({ ...data, firstDiscovery: { breedId: 'labrador_retriever', coatId: 'labrador_retriever__black' } });
+  const imageButton = nodes(h.render()).find(n => n.props.accessibilityLabel?.startsWith('Enlarge Labrador'));
+  assert(imageButton && !imageButton.props.disabled);
+  imageButton.props.onPress();
+  const viewer = nodes(h.render()).find(n => n.type === 'DiscoveryViewer');
+  assert.equal(viewer.props.visible, true);
+  assert(viewer.props.selectedImage.name.includes('Black'));
+  viewer.props.onClose();
+  assert.equal(nodes(h.render()).find(n => n.type === 'DiscoveryViewer').props.visible, false);
   h.receive(data);
   const tree = h.render();
   const xpBar = nodes(tree).find(n => n.props.accessibilityLabel === 'Current level XP');
-  assert.equal(xpBar.props.accessibilityValue.now, 50);
-  assert.equal(xpBar.props.accessibilityValue.max, 234);
+  assert.equal(xpBar.props.accessibilityValue.now, 25);
+  assert.equal(xpBar.props.accessibilityValue.max, 256);
   const collectionCard = nodes(tree).find(n => n.type === 'CollectionCard');
   assert.equal(collectionCard.props.userId, uid || 'self');
   assert.equal(collectionCard.props.readOnly, Boolean(uid));
@@ -157,6 +311,7 @@ for (const uid of [undefined, 'other']) {
   nodes(tree).find(n => n.props.accessibilityLabel === 'Go back').props.onPress();
   assert.deepEqual(h.routes, ['back']);
   h.fail(); assert(nodes(h.render()).some(n => n.props.children.includes('Try again')));
+  if (uid) { h.fail({ code: 'functions/not-found' }); assert(nodes(h.render()).some(n => n.props.children.includes('Try again')), 'Missing backend must not claim the trainer was deleted'); }
   h.receive(null); assert(nodes(h.render()).some(n => n.props.children.includes('This trainer profile is no longer available.')));
   h.auth.currentUser = null; h.authCallback(null); h.receive(data);
   assert(nodes(h.render()).some(n => n.props.children.includes('Sign in to view trainer profiles.')), 'Late snapshots cannot restore another session');
@@ -186,11 +341,16 @@ for (const [file, label] of [['app/account.jsx', 'View your trainer profile'], [
 }
 const routes = [];
 const rows = load('app/leaderboards.jsx', {
+  memo: component => component,
   React: { createElement: element }, useRouter: () => ({ push: route => routes.push(route) }),
   getLevelProgress: progression.getLevelProgress, StyleSheet: { create: x => x }, DoggyDexTheme: { colors: {} },
-  View: 'View', Pressable: 'Button', ThemedText: 'Text',
+  View: 'View', Pressable: 'Button', ThemedText: 'Text', auth: {}, useState: () => [null, () => {}], useEffect() {}, MaterialIcons: 'Icon',
 });
 rows.LeaderboardRow({ entry: { uid: 'other', username: 'Scout', rank: 2, value: 40 }, categoryKey: 'allTime' }).props.onPress();
+for (const [level, title] of [[24, 'Unlicensed Barkitect'], [48, 'Director of Barketing']]) {
+  const row = rows.LeaderboardRow({ entry: { uid: 'other', username: 'Scout', rank: 4, value: 40, totalXP: xpAt(level), trainerRank: 'outdated title' }, categoryKey: 'allTime' });
+  assert(JSON.stringify(row).includes(title), 'Leaderboard derives the current title from preserved XP');
+}
 assert.equal(routes[0].pathname, '/profile'); assert.equal(routes[0].params.uid, 'other');
 assert(!fs.readFileSync('app/account.jsx', 'utf8').includes('YOUR DOGGYDEX JOURNEY'));
 console.log('Trainer profiles: real XP/rank calculations, weekly rollover, legacy defaults, display privacy, own/other accounts, loading/error/missing/sign-out states, Back and all three entry points passed.');

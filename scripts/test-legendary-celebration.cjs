@@ -34,7 +34,7 @@ const context = vm.createContext({
   Svg: graphic, Defs: graphic, RadialGradient: graphic, Stop: graphic, Circle: graphic,
   CelebrationConfetti: () => React.createElement('span', { 'data-particles': true }),
   AccessibilityInfo: { announceForAccessibility() {} },
-  playSoundEffect: id => sounds.push(id), triggerHaptic() {}, SFX: { TIER_UNLOCK: 'legendary-chime' }, HAPTIC: { SUCCESS: 'success' },
+  playSoundEffect: id => sounds.push(id), triggerHaptic() {}, SFX: { LEGENDARY_UNLOCK: 'legendary-chime' }, HAPTIC: { SUCCESS: 'success' },
   setTimeout: (fn, delay) => { timers.set(++timerId, { fn, delay }); return timerId; }, clearTimeout: id => timers.delete(id),
   Animated: { ...rn.Animated, timing: (value, options) => {
     timings.push(options);

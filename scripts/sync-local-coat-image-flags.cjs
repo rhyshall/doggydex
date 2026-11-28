@@ -1,5 +1,6 @@
 // Preview by default; --apply enables all six slots backed by bundled files.
-// This does not disable stale flags or infer arbitrary filename mappings.
+// --reconcile also disables missing slots and applies reviewed AmStaff mappings.
+// Neither mode infers arbitrary filename mappings.
 // See docs/image-catalog.md for auditing, backup and release-order requirements.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -14,6 +15,12 @@ const db = getFirestore();
 const slots = ['', '_two', '_three', '_four', '_five', '_six'];
 const files = new Set(fs.readdirSync(path.join(root, 'img'), { withFileTypes: true }).filter(e => e.isFile()).map(e => e.name));
 const assetSource = fs.readFileSync(path.join(root, 'lib/local-image-assets.js'), 'utf8');
+const reconcile = process.argv.includes('--reconcile');
+const correctedPrimary = {
+  american_staffordshire_terrier__black: 'american_staffordshire_terrier_black_white.jpg',
+  american_staffordshire_terrier__blue: 'american_staffordshire_terrier_blue_white.jpg',
+  american_staffordshire_terrier__red: 'american_staffordshire_terrier_red_white.jpg',
+};
 async function main() {
   const apply = process.argv.includes('--apply');
   const snapshot = await db.collection('coats').get();
@@ -21,10 +28,21 @@ async function main() {
   for (const doc of snapshot.docs) {
     const data = doc.data();
     const patch = {};
+    if (reconcile && correctedPrimary[doc.id]) {
+      assert(files.has(correctedPrimary[doc.id]), `Missing replacement for ${doc.id}`);
+      if (doc.id === 'american_staffordshire_terrier__red') {
+        const alternate = 'american_staffordshire_terrier_red.jpg';
+        if (files.has(alternate)) {
+          assert(!files.has(data.img_two_filename) || data.img_two_filename === alternate, 'Red alternate slot already occupied');
+          if (data.img_two_filename !== alternate) patch.img_two_filename = alternate;
+        }
+      }
+      if (data.img_filename !== correctedPrimary[doc.id]) patch.img_filename = correctedPrimary[doc.id];
+    }
     for (const suffix of slots) {
       const field = `img${suffix}_filename`;
       const flag = `image${suffix}_exists`;
-      let filename = data[field];
+      let filename = patch[field] || data[field];
       if (data.breed_id === 'anatolian_shepherd_dog' && typeof filename === 'string') {
         const candidate = filename.replace(/^anatolian_shepherd_dog_/, 'anatolian_shepherd_');
         if (files.has(candidate)) filename = candidate;
@@ -34,6 +52,8 @@ async function main() {
         assert(fs.statSync(path.join(root, 'img', filename)).size > 0, `Empty image: ${filename}`);
         if (filename !== data[field]) patch[field] = filename;
         if (data[flag] !== true) patch[flag] = true;
+      } else if (reconcile && data[flag] !== false) {
+        patch[flag] = false;
       }
     }
     if (Object.keys(patch).length) changes.push({ ref: doc.ref, before: data, patch });

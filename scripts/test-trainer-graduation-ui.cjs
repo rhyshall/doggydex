@@ -15,7 +15,8 @@ for (const trainerClass of ['companion', 'sleuth', 'adventurer']) for (const red
   const block = ({ children }) => React.createElement('div', null, children);
   const sequence = parts => { const a = { parts, start() {}, stop() { this.stopped = true; } }; animations.push(a); return a; };
   const context = vm.createContext({ React, useEffect: effect => effects.push(effect), useRef: value => ({ current: value }),
-    useReducedMotion: () => reduced, playSoundEffect: () => sounds++, playTouchSound() {}, SFX: { LEVEL_UP: 'chime' },
+    useReducedMotion: () => reduced, playSoundEffect: sound => { assert.equal(sound, 'graduation'); sounds++; }, playTouchSound() {}, SFX: { GRADUATION: 'graduation' },
+    DoggyDexTheme: { colors: { primary: '#FF6A00' } },
     Animated: { Value: class { constructor(v) { this.value = v; this.id = values.length; values.push(this); } setValue(v) { this.value = v; } interpolate() { return 1; } },
       View: block, timing: (value, options) => { const t = { id: value.id, ...options }; timings.push(t); return t; }, sequence, parallel: sequence, delay: ms => ({ delay: ms }) },
     Easing: { out: x => x, back() {}, inOut: x => x, quad() {} }, StyleSheet: { create: s => s },

@@ -12,14 +12,27 @@ import { useTrainerPathFlow } from './trainer-path-provider';
 import { ThemedText } from './themed-text';
 import { TrainerRankCelebration } from './trainer-rank-celebration';
 
+const LEVEL_UP_PUNS = [
+  "You're pawsome!",
+  "You're fur-tastic!",
+  "You're on a roll-over!",
+  "You're un-fur-gettable!",
+  "You're a su-paw-star!",
+  "You're paws-itively brilliant!",
+];
+
 // The same durable receipt inbox is consumed by the mascot in a quiz and by a
 // small recovery toast on Home. Mounting a new question never resets this queue.
-export function ConfirmedQuizFeedback({ uid, runId, enabled = true, anchored = false, onDiscovery, allowDiscovery = true, onLevelUp, onStarterBonus, allowPresentation = true, onPresentationChange, onLevelUpComplete, onRankPresentationChange }) {
+export function ConfirmedQuizFeedback({ uid, runId, enabled = true, anchored = false, suppressCoatNotifications = false, onDiscovery, allowDiscovery = true, onLevelUp, onStarterBonus, allowPresentation = true, onPresentationChange, onLevelUpComplete, onRankPresentationChange, onDiscoveryComplete }) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const bubbleAnchor = useRef(null);
   const [bubbleOffset, setBubbleOffset] = useState({ x: 0, y: 0 });
   const sync = useQuizSync(uid);
+  const flow = useTrainerPathFlow();
+  const legendaryStarted = useRef(null);
+  const [legendaryFinished, setLegendaryFinished] = useState(null);
+  const [legendaryRetry, setLegendaryRetry] = useState(0);
   const receipt = sync.receipts.find(item => !item.presented && (!runId || item.operation.runId === runId));
   const [position, setPosition] = useState({ id: null, index: 0 });
   const [active, setActive] = useState(AppState.currentState !== 'background');
@@ -35,15 +48,19 @@ export function ConfirmedQuizFeedback({ uid, runId, enabled = true, anchored = f
   levelCompletionHandler.current = onLevelUpComplete;
   const [completedLevelReceipt, setCompletedLevelReceipt] = useState(null);
   const [discoveryFinished, setDiscoveryFinished] = useState(null);
+  const completionStarted = useRef(null);
+  const completionHandler = useRef(onDiscoveryComplete);
+  completionHandler.current = onDiscoveryComplete;
+  const [completionChecked, setCompletionChecked] = useState(null);
   const starterStarted = useRef(null);
   const [starterFinished, setStarterFinished] = useState(null);
   const serializedMessages = JSON.stringify(receipt ? confirmedQuizMessages(receipt) : []);
   const messages = useMemo(() => {
-    const all = JSON.parse(serializedMessages);
+    const all = JSON.parse(serializedMessages).filter(message => !suppressCoatNotifications || !message.coat);
     // One celebration for the final level; identical receipt refreshes keep
     // the same message objects, so Firebase updates cannot restart animations.
     return anchored ? [...all.filter(message => message.level).slice(-1), ...all.filter(message => message.rank)] : all;
-  }, [serializedMessages, anchored]);
+  }, [serializedMessages, anchored, suppressCoatNotifications]);
   const receiptRef = useRef(receipt);
   receiptRef.current = receipt;
   const id = receipt?.operation.id;
@@ -57,11 +74,13 @@ export function ConfirmedQuizFeedback({ uid, runId, enabled = true, anchored = f
     return () => onPresentationChange?.(false);
   }, [id, enabled, active, presentationReady, onPresentationChange]);
   const awaitingStarter = anchored && receipt?.reward.starterBonusXP > 0 && starterFinished !== id;
-  const hasDiscovery = Boolean(receipt && (receipt.reward.isNewBreed || receipt.reward.didCompleteBreed || receipt.reward.newlyUnlockedCoats?.length));
+  const hasDiscovery = Boolean(receipt && !receipt.reward.legendaryBreedIds?.length && (receipt.reward.isNewBreed || receipt.reward.didCompleteBreed || receipt.reward.newlyUnlockedCoats?.length));
   const awaitingDiscovery = anchored && hasDiscovery && discoveryFinished !== id;
+  const awaitingLegendary = anchored && Boolean(receipt?.reward.legendaryBreedIds?.length)
+    && !receipt.legendaryPresented && legendaryFinished !== id;
   const index = position.id === id ? position.index : 0;
   const message = messages[index];
-  const rankVisible = Boolean(presentationReady && enabled && active && !awaitingDiscovery && !awaitingStarter && message?.rank);
+  const rankVisible = Boolean(presentationReady && enabled && active && !awaitingDiscovery && !awaitingStarter && !awaitingLegendary && message?.rank);
   const playedRanks = useRef(new Set());
   useEffect(() => {
     onRankPresentationChange?.(rankVisible);
@@ -93,6 +112,42 @@ export function ConfirmedQuizFeedback({ uid, runId, enabled = true, anchored = f
       if (mounted.current && discoveryStarted.current === id) setDiscoveryFinished(id);
     });
   }, [presentationReady, enabled, active, allowDiscovery, awaitingStarter, awaitingDiscovery, onDiscovery, id, receipt]);
+  useEffect(() => {
+    if (!presentationReady || !enabled || !active || !allowDiscovery || awaitingStarter || awaitingDiscovery || !awaitingLegendary || legendaryStarted.current === id) return;
+    legendaryStarted.current = id;
+    // Keep the receipt pending while the provider owns the full-screen reveal.
+    // Its modal temporarily disables this component, but must not cancel the handoff.
+    void flow.celebrateLegendary(receipt.reward.legendaryBreedIds, uid, {
+      [receipt.operation.answer?.breedId]: receipt.reward.newlyUnlockedCoats?.[0],
+    }).then(async shown => {
+      if (!shown) throw Error('Legendary presentation interrupted');
+      await quizSync.acknowledgeLegendary(uid, id);
+      if (mounted.current && legendaryStarted.current === id) setLegendaryFinished(id);
+    }).catch(error => {
+      console.warn('[QUIZ] Could not present legendary discovery', error);
+      setTimeout(() => {
+        if (mounted.current && legendaryStarted.current === id) {
+          legendaryStarted.current = null;
+          setLegendaryRetry(value => value + 1);
+        }
+      }, 1500);
+    });
+  }, [presentationReady, enabled, active, allowDiscovery, awaitingStarter, awaitingDiscovery, awaitingLegendary, flow, receipt, uid, id, legendaryRetry]);
+  const awaitingCompletion = anchored && Boolean(onDiscoveryComplete)
+    && Boolean(receipt?.reward.isNewBreed || receipt?.reward.didCompleteBreed)
+    && completionChecked !== id;
+  useEffect(() => {
+    if (!presentationReady || !enabled || !active || !id || awaitingStarter || awaitingDiscovery || awaitingLegendary
+      || !awaitingCompletion || completionStarted.current === id) return;
+    completionStarted.current = id;
+    Promise.resolve().then(() => completionHandler.current?.(receipt)).catch(error => {
+      // Recovery and end-of-run reconciliation retry a failed/offline check.
+      console.warn('[QUIZ] Collection completion check deferred', error);
+    }).finally(() => {
+      if (mounted.current && completionStarted.current === id) setCompletionChecked(id);
+    });
+  }, [presentationReady, enabled, active, id, awaitingStarter, awaitingDiscovery, awaitingLegendary, awaitingCompletion, receipt]);
+
   const acknowledge = useCallback(() => {
     if (!uid || !id) return;
     const save = () => {
@@ -116,9 +171,9 @@ export function ConfirmedQuizFeedback({ uid, runId, enabled = true, anchored = f
     return () => subscription.remove();
   }, []);
   useEffect(() => {
-    if (!presentationReady || !enabled || !active || !id || awaitingDiscovery || awaitingStarter) return undefined;
+    if (!presentationReady || !enabled || !active || !id || awaitingDiscovery || awaitingStarter || awaitingLegendary || awaitingCompletion) return undefined;
     if (!message) {
-      if (messages.some(item => item.level) && levelCompletionHandler.current && completedLevelReceipt !== id) {
+      if ((messages.some(item => item.level) || receiptRef.current?.reward.classCompleted) && levelCompletionHandler.current && completedLevelReceipt !== id) {
         if (levelCompletion.current !== id) {
           levelCompletion.current = id;
           Promise.resolve(levelCompletionHandler.current(receiptRef.current)).then(() => {
@@ -152,8 +207,8 @@ export function ConfirmedQuizFeedback({ uid, runId, enabled = true, anchored = f
     animation.start();
     if (message.level && !reduceMotion) glint.start();
     return () => { clearTimeout(timer); animation.stop(); glint.stop(); };
-  }, [presentationReady, enabled, active, id, message, messages.length, index, progress, sparkle, acknowledge, reduceMotion, awaitingDiscovery, awaitingStarter, onLevelUp, completedLevelReceipt, messages]);
-  if (!presentationReady || !enabled || !active || !message || awaitingDiscovery || awaitingStarter) return null;
+  }, [presentationReady, enabled, active, id, message, messages.length, index, progress, sparkle, acknowledge, reduceMotion, awaitingDiscovery, awaitingStarter, awaitingLegendary, awaitingCompletion, onLevelUp, completedLevelReceipt, messages]);
+  if (!presentationReady || !enabled || !active || !message || awaitingDiscovery || awaitingStarter || awaitingLegendary) return null;
   if (message.rank) return <TrainerRankCelebration key={`${id}:${index}`} rank={message.rank} reduceMotion={reduceMotion}
     onContinue={() => setPosition({ id, index: index + 1 })} />;
   return <View ref={bubbleAnchor} collapsable={false} onLayout={() => {
@@ -169,10 +224,10 @@ export function ConfirmedQuizFeedback({ uid, runId, enabled = true, anchored = f
       {message.level ? <>
         <View style={styles.headingRow}><MaterialIcons name="auto-awesome" size={12} color="#BD7B1D" /><ThemedText style={styles.heading}>WOOF! LEVEL UP!</ThemedText><MaterialIcons name="auto-awesome" size={12} color="#BD7B1D" /></View>
         <Animated.View style={{ transform: [{ scale: sparkle.interpolate({ inputRange: [0, 1], outputRange: [1, reduceMotion ? 1 : 1.05] }) }] }}><ThemedText style={styles.level}>LEVEL <Animated.Text style={[styles.levelNumber, { color: sparkle.interpolate({ inputRange: [0, 1], outputRange: ['#C26516', '#EAB744'] }) }]}>{message.level}!</Animated.Text></ThemedText></Animated.View>
-        <ThemedText style={styles.message}>You&apos;re pawsome!</ThemedText>
+        <ThemedText style={styles.message}>{LEVEL_UP_PUNS[Math.max(0, message.level - 2) % LEVEL_UP_PUNS.length]}</ThemedText>
         {!reduceMotion ? <Animated.View pointerEvents="none" style={[styles.sparkles, { opacity: sparkle, transform: [{ scale: sparkle.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1.1] }) }] }]}><MaterialIcons name="auto-awesome" size={20} color="#E2A32C" /></Animated.View> : null}
         {!reduceMotion ? <Animated.View pointerEvents="none" style={{ position: 'absolute', left: -6, bottom: 18, opacity: sparkle, transform: [{ scale: sparkle.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1.1] }) }] }}><MaterialIcons name="auto-awesome" size={14} color="#E2A32C" /></Animated.View> : null}
-      </> : <ThemedText style={styles.text}>{message.text}</ThemedText>}
+      </> : <ThemedText style={[styles.text, message.coat && styles.coatText]}>{message.text}</ThemedText>}
       {anchored ? <View style={styles.pointer} /> : null}
     </Animated.View>
   </View>;
@@ -198,7 +253,7 @@ export function QuizSyncRecovery() {
   }, [canRecover, flow, sync.receipts, user?.uid, legendaryBusy]);
   if (!canRecover || flow.presenting) return null;
   return <View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + 8, left: 20, right: 20, zIndex: 2000 }}>
-    <ConfirmedQuizFeedback key={user?.uid} uid={user?.uid} />
+    <ConfirmedQuizFeedback key={user?.uid} uid={user?.uid} suppressCoatNotifications={pathname === '/'} />
     {sync.pending.length > 0 || sync.error ? <Pressable accessibilityRole="button" onPress={() => quizSync.wake(user?.uid)} style={styles.status}>
       <ThemedText style={styles.statusText}>{!sync.ready ? 'Could not read saved quiz progress. Tap to retry.' : sync.error ? 'Progress saved on this device. Tap to retry sync.' : 'Syncing saved quiz progress...'}</ThemedText>
     </Pressable> : null}
@@ -216,6 +271,7 @@ const styles = StyleSheet.create({
   message: { fontStyle: 'italic', fontSize: 11, lineHeight: 13, fontWeight: '600', color: '#795639' },
   sparkles: { position: 'absolute', top: -9, right: 2 },
   text: { color: '#663D26', fontSize: 12, lineHeight: 16, fontWeight: '800' },
+  coatText: { fontSize: 13, lineHeight: 17 },
   pointer: { position: 'absolute', left: 100, bottom: -7, width: 11, height: 11, backgroundColor: '#FFF6E8', borderRightWidth: 2, borderBottomWidth: 2, borderColor: '#E7B966', transform: [{ rotate: '45deg' }] },
   status: { padding: 8, backgroundColor: '#FFF6E8', borderRadius: 12 },
   statusText: { color: '#72533C', fontSize: 11, textAlign: 'center' },

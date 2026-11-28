@@ -1,5 +1,6 @@
 const bundledConfig = require('../data/trainer-paths-v3.json');
 const { xpRequiredForLevel } = require('./progression-rules');
+const LEADERBOARD_UNLOCK_TIER = 4;
 function validateConfig(value) {
   const check = (condition, message) => { if (!condition) throw new Error(`Invalid Trainer Paths: ${message}`); };
   check(value.version === 3 && value.progressionRevision === 2 && value.unlockLevels.length === 16, 'version or thresholds');
@@ -62,7 +63,7 @@ function transition(profile, progress, action, random = Math.random, breeds = co
   if (state && action.revision !== state.revision) return null;
   const next = state ? JSON.parse(JSON.stringify(state)) : { version: 3, progressionRevision: config.progressionRevision, revision: 0, stage: 'choose', round: 0, selections: [], processedTiers: [1], completedEvents: [], chosenWildcards: [], pending: null };
   const patch = {}, grants = [], owned = new Set(ownedIds(progress));
-  if (next.stage === 'complete' && next.processedTiers.some(tier => tier >= 4) && !profile.leaderboardEligible) patch.leaderboardEligible = true;
+  if (next.stage === 'complete' && next.processedTiers.some(tier => tier >= LEADERBOARD_UNLOCK_TIER) && !profile.leaderboardEligible) patch.leaderboardEligible = true;
   next.completedEvents ||= [];
   next.chosenWildcards ||= [];
   let path = profile.selectedTrainerPath;
@@ -99,6 +100,13 @@ function transition(profile, progress, action, random = Math.random, breeds = co
   }
   function settleTier() {
     const tier = next.pending.tier;
+    // Existing Tier 3 players already have tier:3 in the durable ledger.
+    // A progression migration must not replay the new feature reward.
+    if (tier === 3 && next.pending.explorationUnlock && !next.completedEvents.includes('exploration')
+        && !next.completedEvents.includes('tier:3') && !next.previousProcessedTiers?.includes(3)) {
+      next.pending.phase = 'exploration';
+      return;
+    }
     if (!next.completedEvents.includes(`tier:${tier}`)) next.completedEvents.push(`tier:${tier}`);
     next.pending = null;
   }
@@ -156,18 +164,18 @@ function transition(profile, progress, action, random = Math.random, breeds = co
       next.processedTiers = [1];
       next.progressionRevision = config.progressionRevision;
     }
-    if (!profile.leaderboardEligible && next.processedTiers.some(tier => tier >= 4)) patch.leaderboardEligible = true;
+    if (!profile.leaderboardEligible && next.processedTiers.some(tier => tier >= LEADERBOARD_UNLOCK_TIER)) patch.leaderboardEligible = true;
     const graduationChanged = reconcileGraduation();
     const tier = !next.pending && config.paths[path].tiers.find(t => t.number > 1 && t.number <= eligible && !next.processedTiers.includes(t.number));
     if (!tier && !migrating && !patch.leaderboardEligible && !graduationChanged) return null;
     if (tier) {
       const ids = tier.entries.filter(id => id !== 'wildcard' && id !== 'vacant');
       next.processedTiers.push(tier.number);
-      if (tier.number >= 4 && !profile.leaderboardEligible) patch.leaderboardEligible = true;
+      if (tier.number >= LEADERBOARD_UNLOCK_TIER && !profile.leaderboardEligible) patch.leaderboardEligible = true;
       const claimed = next.completedEvents.includes(`wildcard:${tier.number}`) || next.wildcardAssignments?.[tier.number];
       const needsWildcard = tier.entries.includes('wildcard') && !claimed;
       if (grants.length || needsWildcard || !next.completedEvents.includes(`tier:${tier.number}`)) {
-        next.pending = { id: `tier:${tier.number}`, tier: tier.number, phase: 'tier', breedIds: ids, grantedIds: [...grants] };
+        next.pending = { id: `tier:${tier.number}`, tier: tier.number, phase: 'tier', breedIds: ids, grantedIds: [...grants], ...(tier.number === 3 ? { explorationUnlock: !next.completedEvents.includes('tier:3') && !next.previousProcessedTiers?.includes(3) } : {}) };
       }
     }
   } else if (action.type === 'ack-graduation' && next.pending?.phase === 'graduation') {
@@ -180,7 +188,7 @@ function transition(profile, progress, action, random = Math.random, breeds = co
       const ids = STARTERS.filter(id => !owned.has(id) && !next.chosenWildcards.includes(id));
       next.pending.phase = 'wildcard'; next.pending.breedIds = shuffled(ids, random);
       if (!ids.length) afterWildcard();
-    } else if (next.pending.tier === 4 && !next.completedEvents.includes('leaderboard')) {
+    } else if (next.pending.tier === LEADERBOARD_UNLOCK_TIER && !next.completedEvents.includes('leaderboard')) {
       next.pending.phase = 'leaderboard';
     } else settleTier();
   } else if (action.type === 'wildcard-pick' && next.pending?.phase === 'wildcard') {
@@ -193,6 +201,7 @@ function transition(profile, progress, action, random = Math.random, breeds = co
     next.pending.breedIds = next.pending.breedIds.filter(id => !owned.has(id));
     if (!next.pending.breedIds.length) afterWildcard();
   } else if (action.type === 'ack-wildcard' && next.pending?.phase === 'wildcard-reveal') afterWildcard();
+  else if (action.type === 'ack-exploration' && next.pending?.phase === 'exploration') { next.completedEvents.push('exploration'); settleTier(); }
   else if (action.type === 'ack-leaderboard' && next.pending?.phase === 'leaderboard') { next.completedEvents.push('leaderboard'); settleTier(); }
   else return null;
   reconcileGraduation();
@@ -202,7 +211,7 @@ function transition(profile, progress, action, random = Math.random, breeds = co
   patch.ownedBreedIds = [...new Set([...(profile.ownedBreedIds || []), ...owned])];
   return { patch, grants };
 }
-return { config, STARTERS, validateConfig, eligibleTier, breedTier, starterPath, levelForXP, openingPool, ownedIds, graduationClass, transition };
+return { config, LEADERBOARD_UNLOCK_TIER, STARTERS, validateConfig, eligibleTier, breedTier, starterPath, levelForXP, openingPool, ownedIds, graduationClass, transition };
 }
 // A stable reference keeps existing app imports in sync after startup hydration.
 const config = { ...freeze(JSON.parse(JSON.stringify(bundledConfig))) };

@@ -10,12 +10,14 @@ const question = level => ({ targetIndex: 0, targetBreed: 'Beagle', choices: Arr
 let calls = [], builds = 0, fail = false;
 const requests = new Map();
 Object.assign(ctx, {
+  notHereTutorialNeeded: false, notHereUnlockQuestion: { current: { remaining: 0 } },
+  eligibleTier: require('../lib/trainer-path-rules').eligibleTier,
   catalogVariantMap: { Beagle: [{ breedId: 'beagle' }], Pug: [{ breedId: 'pug' }], Husky: [{ breedId: 'husky' }] },
   breedProgressRankByName: { Beagle: 1, Pug: 3, Husky: 3 },
   isQuizBreedEligible: (rank, level, id, owned) => rank <= level || owned.includes(id),
   useCallback: fn => fn, activeQuestion: {}, playerProgressLevel: 2, earlyBreedIds: [], ownedInRun: { current: [] },
   guidedMountedRef: { current: true }, streakSessionRef: { current: 1 }, preparingQuestionRef: { current: null }, preparedNextQuestionRef: { current: null },
-  buildQuestion: ({ playerLevel }) => { builds++; return question(playerLevel); },
+  buildQuestion: ({ playerLevel, forceNotHere }) => { builds++; return { ...question(playerLevel), forced: forceNotHere }; },
   preloadQuestionImages: q => load(q, uri => {
     calls.push(uri);
     if (fail) return Promise.reject(Error('offline'));
@@ -52,6 +54,13 @@ const prepare = vm.runInContext('prepareNextQuestion', ctx);
   assert.equal(await prepare(2), ownedReady);
   assert.equal(calls.length, callsBeforeOwnershipRefresh, 'Equivalent ownership snapshots must not reroll and decode another question');
 
+  ctx.notHereUnlockQuestion.current.remaining = 2;
+  const firstAfterUnlock = prepare(2);
+  for (let slot = 0; slot < 4; slot++) requests.get(`5-${slot}`).resolve({ decoded: slot });
+  assert.equal((await firstAfterUnlock).forced, true, 'Unlock replaces an already prepared ordinary question');
+  assert.equal(ctx.notHereUnlockQuestion.current.remaining, 2, 'Preparation does not consume the introductory question');
+  ctx.notHereUnlockQuestion.current.remaining = 0;
+
   ctx.activeQuestion = {};
   const old = prepare(2), nextLevel = prepare(3);
   for (let slot = 0; slot < 4; slot++) requests.get(`3-${slot}`).resolve({ decoded: slot });
@@ -82,6 +91,7 @@ const prepare = vm.runInContext('prepareNextQuestion', ctx);
   let tierChecks = 0, profileReads = 0;
   const tierContext = vm.createContext({
     getConfirmedTrainerProfile: undefined,
+    getIndividuallyEligibleBreedIds: require('../lib/personalized-progression').getIndividuallyEligibleBreedIds,
     eligibleTier: require('../lib/trainer-path-rules').eligibleTier,
     useCallback: fn => fn, modern: true, auth: { currentUser: { uid: 'player' } }, lastTierCheckRef: { current: null },
     showLegacyTierUnlocks: async () => true, flushTrainerTiers: async () => { tierChecks++; return true; },

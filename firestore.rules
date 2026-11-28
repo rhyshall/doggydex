@@ -3,7 +3,36 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function isSignedIn() {
       return request.auth != null
+        && get(/databases/$(database)/documents/ageEligibility/$(request.auth.uid)).data.get('version', 0) == 1
+        && get(/databases/$(database)/documents/ageEligibility/$(request.auth.uid)).data.get('eligible', false) == true
+        && get(/databases/$(database)/documents/ageEligibility/$(request.auth.uid)).data.get('audience', '') in ['teen', 'adult']
         && !exists(/databases/$(database)/documents/accountDeletionJobs/$(request.auth.uid));
+    }
+
+    // Account-bound, server-written proof. Clients cannot create or promote it.
+    match /ageEligibility/{userId} {
+      allow get: if request.auth != null && request.auth.uid == userId;
+      allow list, write: if false;
+    }
+
+    // Short-lived regional advertising permission, written only by trusted services.
+    match /advertisingEligibility/{userId} {
+      allow get: if isOwner(userId)
+        && resource.data.version == 1
+        && resource.data.uid == userId
+        && resource.data.mode == 'restricted'
+        && resource.data.regionalReviewApproved == true
+        && resource.data.restrictedProcessingPermitted == true
+        && resource.data.locationSource == 'trusted-region-service'
+        && resource.data.checkedAt <= request.time
+        && resource.data.expiresAt > request.time
+        && resource.data.expiresAt <= resource.data.checkedAt + duration.value(5, 'm');
+      allow list, write: if false;
+    }
+
+    match /advertisingChoices/{userId} {
+      allow get: if isOwner(userId);
+      allow list, write: if false;
     }
 
     // Status remains readable while all other personal-data access is frozen.
@@ -35,13 +64,13 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      allow get: if isOwner(userId) || (isSignedIn()
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('leaderboardEligible', false) == true);
+      // Public profile/collection reads use the allowlisted getPublicTrainer callable.
+      allow get: if isOwner(userId);
       allow list: if false;
       // Competitive records and the eligibility grant are backend-only for all
       // accounts. V3 progression cannot be bypassed by downgrading enrollment.
       allow create: if isOwner(userId)
-        && !request.resource.data.keys().hasAny(['trainerPathState', 'selectedTrainerPath', 'leaderboardEligible', 'leaderboardEligibleAt', 'competitiveRecords', 'highScore', 'bestStreak', 'weeklyHighScore', 'ownedBreedIds', 'ownedCoatIds', 'preservedQuizBreedIds'])
+        && !request.resource.data.keys().hasAny(['trainerPathState', 'selectedTrainerPath', 'leaderboardEligible', 'leaderboardEligibleAt', 'competitiveRecords', 'personalHighScore', 'highScore', 'bestStreak', 'weeklyHighScore', 'ownedBreedIds', 'ownedCoatIds', 'preservedQuizBreedIds'])
         && request.resource.data.get('totalXP', 0) == 0
         && request.resource.data.get('level', 1) == 1
         && (!request.resource.data.keys().hasAny(['quizStats']) || (
@@ -56,7 +85,7 @@ service cloud.firestore {
           || resource.data.firstDiscovery.get('breedId', null) == null
           || request.resource.data.get('firstDiscovery', {}).get('breedId', null) == resource.data.get('firstDiscovery', {}).get('breedId', null))
         && request.resource.data.get('onboarding', {}).get('firstDiscoveryVersion', 0) == resource.data.get('onboarding', {}).get('firstDiscoveryVersion', 0)
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['quizStats', 'trainerPathState', 'selectedTrainerPath', 'leaderboardEligible', 'leaderboardEligibleAt', 'competitiveRecords', 'highScore', 'bestStreak', 'weeklyHighScore', 'weeklyScoreWeek', 'legacyTrainerPathArchive', 'eligibleTrainerTier', 'ownedBreedIds', 'ownedCoatIds', 'preservedQuizBreedIds'])
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['quizStats', 'trainerPathState', 'selectedTrainerPath', 'leaderboardEligible', 'leaderboardEligibleAt', 'competitiveRecords', 'personalHighScore', 'highScore', 'bestStreak', 'weeklyHighScore', 'weeklyScoreWeek', 'legacyTrainerPathArchive', 'eligibleTrainerTier', 'ownedBreedIds', 'ownedCoatIds', 'preservedQuizBreedIds'])
         && (resource.data.get('onboarding', {}).get('firstDiscoveryVersion', 0) != 3
           || (request.resource.data.get('onboarding', {}).get('firstDiscoveryVersion', 0) == 3
             && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['totalXP', 'level', 'firstDiscovery', 'firstDiscoverySetup', 'starterCategory', 'trainerStyle', 'lastDailyQuizBonusDate', 'lastQuizCompletedAt'])));

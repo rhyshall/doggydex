@@ -32,6 +32,7 @@
       "favicon": "./assets/images/paw-favicon.png"
     },
     "plugins": [
+      "./plugins/with-ad-data-processing",
       "./plugins/with-launcher-icon-framing",
       "expo-router",
       [
@@ -64,7 +65,15 @@
         }
       ],
       "expo-font",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-2793506382927183~8780828862",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511",
+          "delayAppMeasurementInit": true
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

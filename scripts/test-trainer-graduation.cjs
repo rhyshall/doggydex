@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { config, graduationClass, transition } = require('../lib/trainer-path-rules');
-const xpAt = level => (level - 1) * 225 + (level - 1) * (level - 2) * 4.5;
+const xpAt = level => Array.from({ length: level - 1 }, (_, i) => require('../lib/progression-rules').xpRequiredForLevel(i + 1)).reduce((sum, xp) => sum + xp, 0);
 function fixture(path, level = 7) {
   const ids = config.paths[path].tiers.slice(0, 4).flatMap(t => t.entries).filter(id => config.breeds[id]);
   return {

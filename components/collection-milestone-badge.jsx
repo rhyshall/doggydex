@@ -5,7 +5,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { ThemedText } from './themed-text';
 
-export function CollectionMilestoneBadge({ kind, compact = false }) {
+export function CollectionMilestoneBadge({ kind, compact = false, style }) {
   const mastered = kind === 'ultimateDogMaster';
   const reduceMotion = useReducedMotion();
   const focused = useIsFocused();
@@ -19,8 +19,8 @@ export function CollectionMilestoneBadge({ kind, compact = false }) {
     animation.start();
     return () => animation.stop();
   }, [mastered, reduceMotion, focused, glow]);
-  const title = mastered ? 'Ultimate Dog Master' : 'DoggyDex Complete';
-  return <View accessible accessibilityLabel={`${title} achieved`} style={[styles.badge, mastered && styles.master, compact && styles.compact]}>
+  const title = mastered ? 'Ultimate Dog Master' : 'All Breeds Discovered';
+  return <View accessible accessibilityLabel={`${title} achieved`} style={[styles.badge, mastered && styles.master, compact && styles.compact, style]}>
     {mastered ? <Animated.View pointerEvents="none" style={[styles.glow, { opacity: reduceMotion !== false ? 0.25 : glow.interpolate({ inputRange: [0, 1], outputRange: [0.1, 0.5] }) }]} /> : null}
     <MaterialIcons name={mastered ? 'workspace-premium' : 'verified'} size={compact ? 20 : 25} color={mastered ? '#FFD879' : '#9C610C'} />
     {!compact ? <ThemedText style={[styles.label, mastered && styles.masterLabel]}>{mastered ? '👑 ' : ''}{title}</ThemedText> : null}

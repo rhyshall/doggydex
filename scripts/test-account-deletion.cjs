@@ -12,7 +12,7 @@ async function main() {
   await auth.createUser({ uid }); await auth.createUser({ uid: 'untouched-user' });
   const batch = db.batch();
   for (const id of [uid, 'untouched-user']) {
-    for (const collection of ['users', 'userProgress', 'leaderboardRecords', 'trainerMigrationBaselines']) batch.set(db.doc(`${collection}/${id}`), { marker: id });
+    for (const collection of ['users', 'userProgress', 'leaderboardRecords', 'trainerMigrationBaselines', 'ageEligibility']) batch.set(db.doc(`${collection}/${id}`), { marker: id });
     batch.set(db.doc(`users/${id}/breedProgress/azawakh`), { discovered: true });
     batch.set(db.doc(`users/${id}/quizSessions/session/answers/answer`), { score: 1 });
     batch.set(db.doc(`usernames/${id}`), { uid: id });
@@ -54,6 +54,7 @@ async function main() {
   await assert.rejects(deletion.process(uid));
   assert.equal((await auth.getUser(uid)).uid, uid, 'Auth remains until data cleanup succeeds');
   assert.equal((await db.doc(`users/${uid}/quizSessions/session/answers/answer`).get()).exists, false);
+  assert.equal((await db.doc(`ageEligibility/${uid}`).get()).exists, false, 'Age verification is removed with the account');
   assert.equal((await db.collection('user_coats').where('user_id', '==', uid).get()).size, 0);
   assert.equal((await db.collection('usernames').where('uid', '==', uid).get()).size, 0);
   await assert.rejects(db.runTransaction(tx => deletion.assertActive(tx, uid)), /deletion is in progress/);

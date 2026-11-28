@@ -11,7 +11,7 @@ const babel = require('@babel/core');
   const stale = { type: 'REPLACE', target: before.key, payload: { name: 'verify-email' } };
   assert.notEqual(stale.target, after.key, 'Auth account gate remount invalidates previously queued navigator targets');
   assert.equal(router.getStateForAction(after, { type: 'REPLACE', payload: { name: 'username-setup' } }, options), null, 'Destination cannot be handled before auth guard registers it');
-  for (const file of ['app/_layout.jsx', 'app/_layout.web.jsx']) {
+  for (const file of ['components/eligible-root-layout.jsx', 'components/eligible-root-layout.web.jsx']) {
     const source = fs.readFileSync(file, 'utf8');
     assert(source.includes('<Stack.Protected guard={!verificationRequired}>'));
     assert(source.indexOf('name="verify-email"') > source.indexOf('</Stack.Protected>'), 'Verification remains available when protected routes are removed');

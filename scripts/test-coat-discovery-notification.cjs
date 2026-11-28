@@ -19,7 +19,7 @@ const { code } = require('@babel/core').transformSync(fs.readFileSync('component
   } })],
 });
 const context = vm.createContext({ React, ...React, View: view, ThemedText: view,
-  playSoundEffect: sound => sounds.push(sound), SFX: { COAT_UNLOCK: 'coatUnlock' },
+  playSoundEffect: sound => sounds.push(sound), SFX: { COAT_UNLOCK: 'coatUnlock', STARTER_BONUS: 'starterBonus' },
   Image: ({ source }) => React.createElement('img', { src: source }), MaterialIcons: () => null,
   StyleSheet: { create: value => value }, useWindowDimensions: () => ({ width: 390, height: 844 }), useSafeAreaInsets: () => ({ top: 24, bottom: 24, left: 0, right: 0 }), coatNotificationPosition: require('../lib/coat-notification-position').coatNotificationPosition,
   Animated: { Value: class { setValue() {} interpolate() { return 1; } }, View: view,
@@ -58,7 +58,11 @@ const advance = async () => React.act(async () => {
   assert.match(document.body.textContent, /STARTER BONUS!\+10 XP/);
   assert.equal(document.querySelectorAll('img').length, 0, 'Starter reward uses a golden paw, not a fake coat photo');
   await advance(); assert.equal(finished[1], reward);
-  assert.equal(sounds.length, 2, 'Resuming and starter bonuses do not replay coat sounds');
+  assert.deepEqual(sounds, ['coatUnlock', 'coatUnlock', 'starterBonus'], 'Starter rewards play their dedicated sound');
+  await React.act(async () => render());
+  active = false; await React.act(async () => render());
+  active = true; await React.act(async () => render());
+  assert.equal(sounds.length, 3, 'Rerendering and resuming do not replay the starter sound');
   await React.act(async () => root.unmount());
   assert.equal(timers.size, 0);
   console.log('PASS: actual coat photos/names, 2.8-second coat / 1.8-second starter FIFO display, noninteractive card, stable question rerenders, background pause, and timer cleanup.');

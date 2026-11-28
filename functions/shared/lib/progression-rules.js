@@ -22,7 +22,11 @@ function isBreedEligibleForLevel(progressRank, playerLevel) {
 }
 
 function xpRequiredForLevel(level) {
-  return 225 + (Math.max(1, Number(level) || 1) - 1) * 9;
+  const offset = Math.max(1, Number(level) || 1) - 1;
+  // Preserve the opening curve, with 10% more XP for level-ups 1 through 10.
+  const earlyLevelAdjustment = Math.max(0, 25 - offset * 3);
+  const baseCost = 225 + offset * 9 + earlyLevelAdjustment;
+  return offset < 10 ? Math.round(baseCost * 1.1) : baseCost;
 }
 
 function getStreakBonusXP(streak) {

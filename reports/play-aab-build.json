@@ -1,0 +1,12 @@
+﻿{
+    "buildId":  "1d2a6c20-12e9-4106-9008-7b327733cb83",
+    "versionCode":  "10",
+    "appVersion":  "1.0.0",
+    "profile":  "production",
+    "status":  "FINISHED",
+    "url":  "https://expo.dev/artifacts/eas/KgbKY3wWwFayvLxKffnrR3ZhT6xiu1cBdOqB6gc39_A.aab",
+    "file":  "builds/DoggyDex-v10.aab",
+    "bytes":  213875827,
+    "sha256":  "02EE0332861F3E0469F08E667A1166F693B308EC77A9A69039DB43D31DE63B1A",
+    "signatureVerified":  true
+}

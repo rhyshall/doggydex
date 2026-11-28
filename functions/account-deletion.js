@@ -40,7 +40,7 @@ function createAccountDeletion({ db, auth, stamp, now = Date.now, deleteFiles = 
     try {
       await deleteFiles(uid);
       for (const [collection, field] of [['user_coats', 'user_id'], ['user_breed_badges', 'user_id'], ['usernames', 'uid']]) await deleteOwned(collection, field, uid);
-      for (const collection of ['leaderboardRecords', 'trainerMigrationBaselines', 'userProgress']) await db.recursiveDelete(db.doc(`${collection}/${uid}`));
+      for (const collection of ['leaderboardRecords', 'trainerMigrationBaselines', 'userProgress', 'ageEligibility', 'advertisingEligibility', 'advertisingChoices']) await db.recursiveDelete(db.doc(`${collection}/${uid}`));
       // Includes nested quiz answers and even descendants of missing parents.
       await db.recursiveDelete(db.doc(`users/${uid}`));
       try { await auth.deleteUser(uid); }

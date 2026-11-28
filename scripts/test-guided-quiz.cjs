@@ -52,16 +52,17 @@ function harness(guided = true) {
   const anim = { setValue() {}, stopAnimation() {} };
   const animation = { start(done) { done?.({ finished: true }); } };
   const context = vm.createContext({
+    ...require('../lib/quiz-exploration'), rankPopupActive: false,
     rewardAnswerAnchor: { current: null }, starterIdentity: { current: null },
     modern: false, quizRunId: 'test-run', answerSaveAttemptRef: { current: false }, setAnswerSaveRetry() {},
-    quizSync: { enqueue: () => assert.fail('practice must not enqueue permanent rewards') },
+    quizSync: { enqueue: async () => { if (guided) assert.fail('practice must not enqueue permanent rewards'); } },
     console: { warn() {} }, firstQuizTour: { active: false }, sessionReady: true, appActive: true, progressionRewardLockRef: { current: null }, answerBusyRef: { current: false }, progressionReward: null, tierCelebration: null, feedbackLevel: null, showExitConfirm: false, showGameOver: false, showTimesUp: false, trainerFlow: { blocked: false }, guided, guidedReady: true, guidedMessage: null, guidedComplete: false,
     onboarding: {}, router: { replace: () => {} }, guidedPhase: 'question', savingGuided: false, isQuizFocused: true,
     answerSequence: { current: { begin: () => ({ active: () => true, advance: () => true, wait: () => ({ then: fn => scheduled.push(() => fn(true)) }) }) } },
     guidedContinueBusyRef: { current: false }, guidedMountedRef: { current: true },
     lives: 3, timer: 30, transitioning: false, selected: null, wrongGuesses: [], score: 0,
     authState: { user: { uid: 'player' } }, auth: { currentUser: { uid: 'player' } },
-    targetDog: { id: 'correct', breed: 'Beagle', coat: 'Tricolor' }, activeQuestion: {},
+    targetDog: { id: 'correct', breed: 'Beagle', coat: 'Tricolor' }, activeQuestion: { targetIndex: 0, choices: [{ id: 'correct' }] },
     answerGuardRef: { current: { question: null, correct: false, wrong: new Set() } },
     streakRef: { current: 0 }, streakSessionRef: { current: 0 },
     xpRewardRef: { current: { show(_card, { streak, bonusXP }) {
@@ -97,7 +98,7 @@ function harness(guided = true) {
   for (const name of ['setPhotoRetry', 'setNewUnlock', 'setNewCoatActuallyUnlocked', 'setTimerPaused', 'setWrongToast', 'setWrongAnimatedCardId', 'setHeartPulse', 'setHeartPulseColor']) context[name] = () => {};
   context.resetAnswerStreak = () => { context.streakRef.current = 0; };
   // Simulate the already-existing pending-next effect completing its transition.
-  context.setPendingNext = () => { context.answerBusyRef.current = false; context.selected = null; context.transitioning = false; context.wrongGuesses = []; context.activeQuestion = {}; };
+  context.setPendingNext = () => { context.answerBusyRef.current = false; context.selected = null; context.transitioning = false; context.wrongGuesses = []; context.activeQuestion = { targetIndex: 0, choices: [{ id: 'correct' }] }; };
   vm.runInContext(handlers.join('\n'), context);
   return { context, saves, bonuses, discoveries, sounds, prepared: () => prepared,
     failSave: value => { failSave = value; },
@@ -119,15 +120,19 @@ function harness(guided = true) {
   assert.equal(h.saves.length, 0, 'Intro lessons must not advance saved question progress');
   for (let count = 0; count < 3; count++) {
     // Several wrong attempts must neither advance the question nor lose lives/streak.
-    for (let attempt = 0; attempt < 4; attempt++) {
-      await c.handlePick({ id: 'wrong' }); h.flush();
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await c.handlePick({ id: 'wrong-' + attempt }); h.flush();
       assert.equal(c.lives, 3);
       assert.equal(c.streakRef.current, count);
-      assert.equal(c.selected.id, 'correct', 'incorrect feedback reveals the correct photo');
+      assert.equal(c.selected, null, 'incorrect feedback must not reveal the correct photo');
       assert.equal(c.guidedPhase, 'retry');
       await c.continueGuidedTutorial();
       assert.equal(c.selected, null);
       assert.equal(c.activeQuestion, c.answerGuardRef.current.question, 'retry keeps the same question');
+      assert(c.wrongGuesses.includes('wrong-' + attempt));
+      const soundsBefore = h.sounds.length;
+      await c.handlePick({ id: 'wrong-' + attempt }); h.flush();
+      assert.equal(h.sounds.length, soundsBefore, 'Previously wrong choices cannot be retried');
     }
     await c.handlePick(c.targetDog); h.flush();
     assert.equal(c.streakRef.current, count + 1);
@@ -154,7 +159,7 @@ function harness(guided = true) {
   assert.equal(h.discoveries[0].practice, true);
   assert.equal(h.discoveries[0].isNewBreed, true);
   assert.equal(h.sounds.filter(sound => sound === 'discovery').length, 0, 'Tutorial discovery preview must not play an unlock sound');
-  assert.equal(h.sounds.filter(s => s === 'wrong').length, 12, 'reuse incorrect-answer sound');
+  assert.equal(h.sounds.filter(s => s === 'wrong').length, 9, 'reuse incorrect-answer sound');
   await c.handlePick(c.targetDog);
   assert.equal(c.streakRef.current, 3, 'completed tutorial cannot accept another answer');
 
@@ -171,7 +176,7 @@ function harness(guided = true) {
     q.trainerPathConfig = { legendaryTier: { slots: [] } };
     q.shouldShowCoatFeedback = () => false;
     const writes = [];
-    q.quizSync.enqueue = async value => { writes.push(value.answer); };
+    q.quizSync.enqueue = async value => { if (value.answer) writes.push(value.answer); };
     for (let i = 0; i < wrongCount; i++) { await q.handlePick({ id: 'wrong-' + i }); attempt.flush(); }
     // Even if React state has not caught up, the synchronous guard remembers errors.
     q.wrongGuesses = []; q.lives = 3;
@@ -182,7 +187,7 @@ function harness(guided = true) {
     await q.handlePick(q.targetDog);
     assert.equal(writes.length, 1);
     for (let tick = 0; tick < 10; tick++) { attempt.flush(); await Promise.resolve(); }
-    q.selected = null; q.transitioning = false; q.answerBusyRef.current = false; q.activeQuestion = {};
+    q.selected = null; q.transitioning = false; q.answerBusyRef.current = false; q.activeQuestion = { targetIndex: 0, choices: [{ id: 'correct' }] };
     await q.handlePick(q.targetDog);
     assert.equal(writes[1].isFirstAttempt, true, 'New question resets discovery eligibility');
   }

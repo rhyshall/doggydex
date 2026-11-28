@@ -3,6 +3,7 @@ import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { ThemedText } from './themed-text';
 import { CelebrationConfetti } from './celebration-confetti';
+import { DoggyDexTheme } from '@/constants/theme';
 import { TRAINER_CLASS_PRESENTATION } from '@/lib/trainer-class-presentation';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { playSoundEffect, playTouchSound, SFX } from '@/lib/audio-manager';
@@ -19,8 +20,8 @@ export function TrainerPathGraduation({ trainerClass, busy, onContinue }) {
   useEffect(() => {
     if (sounded.current) return;
     sounded.current = true;
-    // Reuse the short celebratory chime; shared playback honors sound settings.
-    playSoundEffect(SFX.LEVEL_UP);
+    // Shared playback honors sound settings and plays the graduation cue once.
+    playSoundEffect(SFX.GRADUATION);
   }, []);
   useEffect(() => {
     if (reduced === null) return;
@@ -82,6 +83,6 @@ const styles = StyleSheet.create({
   classItem: { flex: 1, alignItems: 'center', gap: 7 },
   classPaw: { width: 51, height: 51, borderRadius: 26, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   classLabel: { fontSize: 11, lineHeight: 17, fontWeight: '700' },
-  button: { minHeight: 50, justifyContent: 'center', padding: 14, borderRadius: 16, backgroundColor: '#B87748', width: '100%' },
+  button: { minHeight: 50, justifyContent: 'center', padding: 14, borderRadius: 16, backgroundColor: DoggyDexTheme.colors.primary, width: '100%' },
   buttonText: { color: '#FFFFFF', fontWeight: '800', textAlign: 'center', fontSize: 16 },
 });

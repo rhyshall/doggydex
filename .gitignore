@@ -52,6 +52,8 @@ app-example
 # Local exports, browser profiles, emulator caches and agent state.
 # Keep application source, Functions, docs and all breed assets versioned.
 /temp/
+/tmp/
+/builds/
 /.expo-stale-backup-*/
 /.firebase/
 /.agents/
@@ -66,9 +68,21 @@ app-example
 # reports available for version control instead of ignoring reports wholesale.
 /reports/*backup*.json
 /reports/*migration*.json
+/reports/*before*.json
+
+# Per-account maintenance scripts and deployment-local environment settings.
+/scripts/*bandit*.cjs
+/scripts/*draisaitl*.cjs
+/functions/.env.*
+!/functions/.env.example
 
 # Local build/signing artifacts; never ignore source images or audio.
 *.aab
 *.apk
 *.keystore
 credentials.json
+
+# Worker local state and development secrets.
+.wrangler/
+.dev.vars
+.dev.vars.*

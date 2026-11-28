@@ -25,13 +25,26 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable,
-  ScrollView, StyleSheet, TextInput, View,
+  ScrollView, Share, StyleSheet, TextInput, View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const USERNAME_MIN_LENGTH = 3;
 const USERNAME_MAX_LENGTH = 25;
 const MAX_PROFILE_PHOTO_BASE64_LENGTH = 700000;
+const APP_SHARE_URL = process.env.EXPO_PUBLIC_APP_SHARE_URL?.trim();
+
+async function shareDoggyDex() {
+  const introduction = 'Come discover DoggyDex with me! Guess dog breeds, unlock coats, and build your own DoggyDex. Happy dog spotting!';
+  try {
+    await Share.share({
+      title: 'Share DoggyDex',
+      message: APP_SHARE_URL ? `${introduction}\n\n${APP_SHARE_URL}` : introduction,
+    }, { dialogTitle: 'Share DoggyDex', subject: 'Discover DoggyDex with me!' });
+  } catch {
+    Alert.alert('Could not share DoggyDex', 'Please try again.');
+  }
+}
 
 function sanitizeUsername(value) {
   return String(value || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, USERNAME_MAX_LENGTH);
@@ -41,13 +54,9 @@ function googlePhotoURL(user) {
   return user?.providerData?.find((provider) => provider.providerId === 'google.com')?.photoURL || null;
 }
 
-function logPhotoStorageError(action, error, details = {}) {
-  console.log(`[ACCOUNT][ERROR] Profile photo ${action} failed`, {
-    code: error?.code || null,
-    message: error?.message || String(error),
-    serverResponse: error?.serverResponse || error?.customData?.serverResponse || null,
-    name: error?.name || null,
-    ...details,
+function logPhotoStorageError(action, error) {
+  console.warn(`[ACCOUNT] Profile photo ${action} failed`, {
+    code: error?.code || 'unknown',
   });
 }
 
@@ -90,27 +99,35 @@ export default function AccountScreen() {
   const [deleting, setDeleting] = useState(false);
   const [sendingPasswordReset, setSendingPasswordReset] = useState(false);
 
-  useEffect(() => onAuthStateChanged(auth, async (firebaseUser) => {
-
-    if (!firebaseUser) { router.replace('/doggydex'); return; }
+  useEffect(() => {
+    let active = true;
+    let generation = 0;
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+    const request = ++generation;
+    const current = () => active && request === generation && auth.currentUser?.uid === firebaseUser?.uid;
+    if (!firebaseUser) { setUser(null); return; }
     setUser(firebaseUser);
     try {
       const [storedUsername, profile] = await Promise.all([
         getUserProfileUsername(firebaseUser.uid), getDoc(doc(db, 'users', firebaseUser.uid)),
       ]);
       const nextUsername = storedUsername || firebaseUser.displayName || '';
+      if (!current()) return;
       setUsername(nextUsername);
       setSavedUsername(nextUsername);
 
       setPhotoURL(resolveProfilePhotoURL(profile.data(), firebaseUser.photoURL || null));
       setHasCustomPhoto(Boolean(profile.data()?.profilePhotoBase64 || profile.data()?.profilePhotoDataUrl || profile.data()?.customPhotoURL));
     } catch (error) {
+      if (!current()) return;
       console.warn('Failed to load account profile', error);
       setUsername(firebaseUser.displayName || '');
       setSavedUsername(firebaseUser.displayName || '');
       setPhotoURL(firebaseUser.photoURL || null);
-    } finally { setLoading(false); }
-  }), [router]);
+    } finally { if (current()) setLoading(false); }
+    });
+    return () => { active = false; generation++; unsubscribe(); };
+  }, []);
 
   useEffect(() => {
     if (!photoNotice) return undefined;
@@ -199,12 +216,7 @@ export default function AccountScreen() {
       setPhotoEditor(null);
       return true;
     } catch (error) {
-      logPhotoStorageError('upload', error, {
-        uid: user.uid,
-        sourceUriScheme: selectedAsset.uri.split(':')[0] || 'unknown',
-        mimeType: selectedAsset.mimeType || null,
-        fileSize: selectedAsset.fileSize || null,
-      });
+      logPhotoStorageError('upload', error);
       setPhotoNotice('Couldn’t update profile photo. Try again.');
       return false;
     } finally { setUploadingPhoto(false); }
@@ -227,7 +239,7 @@ export default function AccountScreen() {
       setHasCustomPhoto(false);
       setPhotoNotice('Profile photo removed.');
     } catch (error) {
-      logPhotoStorageError('removal', error, { uid: user.uid });
+      logPhotoStorageError('removal', error);
       setPhotoNotice('Couldn’t remove profile photo. Try again.');
     } finally { setUploadingPhoto(false); }
   }
@@ -383,6 +395,17 @@ export default function AccountScreen() {
           {hasPassword ? <>{!editingPassword ? <Row label="Change Password" value="Update your sign-in password" onPress={() => { setEditingPassword(true); setPasswordFeedback(null); }} /> :
             <View style={styles.editor}><ThemedText style={styles.editorTitle}>Change password</ThemedText><PasswordInput placeholder="Current password" value={currentPassword} onChangeText={setCurrentPassword} /><PasswordInput placeholder="New password" value={newPassword} onChangeText={setNewPassword} /><PasswordInput placeholder="Confirm new password" value={confirmPassword} onChangeText={setConfirmPassword} /><Pressable accessibilityRole="button" disabled={changingPassword || sendingPasswordReset} onPress={() => sendAccountPasswordReset('change')} style={styles.passwordResetButton}><ThemedText style={styles.secondaryText}>{sendingPasswordReset ? 'Sending reset email...' : 'Email me a password reset link'}</ThemedText></Pressable><Actions onCancel={() => setEditingPassword(false)} onSave={changePassword} loading={changingPassword || sendingPasswordReset} saveLabel="Update" /></View>}<Feedback value={passwordFeedback} /></> :
             <View style={styles.connected}><View style={styles.googleBadge}><ThemedText style={styles.googleText}>G</ThemedText></View><View style={styles.rowCopy}><ThemedText style={styles.rowLabel}>Connected with Google</ThemedText><ThemedText style={styles.rowValue}>Google manages your sign-in security</ThemedText></View><MaterialIcons name="verified-user" size={21} color="#C88727" /></View>}
+        </Section>
+
+        <Section title="SHARE DOGGYDEX">
+          <Pressable accessibilityRole="button" accessibilityLabel="Share with Friends" accessibilityHint="Opens sharing options to invite friends to DoggyDex" onPress={shareDoggyDex} style={styles.row}>
+            <MaterialIcons name="share" size={23} color={DoggyDexTheme.colors.primary} />
+            <View style={styles.rowCopy}>
+              <ThemedText style={styles.rowLabel}>Share with Friends</ThemedText>
+              <ThemedText style={styles.rowValue}>Invite friends to discover DoggyDex</ThemedText>
+            </View>
+            <MaterialIcons name="chevron-right" size={25} color="#8A7E72" />
+          </Pressable>
         </Section>
 
         <Section title="ACCOUNT MANAGEMENT" danger><Pressable onPress={() => { setDeletePassword(''); setDeleteFeedback(null); setDeleteVisible(true); }} style={styles.row}><View style={styles.rowCopy}><ThemedText style={styles.dangerTitle}>Delete Account</ThemedText><ThemedText style={styles.rowValue}>Permanently delete your profile and DoggyDex data</ThemedText></View><MaterialIcons name="delete-outline" size={23} color="#B42318" /></Pressable></Section>

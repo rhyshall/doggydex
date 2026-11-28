@@ -24,7 +24,7 @@ export function LegendaryDiscoveryCelebration({ breed, imageSource, trainerClass
   const feedback = useCallback(() => {
     if (sounded.current) return;
     sounded.current = true;
-    playSoundEffect(SFX.TIER_UNLOCK);
+    playSoundEffect(SFX.LEGENDARY_UNLOCK);
     triggerHaptic(HAPTIC.SUCCESS);
   }, []);
   const settle = useCallback(() => {

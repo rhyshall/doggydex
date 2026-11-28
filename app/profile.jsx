@@ -14,8 +14,12 @@ import { auth, db } from '@/lib/firebase-services';
 import { getTrainerProfile } from '@/lib/trainer-profile';
 import { getLocalImgAsset } from '@/lib/local-image-assets';
 import { TrainerRankImage } from '@/components/trainer-rank-image';
+import { RankArmoury } from '@/components/rank-armoury';
 import { TRAINER_CLASS_PRESENTATION } from '@/lib/trainer-class-presentation';
 import { ProfileCollectionCard } from '@/components/profile-collection-card';
+import { RunDiscoveriesModal } from '@/components/run-discoveries';
+import { loadPublicTrainer } from '@/lib/public-trainer-store';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
 
 const STYLE_DESCRIPTIONS = {
   Companion: 'Loyal, friendly, and all about the bond.',
@@ -27,14 +31,17 @@ export default function TrainerProfileScreen() {
   const { uid } = useLocalSearchParams();
   const requestedUid = Array.isArray(uid) ? uid[0] : uid;
   const router = useRouter();
+  const reduceMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const [photoOpen, setPhotoOpen] = useState(false);
+  const [discoveryOpen, setDiscoveryOpen] = useState(false);
   const photoSize = Math.max(0, Math.min(480, width - insets.left - insets.right - 32, height - insets.top - insets.bottom - 100));
   const [result, setResult] = useState({ loading: true });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     setPhotoOpen(false);
+    setDiscoveryOpen(false);
     let active = true;
     let stopProfile;
     const stopAuth = onAuthStateChanged(auth, user => {
@@ -44,6 +51,14 @@ export default function TrainerProfileScreen() {
       const targetUid = requestedUid || user.uid;
       if (typeof targetUid !== 'string' || targetUid.includes('/')) { setResult({ missing: true }); return; }
       setResult({ loading: true });
+      if (targetUid !== user.uid) {
+        loadPublicTrainer(targetUid, { refresh: true }).then(({ profile }) => {
+          if (active && auth.currentUser?.uid === user.uid) setResult({ data: profile, userId: targetUid, own: false });
+        }).catch(error => {
+          if (active && auth.currentUser?.uid === user.uid) setResult(error.code === 'functions/not-found' && error.details?.reason === 'trainer-not-found' ? { missing: true } : { error: true });
+        });
+        return;
+      }
       stopProfile = onSnapshot(doc(db, 'users', targetUid), snapshot => {
         if (!active || auth.currentUser?.uid !== user.uid) return;
         setResult(snapshot.exists()
@@ -55,6 +70,7 @@ export default function TrainerProfileScreen() {
   }, [requestedUid, attempt]);
   const profile = result.data ? getTrainerProfile(result.data) : null;
   const progress = profile?.progress;
+  const discoveryImage = getLocalImgAsset(profile?.firstDiscoveryImage);
   const styleTheme = TRAINER_CLASS_PRESENTATION[profile?.trainerStyle?.name.toLowerCase()];
   const levelPercentage = progress ? progress.currentLevelXP / progress.xpForNextLevel * 100 : 0;
   const goBack = () => router.canGoBack() ? router.back() : router.replace('/');
@@ -80,7 +96,6 @@ export default function TrainerProfileScreen() {
           </View>
           </View>
           {result.data.collectionMilestones?.ultimateDogMaster?.earnedAt ? <CollectionMilestoneBadge kind="ultimateDogMaster" /> : null}
-          {result.data.collectionMilestones?.doggydexComplete?.earnedAt ? <CollectionMilestoneBadge kind="doggydexComplete" /> : null}
         </View>
         <View style={[styles.card, styles.progressCard]}>
           <ThemedText accessibilityRole="header" style={styles.sectionTitle}>TRAINER PROGRESS</ThemedText>
@@ -97,10 +112,10 @@ export default function TrainerProfileScreen() {
             <ThemedText style={styles.rankCaption}>{profile.nextRank ? profile.nextRank.minLevel === progress.level + 1 ? 'Next rank at Level ' + profile.nextRank.minLevel : profile.rankXPRemaining.toLocaleString() + ' XP to your next rank' : 'You have reached the highest trainer rank.'}</ThemedText>
           </View>
         </View>
-        <ProfileCollectionCard userId={result.userId} readOnly={!result.own} />
+        <ProfileCollectionCard userId={result.userId} trainerName={profile.username} readOnly={!result.own} />
         {profile.firstDiscoveryName || profile.trainerStyle ? <View style={[styles.card, styles.journeyCard]}>
           <ThemedText accessibilityRole="header" style={styles.sectionTitle}>{result.own ? 'YOUR JOURNEY' : 'JOURNEY'}</ThemedText>
-          {profile.firstDiscoveryName ? <View style={styles.detailRow}><View style={styles.firstDogPortrait}>{profile.firstDiscoveryImage ? <Image source={getLocalImgAsset(profile.firstDiscoveryImage)} accessibilityLabel={profile.firstDiscoveryName + ', First Discovery'} style={styles.firstDogImage} contentFit="cover" /> : <MaterialIcons name="pets" size={25} color={DoggyDexTheme.colors.primary} />}<View style={styles.firstDogStamp}><MaterialIcons name="pets" size={12} color={DoggyDexTheme.colors.primary} /></View></View><View style={styles.detailCopy}><ThemedText style={styles.journeyLabel}>{result.own ? 'YOUR FIRST DISCOVERY' : 'FIRST DISCOVERY'}</ThemedText><ThemedText style={styles.detailName}>{profile.firstDiscoveryName}</ThemedText>{profile.firstDiscoveryDate ? <ThemedText style={styles.styleDescription}>{profile.firstDiscoveryDate.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</ThemedText> : null}</View></View> : null}
+          {profile.firstDiscoveryName ? <View style={styles.detailRow}><Pressable style={styles.firstDogPortrait} disabled={!discoveryImage} accessibilityRole="button" accessibilityLabel={`Enlarge ${profile.firstDiscoveryName}, First Discovery`} onPress={() => setDiscoveryOpen(true)}>{discoveryImage ? <Image source={discoveryImage} accessibilityLabel={profile.firstDiscoveryName + ', First Discovery'} style={styles.firstDogImage} contentFit="cover" /> : <MaterialIcons name="pets" size={25} color={DoggyDexTheme.colors.primary} />}<View style={styles.firstDogStamp}><MaterialIcons name="pets" size={12} color={DoggyDexTheme.colors.primary} /></View></Pressable><View style={styles.detailCopy}><ThemedText style={styles.journeyLabel}>{result.own ? 'YOUR FIRST DISCOVERY' : 'FIRST DISCOVERY'}</ThemedText><ThemedText style={styles.detailName}>{profile.firstDiscoveryName}</ThemedText>{profile.firstDiscoveryDate ? <ThemedText style={styles.styleDescription}>{profile.firstDiscoveryDate.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</ThemedText> : null}</View></View> : null}
           {profile.firstDiscoveryName && profile.trainerStyle ? <View style={styles.journeyDivider} /> : null}
           {profile.trainerStyle ? <View style={[styles.detailRow, styles.stylePanel, { backgroundColor: styleTheme?.selectedTint, borderColor: styleTheme?.selectedBorder }]}><View style={[styles.journeyStyleIcon, { backgroundColor: styleTheme?.tint }]}><MaterialIcons name={profile.trainerStyle.icon} size={25} color={styleTheme?.accent} /></View><View style={styles.detailCopy}><ThemedText style={styles.journeyLabel}>{result.own ? 'YOUR TRAINER STYLE' : 'TRAINER STYLE'}</ThemedText><ThemedText style={[styles.detailName, { color: styleTheme?.accent }]}>{profile.trainerStyle.name}</ThemedText><ThemedText style={styles.styleDescription}>{STYLE_DESCRIPTIONS[profile.trainerStyle.name]}</ThemedText></View></View> : null}
         </View> : null}
@@ -115,8 +130,10 @@ export default function TrainerProfileScreen() {
             <Stat icon="gps-fixed" label="Quiz Accuracy" value={profile.quizAccuracy == null ? '—' : profile.quizAccuracy + '%'} />
           </View>
         </View>
+        <RankArmoury key={result.userId} level={progress.level} />
       </> : null}
     </ScrollView>
+    <RunDiscoveriesModal visible={discoveryOpen && Boolean(discoveryImage)} reduceMotion={reduceMotion} selectedImage={discoveryImage ? { imageSource: discoveryImage, name: [profile?.firstDiscoveryName, profile?.firstDiscoveryCoatName].filter(Boolean).join(' · ') } : null} imageBackLabel="Back to trainer profile" onClose={() => setDiscoveryOpen(false)} />
     <Modal visible={photoOpen && Boolean(profile?.photoURL)} transparent animationType="fade" onRequestClose={() => setPhotoOpen(false)}>
       <View style={[styles.photoOverlay, { paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }]} accessibilityViewIsModal onAccessibilityEscape={() => setPhotoOpen(false)}>
         <Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel="Close enlarged profile picture" onPress={() => setPhotoOpen(false)} />

@@ -1154,6 +1154,14 @@ export const quizStyles = StyleSheet.create({
     paddingTop: 44,
     paddingBottom: 0,
   },
+  notHereButton: {
+    alignSelf: 'center', width: '92%', maxWidth: 550, minHeight: 48,
+    marginBottom: 8, paddingHorizontal: 12, paddingVertical: 10,
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    justifyContent: 'center', borderWidth: 1.5, borderRadius: 12,
+    borderColor: '#DFA04B', backgroundColor: '#FFEBD3',
+  },
+  notHereLabel: { flexShrink: 1, textAlign: 'center', fontSize: 16, fontWeight: '600', color: '#A65D0A' },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -1284,7 +1292,7 @@ export const quizStyles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 10,
     marginRight: -4,
-    backgroundColor: DoggyDexTheme.colors.surface,
+    backgroundColor: '#FFF0DB',
     borderWidth: 1,
     borderColor: DoggyDexTheme.colors.gold,
     alignItems: 'center',

@@ -8,6 +8,7 @@ const code = source.slice(start, end) + '\nbuildQuestion({commitRecent:true})';
 for (const guided of [false, true]) for (const decoy of [false, true]) {
   const map = Object.fromEntries(['a','b','c','d','e'].map(id => [id, [{ id, breedId: id, coat_id: id }]]));
   const context = {
+    ...require('../lib/quiz-exploration'), eligibleTier: require('../lib/trainer-path-rules').eligibleTier,
     useCallback: fn => fn, MIN_BREEDS_PER_QUESTION: Number(source.match(/MIN_BREEDS_PER_QUESTION = (\d+)/)[1]),
     catalogVariantMap: map, isQuizBreedEligible: () => true, breedProgressRankByName: {}, playerProgressLevel: 1,
     earlyBreedIds: [], ownedInRun: { current: [] }, recentBreedsRef: { current: [] }, guided,
@@ -46,7 +47,7 @@ const timerEffect = source.match(/useEffect\(\(\) => \{\s*if \(choices.length !=
 for (const active of [true, false]) {
   let ticks = 0, seconds = 30;
   vm.runInNewContext(timerEffect, { choices: [{}, {}, {}, {}], MIN_BREEDS_PER_QUESTION: 4, firstQuizTour: { active }, guided: false, sessionReady: true, trainerFlow: { blocked: false }, timer: seconds, timerPaused: false, tutorial: { active: null },
-    isQuizFocused: true, appActive: true, selected: null, transitioning: false, progressionReward: null, tierCelebration: null, feedbackLevel: null, showExitConfirm: false, showGameOver: false, lives: 3, showTimesUp: false, answerBusyRef: { current: false },
+    isQuizFocused: true, appActive: true, selected: null, transitioning: false, progressionRewardLockRef: { current: null }, rankPopupActive: false, progressionReward: null, tierCelebration: null, feedbackLevel: null, showExitConfirm: false, showGameOver: false, lives: 3, showTimesUp: false, answerBusyRef: { current: false },
     useEffect: fn => fn(), setInterval: fn => { ticks++; fn(); return 1; }, clearInterval() {}, setTimer: fn => { seconds = fn(seconds); },
   });
   assert.equal(ticks, active ? 0 : 1); assert.equal(seconds, active ? 30 : 29);

@@ -16,11 +16,12 @@ function harness(reward = {}, networkDelay = 0) {
   const value = () => ({ setValue() {}, stopAnimation() {} });
   const dog = { id: 'a', breed: 'Beagle', breedId: 'beagle' };
   const ctx = vm.createContext({
+    ...require('../lib/quiz-exploration'),
     console, Date: { now: () => now }, setTimeout: later, clearTimeout: id => timers.delete(id),
     modern: false, quizRunId: 'run', quizSync: { enqueue: async () => { writes++; } },
     firstQuizTour: { active: false }, sessionReady: true, isQuizFocused: true, appActive: true,
     trainerFlow: { blocked: false, celebrateLegendary: async () => true },
-    guided: false, guidedMountedRef: { current: true }, targetDog: dog, activeQuestion: {},
+    guided: false, guidedMountedRef: { current: true }, targetDog: dog, activeQuestion: { targetIndex: 0, choices: [dog, { id: 'b' }, { id: 'c' }, { id: 'd' }] },
     selected: null, lives: 3, wrongGuesses: [], transitioning: false, timer: 30,
     progressionReward: null, rankPopupActive: false, tierCelebration: null, feedbackLevel: null, showExitConfirm: false, showGameOver: false, showTimesUp: false,
     answerSaveAttemptRef: { current: false }, progressionRewardLockRef: { current: null }, answerBusyRef: { current: false }, answerGuardRef: { current: {} }, streakRef: { current: 0 }, streakSessionRef: { current: 0 },
@@ -31,7 +32,8 @@ function harness(reward = {}, networkDelay = 0) {
     SFX: { CORRECT: 'correct', STREAK: 'streak', WRONG: 'wrong', PAGE_TURN: 'page' }, HAPTIC: {}, triggerHaptic() {},
     playSoundEffect: sound => { events.push([sound, now]); return Promise.resolve(); },
     CORRECT_FEEDBACK_DURATION: 780, STREAK_REWARD_DURATION: 1800, hudTourRef: { current: null }, MIN_BREEDS_PER_QUESTION: 4, preparingQuestionRef: { current: null }, recentBreedsRef: { current: [] }, xpRewardRef: { current: { show() {}, showCoat: () => 0 } }, answerCardRefs: { current: new Map() }, rewardAnswerAnchor: { current: null }, starterIdentity: { current: null }, getStarterBonusXP: require('../lib/progression-rules').getStarterBonusXP,
-    scorePulseAnim: value(), scoreFlashAnim: value(), wrongShakeX: value(), wrongBorderOpacity: value(),
+    scoreFeedbackAnimation: { current: null }, scorePulseAnim: value(), scoreFlashAnim: value(), wrongShakeX: value(), wrongBorderOpacity: value(),
+    rewardMascotRef: { current: null },
     RNAnimated: {
       timing: (_, options) => ({ ...animation(options.duration), duration: options.duration }),
       sequence: steps => animation(steps.reduce((ms, step) => ms + step.duration, 0)),
@@ -85,6 +87,28 @@ function harness(reward = {}, networkDelay = 0) {
 }
 
 (async () => {
+  const absent = harness(), absenceSaves = [];
+  absent.ctx.activeQuestion = { isAbsent: true, targetIndex: -1, targetChoice: absent.dog, choices: [{id:'b'}, {id:'c'}, {id:'d'}, {id:'e'}] };
+  absent.ctx.quizSync.enqueue = async op => absenceSaves.push(op);
+  absent.ctx.streakRef.current = 4;
+  await absent.ctx.handlePick({ id: '__not_here__' }); await absent.tick(650);
+  assert.equal(absent.ctx.score, 1); assert.equal(absent.ctx.streakRef.current, 5);
+  assert.equal(absent.ctx.lives, 3); assert.equal(absent.counts().advances, 1);
+  assert.equal(absenceSaves[0].kind, 'answer'); assert.equal(absenceSaves[0].trackStats, true);
+  assert.equal(absenceSaves[0].answer.isAbsent, true);
+  assert.equal(absenceSaves[0].answer.correctStreak, 5);
+  for (const missing of [false, true]) {
+    const wrongExploration = harness(), attempts = [];
+    if (missing) wrongExploration.ctx.activeQuestion = { ...absent.ctx.activeQuestion };
+    wrongExploration.ctx.streakRef.current = 4;
+    wrongExploration.ctx.quizSync.enqueue = async op => attempts.push(op);
+    await wrongExploration.ctx.handlePick({ id: missing ? 'b' : '__not_here__' });
+    await wrongExploration.tick(160);
+    assert.equal(wrongExploration.ctx.lives, 2); assert.equal(wrongExploration.ctx.score, 0);
+    assert.equal(wrongExploration.ctx.streakRef.current, 0); assert.equal(attempts[0].kind, 'attempt');
+    assert.equal(wrongExploration.ctx.activeQuestion.isAbsent === true, missing, 'Wrong answers cannot change encounter probability');
+  }
+
   const blockedByReward = harness();
   const stalePick = blockedByReward.ctx.handlePick;
   blockedByReward.ctx.progressionRewardLockRef.current = {};
@@ -148,6 +172,22 @@ function harness(reward = {}, networkDelay = 0) {
   await wrong.ctx.handlePick(wrong.dog); await wrong.tick(650);
   assert.equal(saved[0].answer.isFirstAttempt, false, 'A retry guess never becomes a first-attempt discovery');
   assert.equal(wrong.counts().advances, 1);
+
+  const scoreLifecycle = harness();
+  let stopped = 0;
+  scoreLifecycle.ctx.scoreFeedbackAnimation.current = { stop() { stopped++; } };
+  const nativeScoreTimings = [];
+  const originalTiming = scoreLifecycle.ctx.RNAnimated.timing;
+  scoreLifecycle.ctx.RNAnimated.timing = (value, options) => {
+    if (value === scoreLifecycle.ctx.scorePulseAnim || value === scoreLifecycle.ctx.scoreFlashAnim) nativeScoreTimings.push(options);
+    return originalTiming(value, options);
+  };
+  scoreLifecycle.ctx.scorePulseAnim.setValue = () => assert.fail('A new score must not snap an active pulse to zero');
+  scoreLifecycle.ctx.scoreFlashAnim.setValue = () => assert.fail('A new score must not snap an active flash to zero');
+  await scoreLifecycle.ctx.handlePick(scoreLifecycle.dog);
+  assert.equal(stopped, 1, 'Stop the previous composite animation, including any delayed phase');
+  assert.equal(nativeScoreTimings.length, 4);
+  assert(nativeScoreTimings.every(t => t.useNativeDriver), 'Score colour and transform both animate natively');
 
   const animated = harness();
   animated.ctx.xpRewardRef.current.whenFinished = () => new Promise(() => {});

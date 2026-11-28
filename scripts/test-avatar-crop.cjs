@@ -37,13 +37,13 @@ function extract(file, names) {
   const pickerFlow = choosePhoto
     .replace("import('expo-image-picker')", 'loadPicker()')
     .replace("import('expo-image-manipulator')", 'loadManipulator()');
-  for (const scenario of ['old-cancel', 'old-save', 'new-cancel', 'new-edit', 'web', 'missing-picker']) {
+  for (const scenario of ['old-cancel', 'old-save', 'new-cancel', 'new-edit', 'new-ios-edit', 'new-ios-cancel', 'web', 'missing-picker']) {
     let imports = 0, saves = 0, editors = 0, alerts = 0, pickerImports = 0;
     const modern = scenario.startsWith('new') || scenario === 'web';
     const canceled = scenario.endsWith('cancel');
     const asset = { uri: 'file:photo', width: 800, height: 600, base64: 'photo' };
     const flow = vm.createContext({
-      Platform: { OS: scenario === 'web' ? 'web' : 'android' }, user: { uid: 'player' },
+      Platform: { OS: scenario === 'web' ? 'web' : scenario.includes('ios') ? 'ios' : 'android' }, user: { uid: 'player' },
       requireOptionalNativeModule: name => name === 'ExponentImagePicker' ? scenario !== 'missing-picker' : modern,
       setPhotoNotice() {}, Alert: { alert() { alerts++; } }, console,
       loadPicker: async () => { pickerImports++; return {
@@ -62,7 +62,7 @@ function extract(file, names) {
     await flow.choosePhoto();
     assert.equal(imports, modern ? 1 : 0);
     assert.equal(saves, scenario === 'old-save' ? 1 : 0);
-    assert.equal(editors, scenario === 'new-edit' || scenario === 'web' ? 1 : 0);
+    assert.equal(editors, scenario === 'new-edit' || scenario === 'new-ios-edit' || scenario === 'web' ? 1 : 0);
     assert.equal(alerts, scenario === 'missing-picker' ? 1 : 0);
     if (scenario === 'missing-picker') assert.equal(pickerImports, 0);
   }
@@ -70,7 +70,7 @@ function extract(file, names) {
   let saves = 0, crops = 0, releases = 0, finishSave;
   const context = vm.createContext({
     working: { current: false }, loaded: true, size: 320, image: { width: 1200, height: 800, uri: 'file:photo' },
-    latest: { current: { frame: center } }, getAvatarCrop: math.getAvatarCrop,
+    cropFrame: { value: center }, getAvatarCrop: math.getAvatarCrop,
     setBusy() {}, setError(value) { context.error = value; },
     manipulator: { SaveFormat: { JPEG: 'jpeg' }, ImageManipulator: { manipulate: () => ({
       crop(rect) { assert.equal(rect.width, 800); crops++; }, resize(size) { assert.equal(size.width, 512); },

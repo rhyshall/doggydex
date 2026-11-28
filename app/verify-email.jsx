@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, AppState, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { onAuthStateChanged, reload } from 'firebase/auth';
 import { useRouter } from 'expo-router';
 import { useNavigationState } from '@react-navigation/native';
@@ -57,7 +57,7 @@ export default function VerifyEmailScreen() {
       if (!mounted.current || auth.currentUser?.uid !== currentUser.uid) return;
       setSentAt(time || 0);
       setNow(Date.now());
-      setNotice('Verification email sent.');
+      setNotice('');
     } catch (error) {
       if (mounted.current && auth.currentUser?.uid === currentUser.uid) {
         if (error?.code === 'auth/too-many-requests') { setSentAt(Date.now()); setNow(Date.now()); }
@@ -129,8 +129,7 @@ export default function VerifyEmailScreen() {
       <ThemedText accessibilityRole="header" style={styles.title}>Verify your email</ThemedText>
       <ThemedText style={styles.body}>Open the verification link sent to:</ThemedText>
       <ThemedText style={styles.email}>{user.email}</ThemedText>
-      <ThemedText style={styles.body}>Then return here to finish setting up your DoggyDex account.</ThemedText>
-      <ThemedText style={styles.body}>Can&apos;t find the email? Check your junk or spam folder.</ThemedText>
+      <ThemedText style={styles.body}>Can&apos;t find the email? Check your <Text style={styles.bold}>junk</Text> folder.</ThemedText>
       {notice ? <ThemedText accessibilityLiveRegion="polite" style={styles.notice}>{notice}</ThemedText> : null}
       <Pressable accessibilityRole="button" disabled={busy} onPress={() => check(true)} style={[styles.primary, busy && styles.disabled]}>
         {busy ? <ActivityIndicator color="#FFF" /> : <ThemedText style={styles.primaryLabel}>I’ve verified my email</ThemedText>}
@@ -150,6 +149,7 @@ const styles = StyleSheet.create({
   card: { width: '100%', maxWidth: 420, padding: 24, alignItems: 'center', borderRadius: 28, borderWidth: 1, borderColor: '#EBC79F', backgroundColor: DoggyDexTheme.colors.card, ...DoggyDexTheme.shadow },
   title: { fontSize: 26, lineHeight: 32, fontWeight: '800', color: '#64371F', textAlign: 'center', marginTop: 16 },
   body: { color: DoggyDexTheme.colors.textSecondary, textAlign: 'center', fontSize: 15, lineHeight: 22, marginTop: 12 },
+  bold: { fontWeight: '700' },
   email: { color: '#64371F', fontSize: 16, fontWeight: '700', textAlign: 'center', marginTop: 8 },
   notice: { color: '#795337', fontSize: 14, lineHeight: 20, textAlign: 'center', marginTop: 16 },
   primary: { alignSelf: 'stretch', minHeight: 50, borderRadius: 14, backgroundColor: '#D95A08', alignItems: 'center', justifyContent: 'center', padding: 12, marginTop: 22 },

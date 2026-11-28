@@ -70,7 +70,7 @@ export function MysteryFriends({ ids, catalog, selectedIds, revealId, pendingRev
 
 // Shared presentation for both onboarding discovery rounds. Dismissal policy
 // belongs to the caller; the bonus round does not wait for its background save.
-export function DiscoveryPopup({ breed, visible, onContinue, busy = false, error, wildcard = false, imageSource }) {
+export function DiscoveryPopup({ breed, visible, onContinue, busy = false, error, wildcard = false, originalTier = null, imageSource }) {
   const feedbackBreed = useRef(null);
   const breedKey = breed?.id || breed?.name;
   useEffect(() => {
@@ -112,6 +112,10 @@ export function DiscoveryPopup({ breed, visible, onContinue, busy = false, error
           {breed ? <>
             <Animated.View style={[styles.photoWrap, { maxWidth: Math.min(230, height * .32), opacity: photoReveal.interpolate({ inputRange: [0, 1], outputRange: [.6, 1] }), transform: [{ scale: photoReveal.interpolate({ inputRange: [0, 1], outputRange: [.94, 1] }) }] }]}><Image source={imageSource || getLocalImgAsset(breed.coats[0].filename)} contentFit="cover" style={[styles.photo, { maxWidth: Math.min(230, height * .32), borderColor: accent }]} transition={0} /><Animated.View pointerEvents="none" style={[styles.photoSparkle, { opacity: glow }]}><MaterialIcons name="auto-awesome" size={24} color={presentation.accent} /></Animated.View></Animated.View>
             <ThemedText style={styles.name}>{breed.name}</ThemedText>
+            {wildcard && Number.isInteger(originalTier) && originalTier > 1 ? <View style={styles.earlyUnlock}>
+              <View style={styles.tierBadge}><ThemedText style={styles.tierLabel}>Tier {originalTier}</ThemedText></View>
+              <ThemedText style={styles.earlyUnlockText}>✨ Early Unlock!</ThemedText>
+            </View> : null}
           </> : null}
           {error ? <ThemedText accessibilityLiveRegion="polite" style={styles.error}>{error}</ThemedText> : null}
           <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy, busy }} disabled={busy} onPress={onContinue} style={({ pressed }) => [styles.button, wildcard && styles.wildcardButton, pressed && !busy && styles.buttonPressed, busy && { opacity: .65 }]}>
@@ -151,6 +155,10 @@ const styles = StyleSheet.create({
   photoSparkle: { position: 'absolute', right: -8, top: -8, backgroundColor: DoggyDexTheme.colors.card, borderRadius: 18, padding: 4 },
   photo: { width: '100%', aspectRatio: 1, borderRadius: 16, borderWidth: 2 },
   name: { fontSize: 20, lineHeight: 26, fontWeight: '800', textAlign: 'center', color: DoggyDexTheme.colors.text },
+  earlyUnlock: { alignItems: 'center', gap: 6, marginTop: -6 },
+  tierBadge: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12, backgroundColor: '#EEE4F7' },
+  tierLabel: { fontSize: 13, lineHeight: 18, fontWeight: '800', textAlign: 'center', color: '#8854C0' },
+  earlyUnlockText: { fontSize: 12, lineHeight: 18, fontWeight: '600', textAlign: 'center', color: '#8854C0' },
   button: { width: '100%', minHeight: 48, padding: 12, borderRadius: 14, backgroundColor: DoggyDexTheme.colors.primary, opacity: 1, alignItems: 'center', justifyContent: 'center' },
   wildcardButton: { backgroundColor: DoggyDexTheme.colors.primary, opacity: 1, shadowColor: '#8A4A18', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.18, shadowRadius: 4, elevation: 3 },
   buttonPressed: { backgroundColor: '#E88A12' },

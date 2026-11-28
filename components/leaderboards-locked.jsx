@@ -2,20 +2,13 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'reac
 import { MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DoggyDexTheme } from '@/constants/theme';
-import { getLevelProgress, xpRequiredForLevel } from '@/lib/progression-store';
-import { config } from '@/lib/trainer-path-rules';
+import { leaderboardAccess } from '@/lib/leaderboard-access';
 import { FrostedGlassCard } from './frosted-glass-card';
 import { ThemedText } from './themed-text';
 
-const TARGET_LEVEL = config.unlockLevels[3];
-const TARGET_XP = Array.from({ length: TARGET_LEVEL - 1 }, (_, index) => xpRequiredForLevel(index + 1)).reduce((sum, xp) => sum + xp, 0);
-
 export function LeaderboardsLocked({ profile, loading = false, error = null, onRetry, onBack }) {
   const insets = useSafeAreaInsets();
-  const hasXP = typeof profile?.totalXP === 'number' && Number.isFinite(profile.totalXP) && profile.totalXP >= 0;
-  const level = hasXP ? getLevelProgress(profile.totalXP).level : null;
-  const progressXP = hasXP ? Math.min(profile.totalXP, TARGET_XP) : 0;
-  const tierComplete = profile?.trainerPathState?.processedTiers?.some(tier => tier >= 4) === true;
+  const { status, requiredTier, requiredLevel: TARGET_LEVEL, requiredXP: TARGET_XP, level, totalXP: progressXP, percentage } = leaderboardAccess({ profile, loading, error });
   return <ScrollView style={styles.screen} contentContainerStyle={[styles.page, {
     paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16,
     paddingLeft: insets.left + 16, paddingRight: insets.right + 16,
@@ -26,40 +19,41 @@ export function LeaderboardsLocked({ profile, loading = false, error = null, onR
           <MaterialIcons name="emoji-events" size={50} color={DoggyDexTheme.colors.gold} />
         </View>
         <View style={styles.heading}>
-          <ThemedText accessibilityRole="header" style={styles.title}>Leaderboards Locked</ThemedText>
-          <ThemedText style={styles.subtitle}>Keep training to earn your place among the best!</ThemedText>
+          <ThemedText accessibilityRole="header" style={styles.title}>{status === 'locked' ? 'Leaderboards Locked' : status === 'error' ? 'Unable to Load Progress' : 'Leaderboards'}</ThemedText>
+          {status === 'locked' ? <ThemedText style={styles.subtitle}>Keep training to earn your place among the top trainers!</ThemedText> : null}
         </View>
-        <View style={styles.requirements}>
+        {status === 'locked' ? <View style={styles.requirements}>
           <View style={styles.requirement}>
             <View style={styles.requirementIcon}>
-              <MaterialIcons name={tierComplete ? 'check-circle' : 'military-tech'} size={26} color={tierComplete ? DoggyDexTheme.colors.success : '#B64B00'} />
+              <MaterialIcons name="military-tech" size={26} color="#B64B00" />
             </View>
             <View style={styles.requirementCopy}>
-              <ThemedText style={styles.eyebrow}>YOUR NEXT MILESTONE</ThemedText>
-              <ThemedText style={styles.requirementText}>Unlock Tier 4 at Level {TARGET_LEVEL}.</ThemedText>
+              <ThemedText style={[styles.eyebrow, { fontSize: 12, lineHeight: 18, fontWeight: '500' }]}>YOUR NEXT MILESTONE</ThemedText>
             </View>
           </View>
-          {loading ? <View style={styles.statusRow} accessibilityLiveRegion="polite">
-            <ActivityIndicator size="small" color={DoggyDexTheme.colors.primary} />
-            <ThemedText style={styles.statusText}>Loading your progress…</ThemedText>
-          </View> : error || !hasXP ? <View style={styles.progressBlock} accessibilityLiveRegion="polite">
-            <ThemedText style={styles.statusText}>We couldn’t load your progress. Please try again.</ThemedText>
-            {onRetry ? <Pressable accessibilityRole="button" onPress={onRetry} style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}>
-              <MaterialIcons name="refresh" size={20} color="#B64B00" />
-              <ThemedText style={styles.retryText}>Retry progress</ThemedText>
-            </Pressable> : null}
-          </View> : <View style={styles.progressBlock}>
+          <ThemedText style={styles.progressText}>Unlock to compete with other trainers</ThemedText>
+          <View style={styles.progressBlock}>
             <View style={styles.progressLabels}>
               <ThemedText style={styles.currentLevel}>Level {level}</ThemedText>
               <ThemedText style={styles.progressText}>Goal: Level {TARGET_LEVEL}</ThemedText>
             </View>
             <View accessibilityRole="progressbar" accessibilityLabel={`Progress toward Level ${TARGET_LEVEL}`}
               accessibilityValue={{ min: 0, max: TARGET_XP, now: progressXP, text: `Level ${level}. ${Math.max(0, TARGET_XP - profile.totalXP)} XP to Level ${TARGET_LEVEL}` }} style={styles.track}>
-              <View style={[styles.fill, { width: `${progressXP / TARGET_XP * 100}%` }]} />
+              <View style={[styles.fill, { width: `${percentage}%` }]} />
             </View>
-            <ThemedText style={styles.progressText}>{tierComplete ? 'Tier 4 unlocked. Your leaderboard access is updating.' : level >= TARGET_LEVEL ? 'Level goal reached! Return to DoggyDex to continue your Tier 4 unlock.' : `${(TARGET_XP - profile.totalXP).toLocaleString()} XP to go — keep training!`}</ThemedText>
-          </View>}
-        </View>
+            <ThemedText style={styles.progressText}>{(TARGET_XP - progressXP).toLocaleString()} XP to go — keep training!</ThemedText>
+          </View>
+        </View> : null}
+        {status === 'loading' ? <View style={styles.statusRow} accessibilityLiveRegion="polite">
+          <ActivityIndicator accessibilityLabel="Loading player progress" color={DoggyDexTheme.colors.primary} />
+          <ThemedText style={styles.statusText}>Loading your progress…</ThemedText>
+        </View> : status === 'error' ? <View style={styles.progressBlock} accessibilityLiveRegion="polite">
+          <ThemedText style={styles.subtitle}>We couldn&apos;t confirm your progress. Please try again.</ThemedText>
+          <Pressable accessibilityRole="button" onPress={onRetry} style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}>
+            <MaterialIcons name="refresh" size={20} color="#B64B00" />
+            <ThemedText style={styles.retryText}>Try Again</ThemedText>
+          </Pressable>
+        </View> : null}
         <Pressable accessibilityRole="button" onPress={onBack} style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
           <MaterialIcons name="arrow-back" size={20} color="#FFFFFF" />
           <ThemedText style={styles.buttonText}>Back to DoggyDex</ThemedText>
@@ -83,7 +77,7 @@ const styles = StyleSheet.create({
   requirementIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: '#FFE2B8', alignItems: 'center', justifyContent: 'center' },
   requirementCopy: { flex: 1, minWidth: 0, gap: 2 },
   eyebrow: { fontSize: 10, lineHeight: 15, letterSpacing: 0.8, fontWeight: '700', color: DoggyDexTheme.colors.textSecondary },
-  requirementText: { fontSize: 15, lineHeight: 22, fontWeight: '700', color: DoggyDexTheme.colors.text },
+  requirementText: { fontSize: 21, lineHeight: 28, fontWeight: '700', color: DoggyDexTheme.colors.text },
   progressBlock: { gap: 8 },
   progressLabels: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 4 },
   currentLevel: { fontSize: 16, lineHeight: 22, fontWeight: '800', color: DoggyDexTheme.colors.text },

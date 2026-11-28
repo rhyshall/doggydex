@@ -49,6 +49,7 @@ for (const path of Object.keys(config.paths)) {
       h.act('wildcard-pick', { slot: 0 });
       assert.equal(h.profile.trainerPathState.pending.phase, 'wildcard-reveal'); h.act('ack-wildcard');
     }
+    if (tier === 3) { assert.equal(h.profile.trainerPathState.pending.phase, 'exploration'); h.act('ack-exploration'); }
     assert.equal(h.profile.trainerPathState.pending, null);
   }
   assert.equal(h.profile.trainerPathState.chosenWildcards.length, 12);
@@ -59,9 +60,9 @@ for (const path of Object.keys(config.paths)) {
 }
 const existing = Object.fromEntries(Object.keys(config.breeds).map(id => [id, { discovered: true, unlockedCoats: ['legacy-coat'] }]));
 const graduation = harness('sleuth');
-const xpAtLevel = level => Array.from({ length: level - 1 }, (_, i) => 225 + i * 9).reduce((a, b) => a + b, 0);
+const xpAtLevel = level => Array.from({ length: level - 1 }, (_, i) => require('../lib/progression-rules').xpRequiredForLevel(i + 1)).reduce((a, b) => a + b, 0);
 graduation.setXP(xpAtLevel(9));
-for (let tier = 2; tier <= 4; tier++) { graduation.act('sync'); graduation.act('ack-tier'); if (tier === 4) graduation.act('ack-leaderboard'); }
+for (let tier = 2; tier <= 4; tier++) { graduation.act('sync'); graduation.act('ack-tier'); if (tier === 3) graduation.act('ack-exploration'); if (tier === 4) graduation.act('ack-leaderboard'); }
 assert.equal(graduation.act('sync'), null, 'Graduation waits for Tier 5');
 graduation.setXP(xpAtLevel(10)); graduation.act('sync');
 assert.equal(graduation.profile.trainerPathState.pending.phase, 'tier', 'Tier 5 does not depend on graduation');
@@ -75,7 +76,7 @@ const legacy = harness('companion', existing);
 assert.equal(legacy.writes.length, 0);
 assert.equal(legacy.profile.trainerPathState.pending, null);
 legacy.setXP(1000000);
-for (let tier = 2; tier <= 10; tier++) { legacy.act('sync'); legacy.act('ack-tier'); if (legacy.profile.trainerPathState.pending?.phase === 'graduation') legacy.act('ack-graduation'); if (tier === 4) { assert.equal(legacy.profile.trainerPathState.pending.phase, 'leaderboard'); legacy.act('ack-leaderboard'); } else assert.equal(legacy.profile.trainerPathState.pending, null); }
+for (let tier = 2; tier <= 10; tier++) { legacy.act('sync'); legacy.act('ack-tier'); if (legacy.profile.trainerPathState.pending?.phase === 'graduation') legacy.act('ack-graduation'); if (tier === 3) legacy.act('ack-exploration'); if (tier === 4) { assert.equal(legacy.profile.trainerPathState.pending.phase, 'leaderboard'); legacy.act('ack-leaderboard'); } else assert.equal(legacy.profile.trainerPathState.pending, null); }
 assert.equal(STARTERS.length, 12); assert.equal(config.unclassified.length, 0);
 const assigned = { basenji: 'adventurer', great_swiss_mountain_dog: 'companion', irish_terrier: 'sleuth', pekingese: 'companion', shiba_inu: 'adventurer' };
 assert.deepEqual(config.unplaced, []);

@@ -5,6 +5,8 @@ service firebase.storage {
       allow read: if true;
       allow write: if request.auth != null
                    && request.auth.uid == userId
+                   && firestore.get(/databases/(default)/documents/ageEligibility/$(userId)).data.eligible == true
+                   && firestore.get(/databases/(default)/documents/ageEligibility/$(userId)).data.version == 1
                    && !firestore.exists(/databases/(default)/documents/accountDeletionJobs/$(userId))
                    && (request.resource == null
                        || (request.resource.size < 5 * 1024 * 1024

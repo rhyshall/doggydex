@@ -54,6 +54,7 @@ const { initializeFirestore, connectFirestoreEmulator, doc, setDoc, serverTimest
   const client = initializeFirestore(app, { experimentalForceLongPolling: true });
   const [host, port] = process.env.FIRESTORE_EMULATOR_HOST.split(':');
   connectFirestoreEmulator(client, host, Number(port), { mockUserToken: { sub: 'new-player', user_id: 'new-player' } });
+  await db.doc('ageEligibility/new-player').set({ version: 1, eligible: true, audience: 'adult' });
   const userStore = fs.readFileSync('lib/user-store.js', 'utf8');
   const writeProfile = new Function('db', 'runTransaction', 'setDoc', 'isPermissionDeniedError', userStore.slice(userStore.indexOf('async function writeUserProfileWithRetry'), userStore.indexOf('export function hasUsername')) + '; return writeUserProfileWithRetry;')(client, runTransaction, setDoc, error => error.code === 'permission-denied');
   const newProfilePayload = { totalXP: 0, level: 1, quizStats: { correctAnswers: 0, trackedCorrectAnswers: 0, totalAnswers: 0, startedAt: serverTimestamp(), historicalAccuracyUnavailable: false } };

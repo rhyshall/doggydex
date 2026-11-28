@@ -33,7 +33,9 @@ export function EndgameResume({ verificationRequired }) {
     const timer = setTimeout(() => {
       reconcileEndgameMilestones(user.uid).then(pending => {
         if (active && auth.currentUser?.uid === user.uid && pending.length) router.push('/endgame');
-      }).catch(error => console.warn('Collection milestone check deferred', error.code || error.message));
+      }).catch(error => {
+        if (__DEV__) console.warn('Collection milestone check deferred', error.code || error.message);
+      });
     }, 600);
     return () => { active = false; clearTimeout(timer); };
   }, [enabled, user?.uid, pathname, navigation?.key, router, foreground]);

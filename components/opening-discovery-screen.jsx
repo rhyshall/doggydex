@@ -6,6 +6,7 @@ import { advanceTrainerPath, loadTrainerPathCatalog } from '@/lib/trainer-path-s
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
+import { auth } from '@/lib/firebase-services';
 import { Image } from 'expo-image';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -146,14 +147,14 @@ export function OpeningDiscoveryScreen({ user, profile: incomingProfile }) {
     return () => { active = false; };
   }, [user.uid, attempt, modern]);
   async function act(type, extra = {}) {
-    if (inFlight.current || !setup) return;
+    if (inFlight.current || !setup || auth.currentUser?.uid !== user?.uid) return;
     inFlight.current = true;
     if (type === 'select') setPendingStarterId(extra.breedId);
     setPendingAction(type); setError(null); playTouchSound();
     try {
       const saved = modern ? await advanceTrainerPath(user.uid, { type, revision: setup.revision, ...extra }) : await advanceOpeningDiscovery(user.uid, catalog, { type, stage, round: setup.round, ...extra });
       const next = modern ? { ...saved, firstDiscoverySetup: saved.trainerPathState } : await enterWildCards(user.uid, saved, catalog);
-      if (!mounted.current) return;
+      if (!mounted.current || auth.currentUser?.uid !== user.uid) return;
       if (modern || type === 'select' || type === 'confirm' && next.firstDiscoverySetup?.stage === 'first-reveal') {
         setConfirmedProfile({ uid: user.uid, profile: next });
       }

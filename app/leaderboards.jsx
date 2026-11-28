@@ -1,10 +1,12 @@
 import { useTrainerProfile } from '@/hooks/use-trainer-profile';
 import { LeaderboardsLocked } from '@/components/leaderboards-locked';
+import { leaderboardAccess } from '@/lib/leaderboard-access';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { DoggyDexTheme } from '@/constants/theme';
 import { resolveProfilePhotoURL } from '@/lib/profile-photo';
-import { doc, getDoc } from 'firebase/firestore';
+import { loadPublicTrainer } from '@/lib/public-trainer-store';
+import { doc, onSnapshot } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase-services';
 import { LEADERBOARD_CATEGORIES, loadLeaderboard } from '@/lib/leaderboard-store';
 import { getLevelProgress } from '@/lib/progression-store';
@@ -12,9 +14,13 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { onAuthStateChanged } from 'firebase/auth';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const EMPTY_ENTRIES = [];
+const entryKey = entry => entry.uid;
+function RowSeparator() { return <View style={styles.rowGap} />; }
 
 const CATEGORY_KEYS = ['weekly', 'allTime', 'xp', 'streak'];
 const MEDALS = ['🥇', '🥈', '🥉'];
@@ -26,23 +32,14 @@ function formatValue(categoryKey, value) {
   return normalized;
 }
 
-const photoCache = new Map();
 function Avatar({ entry }) {
-  const [photo, setPhoto] = useState(entry.photoURL);
+  const photo = entry.photoURL;
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    let active = true;
-    setFailed(false); setPhoto(entry.photoURL);
-    if (!entry.photoURL && entry.uid && auth.currentUser) {
-      const key = auth.currentUser.uid + ':' + entry.uid;
-      if (photoCache.size > 200) photoCache.clear();
-      if (!photoCache.has(key)) photoCache.set(key, getDoc(doc(db, 'users', entry.uid)).then(snapshot => resolveProfilePhotoURL(snapshot.data())).catch(() => { photoCache.delete(key); return null; }));
-      photoCache.get(key).then(url => { if (active) setPhoto(url); });
-    }
-    return () => { active = false; };
+    setFailed(false);
   }, [entry.uid, entry.photoURL]);
   if (photo && !failed) {
-    return <Image source={{ uri: photo }} style={styles.avatar} contentFit="cover" onError={() => setFailed(true)} />;
+    return <Image source={photo} style={styles.avatar} contentFit="cover" onError={() => setFailed(true)} />;
   }
 
   return (
@@ -52,7 +49,36 @@ function Avatar({ entry }) {
   );
 }
 
-function LeaderboardRow({ entry, categoryKey, isCurrentUser = false, showYourRank = false }) {
+function useLeaderboardIdentity(entry) {
+  const [identity, setIdentity] = useState(null);
+  const viewerUid = auth.currentUser?.uid;
+  useEffect(() => {
+    setIdentity(null);
+    if (!entry.uid || !viewerUid) return undefined;
+    let active = true;
+    if (entry.uid !== viewerUid) {
+      loadPublicTrainer(entry.uid, { includeCollection: false }).then(({ profile }) => {
+        if (active) setIdentity({ uid: entry.uid, viewerUid, profile });
+      }).catch(() => { if (active) setIdentity(null); });
+      return () => { active = false; };
+    }
+    const unsubscribe = onSnapshot(doc(db, 'users', entry.uid), snapshot => {
+      if (active) setIdentity({ uid: entry.uid, viewerUid, profile: snapshot.data() });
+    }, () => {
+      // Keep rankings usable if the profile is unavailable.
+      if (active) setIdentity(null);
+    });
+    return () => { active = false; unsubscribe(); };
+  }, [entry.uid, viewerUid]);
+  const profile = identity?.uid === entry.uid && identity?.viewerUid === viewerUid ? identity.profile : null;
+  if (!profile) return entry;
+  // Names belong to the live profile; competitive metrics stay server-owned.
+  const username = String(profile.username || profile.displayName || '').trim();
+  return { ...entry, username: username || entry.username, photoURL: resolveProfilePhotoURL(profile) };
+}
+
+function LeaderboardRow({ entry: record, categoryKey, isCurrentUser = false, showYourRank = false }) {
+  const entry = useLeaderboardIdentity(record);
   const router = useRouter();
   const progress = getLevelProgress(entry.totalXP);
   const medal = entry.rank && entry.rank <= 3 ? MEDALS[entry.rank - 1] : null;
@@ -86,8 +112,8 @@ function LeaderboardRow({ entry, categoryKey, isCurrentUser = false, showYourRan
 export default function LeaderboardsRoute() {
   const { profile, loading, error, retry } = useTrainerProfile();
   const router = useRouter();
-  if (loading || error || !profile?.leaderboardEligible) return <LeaderboardsLocked profile={profile} loading={loading} error={error} onRetry={retry} onBack={() => router.replace('/doggydex')} />;
-  return <LeaderboardsScreen />;
+  if (leaderboardAccess({ profile, loading, error }).status !== 'unlocked') return <LeaderboardsLocked profile={profile} loading={loading} error={error} onRetry={retry} onBack={() => router.replace('/doggydex')} />;
+  return <StableLeaderboardsScreen />;
 }
 function LeaderboardsScreen() {
   const router = useRouter();
@@ -99,28 +125,40 @@ function LeaderboardsScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [retryToken, setRetryToken] = useState(0);
-  const [visibleUids, setVisibleUids] = useState([]);
+  // null means the loaded list has not reported its visible rows yet.
+  const [visibleUids, setVisibleUids] = useState(null);
   const viewability = useRef({ itemVisiblePercentThreshold: 10 }).current;
-  const onViewableItemsChanged = useRef(({ viewableItems }) => setVisibleUids(viewableItems.map(item => item.item.uid))).current;
+  const onViewableItemsChanged = useRef(({ viewableItems }) => {
+    const next = viewableItems.map(item => item.item.uid);
+    setVisibleUids(previous => {
+      // FlatList can report an empty loading layout before measuring real rows.
+      if (previous === null && next.length === 0) return previous;
+      return previous?.length === next.length && previous.every((uid, index) => uid === next[index]) ? previous : next;
+    });
+  }).current;
+  const userUid = user?.uid;
+  const routerRef = useRef(router);
+  routerRef.current = router;
+  const renderEntry = useCallback(({ item }) => <StableLeaderboardRow entry={item} categoryKey={categoryKey} isCurrentUser={item.uid === userUid} />, [categoryKey, userUid]);
 
   useEffect(() => onAuthStateChanged(auth, (nextUser) => {
-    setUser(nextUser);
+    setUser(previous => previous?.uid === nextUser?.uid ? previous : nextUser);
     setAuthChecked(true);
   }), []);
 
   useEffect(() => {
     if (!authChecked) return undefined;
-    if (!user) {
-      router.replace('/');
+    if (!userUid) {
+      routerRef.current.replace('/');
       return undefined;
     }
 
     let active = true;
     setLoading(true);
     setLeaderboard(null);
-    setVisibleUids([]);
+    setVisibleUids(null);
     setError(null);
-    loadLeaderboard(categoryKey, user.uid)
+    loadLeaderboard(categoryKey, userUid)
       .then((result) => {
         if (active) setLeaderboard(result);
       })
@@ -135,9 +173,13 @@ function LeaderboardsScreen() {
     return () => {
       active = false;
     };
-  }, [authChecked, categoryKey, retryToken, router, user]);
+  }, [authChecked, categoryKey, retryToken, userUid]);
 
-  const entries = leaderboard?.entries || [];
+  const entries = leaderboard?.entries || EMPTY_ENTRIES;
+  const currentUserInList = entries.some(entry => entry.uid === userUid);
+  // Outside the ranked list there is no duplicate to wait for. Otherwise wait
+  // for measurement before deciding whether the pinned rank should be shown.
+  const hidePinnedRank = currentUserInList && (visibleUids === null || visibleUids.includes(userUid));
   const emptyMessage = categoryKey === 'weekly'
     ? 'No scores yet this week.\nPlay a quiz to get on the board!'
     : categoryKey === 'streak'
@@ -151,8 +193,8 @@ function LeaderboardsScreen() {
         style={{ flex: 1 }}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewability}
-        data={loading || error ? [] : entries}
-        keyExtractor={(entry) => entry.uid}
+        data={loading || error ? EMPTY_ENTRIES : entries}
+        keyExtractor={entryKey}
         contentContainerStyle={[styles.content, {
           paddingTop: Math.max(insets.top + 12, 24),
           paddingBottom: Math.max(insets.bottom + 24, 32),
@@ -182,7 +224,7 @@ function LeaderboardsScreen() {
                     key={key}
                     accessibilityRole="tab"
                     accessibilityState={{ selected }}
-                    onPress={() => { if (key !== categoryKey) { setLoading(true); setLeaderboard(null); setVisibleUids([]); setCategoryKey(key); } }}
+                    onPress={() => { if (key !== categoryKey) { setLoading(true); setLeaderboard(null); setVisibleUids(null); setCategoryKey(key); } }}
                     style={[styles.tab, selected && styles.selectedTab]}
                   >
                     <ThemedText style={[styles.tabText, selected && styles.selectedTabText]}>
@@ -218,24 +260,30 @@ function LeaderboardsScreen() {
             ) : null}
           </>
         )}
-        renderItem={({ item }) => (
-          <LeaderboardRow
-            entry={item}
-            categoryKey={categoryKey}
-            isCurrentUser={item.uid === user?.uid}
-          />
-        )}
-        ItemSeparatorComponent={() => <View style={styles.rowGap} />}
+        renderItem={renderEntry}
+        ItemSeparatorComponent={RowSeparator}
         showsVerticalScrollIndicator={false}
       />
       {!loading && !error && leaderboard?.currentUser?.uid === user?.uid ? <View style={[styles.pinnedRank, { minHeight: 112 + Math.max(12, insets.bottom), paddingBottom: Math.max(12, insets.bottom) }]}>
-        {!visibleUids.includes(user.uid) ? <LeaderboardRow entry={leaderboard.currentUser} categoryKey={categoryKey} isCurrentUser showYourRank /> : null}
+        <View style={hidePinnedRank && styles.rankInList}
+          pointerEvents={hidePinnedRank ? 'none' : 'auto'}
+          accessibilityElementsHidden={hidePinnedRank}
+          importantForAccessibility={hidePinnedRank ? 'no-hide-descendants' : 'auto'}
+          aria-hidden={hidePinnedRank}>
+          <StableLeaderboardRow entry={leaderboard.currentUser} categoryKey={categoryKey} isCurrentUser showYourRank />
+        </View>
       </View> : null}
     </ThemedView>
   );
 }
 
+// Visibility changes must not remount avatars/listeners or resize the list's
+// viewport, which can feed back into FlatList's viewability calculation.
+const StableLeaderboardRow = memo(LeaderboardRow);
+const StableLeaderboardsScreen = memo(LeaderboardsScreen);
+
 const styles = StyleSheet.create({
+  rankInList: { opacity: 0 },
   screen: { flex: 1, backgroundColor: 'transparent' },
   content: { width: '100%', maxWidth: 620, alignSelf: 'center', paddingHorizontal: 14 },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
