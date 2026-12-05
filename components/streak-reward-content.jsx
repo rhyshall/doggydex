@@ -4,8 +4,8 @@ import { quizStyles } from '@/styles/quizStyles';
 import { getStreakBonusXP } from '@/lib/progression-rules';
 import { StyleSheet, View } from 'react-native';
 
-export function StreakBadge({ streak, width = 190, majorMilestone = false, caption = 'STREAK!' }) {
-  return <View accessible accessibilityLabel={`${streak} correct answer streak${caption ? `, ${caption}` : ''}`} style={[styles.streakBacking, majorMilestone && styles.majorBacking]}>
+export function StreakBadge({ streak, width = 190, majorMilestone = false, caption = 'STREAK!', withShadow = true }) {
+  return <View accessible accessibilityLabel={`${streak} correct answer streak${caption ? `, ${caption}` : ''}`} style={[styles.streakBacking, majorMilestone && styles.majorBacking, !withShadow && styles.noShadow]}>
     <View style={styles.streakNumberRow}>
       {getStreakBonusXP(streak) > 0 ? <ThemedText style={styles.flame}>🔥</ThemedText> : null}
       <ThemedText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.2} style={[styles.streak, { fontSize: Math.min(majorMilestone ? 44 : 38, (width - 60) / (String(streak).length * 0.72)) }]}>{streak}</ThemedText>
@@ -53,6 +53,9 @@ const styles = StyleSheet.create({
   streak: { flexShrink: 1, color: '#8A3500', lineHeight: 48, fontWeight: '900', fontVariant: ['tabular-nums'], textAlign: 'center', includeFontPadding: false },
   streakCaption: { color: '#71350D', fontSize: 13, lineHeight: 17, fontWeight: '900', letterSpacing: 1.2, textAlign: 'center' },
   majorBacking: { borderColor: DoggyDexTheme.colors.gold, shadowColor: DoggyDexTheme.colors.gold, shadowOpacity: 0.45, shadowRadius: 9 },
+  // A native elevation shadow is drawn separately from the fading ancestor
+  // and can leave a rectangular flash as that animated subtree detaches.
+  noShadow: { elevation: 0, shadowOpacity: 0, shadowRadius: 0 },
   bonus: { color: '#FFFFFF' },
   bonusBubble: { backgroundColor: '#A83E00', borderColor: DoggyDexTheme.colors.gold },
 });

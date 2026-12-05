@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Pressable, StyleSheet, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
+import { SplashTransition } from '@/components/splash-transition';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useIsFocused } from '@react-navigation/native';
 import { useTrainerProfile } from '@/hooks/use-trainer-profile';
@@ -13,7 +14,7 @@ import { DoggyDexTheme } from '@/constants/theme';
 
 export default function EndgameScreen() {
   const { user, loading } = useTrainerProfile();
-  if (loading) return <View style={styles.screen}><ActivityIndicator color={DoggyDexTheme.colors.gold} /></View>;
+  if (loading) return <SplashTransition message="Preparing your celebration…" />;
   if (!user) return <Redirect href="/login" />;
   return <ClaimedCelebration key={user.uid} uid={user.uid} />;
 }
@@ -65,7 +66,7 @@ function ClaimedCelebration({ uid }) {
     <Pressable accessibilityRole="button" style={styles.button} onPress={() => { setError(false); setAttempt(value => value + 1); }}><ThemedText style={styles.buttonText}>Try again</ThemedText></Pressable>
     <Pressable accessibilityRole="button" style={styles.button} onPress={viewDex}><ThemedText style={styles.buttonText}>View my DoggyDex</ThemedText></Pressable>
   </View>;
-  if (!milestone || reduceMotion === null) return <View style={styles.screen}><ActivityIndicator size="large" color={DoggyDexTheme.colors.gold} /></View>;
+  if (!milestone || reduceMotion === null) return <SplashTransition message="Preparing your celebration…" />;
   return milestone.kind === 'ultimateDogMaster'
     ? <UltimateDogMasterCelebration milestone={milestone} onView={viewDex} reduceMotion={reduceMotion} />
     : <DoggyDexCompleteCelebration milestone={milestone} onContinueQuiz={continueQuiz} onView={viewDex} reduceMotion={reduceMotion} />;

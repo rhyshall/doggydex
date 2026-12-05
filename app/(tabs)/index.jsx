@@ -269,7 +269,7 @@ export default function HomeScreen() {
     setIsHomeFocused(true);
     setIsLaunchingQuiz(false);
     welcomeClaimRef.current = null;
-    return () => { homeFocusedRef.current = false; setIsHomeFocused(false); };
+    return () => { homeFocusedRef.current = false; setIsHomeFocused(false); setIsLaunchingQuiz(false); };
   }, []));
 
   useEffect(() => {
@@ -725,8 +725,8 @@ export default function HomeScreen() {
               <MaterialIcons name="play-arrow" size={32} color={DoggyDexTheme.colors.primary} />
             </View>
             <View style={styles.actionCopy}>
-              <ThemedText style={[styles.primaryActionTitle, showFirstQuizCta && styles.firstQuizTitle]}>
-                {showFirstQuizCta ? (onboarding.guidedTutorialCorrectAnswers > 0 ? 'RESUME TUTORIAL' : 'START TUTORIAL') : 'Play Quiz'}
+              <ThemedText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[styles.primaryActionTitle, showFirstQuizCta && styles.firstQuizTitle]}>
+                {showFirstQuizCta ? (onboarding.guidedTutorialCorrectAnswers > 0 ? 'RESUME TUTORIAL' : 'START TUTORIAL') : 'Start Adventure'}
               </ThemedText>
               <ThemedText style={styles.primaryActionBody}>
                 {showFirstQuizCta ? 'Learn to play in 3 guided questions' : 'Guess correct breeds to unlock new coats'}

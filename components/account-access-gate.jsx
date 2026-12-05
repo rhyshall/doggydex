@@ -1,3 +1,4 @@
+import { renderRouteTransition } from '@/components/route-transition';
 import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import { ActivityIndicator, View } from 'react-native';
@@ -10,6 +11,7 @@ import { StartupError } from './startup-shell';
 import { AppBackground } from './app-background';
 
 export function AccountAccessGate({ children }) {
+
   const [age, setAge] = useState(getAccountAge);
   const [profile, setProfile] = useState(null);
   const [attempt, setAttempt] = useState(0);
@@ -36,7 +38,7 @@ export function AccountAccessGate({ children }) {
     retry={() => { setProfile(null); setAttempt(value => value + 1); }} />;
   if (age.status === 'signed-out' && auth.currentUser) return <AgeEligibilityGate status="loading" />;
   if (age.status === 'signed-out') return <AppBackground>
-    <Stack key="signed-out" initialRouteName="welcome" screenOptions={{ headerShown: false, animation: 'none', contentStyle: { backgroundColor: 'transparent' } }}>
+    <Stack key="signed-out" initialRouteName="welcome" screenLayout={renderRouteTransition} screenOptions={{ headerShown: false, animation: 'none', contentStyle: { backgroundColor: 'transparent' } }}>
     <Stack.Protected guard={true}>
       <Stack.Screen name="welcome" />
       <Stack.Screen name="login" />
@@ -53,6 +55,6 @@ export function AccountAccessGate({ children }) {
     && (!age.uid || auth.currentUser?.uid !== age.uid)) return <AgeEligibilityGate status="loading" />;
   if (age.status !== 'ready') return <AgeEligibilityGate key={age.uid || 'signed-out'} status={age.status}
     accountLabel={auth.currentUser?.uid === age.uid ? auth.currentUser?.email || auth.currentUser?.displayName : undefined} />;
-  if (profile !== age.uid) return <View style={{ flex: 1, justifyContent: 'center', backgroundColor: '#FFF6E8' }}><ActivityIndicator color="#B64B00" /></View>;
+  if (profile !== age.uid) return <View style={{ flex: 1, justifyContent: 'center', backgroundColor: '#160800' }}><ActivityIndicator accessibilityLabel="Loading trainer profile" color="#FF9F1C" /></View>;
   return children();
 }

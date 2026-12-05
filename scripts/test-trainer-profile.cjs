@@ -16,6 +16,10 @@ function load(file, bindings = {}) {
   return context;
 }
 const progression = load('lib/progression-store.js', { ...require('../lib/progression-rules'), breedProgressRanks: require('../data/breed-progress-ranks.json') });
+for (const rank of vm.runInContext('TRAINER_RANKS', progression)) {
+  assert(!/[?\uFFFD]/u.test(rank.name + rank.emoji), `Corrupt rank text: ${rank.name}`);
+  assert(/\p{Extended_Pictographic}/u.test(rank.emoji), `Missing rank symbol: ${rank.name}`);
+}
 // Check every boundary through the highest unlocks and well beyond them.
 let levelStartXP = 0;
 for (let level = 1; level <= 300; level++) {

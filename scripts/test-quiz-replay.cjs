@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('app/quiz.js', 'utf8');
-const handler = source.slice(source.indexOf('  async function handlePlayAgain()'), source.indexOf('  if (sessionError) return'));
+const handler = source.slice(source.indexOf('  async function handlePlayAgain()'), source.indexOf('  const [notHereAdmitted,'));
 // Exercise the real restart gates; replace only the unrelated animation reset.
 const code = handler.slice(0, handler.indexOf('    const nextRunId ='))
   + '    restartCommitted = true; committed();\n'

@@ -2,8 +2,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('app/quiz.js', 'utf8');
-const countdown = source.match(/useEffect\(\(\) => \{\s*if \(choices.length !== MIN_BREEDS_PER_QUESTION \|\| firstQuizTour.active \|\| guided \|\| !sessionReady[\s\S]*?\}, \[[^\]]+\]\);/)[0];
+const countdown = source.match(/useEffect\(\(\) => \{\s*if \(choices.length !== MIN_BREEDS_PER_QUESTION \|\| notHereTour.active \|\| firstQuizTour.active \|\| guided \|\| !sessionReady[\s\S]*?\}, \[[^\]]+\]\);/)[0];
 const defaults = {
+  notHereTour: { active: false },
   rankPopupActive: false, choices: [{}, {}, {}, {}], MIN_BREEDS_PER_QUESTION: 4,
   firstQuizTour: { active: false }, guided: false, sessionReady: true, trainerFlow: { blocked: false },
   isQuizFocused: true, appActive: true, selected: null, transitioning: false, progressionReward: null,
@@ -12,7 +13,7 @@ const defaults = {
   progressionRewardLockRef: { current: null }, answerBusyRef: { current: false },
 };
 for (const blocked of [
-  { choices: [] }, { sessionReady: false },
+  { choices: [] }, { sessionReady: false }, { notHereTour: { active: true } },
   { trainerFlow: { blocked: true } }, { isQuizFocused: false }, { appActive: false },
   { selected: {} }, { transitioning: true }, { progressionReward: {} }, { tierCelebration: {} },
   { showExitConfirm: true }, { showGameOver: true }, { lives: 0 },

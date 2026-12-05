@@ -41,6 +41,8 @@ import { shouldOfferGuidedTutorial } from '@/lib/onboarding-rules';
 import { getGuidedAnswerResult, getGuidedQuestionMessage, getGuidedResultMessage } from '@/lib/guided-quiz-rules';
 import { ThemedView } from '@/components/themed-view';
 import { SplashTransition } from '@/components/splash-transition';
+import { SmoothHeight } from '@/components/smooth-height';
+import { TrainerRankImage } from '@/components/trainer-rank-image';
 import { LifePawIcon } from '@/components/game-icon';
 import { DOGGYDEX_CORAL_RED, DoggyDexTheme } from '@/constants/theme';
 import { auth, db } from '@/lib/firebase-services';
@@ -528,10 +530,10 @@ function UnlockRewardFeedback({ reward, opacity, translateY, scale, canDismiss =
 
 const GAME_OVER_REWARD_EASING = RNEasing.bezier(0.22, 1, 0.36, 1);
 const GAME_OVER_REWARD_TIMING = Object.freeze({
-  xp: 1060,
-  levelPause: 250,
+  xp: 1450,
+  levelPause: 450,
   unlockStagger: 170,
-  unlockSettle: 410,
+  unlockSettle: 460,
 });
 
 const GAME_OVER_UNLOCK_PREVIEW_LIMIT = 3;
@@ -713,10 +715,10 @@ function GameOverRewardFlow({
           easing: GAME_OVER_REWARD_EASING,
           useNativeDriver: true,
         }),
-        RNAnimated.spring(rewardScale, {
+        RNAnimated.timing(rewardScale, {
           toValue: 1,
-          friction: 8,
-          tension: 110,
+          duration: reduceMotion ? 0 : 420,
+          easing: GAME_OVER_REWARD_EASING,
           useNativeDriver: true,
         }),
       ]).start();
@@ -732,10 +734,10 @@ function GameOverRewardFlow({
       unlockAnims.forEach((value, index) => {
         RNAnimated.sequence([
           RNAnimated.delay(reduceMotion ? 0 : 180 + index * GAME_OVER_REWARD_TIMING.unlockStagger),
-          RNAnimated.spring(value, {
+          RNAnimated.timing(value, {
             toValue: 1,
-            friction: 6,
-            tension: 125,
+            duration: reduceMotion ? 0 : 420,
+            easing: GAME_OVER_REWARD_EASING,
             useNativeDriver: true,
           }),
         ]).start();
@@ -758,8 +760,8 @@ function GameOverRewardFlow({
       levelUpOpacity.setValue(1);
       RNAnimated.timing(levelUpOpacity, {
         toValue: 0,
-        duration: reduceMotion ? 100 : 700,
-        delay: reduceMotion ? 0 : 420,
+        duration: reduceMotion ? 100 : 900,
+        delay: reduceMotion ? 0 : 600,
         useNativeDriver: true,
       }).start();
     };
@@ -789,7 +791,7 @@ function GameOverRewardFlow({
       const segmentDistance = Math.max(0, rawTarget - fromTotal);
       const segmentDuration = reduceMotion
         ? 80
-        : Math.max(180, Math.round(GAME_OVER_REWARD_TIMING.xp * (segmentDistance / animationDistance)));
+        : Math.max(300, Math.round(GAME_OVER_REWARD_TIMING.xp * (segmentDistance / animationDistance)));
 
       xpAnimation.setValue(fromTotal);
       const animation = RNAnimated.timing(xpAnimation, {
@@ -863,28 +865,27 @@ function GameOverRewardFlow({
   });
 
   return (
+    <SmoothHeight reduceMotion={reduceMotion}>
     <View style={quizStyles.gameOverRewardFlow}>
       {score > 0 && Number.isFinite(xpEndTotal) ? <View style={quizStyles.gameOverXpMini}>
         <View style={quizStyles.gameOverXpHeader}>
-          <ThemedText style={quizStyles.gameOverLevelPill}>Trainer Level {displayedProgress.level}</ThemedText>
-          {levelUpLevel ? (
-            <RNAnimated.View style={{ opacity: levelUpOpacity }}>
-              <ThemedText accessibilityLiveRegion="assertive" style={quizStyles.gameOverLevelUp}>Level Up! Level {levelUpLevel}</ThemedText>
+          <ThemedText style={quizStyles.gameOverMiniLabel}>Trainer Progress</ThemedText>
+            <RNAnimated.View accessibilityElementsHidden={!levelUpLevel} importantForAccessibility={levelUpLevel ? 'auto' : 'no-hide-descendants'} style={{ opacity: levelUpOpacity, flexShrink: 1 }}>
+              <ThemedText accessibilityLiveRegion="polite" style={quizStyles.gameOverLevelUp}>{levelUpLevel ? `Level Up! Level ${levelUpLevel}` : 'Level Up!'}</ThemedText>
             </RNAnimated.View>
-          ) : null}
         </View>
         <View style={quizStyles.gameOverXpMetaRow}>
-          <ThemedText style={quizStyles.gameOverMiniLabel}>Trainer Progress</ThemedText>
           <View style={quizStyles.gameOverXpTotals}>
-            <ThemedText style={quizStyles.gameOverXpTotal}>{displayedTotalXp} XP total</ThemedText>
-            <ThemedText style={quizStyles.gameOverXpValue}>{pending ? "XP syncing" : `+${Math.max(0, displayedTotalXp - startTotal)} XP`}</ThemedText>
+            <ThemedText style={quizStyles.gameOverLevelPill}>Trainer Level {displayedProgress.level}</ThemedText>
+            <ThemedText style={quizStyles.gameOverXpTotal}>{displayedTotalXp.toLocaleString('en-US')} XP total</ThemedText>
           </View>
+          <ThemedText style={quizStyles.gameOverXpValue}>{pending ? "XP syncing" : `+${Math.max(0, displayedTotalXp - startTotal).toLocaleString('en-US')} XP`}</ThemedText>
         </View>
         <View style={quizStyles.gameOverXpTrack}>
           <RNAnimated.View style={[quizStyles.gameOverXpFill, { width: xpWidth }]} />
         </View>
         <ThemedText style={quizStyles.gameOverXpSub}>
-          {displayedProgress.currentLevelXP} / {displayedProgress.xpForNextLevel} XP
+          {displayedProgress.currentLevelXP.toLocaleString('en-US')} / {displayedProgress.xpForNextLevel.toLocaleString('en-US')} XP
         </ThemedText>
       </View> : null}
 
@@ -892,7 +893,7 @@ function GameOverRewardFlow({
         <View style={quizStyles.gameOverRankRecapList}>
           {rankEvents.map((rank) => (
             <View key={rank.id || `${rank.name}-${rank.level}`} style={quizStyles.gameOverRankRecap}>
-              <ThemedText style={quizStyles.gameOverRankRecapEmoji}>{rank.emoji}</ThemedText>
+              <TrainerRankImage rank={rank.name} size={34} />
               <View style={quizStyles.gameOverRankRecapCopy}>
                 <ThemedText style={quizStyles.gameOverRankRecapLabel}>Rank achieved</ThemedText>
                 <ThemedText style={quizStyles.gameOverRankRecapTitle}>{rank.name}</ThemedText>
@@ -979,6 +980,7 @@ function GameOverRewardFlow({
         <ThemedText style={quizStyles.gameOverPreloadText}>Preparing reward images...</ThemedText>
       ) : null}
     </View>
+    </SmoothHeight>
   );
 }
 
@@ -1120,7 +1122,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
     const scoreOpacity = useRef(new RNAnimated.Value(0)).current;
     const bestStreakOpacity = useRef(new RNAnimated.Value(0)).current;
     // Score scale animation
-    const scoreScale = useRef(new RNAnimated.Value(0.7)).current;
+    const scoreScale = useRef(new RNAnimated.Value(0.96)).current;
     const highScoreOpacity = useRef(new RNAnimated.Value(0)).current;
     const highScoreScale = useRef(new RNAnimated.Value(0.94)).current;
     const buttonsOpacity = useRef(new RNAnimated.Value(0)).current;
@@ -1194,7 +1196,8 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
   const [transitioning, setTransitioning] = useState(false);
   const [pendingNext, setPendingNext] = useState(false);
   const skipNextCardEntranceRef = useRef(false);
-  const gridSlideX = useSharedValue(0); // 0=center, -80=slide left, +80=slide right
+  const questionEntranceRef = useRef(null);
+  const gridSlideX = useSharedValue(0);
   useEffect(() => () => {
     cancelAnimation(gridSlideX);
   }, [gridSlideX]);
@@ -2134,6 +2137,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
       if (firstPresentation) {
       // Reset opacities before showing modal
       scoreOpacity.setValue(0);
+      scoreScale.setValue(gameOverReduceMotion ? 1 : 0.96);
       bestStreakOpacity.setValue(0);
       highScoreOpacity.setValue(0);
       highScoreScale.setValue(0.94);
@@ -2157,16 +2161,16 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
           modalTranslateY.setValue(gameOverReduceMotion ? 0 : 14);
           RNAnimated.parallel([
             RNAnimated.timing(modalOpacity, { toValue: 1, duration: gameOverReduceMotion ? 80 : 300, easing: GAME_OVER_REWARD_EASING, useNativeDriver: true }),
-            RNAnimated.timing(modalTranslateY, { toValue: 0, duration: gameOverReduceMotion ? 80 : 345, easing: GAME_OVER_REWARD_EASING, useNativeDriver: true }),
-            RNAnimated.timing(modalScale, { toValue: 1, duration: gameOverReduceMotion ? 80 : 345, easing: GAME_OVER_REWARD_EASING, useNativeDriver: true }),
+            RNAnimated.timing(modalTranslateY, { toValue: 0, duration: gameOverReduceMotion ? 80 : 320, easing: RNEasing.bezier(0.25, 0.1, 0.25, 1), useNativeDriver: true }),
+            RNAnimated.timing(modalScale, { toValue: 1, duration: gameOverReduceMotion ? 80 : 320, easing: RNEasing.bezier(0.25, 0.1, 0.25, 1), useNativeDriver: true }),
           ]).start();
           const scoreCounter = new RNAnimated.Value(0);
           const listenerId = scoreCounter.addListener(({ value }) => setDisplayedFinalScore(Math.round(value)));
           gameOverScoreCounterRef.current = scoreCounter;
           gameOverScoreListenerRef.current = listenerId;
           scheduleGameOverStep(() => {
-            scoreOpacity.setValue(1);
-            RNAnimated.timing(scoreScale, { toValue: 1, duration: gameOverReduceMotion ? 80 : 320, easing: GAME_OVER_REWARD_EASING, useNativeDriver: true }).start();
+            RNAnimated.timing(scoreOpacity, { toValue: 1, duration: gameOverReduceMotion ? 80 : 300, useNativeDriver: true }).start();
+            RNAnimated.timing(scoreScale, { toValue: 1, duration: gameOverReduceMotion ? 80 : 420, easing: GAME_OVER_REWARD_EASING, useNativeDriver: true }).start();
             RNAnimated.timing(scoreCounter, { toValue: score, duration: gameOverReduceMotion ? 100 : 900, easing: GAME_OVER_REWARD_EASING, useNativeDriver: false })
               .start(({ finished }) => {
                 scoreCounter.removeListener(listenerId);
@@ -2504,7 +2508,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
       return;
     }
 
-    if (skipNextCardEntranceRef.current) {
+    if (skipNextCardEntranceRef.current || gameOverReduceMotion) {
       skipNextCardEntranceRef.current = false;
       quizEntranceOpacity.setValue(1);
       quizEntranceTranslateY.setValue(0);
@@ -2556,7 +2560,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
         ])
       ))
     ).start();
-  }, [cardEntranceAnims, questionIndex, quizEntranceOpacity, quizEntranceTranslateY, targetDog]);
+  }, [cardEntranceAnims, questionIndex, quizEntranceOpacity, quizEntranceTranslateY, targetDog, gameOverReduceMotion]);
 
   async function continueGuidedTutorial() {
     if (guidedContinueBusyRef.current || savingGuided || !isQuizFocused) return;
@@ -2887,18 +2891,30 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
       wrongBorderOpacity.stopAnimation();
       wrongBorderOpacity.setValue(0);
       if (nextQuestion.isNotHereIntroduction) notHereUnlockQuestion.current.remaining = Math.max(0, notHereUnlockQuestion.current.remaining - 1);
+      questionEntranceRef.current = nextQuestion;
       setActiveQuestion(nextQuestion);
       setQuestionIndex((q) => q + 1);
-      // Swap the four decoded sources atomically, without hiding their native views.
-      gridSlideX.value = gameOverReduceMotion ? 0 : QUESTION_TRANSITION_DISTANCE;
-      gridSlideX.value = withTiming(0, {
-        duration: QUESTION_TRANSITION_DURATION,
-        easing: QUESTION_TRANSITION_EASING,
-      }, (finished) => {
-        if (finished) runOnJS(finishQuestionEntrance)();
-      });
     }
-  }, [pendingNext, finishQuestionEntrance, gameOverReduceMotion, gridSlideX, wrongBorderOpacity, wrongShakeX]);
+  }, [pendingNext, wrongBorderOpacity, wrongShakeX]);
+
+  // Animate only after React commits the new prompt and four decoded sources.
+  // Starting alongside setActiveQuestion could move the previous question first.
+  useLayoutEffect(() => {
+    if (questionEntranceRef.current !== activeQuestion) return;
+    questionEntranceRef.current = null;
+    if (gameOverReduceMotion) {
+      gridSlideX.value = 0;
+      finishQuestionEntrance();
+      return;
+    }
+    gridSlideX.value = QUESTION_TRANSITION_DISTANCE;
+    gridSlideX.value = withTiming(0, {
+      duration: QUESTION_TRANSITION_DURATION,
+      easing: QUESTION_TRANSITION_EASING,
+    }, (finished) => {
+      if (finished) runOnJS(finishQuestionEntrance)();
+    });
+  }, [activeQuestion, finishQuestionEntrance, gameOverReduceMotion, gridSlideX]);
 
 
 
@@ -2919,8 +2935,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
       answerSequence.current.cancel();
       timeoutCleanupRef.current();
       streakSessionRef.current += 1;
-      setShowTimesUp(false);
-      setShowExitConfirm(false);
+      // Preserve the outgoing frame (including its dialog) until navigation replaces it.
       router.replace('/');
     } catch {
       if (showGameOver) {
@@ -3272,7 +3287,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
                     const isDisabled = Boolean(notHereTour.active || selected || isWrong || lives <= 0 || transitioning || timer === 0 || timerPaused || trainerFlow.blocked || progressionReward || rankPopupActive || tierCelebration);
                     return (
                       <RNAnimated.View
-                        key={c.id}
+                        key={idx}
                         collapsable={false}
                         ref={(card) => {
                           if (card) answerCardRefs.current.set(c.id, card);
@@ -3440,7 +3455,9 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
             alignItems: 'center',
             justifyContent: 'center',
             zIndex: 2000,
-            paddingHorizontal: 20,
+            paddingHorizontal: '6%',
+            paddingTop: Math.max(12, quizInsets.top),
+            paddingBottom: Math.max(12, quizInsets.bottom),
           }}>
             <RNAnimated.View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: modalOpacity, backgroundColor: 'rgba(12,16,24,0.44)' }}>
               <BlurView intensity={18} tint="dark" style={{ flex: 1 }} />
@@ -3451,8 +3468,8 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
               paddingVertical: 22,
               paddingHorizontal: 18,
               width: '100%',
-              maxWidth: 360,
-              maxHeight: '94%',
+              maxWidth: 560,
+              maxHeight: '100%',
               alignItems: 'center',
               borderWidth: 1,
               borderColor: 'rgba(255,255,255,0.92)',
@@ -3523,7 +3540,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                       <MaterialIcons name="whatshot" size={19} color={DoggyDexTheme.colors.primary} />
-                      <ThemedText style={{ fontSize: 15, color: DoggyDexTheme.colors.textSecondary, fontWeight: '800' }}>Run streak</ThemedText>
+                      <ThemedText style={{ fontSize: 15, color: DoggyDexTheme.colors.textSecondary, fontWeight: '800' }}>Best Streak</ThemedText>
                     </View>
                     <ThemedText style={{ fontSize: 20, color: DoggyDexTheme.colors.text, fontWeight: '800' }}>{bestStreak}</ThemedText>
                   </View>
@@ -3532,7 +3549,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                       <MaterialIcons name="emoji-events" size={19} color={DoggyDexTheme.colors.gold} />
-                      <ThemedText style={{ fontSize: 15, color: DoggyDexTheme.colors.textSecondary, fontWeight: '800' }}>High score</ThemedText>
+                      <ThemedText style={{ fontSize: 15, color: DoggyDexTheme.colors.textSecondary, fontWeight: '800' }}>High Score</ThemedText>
                     </View>
                     <ThemedText style={{ fontSize: 20, color: isNewHighScore ? DoggyDexTheme.colors.gold : DoggyDexTheme.colors.text, fontWeight: '800' }}>
                       {highScore ?? 0}
@@ -3604,7 +3621,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
         ) : null}
 
         {isLeavingToHome ? (
-          <SplashTransition overlay message="Returning home…" />
+          <View accessibilityLabel="Returning home" accessibilityState={{ busy: true }} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 10000, elevation: 10000 }} />
         ) : null}
         
         <QuizXpReward ref={xpRewardRef} questionKey={quizRunId} reduceMotion={gameOverReduceMotion} showPoints={!guided && isQuizFocused && appActive && !showGameOver && !showExitConfirm && !trainerFlow.blocked && !tierCelebration} onActivityChange={setXpFeedbackBusy} />
@@ -3676,27 +3693,20 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
                 alignItems: 'center',
                 justifyContent: 'center',
                 zIndex: 2000,
+                paddingHorizontal: '6%',
+                paddingTop: Math.max(12, quizInsets.top),
+                paddingBottom: Math.max(12, quizInsets.bottom),
               }}>
                 <RNAnimated.View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: modalOpacity, backgroundColor: 'rgba(12,16,24,0.42)' }}>
                   <BlurView intensity={16} tint="dark" style={{ flex: 1 }} />
                 </RNAnimated.View>
-                {/* Top blurred divider line */}
                 <RNAnimated.View style={{
-                  opacity: scoreOpacity,
-                  width: '80%',
-                  height: 1,
-                  backgroundColor: 'rgba(0,0,0,0.08)',
-                  alignSelf: 'center',
-                  marginVertical: 3,
-                  ...(Platform.OS === 'web' ? { filter: 'blur(1.5px)', WebkitFilter: 'blur(1.5px)' } : {})
-                }} />
-                <Animated.View style={{
                   backgroundColor: 'rgba(255,246,232,0.97)',
                   borderRadius: 18,
                   padding: 18,
-                  maxWidth: 340,
-                  width: '96%',
-                  maxHeight: '94%',
+                  maxWidth: 560,
+                  width: '100%',
+                  maxHeight: '100%',
                   alignItems: 'center',
                   boxShadow: '0 6px 16px rgba(0,0,0,0.15)',
                   elevation: 10,
@@ -3759,7 +3769,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                           <MaterialIcons name="whatshot" size={20} color={DoggyDexTheme.colors.primary} />
                           <ThemedText style={{ fontSize: 16, color: DoggyDexTheme.colors.textSecondary, fontWeight: '800' }}>
-                            Run streak
+                            Best Streak
                           </ThemedText>
                         </View>
                         <ThemedText style={{ fontWeight: '800', color: DoggyDexTheme.colors.text, fontSize: 21, textAlign: 'center', letterSpacing: 1.1 }}>
@@ -3772,7 +3782,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                           <MaterialIcons name="emoji-events" size={20} color={DoggyDexTheme.colors.gold} />
                           <ThemedText style={{ fontSize: 16, color: DoggyDexTheme.colors.textSecondary, fontWeight: '800' }}>
-                            High score
+                            High Score
                           </ThemedText>
                         </View>
                         <ThemedText style={{ fontWeight: '800', color: isNewHighScore ? DoggyDexTheme.colors.gold : DoggyDexTheme.colors.text, fontSize: 21, textAlign: 'center', letterSpacing: 1.1 }}>
@@ -3806,7 +3816,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
                       }
                     `}</style>
                   )}
-                  <Animated.View style={{
+                  <RNAnimated.View style={{
                     flexDirection: 'row',
                     flexWrap: 'wrap',
                     gap: 10,
@@ -3867,8 +3877,8 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
                         <MaterialIcons name="home" size={18} color={DoggyDexTheme.colors.primary} />
                         <ThemedText style={{ color: DoggyDexTheme.colors.text, fontWeight: '800', fontSize: 15, letterSpacing: 0.4 }}>Main Menu</ThemedText>
                       </Pressable>
-                  </Animated.View>
-                </Animated.View>
+                  </RNAnimated.View>
+                </RNAnimated.View>
               </View>
             )}
       <View
@@ -4083,7 +4093,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
               const showPlusOneOnCard = newUnlock === c.id && isCorrect && newCoatActuallyUnlocked;
               return (
                 <RNAnimated.View
-                  key={c.id}
+                  key={idx}
                   collapsable={false}
                   ref={(card) => {
                     if (card) answerCardRefs.current.set(c.id, card);
@@ -4301,7 +4311,7 @@ function QuizScreen({ guided = false, modern = false, tutorialUid, tutorialNeede
       ) : null}
 
       {isLeavingToHome ? (
-        <SplashTransition overlay message="Returning home…" />
+        <View accessibilityLabel="Returning home" accessibilityState={{ busy: true }} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 10000, elevation: 10000 }} />
       ) : null}
 
       

@@ -6,4 +6,6 @@ fs.writeFileSync('hosting/email-action/privacy-policy.css', style[1]);
 fs.writeFileSync('hosting/email-action/privacy-policy.html', html.replace(style[0], '<link rel="stylesheet" href="/privacy-policy.css">'));
 const deletion = fs.readFileSync('account-deletion.html', 'utf8');
 fs.writeFileSync('hosting/email-action/account-deletion.html', deletion.replace(/<style>[\s\S]*?<\/style>/, '<link rel="stylesheet" href="/privacy-policy.css">'));
-console.log('Prepared public privacy page using the existing strict Hosting CSP.');
+const terms = fs.readFileSync('terms-of-service.html', 'utf8');
+fs.writeFileSync('hosting/email-action/terms-of-service.html', terms.replace(/<style>[\s\S]*?<\/style>/, '<link rel="stylesheet" href="privacy-policy.css">'));
+console.log('Prepared public privacy, deletion and terms pages using the existing strict Hosting CSP.');

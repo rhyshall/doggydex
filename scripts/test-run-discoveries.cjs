@@ -33,6 +33,8 @@ const context = vm.createContext({
   StyleSheet: { create: styles => styles },
   DoggyDexTheme: { colors: {} }, quizStyles: {}, getLevelProgress,
   View: 'View', FlatList: 'FlatList', Modal: 'Modal', Pressable: 'Pressable',
+  SmoothHeight: 'SmoothHeight',
+  TrainerRankImage: 'TrainerRankImage',
   ThemedText: 'Text', MaterialIcons: 'Icon', Image: 'Image', SafeAreaView: 'SafeAreaView',
 });
 vm.runInContext(code, context);
@@ -98,6 +100,11 @@ const mixedModal = nodes(mixed).find(n => n.type === context.RunDiscoveriesModal
 assert.equal(mixedModal.props.events.length, 4, 'Rank events are not discovery cards');
 assert.equal(mixedModal.props.breedCount, 2);
 assert.equal(mixedModal.props.coatCount, 3);
+for (const name of ['Chief Treat Officer', 'Supreme Dog Park Supervisor']) {
+  const recap = render([{ type: 'rank', name, level: 40, emoji: '??' }]);
+  assert.equal(nodes(recap).find(n => n.type === 'TrainerRankImage').props.rank, name);
+  assert(!nodes(recap).some(n => n.type === 'Text' && n.props.children.includes('??')), 'Stale receipts cannot render broken emoji');
+}
 for (const [type, label] of [['combined', 'New Breed + Coat!'], ['coat', 'New Coat Unlocked!'], ['breed', 'New Breed Discovered!'], ['complete', 'Breed Complete!']]) {
   const card = context.RunDiscoveryCard({ event: { type, name: 'Breed · Coat', imageSource: 1 } });
   assert(nodes(card).some(n => n.props.children.includes(label)));
@@ -163,3 +170,29 @@ babel.transformSync(quiz, {
 });
 assert.equal(resultsLayouts, 2, 'Native and web result layouts both checked');
 console.log('Discovery previews (0–45), actual card counts, full list, Done/Back, preserved results, totals, shared cards, and both fixed action footers passed.');
+
+// New-breed cards share the same secondary coat label in preview and full list.
+for (const type of ['breed', 'combined', 'complete']) {
+  const card = context.RunDiscoveryCard({ event: { type, name: 'Husky', coatName: 'Black & White' } });
+  assert(nodes(card).some(n => n.props.children.includes('Husky')));
+  assert(nodes(card).some(n => n.props.children.includes('Black & White')));
+}
+state = [true, true, false, false]; cursor = 0;
+const progress = context.GameOverRewardFlow({ visible: true, score: 40, xpStartTotal: 22260, xpEndTotal: 22360, events: [] });
+assert(nodes(progress).some(n => n.props.children.join('') === '22,260 XP total'));
+assert.equal((quiz.match(/Best Streak/g) || []).length, 2);
+assert(!quiz.includes('Run streak'));
+console.log('PASS: awarded coat subtitles, formatted XP, and Best Streak on both platforms.');
+
+const styleSource = fs.readFileSync('styles/quizStyles.js', 'utf8').replace(/^import .*;$/gm, '').replace('export const quizStyles', 'const quizStyles');
+const layoutStyles = vm.runInNewContext(styleSource + '\nquizStyles', {
+  Platform: { OS: 'android', select: options => options.android || options.default },
+  StyleSheet: { create: value => value, absoluteFillObject: {} },
+  DoggyDexTheme: { colors: {}, shadows: {}, radii: {}, borderRadius: {}, spacing: {} },
+  DOGGYDEX_CORAL_RED: '', DOGGYDEX_ORANGE: '',
+});
+assert(layoutStyles.gameOverRewardFlow.marginTop >= 0, 'Measured reward content must not extend above its clipping container');
+assert.equal(layoutStyles.gameOverRewardChips.flexDirection, 'row');
+assert.equal(layoutStyles.gameOverRewardChips.flexWrap, 'wrap');
+assert(layoutStyles.gameOverMoreButton.minHeight >= 44, 'Discovery button has a comfortable touch target');
+console.log('PASS: unclipped reward inset, wrapping counter row and discovery touch target.');

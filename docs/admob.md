@@ -1,6 +1,6 @@
 # DoggyDex Android interstitial advertisements
 
-Ads are eligible after two completed, non-guided quizzes and at least five minutes since the last ad. They can display only after the player presses a Game Over navigation button and all rewards, tutorials, tier celebrations, and endgame checks have settled. An unavailable, expired, or ineligible ad never holds navigation waiting for inventory. All existing build profiles, including `production`, use test ads.
+Ads are eligible after two completed, non-guided quizzes and at least five minutes since the last ad. They can display only after the player presses a Game Over navigation button and all rewards, tutorials, tier celebrations, and endgame checks have settled. An unavailable, expired, or ineligible ad never holds navigation waiting for inventory. The `production`, `closed-testing`, and `public-production` profiles use the production AdMob unit. Development, preview, and internal-testing continue to use demo ads.
 
 ## Compatibility and configuration
 
@@ -10,7 +10,9 @@ The project uses Expo SDK 54.0.37, React Native 0.81.5, React 19.1, New Architec
 
 The official Android test interstitial unit is `ca-app-pub-3940256099942544/1033173712`. The production unit `ca-app-pub-2793506382927183/6154665522` is stored separately. Google recommends demo units for safe development and testing. [Google test ads](https://developers.google.com/admob/android/test-ads)
 
-`app.config.js` permits live inventory only with BOTH `EAS_BUILD_PROFILE=public-production` and `DOGGYDEX_PUBLIC_ADS_APPROVED=true`; development JS always uses test inventory. No profile currently sets that approval. `internal-testing` inherits `production`, so gating only on release mode or the EAS environment would be unsafe. `closed-testing` builds an AAB with test inventory. EAS profiles do not detect a Play track: never upload a public-production live-ad artifact to internal or closed testing, and never promote a test-ad artifact directly to public production. Build a separate release artifact.
+`app.config.js` permits live inventory only with `EAS_BUILD_PROFILE=production`, `closed-testing`, or `public-production` and `DOGGYDEX_PUBLIC_ADS_APPROVED=true`; development JS always uses demo inventory. The production profile sets this flag; public-production inherits it. Closed-testing also explicitly sets it and uses the production EAS environment. Other profiles remain on demo inventory even when the flag is present. EAS profiles do not detect the Play track: the ad mode is fixed when the artifact is built.
+
+Register devices used to test ad interactions under AdMob > Settings > Test devices before testing this build. Registered devices receive test ads from the real ad unit. Closed Play testing does not establish AdMob readiness: account approval, app verification, privacy messages, and serving limits still control delivery. See [Google test devices](https://developers.google.com/admob/android/test-ads) and [app readiness](https://support.google.com/admob/answer/10564477).
 
 ## Lifecycle and state
 
@@ -52,11 +54,11 @@ eas build --platform android --profile development
 npx expo start --dev-client
 # Standalone APK for device tests:
 eas build --platform android --profile internal-testing
-# AAB for a closed Play test:
+# AAB for a closed Play test using the real AdMob unit:
 eas build --platform android --profile closed-testing
 ```
 
-Use the official test inventory for all these builds. No live-ad opt-in is needed for testing. The `production` profile also remains safe for testing. Eventually, after completing the release review, set `DOGGYDEX_PUBLIC_ADS_APPROVED=true` in the EAS build environment and build `--profile public-production`; do not set it during this testing workflow.
+Development and internal-testing use official demo inventory. Production, closed-testing, and public-production use the real AdMob unit; install a newly built AAB through Play to receive this change. Existing installed builds do not change automatically. Run the checklist below with demo builds or registered AdMob test devices. The live-ad flag is already configured for these release profiles.
 
 Device checklist:
 

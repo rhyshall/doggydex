@@ -23,21 +23,30 @@ export function SplashProvider({ children }) {
   }, []);
   const current = [...state.requests.values()].at(-1);
   const visible = Boolean(current);
+  const [presented, setPresented] = useState(false);
   const reducedMotion = useReducedMotion();
   const opacity = useRef(new Animated.Value(0)).current;
   useLayoutEffect(() => {
-    if (visible) { opacity.setValue(1); return; }
-    const animation = Animated.timing(opacity, {
-      toValue: 0, duration: reducedMotion === false ? 220 : 0, useNativeDriver: true,
+    if (visible) { opacity.setValue(1); setPresented(true); return; }
+    // Blur/unmount and destination focus/readiness can arrive in separate
+    // commits. Keep the cover opaque until those commits have painted, so a
+    // new request does not reverse a fade and flash the underlying route.
+    let animation;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        animation = Animated.timing(opacity, {
+          toValue: 0, duration: reducedMotion === false ? 220 : 0, useNativeDriver: true,
+        });
+        animation.start(({ finished }) => { if (finished) setPresented(false); });
+      });
     });
-    animation.start();
-    return () => animation.stop();
+    return () => { cancelAnimationFrame(frame); animation?.stop(); };
   }, [visible, opacity, reducedMotion]);
   return <SplashContext.Provider value={update}>
     <View style={styles.container}>
       {children}
-      <Animated.View pointerEvents={visible ? 'auto' : 'none'} accessibilityElementsHidden={!visible} importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'} style={[styles.overlay, { opacity }]}>
-        <SplashSurface {...(current || state.last)} animating={visible} />
+      <Animated.View pointerEvents={visible || presented ? 'auto' : 'none'} accessibilityElementsHidden={!visible} importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'} style={[styles.overlay, { opacity }]}>
+        <SplashSurface {...(current || state.last)} animating={visible || presented} />
       </Animated.View>
     </View>
   </SplashContext.Provider>;

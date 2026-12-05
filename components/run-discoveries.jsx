@@ -30,7 +30,9 @@ export function RunDiscoveriesModal({ visible, events = [], breedCount = 0, coat
             renderItem={({ item }) => <RunDiscoveryCard event={item} onImagePress={() => setPreview(item)} />}
             keyExtractor={(item, index) => String(item.id || `${item.type}-${index}`)}
             ItemSeparatorComponent={() => <View style={quizStyles.gameOverUnlockSeparator} />}
-            initialNumToRender={8}
+            initialNumToRender={events.length}
+            maxToRenderPerBatch={Math.max(1, events.length)}
+            removeClippedSubviews={false}
           />
           <Pressable
             accessibilityRole="button"
@@ -116,6 +118,9 @@ export function RunDiscoveryCard({ event, entryAnim, onImagePress }) {
         <ThemedText numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.72} style={quizStyles.gameOverUnlockName}>
           {event.name}
         </ThemedText>
+        {isBreed && event.coatName ? (
+          <ThemedText style={quizStyles.gameOverUnlockCoat}>{event.coatName}</ThemedText>
+        ) : null}
       </View>
       {isBreed ? (
         <View pointerEvents="none" style={quizStyles.gameOverBreedSparkles}>

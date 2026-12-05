@@ -138,6 +138,7 @@ function harness({ reduceMotion = false, animationLag = 0 } = {}) {
       assert.equal(h.animations.length, starts, 'A streak pop does not restart on unrelated renders');
       assert.equal(h.curves.filter(c => c.inputRange[1] === 30 && c.outputRange[0] === 0 && c.outputRange[1] === 0 && c.outputRange.at(-1) === 0).length, 2, 'Both native opacity timelines hold at zero until the shared 30ms cue');
       assert.equal(badge.props.compact, undefined);
+      assert.equal(badge.props.withShadow, false, 'The fading streak must not leave a separately elevated shadow');
       assert.equal(points.props.position.top, 82, 'Streak badge uses the stable mascot region above the question');
       let finished = false;
       const done = h.control.current.whenFinished(id).then(() => { finished = true; });
@@ -148,7 +149,9 @@ function harness({ reduceMotion = false, animationLag = 0 } = {}) {
       assert(nodes(h.render()).some(n => n.type === 'StreakBadge'), 'Badge remains until its own 1520ms lifetime');
       h.tick(360);
       assert(!nodes(h.render()).some(n => n.type === 'StreakBadge'));
+      assert.equal(points.props.position.layerOpacity.value, 0, 'Natural completion hides the parent before native child nodes detach');
       h.render(); h.tick(1000); assert.equal(h.sounds.length, 1);
+      assert.equal(points.props.position.layerOpacity.value, 0, 'The completed layer never becomes visible again');
     } else { h.tick(2000); assert.deepEqual(h.sounds, []); }
   }
   const stable = harness();

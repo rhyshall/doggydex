@@ -1,3 +1,4 @@
+import { renderRouteTransition } from '@/components/route-transition';
 import { TrainerPathProvider } from '@/components/trainer-path-provider';
 import { QuizSyncRecovery } from '@/components/quiz-sync-feedback';
 import { SplashProvider } from '@/components/splash-transition';
@@ -24,6 +25,7 @@ export const unstable_settings = {
 };
 
 export default function RootLayout() {
+
   const colorScheme = useColorScheme();
   const verificationRequired = useEmailVerificationRequired();
 
@@ -50,26 +52,26 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={colorScheme === 'dark' ? darkTheme : lightTheme}>
       <SplashProvider><AccountDeletionGate><TrainerPathProvider><AppBackground style={styles.container}>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}>
+        <Stack screenLayout={renderRouteTransition} screenOptions={{ headerShown: false, animation: 'none', contentStyle: { backgroundColor: 'transparent' } }}>
           <Stack.Protected guard={false}><Stack.Screen name="welcome" /></Stack.Protected>
           <Stack.Protected guard={!verificationRequired}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: 'none' }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="doggydex" options={{ headerShown: false }} />
-          <Stack.Screen name="quiz" options={{ headerShown: false, animation: 'fade' }} />
-          <Stack.Screen name="endgame" options={{ headerShown: false, animation: 'fade', gestureEnabled: false }} />
-          <Stack.Screen name="leaderboards" options={{ headerShown: false, animation: 'fade' }} />
-          <Stack.Screen name="profile" options={{ headerShown: false, animation: 'fade' }} />
-          <Stack.Screen name="trainer-collection" options={{ headerShown: false, animation: 'fade' }} />
-          <Stack.Screen name="account" options={{ headerShown: false, animation: 'fade' }} />
-          <Stack.Screen name="settings" options={{ headerShown: false, animation: 'fade' }} />
-          <Stack.Screen name="about" options={{ headerShown: false, animation: 'fade' }} />
-          <Stack.Screen name="privacy-policy" options={{ headerShown: false, animation: 'fade' }} />
-          <Stack.Screen name="help" options={{ headerShown: false, animation: 'fade' }} />
-          <Stack.Screen name="login" options={{ headerShown: false, animation: 'none' }} />
-          <Stack.Screen name="signup" options={{ headerShown: false, animation: 'none' }} />
-          <Stack.Screen name="oauthredirect" options={{ headerShown: false, animation: 'none' }} />
-          <Stack.Screen name="first-discovery" options={{ headerShown: false, animation: 'fade', gestureEnabled: false }} />
-          <Stack.Screen name="username-setup" options={{ headerShown: false, animation: 'none' }} />
+          <Stack.Screen name="quiz" options={{ headerShown: false }} />
+          <Stack.Screen name="endgame" options={{ headerShown: false, gestureEnabled: false }} />
+          <Stack.Screen name="leaderboards" options={{ headerShown: false }} />
+          <Stack.Screen name="profile" options={{ headerShown: false }} />
+          <Stack.Screen name="trainer-collection" options={{ headerShown: false }} />
+          <Stack.Screen name="account" options={{ headerShown: false }} />
+          <Stack.Screen name="settings" options={{ headerShown: false }} />
+          <Stack.Screen name="about" options={{ headerShown: false }} />
+          <Stack.Screen name="privacy-policy" options={{ headerShown: false }} />
+          <Stack.Screen name="help" options={{ headerShown: false }} />
+          <Stack.Screen name="login" options={{ headerShown: false }} />
+          <Stack.Screen name="signup" options={{ headerShown: false }} />
+          <Stack.Screen name="oauthredirect" options={{ headerShown: false }} />
+          <Stack.Screen name="first-discovery" options={{ headerShown: false, gestureEnabled: false }} />
+          <Stack.Screen name="username-setup" options={{ headerShown: false }} />
           <Stack.Screen
             name="modal"
             options={{
@@ -79,7 +81,7 @@ export default function RootLayout() {
             }}
           />
         </Stack.Protected>
-          <Stack.Screen name="verify-email" options={{ headerShown: false, animation: 'none', gestureEnabled: false }} />
+          <Stack.Screen name="verify-email" options={{ headerShown: false, gestureEnabled: false }} />
         </Stack>
         <FirstDiscoveryResume verificationRequired={verificationRequired} />
         <EndgameResume verificationRequired={verificationRequired} />

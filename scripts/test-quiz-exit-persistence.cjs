@@ -34,7 +34,7 @@ vm.runInContext(fs.readFileSync('lib/quiz-sync-queue.js', 'utf8').replace('expor
     setReplayError: value => { resultError = value; }, showGameOver: false, guidedMountedRef: { current: true },
     auth: { currentUser: { uid: 'player' } }, quizSync: { flushPersistence: () => new Promise((yes, no) => { resolveSave = yes; rejectSave = no; }) },
     answerSequence: { current: { cancel: () => { cancelled++; } } }, timeoutCleanupRef: { current() {} }, streakSessionRef: { current: 0 },
-    setShowTimesUp() {}, setShowExitConfirm: value => { if (value) confirmations++; }, router: { replace: path => { assert.equal(path, '/'); navigated++; } },
+    setShowTimesUp() { assert.fail('Do not remove timeout content before the route transition'); }, setShowExitConfirm: value => { assert.notEqual(value, false, 'Keep the quit dialog mounted through navigation'); if (value) confirmations++; }, router: { replace: path => { assert.equal(path, '/'); navigated++; } },
   };
   const run = vm.runInNewContext(handler + '\ngoHomeWithSpinner;', bindings);
   const first = run(); await run(); assert.equal(navigated, 0); assert.equal(cancelled, 0);
@@ -57,5 +57,9 @@ vm.runInContext(fs.readFileSync('lib/quiz-sync-queue.js', 'utf8').replace('expor
   assert.equal(navigated, 2, 'A stale account cannot navigate after saving');
   assert.equal((source.match(/>Main Menu<\/ThemedText>/g) || []).length, 2);
   assert(!source.includes('viewDoggyDexRewards'));
+  assert(!/<SplashTransition overlay message="Returning home/.test(source), 'Returning to a ready home must not flash loading artwork');
+  assert.equal((source.match(/accessibilityLabel="Returning home"/g) || []).length, 2, 'Both layouts block repeated interactions without changing the outgoing screen');
+  const home = fs.readFileSync('app/(tabs)/index.jsx', 'utf8');
+  assert(home.includes('return () => { homeFocusedRef.current = false; setIsHomeFocused(false); setIsLaunchingQuiz(false); };'), 'Blur clears the launch cover before Home can regain focus');
   console.log('PASS: exit awaits local persistence, offline sync survives, storage failure blocks navigation, retry and duplicate exit protection.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

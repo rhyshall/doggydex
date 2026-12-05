@@ -13,6 +13,13 @@ let reducedMotion = false;
 let viewport = { height: 844, width: 390 };
 let insets = { bottom: 34, left: 0, right: 0 };
 const animations = [];
+let nextFrame = 0;
+const frames = new Map();
+const paint = async () => React.act(async () => {
+  const pending = [...frames.values()];
+  frames.clear();
+  pending.forEach(callback => callback());
+});
 let imageMounts = 0, dotStarts = 0;
 const navigationContext = React.createContext(null);
 const block = ({ children, style }) => {
@@ -25,6 +32,8 @@ const block = ({ children, style }) => {
 };
 const context = vm.createContext({
   React, ...React, require: () => 'splash.png',
+  requestAnimationFrame: callback => { frames.set(++nextFrame, callback); return nextFrame; },
+  cancelAnimationFrame: id => frames.delete(id),
   NavigationContext: navigationContext,
   useReducedMotion: () => reducedMotion,
   useSafeAreaInsets: () => insets,
@@ -108,6 +117,16 @@ const fade = () => animations.findLast(a => a.options.toValue === 0 && [220, 0].
   assert.equal(imageMounts, 1); assert.equal(dotStarts, 1, 'Caption handoffs must not restart dot animation');
   await React.act(async () => sharedRoot.render(h(context.SplashProvider, null, h('div', null, 'Ready'))));
   assert.equal(document.querySelector('[data-splash-artwork]'), artwork, 'Keep the decoded artwork mounted between loading sessions');
+  const beforeHandoff = animations.length;
+  await paint();
+  await React.act(async () => stage('home', 'Loading your collection…'));
+  await paint();
+  assert(!animations.slice(beforeHandoff).some(a => a.options.toValue === 0 && a.options.duration === 220), 'A destination request arriving after the outgoing route unmounts must cancel the reveal before it starts');
+  assert.equal(dotStarts, 1, 'A delayed route handoff keeps dots running continuously');
+  await React.act(async () => sharedRoot.render(h(context.SplashProvider, null, h('div', null, 'Ready'))));
+  await paint();
+  await paint();
+  await React.act(async () => fade().callback({ finished: true }));
   let focused = true;
   const listeners = {};
   const navigation = { isFocused: () => focused, addListener: (event, callback) => { listeners[event] = callback; return () => { delete listeners[event]; }; } };
@@ -116,8 +135,12 @@ const fade = () => animations.findLast(a => a.options.toValue === 0 && [220, 0].
   focused = false;
   const beforeBlur = animations.length;
   await React.act(async () => listeners.blur());
+  assert(!animations.slice(beforeBlur).some(a => a.options.toValue === 0), 'Blur does not reveal an intermediate route frame');
+  await paint();
+  await paint();
   assert(animations.slice(beforeBlur).some(a => a.options.toValue === 0), 'Offscreen routes release their loading request');
   assert.equal(imageMounts, 1); assert.equal(dotStarts, 2, 'Dots resume only for a new loading session, not for caption changes');
   await React.act(async () => sharedRoot.unmount());
+  assert.equal(frames.size, 0, 'Unmount cancels pending handoff frames');
   console.log('Branded loading: ready-state reveal, interrupted fade, cleanup and reduced motion passed.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

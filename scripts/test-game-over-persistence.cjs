@@ -5,8 +5,7 @@ const source = fs.readFileSync('app/quiz.js', 'utf8');
 assert(source.includes('useState({ startTotalXP: null, endTotalXP: null })'), 'Unknown progress must not become Level 1 / zero XP');
 assert(source.includes('startTotalXP: savedUserData.totalXP, endTotalXP: savedUserData.totalXP'), 'Loaded trainer XP seeds pending results');
 assert(source.includes('score > 0 && Number.isFinite(xpEndTotal)'), 'Unknown trainer XP is not rendered as zero');
-assert.equal((source.match(/resultSaveState === 'error' \? 'Retry Sync'/g) || []).length, 2, 'Both modal layouts expose retry after failure');
-assert.equal((source.match(/disabled=\{!\['saved', 'error'\].includes\(resultSaveState\)\}/g) || []).length, 2, 'Retry is enabled in both layouts');
+assert.equal((source.match(/resultSaveState === 'error' \? <Pressable accessibilityRole="button" onPress=\{\(\) => setResultSaveAttempt\(n => n \+ 1\)\}/g) || []).length, 2, 'Both modal layouts expose an enabled sync retry after failure');
 const confirmation = source.slice(source.indexOf('  const finalizedRunRef ='), source.indexOf('  const finishGameOverRewardFlow ='));
 const effect = source.slice(source.indexOf('  // Show game over modal when lives reach zero'), source.indexOf('  // Animate high score fade-in'));
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; };
@@ -37,6 +36,10 @@ function harness() {
   for (const name of (effect + confirmation).matchAll(/\bset([A-Z]\w*)\(/g)) bindings[`set${name[1]}`] = value => { states[name[1]] = value; };
   let calls = 0, duplicateFinishes = 0;
   Object.assign(bindings, {
+    finishQuizMusic() {},
+    useState: initial => [initial, value => { states.AdRewardsSettledRun = value; }],
+    quizPersonalBest: require('../lib/quiz-personal-best').quizPersonalBest,
+    replayInFlightRef: { current: false }, replayStarting: false,
     modern: true, guided: false, gameOverSummaryFinished: false, quizRunId: 'run', authState: { user: { uid: 'player' } },
     syncState: { receipts: [], error: null }, finishingRunRef: { current: null }, activeQuizRunRef: { current: 'run' }, guidedMountedRef: { current: true },
     trainerFlow: { celebrateLegendary: async () => true }, router: {}, showTierUnlocks: async () => true,
@@ -47,7 +50,7 @@ function harness() {
     resultSaveRunRef: { current: -1 }, gameOverSoundPlayedRef: { current: false }, dailyQuizBonusHandledRef: { current: false },
     gameOverSequenceTimeoutsRef: { current: [] }, gameOverScoreCounterRef: { current: null }, gameOverScoreListenerRef: { current: null },
     auth: { currentUser: { uid: 'player' } }, SFX: {}, HAPTIC: {}, playSoundEffect() {}, triggerHaptic() {},
-    RNAnimated: { Value, parallel: () => ({ start() {} }), timing: () => ({ start() {} }) }, GAME_OVER_REWARD_EASING: null,
+    RNAnimated: { Value, parallel: () => ({ start() {} }), timing: () => ({ start() {} }) }, GAME_OVER_REWARD_EASING: null, RNEasing: { bezier: () => null },
     setTimeout: fn => { timers.push(fn); return timers.length; }, useEffect: fn => fn(),
     withPersistenceDeadline: fn => fn(),
     awardDailyQuizCompletion: () => { calls++; return daily.promise; },
@@ -76,7 +79,7 @@ function harness() {
   assert.equal(h.states.ResultSaveState, 'saved'); assert.equal(h.states.HighScore, 8);
   assert.equal(h.states.IsNewHighScore, true);
   h.context.syncState.receipts[0].reward.highScore = 99;
-  h.confirm(); await settle(); assert.equal(h.states.HighScore, 8, 'A confirmed result is consumed once');
+  h.confirm(); await settle(); assert.equal(h.states.HighScore, 99, 'The displayed personal best follows the latest confirmed receipt');
   const failed = harness(); failed.run(); failed.paint(); failed.daily.reject(Error('disk full')); await settle();
   assert.equal(failed.states.ResultSaveState, 'error'); assert.equal(failed.states.ShowGameOver, true);
   failed.context.resultSaveAttempt++;

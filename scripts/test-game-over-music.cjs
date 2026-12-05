@@ -86,7 +86,7 @@ function harness() {
   const replay = rapid.ctx.startQuizMusic();
   await Promise.all([home, replay]); rapid.tick(2000);
   assert.equal(rapid.quiz.mixGain, 1); assert.equal(rapid.lobby.volume, 0);
-  assert(Math.abs(rapid.quiz.volume - rapid.run('MUSIC_VOLUME * QUIZ_MUSIC_TRIM')) < 1e-10, 'Rapid replay restores normal volume even after an interrupted duck');
+  assert(Math.abs(rapid.quiz.volume - rapid.run('MUSIC_VOLUME * MUSIC_BALANCE * QUIZ_MUSIC_TRIM')) < 1e-10, 'Rapid replay restores normal volume even after an interrupted duck');
   rapid.ctx.finishQuizMusic();
   const staleReplay = rapid.ctx.startQuizMusic();
   rapid.ctx.finishQuizMusic();
@@ -118,7 +118,7 @@ function harness() {
   await rewards.ctx.playSoundEffect('breedComplete');
   rewards.run('setRegisteredMusicVolume(0.1)');
   rewards.effects[2].onStatus({ didJustFinish: true });
-  assert.equal(rewards.quiz.volume, 0.1 * 1.05, 'Respect other active music ducking after completion');
+  assert.equal(rewards.quiz.volume, 0.1 * 0.85 * 1.05, 'Respect other active music ducking after completion');
   const overlap = harness();
   await overlap.ctx.playSoundEffect('discovery');
   await overlap.ctx.playSoundEffect('breedComplete');

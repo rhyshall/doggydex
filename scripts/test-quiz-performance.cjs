@@ -48,7 +48,7 @@ async function main() {
   const errors = [], onError = (...args) => errors.push(args);
   const root = createRoot(document.getElementById('root'));
   const render = (tick, wrong = false, attempt = 0) => React.act(async () => root.render(h('div', null,
-    h('span', null, tick), ...choices.map(choice => h(Photo, { key: choice.id, choice, onError, wrong: wrong && choice.id === 3, attempt: choice.id === 3 ? attempt : 0 })),
+    h('span', null, tick), ...choices.map((choice, slot) => h(Photo, { key: slot, choice, onError, wrong: wrong && choice.id === 3, attempt: choice.id === 3 ? attempt : 0 })),
   )));
   await render(30);
   for (let tick = 29; tick >= 0; tick--) await render(tick);
@@ -56,6 +56,13 @@ async function main() {
   await render(0, true); assert.equal(renders, 5); assert.equal(lastProps.blurRadius, 7);
   await render(0, true, 1); assert.equal(renders, 6); assert.equal(lastProps.source.uri, 'retry-3');
   lastProps.onError({ error: 'decode' }); assert.equal(errors[0][0], choices[3]); assert.equal(errors[0][1], 1);
+  const imageHosts = [...document.querySelectorAll('img')];
+  choices.splice(0, 4, ...choices.map((choice, slot) => ({ id: `next-${slot}`, preloadedSource: { decoded: slot } })));
+  await render(30);
+  assert.equal(renders, 10, 'Each slot receives its next decoded photo exactly once');
+  assert.deepEqual([...document.querySelectorAll('img')], imageHosts, 'Question swaps preserve all four image hosts');
+  assert.equal(lastProps.source, choices[3].preloadedSource);
+  assert.equal((source.match(/key=\{idx\}/g) || []).length >= 2, true, 'Native and web grids preserve slot identity');
   await React.act(async () => root.unmount());
 
   let callback, updates = 0, initialized = 0, cleanup;

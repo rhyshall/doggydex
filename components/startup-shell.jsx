@@ -42,7 +42,8 @@ export function StartupShell({ children }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#FFF6E8' },
+  // Match the native splash while child screens and their images become ready.
+  screen: { flex: 1, backgroundColor: '#160800' },
   error: { flex: 1, justifyContent: 'center', padding: 28, gap: 20, backgroundColor: '#FFF6E8' },
   title: { fontSize: 24, color: '#2F251F', fontWeight: '700' },
   message: { fontSize: 16, lineHeight: 24, color: '#604D3E' },

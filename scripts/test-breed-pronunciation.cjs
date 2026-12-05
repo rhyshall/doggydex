@@ -43,7 +43,8 @@ const settle = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(
   assert.equal(calls.at(-1).text, 'Beagle', 'Other breeds keep their original TTS input');
   const playbackEvents = [];
   await player.speak('bouvier_des_flandres', 'Bouvier des Flandres');
-  assert.equal(calls.at(-1).text, 'Boo-vee-ay day Flahn-druh', 'Bouvier des Flandres uses its centralized pronunciation correction');
+  assert.equal(calls.at(-1).text, 'Bouvier des Flandres', 'Use French orthography rather than an English respelling');
+  assert.equal(calls.at(-1).options.language, 'fr-FR');
   await player.speak('dachshund', 'Dachshund');
   assert.equal(calls.at(-1).text, 'Daks-hund', 'Dachshund uses its central correction without changing its display name');
   await player.speak('poodle', 'Poodle', undefined, { onStart: () => playbackEvents.push('start'), onFinish: () => playbackEvents.push('finish') });
@@ -60,6 +61,7 @@ const settle = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(
   await fallback.speak('pug', 'Pug', () => failures++);
   assert.equal(failures, 1);
   assert.equal(require('../data/breed-phonetics.json').briard, 'bree-AR');
+  assert.equal(require('../data/breed-phonetics.json').barbet, 'bar-BEH');
   const voiceCases = [
     { voices: [{ language: 'en-US', identifier: 'english', quality: 'Enhanced' },
       { language: 'fr-CA', identifier: 'canadian', quality: 'Enhanced' },
@@ -82,11 +84,24 @@ const settle = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(
     assert.equal(frenchCalls.at(-1).text, 'Briard', 'Send the French word, never display phonetics');
     assert.equal(frenchCalls.at(-1).options.language, entry.language);
     assert.equal(frenchCalls.at(-1).options.voice, entry.voice, 'Never force an English voice for Briard');
+    for (const [id, text] of Object.entries({ barbet: 'Barbet', bichon_frise: 'Bichon frisé', papillon: 'Papillon',
+      basset_fauve_de_bretagne: 'Basset fauve de Bretagne', dogue_de_bordeaux: 'Dogue de Bordeaux',
+      griffon_nivernais: 'Griffon nivernais', bouvier_des_flandres: 'Bouvier des Flandres' })) {
+      await frenchPlayer.speak(id, 'Catalog display name');
+      assert.equal(frenchCalls.at(-1).text, text);
+      assert.equal(frenchCalls.at(-1).options.language, entry.language, id);
+      assert.equal(frenchCalls.at(-1).options.voice, entry.voice, id);
+    }
     await frenchPlayer.speak('coton_de_tulear', 'Coton de Tulear');
     assert.equal(frenchCalls.at(-2), 'stop');
     assert.equal(frenchCalls.at(-1).text, 'Coton de Tuléar', 'Coton uses accented French speech input');
     assert.equal(frenchCalls.at(-1).options.language, entry.language);
     assert.equal(frenchCalls.at(-1).options.voice, entry.voice, 'Coton uses the French voice path, including enumeration fallback');
+    for (const name of ['French Bulldog', 'Blue Picardy Spaniel', 'Brittany', 'Basset Hound', 'Bloodhound', 'Great Pyrenees']) {
+      await frenchPlayer.speak(name.toLowerCase().replaceAll(' ', '_'), name);
+      assert.equal(frenchCalls.at(-1).text, name, 'English catalog names remain unchanged');
+      assert.equal(frenchCalls.at(-1).options.language, 'en-US');
+    }
     await frenchPlayer.speak('beagle', 'Beagle');
     assert.equal(frenchCalls.at(-1).text, 'Beagle');
     assert.equal(frenchCalls.at(-1).options.language, 'en-US', 'French selection is scoped to Briard');

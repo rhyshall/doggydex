@@ -62,6 +62,7 @@ app-example
 /services/
 /reports/
 /hosting/
+/store-assets/
 /docs/
 /.firebase/
 /.aws/

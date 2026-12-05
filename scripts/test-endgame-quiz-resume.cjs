@@ -39,6 +39,7 @@ const root = createRoot(document.getElementById('root'));
   });
   let claims = 0;
   const routeContext = vm.createContext({ React, ...React, router,
+    SplashTransition: () => React.createElement('div', null, 'Preparing your celebration'),
     useRouter: () => router, useLocalSearchParams: () => ({ resumeQuiz: '1' }), useIsFocused: () => true,
     useReducedMotion: () => true, auth: context.auth,
     claimNextEndgameCelebration: async () => { claims++; return { kind: 'doggydexComplete' }; },

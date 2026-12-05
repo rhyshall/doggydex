@@ -14,6 +14,7 @@ for (const didCompleteBreed of [false, true]) {
   assert.equal(event.imageSource, 'default.jpg', 'New breed shows the coat actually awarded, including older server receipts');
   assert.equal(String(event.coatId), '1', 'Image and awarded coat identity agree');
   assert.equal(event.id, 'answer-1:0');
+  assert.equal(event.coatName, 'Black & White', 'Secondary coat name matches the awarded image, not the answered coat');
 }
 const [coat] = context.confirmedQuizEvents({ ...receipt, reward: { isNewBreed: false, newlyUnlockedCoats: ['1'] } }, variants);
 assert.equal(coat.imageSource, 'default.jpg', 'Coat-only rewards still show the awarded coat');

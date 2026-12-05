@@ -510,7 +510,7 @@ export const quizStyles = StyleSheet.create({
   gameOverRewardFlow: {
     width: '100%',
     gap: 8,
-    marginTop: -4,
+    marginTop: 0,
     marginBottom: 4,
   },
   gameOverResultsScroll: {
@@ -566,14 +566,7 @@ export const quizStyles = StyleSheet.create({
     lineHeight: 19,
     fontWeight: '900',
   },
-  gameOverXpTotals: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'flex-end',
-    flexWrap: 'wrap',
-    gap: 6,
-    flexShrink: 1,
-  },
+  gameOverXpTotals: { gap: 3, flexShrink: 1 },
   gameOverXpTotal: {
     color: DoggyDexTheme.colors.textSecondary,
     fontSize: 11,
@@ -719,6 +712,12 @@ export const quizStyles = StyleSheet.create({
     right: 8,
     top: 7,
   },
+  gameOverUnlockCoat: {
+    color: DoggyDexTheme.colors.textSecondary,
+    fontSize: 12,
+    lineHeight: 17,
+    marginTop: 2,
+  },
   gameOverUnlockName: {
     color: DoggyDexTheme.colors.text,
     fontSize: 13,
@@ -847,7 +846,7 @@ export const quizStyles = StyleSheet.create({
   },
   gameOverMoreButton: {
     alignSelf: 'center',
-    minHeight: 32,
+    minHeight: 44,
     borderRadius: 999,
     borderWidth: 1,
     borderColor: DoggyDexTheme.colors.gold,
@@ -855,9 +854,9 @@ export const quizStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 3,
-    paddingVertical: 5,
-    paddingHorizontal: 11,
+    gap: 6,
+    paddingVertical: 9,
+    paddingHorizontal: 16,
     marginTop: -1,
   },
   gameOverMoreButtonPressed: {
@@ -866,8 +865,8 @@ export const quizStyles = StyleSheet.create({
   },
   gameOverMoreText: {
     color: DoggyDexTheme.colors.textSecondary,
-    fontSize: 11,
-    lineHeight: 14,
+    fontSize: 13,
+    lineHeight: 18,
     fontWeight: '900',
   },
   gameOverDoggyDexButton: {

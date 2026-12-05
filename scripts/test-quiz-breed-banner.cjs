@@ -22,5 +22,5 @@ assert.equal(full.isNewBreed, false); assert.equal(full.didCompleteBreed, true);
 assert.deepEqual(sounds, ['complete']); assert.equal(finished, 2);
 const notification = fs.readFileSync('components/coat-discovery-notification.jsx', 'utf8');
 assert(notification.includes('starterBonus ? SFX.STARTER_BONUS : SFX.COAT_UNLOCK'));
-assert(fs.readFileSync('components/mystery-friends.jsx', 'utf8').includes('playSoundEffect(SFX.DISCOVERY)'));
-console.log('PASS: quiz breed banner, exact photo, deferred completion, completion reward and unchanged Wildcard discovery sound.');
+assert(fs.readFileSync('components/mystery-friends.jsx', 'utf8').includes('playSoundEffect(SFX.DISCOVERY, { wildcard })'));
+console.log('PASS: quiz breed banner, exact photo, deferred completion, completion reward and Wildcard-specific discovery sound.');

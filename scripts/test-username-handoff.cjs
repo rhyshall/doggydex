@@ -46,6 +46,7 @@ class Value {
   interpolate({ outputRange }) { return { value: outputRange[this.value ? 1 : 0] }; }
 }
 const common = {
+  ...vm.runInNewContext(fs.readFileSync('lib/username-validation.js', 'utf8').replace(/export /g, '') + '\n({ getUsernameValidationError, INVALID_USERNAME_ERROR_CODE })'),
   React, ...React, console, auth, router, setTimeout, clearTimeout,
   require: path => path, DoggyDexTheme: { colors: {}, shadow: {} },
   View, ThemedView: View, KeyboardAvoidingView: View, ScrollView: KeyboardScroll,
@@ -151,6 +152,11 @@ async function run() {
   assert.equal(flatten(scrollProps.contentContainerStyle).minHeight, restingContent.minHeight, 'Closing restores the resting layout');
   assert(scrollResets > 0, 'Closing resets the temporary scroll position');
   await React.act(async () => keyboardListeners.get(keyboardShowEvent)({}));
+  for (const name of ['sexy bitch', 'b1tch', 'retarded', 'horny', 'skankretard', 'anal', 'swastika', 'White supremacist', 'b.i.t.c.h', 'bi\u200btch']) {
+    await React.act(async () => common.changeUsername(name));
+    assert.match(document.body.textContent, /This username contains inappropriate language\. Please choose another\./, name);
+  }
+  assert(document.querySelector('button').disabled, 'Inappropriate names cannot continue');
   await React.act(async () => common.changeUsername('GoldenPup'));
   await React.act(async () => new Promise(resolve => setTimeout(resolve, 280)));
   await React.act(async () => document.querySelector('button').click());
@@ -181,7 +187,8 @@ async function run() {
   await frame(); await frame();
   assert(!document.querySelector('input').disabled);
   await React.act(async () => { auth.currentUser = null; for (const callback of authListeners) await callback(null); });
-  assert.equal(routes.at(-1), '/doggydex', 'Sign-out still redirects');
+  assert.equal(routes.at(-1), '/quiz?mode=tutorial', 'Sign-out leaves navigation to the root guard without another route dispatch');
+  assert(document.querySelector('input').disabled, 'Signed-out form cannot submit a username');
   await React.act(async () => root.unmount());
   assert.equal(frames.size, 0, 'Readiness frames are cancelled on unmount');
   dom.window.close();

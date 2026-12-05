@@ -11,6 +11,7 @@
       "com.googleusercontent.apps.754250921036-8itvk3f4dg83vcoi2o3t1j4dld07ma08"
     ],
     "userInterfaceStyle": "automatic",
+    "backgroundColor": "#160800",
     "ios": {
       "supportsTablet": true
     },
@@ -35,6 +36,7 @@
       "./plugins/with-ad-data-processing",
       "./plugins/with-launcher-icon-framing",
       "expo-router",
+      "expo-system-ui",
       [
         "expo-splash-screen",
         {

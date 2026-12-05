@@ -4,6 +4,7 @@ import { PlayerWelcome } from '@/components/player-onboarding';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { auth } from '@/lib/firebase-services';
+import { getUsernameValidationError, INVALID_USERNAME_ERROR_CODE } from '@/lib/username-validation';
 import { loadTrainerPathCatalog } from '@/lib/trainer-path-store';
 import { requiresEmailVerification } from '@/lib/email-verification';
 import {
@@ -55,18 +56,18 @@ function normalizeUsername(value) {
 
 function sanitizeUsernameInput(value) {
   return String(value || '')
-    .replace(/[^a-zA-Z0-9_-]/g, '')
+    .trim()
     .slice(0, USERNAME_MAX_LENGTH);
 }
 
 function sanitizeUsernameDraft(value) {
   return String(value || '')
-    .replace(/[^a-zA-Z0-9_ -]/g, '')
     .slice(0, USERNAME_MAX_LENGTH);
 }
 
 function getUsernameSaveErrorMessage(saveError) {
   const code = saveError?.code;
+  if (code === INVALID_USERNAME_ERROR_CODE) return saveError.message;
   const message =
     typeof saveError?.message === 'string'
       ? saveError.message.toLowerCase()
@@ -275,8 +276,10 @@ export default function UsernameSetupScreen({ preparedUserId = null, interactive
 
   const normalizedUsername = normalizeUsername(sanitizeUsernameInput(username));
   const usernameHasSpaces = /\s/.test(username);
+  const usernameValidationError = getUsernameValidationError(username);
   const isValidUsername =
     !usernameHasSpaces &&
+    !usernameValidationError &&
     hasUsername(normalizedUsername) &&
     normalizedUsername.length >= USERNAME_MIN_LENGTH;
 
@@ -339,6 +342,11 @@ export default function UsernameSetupScreen({ preparedUserId = null, interactive
 
   async function handleSaveUsername() {
     setErrorMessage(null);
+    const validationError = getUsernameValidationError(username);
+    if (validationError) {
+      setErrorMessage(validationError);
+      return;
+    }
 
     const currentUser = auth.currentUser;
 
@@ -543,7 +551,7 @@ export default function UsernameSetupScreen({ preparedUserId = null, interactive
                     styles.usernameStatusWarning,
                   ]}
                 >
-                  ⚠️ 3–25 characters
+                  {usernameValidationError}
                 </ThemedText>
               ) : null}
 

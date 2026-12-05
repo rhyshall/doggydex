@@ -7,12 +7,13 @@ const code = babel.transformSync(fs.readFileSync('components/account-access-gate
     ImportDeclaration(p) { p.remove(); }, ExportNamedDeclaration(p) { p.replaceWith(p.node.declaration); },
   } })],
 }).code;
-function harness(initial, emailRequired = false) {
+function harness(initial, emailRequired = false, reducedMotion = false) {
   let age = initial, observer, cursor = 0, pending = [], mounted = 0, failure = false;
   const slots = [], writes = [];
   const auth = { currentUser: initial.uid ? { uid: initial.uid } : null };
   const Stack = { Screen: 'Screen', Protected: 'Protected' };
   const context = vm.createContext({
+    useReducedMotion: () => reducedMotion, renderRouteTransition: () => null,
     React: { createElement: (type, props, ...children) => ({ type, props: props || {}, children }) },
     useState: initial => { const i = cursor++; if (!(i in slots)) slots[i] = typeof initial === 'function' ? initial() : initial; return [slots[i], value => { slots[i] = typeof value === 'function' ? value(slots[i]) : value; }]; },
     useEffect: (effect, deps) => { const i = cursor++; if (!slots[i] || deps.some((d, n) => d !== slots[i].deps[n])) { slots[i]?.cleanup?.(); slots[i] = { deps }; pending.push(() => { slots[i].cleanup = effect(); }); } },
@@ -40,6 +41,7 @@ function harness(initial, emailRequired = false) {
   const authTree = signedOutTree.children[0];
   assert.equal(authTree.type, signedOut.Stack);
   assert.equal(authTree.props.screenOptions.contentStyle.backgroundColor, 'transparent');
+  assert.equal(harness({ status: 'signed-out' }, false, true).render().children[0].props.screenOptions.animation, 'none', 'Reduced motion disables route fades');
   assert.equal(authTree.children[1].props.guard, false, 'All gameplay routes unavailable before sign-in');
   await signedOut.settle(); assert.equal(signedOut.writes.length, 0);
   const restored = harness({ status: 'ask', uid: 'returning' });
@@ -55,7 +57,7 @@ function harness(initial, emailRequired = false) {
   h.change({ status: 'signed-out' });
   const signedOutAgain = h.render().children[0];
   assert.equal(signedOutAgain.props.initialRouteName, 'welcome', 'Sign-out opens the public chooser');
-  assert.equal(signedOutAgain.props.screenOptions.animation, 'none', 'Chooser cannot slide behind the Google browser handoff');
+  assert.equal(signedOutAgain.props.screenOptions.animation, 'none', 'Chooser stays visible through the Google browser handoff');
   assert.equal(signedOutAgain.children[0].children[0].props.name, 'welcome', 'Chooser is the first available route');
   assert.equal(signedOutAgain.children[1].props.guard, false, 'Sign-out removes every authenticated history entry');
   assert(signedOutAgain.children[0].children.some(screen => screen.props.name === 'login'));

@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('app/quiz.js', 'utf8');
-const end = source.indexOf('    const { choices, targetIndex } = activeQuestion');
+const end = source.indexOf('    const notHereTour =');
 const start = source.lastIndexOf('    useEffect(() => {', end);
 const effect = source.slice(start, end);
 async function run(cancel = false, fail = false) {

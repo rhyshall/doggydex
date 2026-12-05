@@ -16,6 +16,7 @@ function harness(reward = {}, networkDelay = 0) {
   const value = () => ({ setValue() {}, stopAnimation() {} });
   const dog = { id: 'a', breed: 'Beagle', breedId: 'beagle' };
   const ctx = vm.createContext({
+    notHereQuestionLoading: false, notHereTour: { active: false }, notHereUnlockQuestion: { current: { remaining: 0 } },
     ...require('../lib/quiz-exploration'),
     console, Date: { now: () => now }, setTimeout: later, clearTimeout: id => timers.delete(id),
     modern: false, quizRunId: 'run', quizSync: { enqueue: async () => { writes++; } },
@@ -26,7 +27,7 @@ function harness(reward = {}, networkDelay = 0) {
     progressionReward: null, rankPopupActive: false, tierCelebration: null, feedbackLevel: null, showExitConfirm: false, showGameOver: false, showTimesUp: false,
     answerSaveAttemptRef: { current: false }, progressionRewardLockRef: { current: null }, answerBusyRef: { current: false }, answerGuardRef: { current: {} }, streakRef: { current: 0 }, streakSessionRef: { current: 0 },
     score: 0, bestStreak: 0, questionIndex: 0, timerPaused: false, pendingNext: false,
-    pendingConsumedRef: { current: false }, preparedNextQuestionRef: { current: null }, skipNextCardEntranceRef: { current: false },
+    pendingConsumedRef: { current: false }, preparedNextQuestionRef: { current: null }, skipNextCardEntranceRef: { current: false }, questionEntranceRef: { current: null },
     auth: { currentUser: { uid: 'player' } }, db: {}, doc: () => ({ id: `answer-${writes}` }), firestoreCollection() {},
     dismissTutorial() {}, requestTutorial() {}, getStreakBonusXP: require('../lib/progression-rules').getStreakBonusXP,
     SFX: { CORRECT: 'correct', STREAK: 'streak', WRONG: 'wrong', PAGE_TURN: 'page' }, HAPTIC: {}, triggerHaptic() {},
@@ -62,7 +63,7 @@ function harness(reward = {}, networkDelay = 0) {
       ctx.preparedNextQuestionRef.current = cachedQuestion; return cachedQuestion;
     },
     buildQuestion: () => { throw Error('Prepared question should be consumed exactly once'); },
-    resetAnswerStreak: () => { ctx.streakRef.current = 0; }, useCallback: fn => fn, useEffect: fn => fn(),
+    resetAnswerStreak: () => { ctx.streakRef.current = 0; }, useCallback: fn => fn, useEffect: fn => fn(), useLayoutEffect: fn => fn(),
   });
   for (const name of ['AnswerSaveRetry', 'PhotoRetry', 'CurrentStreak', 'Score', 'BestStreak', 'Selected', 'Transitioning', 'Timer', 'TimerPaused', 'WrongGuesses', 'Lives', 'QuestionIndex', 'NewUnlock', 'NewCoatActuallyUnlocked', 'WrongAnimatedCardId', 'HeartPulse', 'HeartPulseColor', 'PlayerProgressLevel', 'ActiveQuestion']) {
     const key = name[0].toLowerCase() + name.slice(1);

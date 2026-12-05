@@ -10,7 +10,13 @@ const { code } = babel.transformSync(source, { configFile: false, babelrc: false
 ] });
 let slots = [], cursor = 0, effects = [], routes = [], tierOptions;
 const element = (type, props, ...children) => ({ type, props: { ...props, children: children.flat(Infinity) } });
-const nodes = tree => !tree || typeof tree !== 'object' ? [] : [tree, ...(tree.props?.children || []).flatMap(nodes)];
+// Expand list slots only in this data/permissions test. Windowing is exercised
+// with real browser geometry and FlashList in test-dex-virtualization.cjs.
+const nodes = tree => !tree || typeof tree !== 'object' ? [] : [tree,
+  ...(tree.props?.children || []).flatMap(nodes),
+  ...nodes(tree.props?.ListHeaderComponent),
+  ...(tree.type === 'FlashList' ? tree.props.data.flatMap((item, index) => nodes(tree.props.renderItem({ item, index }))) : []),
+];
 const forbidden = () => { throw Error('Public collection invoked an owner read/write'); };
 const noop = () => {};
 const props = { publicCollection: { userId: 'other', profile: { username: 'Bandit', totalXP: 100 }, records: {
@@ -20,6 +26,9 @@ const context = vm.createContext({
   React: { createElement: element }, memo: fn => fn,
   ...require('../lib/personalized-progression'), ...require('../lib/progression-rules'),
   ...require('../lib/dex-tier-slots'), trainerPathConfig: require('../lib/trainer-path-rules').config,
+  ...require('../lib/dex-collection-controls'), ...require('../lib/dex-list-model'),
+  useTransition: () => [false, fn => fn()],
+  useDexListNavigation: () => ({ scrollToRow: noop, capture: noop, rememberView: noop, onCommitLayoutEffect: noop, cancel: noop }),
   breedProgressRanks: require('../data/breed-progress-ranks.json'), dogBreedsData: require('../data/dog-breeds.json'),
   isQuizBreedEligible: () => false,
   auth: { currentUser: { uid: 'self' } }, db: {}, storage: {}, onAuthStateChanged: forbidden, onSnapshot: forbidden,
@@ -42,7 +51,7 @@ const context = vm.createContext({
   requestAnimationFrame: () => 1, cancelAnimationFrame: noop, isSignInTransitionPending: () => false,
   playTouchSound: noop, playSoundEffect: noop, startLobbyMusic: noop, SFX: {}, DoggyDexTheme: { colors: {}, radii: {} },
   Platform: { select: o => o.android }, StyleSheet: { create: o => o }, Animated: { View: 'AnimatedView' },
-  ThemedView: 'View', View: 'View', Pressable: 'Button', ThemedText: 'Text', ScrollView: 'Scroll',
+  ThemedView: 'View', View: 'View', Pressable: 'Button', ThemedText: 'Text', ScrollView: 'Scroll', FlashList: 'FlashList',
   DoggyDexNavigation: 'Navigation', BlurView: 'Blur', MaterialIcons: 'Icon', DoggyDexHeader: 'Header', TrainerRankImage: 'Rank',
   FeatureTutorial: 'Tutorial', SplashTransition: 'Splash', Modal: 'Modal', GameIcon: 'Icon',
   Image: 'Image', BreedPronunciationHeading: 'PronunciationHeading',
@@ -90,6 +99,7 @@ for (const selectedTrainerPath of ['companion', 'sleuth', 'adventurer']) {
   assert.deepEqual(headings.map(n => n.props.tier.tierNumber), Array.from({ length: 16 }, (_, i) => i + 1), `${selectedTrainerPath}: every numbered tier has a real heading, even when locked`);
   const tierButtons = nodes(tree).filter(n => n.type?.name === 'DexSectionButton');
   assert.equal(tierButtons.length, 16);
-  assert(tierButtons.every(n => !n.props.disabled));
+  const rows = nodes(tree).find(n => n.type === 'FlashList').props.data;
+  assert(tierButtons.every(n => n.props.disabled === !rows.some(row => !row.breed.isLegendary && !row.breed.isWildcardSlot && row.tier?.tierNumber === n.props.label && !row.breed.isLocked)));
 }
 console.log('PASS: shared public Dex renders target coats, unknown cards and expansion; no owner reads/writes/tutorial receipts; back navigation');

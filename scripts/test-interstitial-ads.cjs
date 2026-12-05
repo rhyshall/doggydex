@@ -77,14 +77,25 @@ function harness(saved) {
   const denied = disk.controller.show(() => true); await flush(); await denied;
   assert.equal(disk.ads[0].shows, 0, 'do not display without durable reservation');
   const config = require('../app.config');
-  for (const profile of ['development', 'preview', 'internal-testing', 'closed-testing', 'production', undefined]) {
+  for (const profile of ['development', 'preview', 'internal-testing', undefined]) {
     process.env.EAS_BUILD_PROFILE = profile; process.env.DOGGYDEX_PUBLIC_ADS_APPROVED = 'true';
     assert.equal(config({ config: {} }).extra.admob.liveAds, false, profile);
   }
-  process.env.EAS_BUILD_PROFILE = 'public-production';
-  process.env.DOGGYDEX_PUBLIC_ADS_APPROVED = 'false';
-  assert.equal(config({ config: {} }).extra.admob.liveAds, false);
-  process.env.DOGGYDEX_PUBLIC_ADS_APPROVED = 'true';
-  assert.equal(config({ config: {} }).extra.admob.liveAds, true);
+  for (const profile of ['production', 'closed-testing', 'public-production']) {
+    process.env.EAS_BUILD_PROFILE = profile;
+    process.env.DOGGYDEX_PUBLIC_ADS_APPROVED = 'false';
+    assert.equal(config({ config: {} }).extra.admob.liveAds, false);
+    process.env.DOGGYDEX_PUBLIC_ADS_APPROVED = 'true';
+    assert.equal(config({ config: {} }).extra.admob.liveAds, true);
+    delete process.env.DOGGYDEX_PUBLIC_ADS_APPROVED;
+    assert.equal(config({ config: {} }).extra.admob.liveAds, false);
+  }
+  const builds = require('../eas.json').build;
+  const profileEnv = name => ({ ...(builds[name].extends ? profileEnv(builds[name].extends) : {}), ...builds[name].env });
+  for (const profile of ['production', 'closed-testing', 'public-production', 'internal-testing']) {
+    process.env.EAS_BUILD_PROFILE = profile;
+    process.env.DOGGYDEX_PUBLIC_ADS_APPROVED = profileEnv(profile).DOGGYDEX_PUBLIC_ADS_APPROVED;
+    assert.equal(config({ config: {} }).extra.admob.liveAds, profile !== 'internal-testing', profile + ' inherited inventory configuration');
+  }
   console.log('Interstitial frequency, restart, lifecycle, failure and build safety tests passed.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

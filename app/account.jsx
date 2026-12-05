@@ -10,6 +10,7 @@ import { reauthenticateGoogle } from '@/lib/google-reauthenticate';
 import { auth, db, functions } from '@/lib/firebase-services';
 import { resolveProfilePhotoURL } from '@/lib/profile-photo';
 import { getUserProfileUsername, setUserProfileUsername, USERNAME_TAKEN_ERROR_CODE } from '@/lib/user-store';
+import { getUsernameValidationError, INVALID_USERNAME_ERROR_CODE } from '@/lib/username-validation';
 import { MaterialIcons } from '@expo/vector-icons';
 import { requireOptionalNativeModule } from 'expo';
 import { Image } from 'expo-image';
@@ -29,7 +30,6 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const USERNAME_MIN_LENGTH = 3;
 const USERNAME_MAX_LENGTH = 25;
 const MAX_PROFILE_PHOTO_BASE64_LENGTH = 700000;
 const APP_SHARE_URL = process.env.EXPO_PUBLIC_APP_SHARE_URL?.trim();
@@ -47,7 +47,7 @@ async function shareDoggyDex() {
 }
 
 function sanitizeUsername(value) {
-  return String(value || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, USERNAME_MAX_LENGTH);
+  return String(value || '').slice(0, USERNAME_MAX_LENGTH);
 }
 
 function googlePhotoURL(user) {
@@ -257,11 +257,9 @@ export default function AccountScreen() {
   async function saveUsername() {
     const normalized = username.trim();
     setUsernameFeedback(null);
-    if (normalized.length < USERNAME_MIN_LENGTH) {
-      setUsernameFeedback({ type: 'error', text: `Trainer Name must be at least ${USERNAME_MIN_LENGTH} characters.` }); return;
-    }
-    if (!/^[a-zA-Z0-9_-]+$/.test(normalized)) {
-      setUsernameFeedback({ type: 'error', text: 'Use only letters, numbers, underscores, and hyphens.' }); return;
+    const validationError = getUsernameValidationError(normalized);
+    if (validationError) {
+      setUsernameFeedback({ type: 'error', text: validationError }); return;
     }
     setSavingUsername(true);
     try {
@@ -270,7 +268,8 @@ export default function AccountScreen() {
       setUsername(saved); setSavedUsername(saved); setEditingUsername(false);
       setUsernameFeedback({ type: 'success', text: 'Trainer Name updated.' });
     } catch (error) {
-      const text = error?.code === USERNAME_TAKEN_ERROR_CODE ? 'That Trainer Name is already taken.' : 'Could not update your Trainer Name.';
+      const text = error?.code === INVALID_USERNAME_ERROR_CODE ? error.message
+        : error?.code === USERNAME_TAKEN_ERROR_CODE ? 'That Trainer Name is already taken.' : 'Could not update your Trainer Name.';
       setUsernameFeedback({ type: 'error', text });
     } finally { setSavingUsername(false); }
   }

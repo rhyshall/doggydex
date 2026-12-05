@@ -86,7 +86,7 @@ function FloatingStreakBadge({ position, reduceMotion, onFinished, exiting }) {
         { translateY: burst.interpolate({ inputRange: [0, 1], outputRange: [Math.sin(angle) * 10, Math.sin(angle) * 28 - 10] }) },
       ] }]} />;
     })}</View> : null}
-    <StreakBadge streak={position.streak} width={position.width} majorMilestone={position.bonusXP > 0 && position.streak >= 10} />
+    <StreakBadge streak={position.streak} width={position.width} majorMilestone={position.bonusXP > 0 && position.streak >= 10} withShadow={false} />
   </Animated.View>;
 }
 
@@ -109,6 +109,10 @@ export const QuizXpReward = memo(forwardRef(function QuizXpReward({ questionKey,
     if (visiblePosition.current?.id !== id || exitAnimation.current) return;
     finishedParts.current.add(part);
     if (finishedParts.current.has('points') && (!visiblePosition.current.milestone || finishedParts.current.has('streak'))) {
+      // Child native Animated nodes can restore their default opacity as they
+      // detach. Hide the event-owned parent first, just as replacement does,
+      // so a finished badge/particle cannot flash during native view removal.
+      visiblePosition.current.layerOpacity.setValue(0);
       visiblePosition.current = null;
       setPosition(current => current?.id === id ? null : current);
     }

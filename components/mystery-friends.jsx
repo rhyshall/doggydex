@@ -77,9 +77,9 @@ export function DiscoveryPopup({ breed, visible, onContinue, busy = false, error
     if (!visible || !breedKey) { feedbackBreed.current = null; return; }
     if (feedbackBreed.current === breedKey) return;
     feedbackBreed.current = breedKey;
-    void playSoundEffect(SFX.DISCOVERY);
+    void playSoundEffect(SFX.DISCOVERY, { wildcard });
     void triggerHaptic(HAPTIC.SUCCESS);
-  }, [visible, breedKey]);
+  }, [visible, breedKey, wildcard]);
   const reduced = useReducedMotion();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();

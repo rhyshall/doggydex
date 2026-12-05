@@ -110,5 +110,29 @@ const prepare = vm.runInContext('prepareNextQuestion', ctx);
   assert.equal(tierChecks, 4, 'Level changes and collection rewards still flush all pending tiers');
   await showTiers({ level: 4 });
   assert.equal(tierChecks, 4, 'A level increase within the same tier must not add network requests');
-  console.log('Question handoff: parallel decoding, shared prefetch, four-image readiness, stale-level cancellation, failed-photo retry, same-coat fallback and continuously opaque grid passed.');
+  const entranceStart = source.indexOf('  // Animate only after React commits');
+  const entrance = source.slice(entranceStart, source.indexOf('  const goHomeWithSpinner', entranceStart));
+  const next = { choices: [{}, {}, {}, {}] };
+  let started = 0, finished = 0, complete;
+  const presentation = {
+    activeQuestion: {}, questionEntranceRef: { current: next },
+    useLayoutEffect: fn => fn(), gameOverReduceMotion: false,
+    gridSlideX: { value: 0 }, QUESTION_TRANSITION_DISTANCE: 6,
+    QUESTION_TRANSITION_DURATION: 180, QUESTION_TRANSITION_EASING: null,
+    finishQuestionEntrance: () => finished++, runOnJS: fn => fn,
+    withTiming: (value, options, callback) => { started++; complete = callback; return value; },
+  };
+  vm.runInNewContext(entrance, presentation);
+  assert.equal(started, 0, 'Do not animate the outgoing question before the new question commits');
+  presentation.activeQuestion = next;
+  vm.runInNewContext(entrance, presentation);
+  assert.equal(started, 1); assert.equal(finished, 0, 'Keep answers blocked until entrance finishes');
+  complete(true); assert.equal(finished, 1);
+  vm.runInNewContext(entrance, presentation);
+  assert.equal(started, 1, 'Unrelated renders cannot replay the entrance');
+  presentation.questionEntranceRef.current = next;
+  presentation.gameOverReduceMotion = true;
+  vm.runInNewContext(entrance, presentation);
+  assert.equal(started, 1); assert.equal(finished, 2, 'Reduced motion swaps immediately without an invisible animation delay');
+  console.log('Question handoff: parallel decoding, four-image readiness, stale cancellation, retry, opaque grid, post-commit entrance and reduced motion passed.');
 })().catch(error => { console.error(error); process.exitCode = 1; });
